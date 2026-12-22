@@ -82,42 +82,6 @@
   ]
  },
  {
-  "as": "| The same, while the mother's sensor was working | {%}% | **{%}%** | {.%}% and {.%}% |",
-  "from": [
-   "test/sensor on/rates/Simulated monitor alarm/caught",
-   "test/sensor on/rates/This model/caught",
-   "test/sensor on/rates/Simulated monitor alarm/false_flag",
-   "test/sensor on/rates/This model/false_flag"
-  ],
-  "in": [
-   "README.md"
-  ]
- },
- {
-  "as": "| The middle of the {n} births with half a minute or more of wrong numbers | {%}% | **{%}%** | {.%}% for both |",
-  "from": [
-   "test/by_birth/median_birth/births",
-   "test/by_birth/median_birth/alarm_caught",
-   "test/by_birth/median_birth/model_caught",
-   "test/same_false_flags/0/false_flag"
-  ],
-  "in": [
-   "README.md"
-  ]
- },
- {
-  "as": "| Without the birth that was wrong the longest | {%}% | **{%}%** | {.%}% and {.%}% |",
-  "from": [
-   "test/by_birth/without_largest/alarm_caught",
-   "test/by_birth/without_largest/model_caught",
-   "test/by_birth/without_largest/alarm_false",
-   "test/by_birth/without_largest/model_false"
-  ],
-  "in": [
-   "README.md"
-  ]
- },
- {
   "as": "In the first row the two are {%} to {%} points apart when the births are drawn again. The software noticed more in {n} births, the alarm in {n}, and in {n} they were equal. To compare at equal false flags, the software's threshold was set on these births. The settings of the demo were fixed before, on the design births. With them the software caught {n} of {n} wrong stretches of 15 seconds or more, the alarm {n}.",
   "from": [
    "test/same_false_flags_interval_95/difference/0",
@@ -160,6 +124,42 @@
   "from": [
    "test/all/rates/This model/slow_baby_flagged",
    "test/all/rates/Simulated monitor alarm/slow_baby_flagged"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "| Settings of the demo, while the mother's sensor was working | {%}% | **{%}%** | {.%}% and {.%}% |",
+  "from": [
+   "test/sensor on/rates/Simulated monitor alarm/caught",
+   "test/sensor on/rates/This model/caught",
+   "test/sensor on/rates/Simulated monitor alarm/false_flag",
+   "test/sensor on/rates/This model/false_flag"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "| The middle of the {n} births with half a minute or more of wrong numbers | {%}% | **{%}%** | {.%}% for both |",
+  "from": [
+   "test/by_birth/median_birth/births",
+   "test/by_birth/median_birth/alarm_caught",
+   "test/by_birth/median_birth/model_caught",
+   "test/same_false_flags/0/false_flag"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "| Without the birth that was wrong the longest | {%}% | **{%}%** | {.%}% and {.%}% |",
+  "from": [
+   "test/by_birth/without_largest/alarm_caught",
+   "test/by_birth/without_largest/model_caught",
+   "test/by_birth/without_largest/alarm_false",
+   "test/by_birth/without_largest/model_false"
   ],
   "in": [
    "README.md"

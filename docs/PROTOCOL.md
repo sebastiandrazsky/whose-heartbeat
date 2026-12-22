@@ -80,6 +80,8 @@ Before the lock, three separate attempts were made to break this test. None of t
 
 On 22 December, while the texts were being checked, the locked scoring was repeated with the same numbers, and further splits of the 50 births were computed. Nothing was changed because of them, and none of them is used or reported.
 
+The same evening the simulated alarm was counted once more on the 132 wrong stretches, because a review asked how often it had rung at all. It rang for at least one second in 76 of them, and for five seconds in a row in 53, as reported. No network was run for this.
+
 The questions below came up later. They were answered on the 25 design births only, with the frozen networks and thresholds.
 
 - **Stronger opponents** (`results/opponents.json`). A rule that waits as long as the model does, in 72 settings, and boosted trees on the same inputs. The best setting of each is compared, which favours them. At the alarm's share of false flags the rule noticed 26% of the wrong seconds, the trees 42% and the model 48%. The range for the difference between model and trees includes zero.
