@@ -8,13 +8,14 @@ import { boxes, meanings } from './record';
 
 /** A recording the visitor opened. It lives only in this tab. */
 export interface Opened { id: string; name: string; recording: Recording; session?: Session }
-export const opened: Opened[] = [];
+export const opened: Opened[] = []; let numbered = 0;
 const LIMIT = 12_000_000;
 
 /** Reads one chosen file. The error says what to do about it. */
 async function readFile(f: File): Promise<Recording> {
   if (f.size > LIMIT) throw new Error('This file is larger than 12 MB. A birth recording is usually under 1 MB, or 4 MB as a table.');
   const r = /\.(csv|txt)$/i.test(f.name) ? parseTable(await f.text()) : parseFhrm(await f.arrayBuffer());
+  if (r.seconds < 60) throw new Error('This recording is too short. It needs at least a minute.');
   beltSeconds(r); return r;
 }
 
@@ -26,7 +27,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
   let sums: Block[] = [], total = 0, busy = false; const key = h('div', { class: 'key' });
   /** What has been read so far, in words and as the sum of all blocks. A recording that needed a second try counts as soon as it is there. */
   function tell(spent = 0): void {
-    const length = Math.round(total / 60), much = length < 120 ? `${length} minutes` : `${Math.round(length / 60)} hours`;
+    const length = Math.round(total / 60), much = length < 120 ? `${length} ${length === 1 ? 'minute' : 'minutes'}` : `${Math.round(length / 60)} hours`;
     key.replaceChildren(...(sums.length ? [meanings(sums)] : [])); state.textContent = total ? `${much} of recording read${spent ? ` in ${spent} ${spent === 1 ? 'second' : 'seconds'}` : ''}, on this computer.` : 'No recording has been read yet.';
   }
   let rows: { row: HTMLTableRowElement; look: number }[] = [], longest = 1;
@@ -60,14 +61,15 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
 
   const mine = (o: Opened): Entry => ({ id: o.id, name: o.name, seconds: o.recording.seconds, load: async () => (o.session ??= new Session(o.recording, store.delay, store.library.policy, await store.read(o.recording))) });
   const input = h('input', { type: 'file', id: 'files', class: 'unseen', accept: '.fhrm,.csv,.txt', multiple: true });
+  /** Every file gets a number of its own before it is read, so two quick drops can never share one. */
   async function take(files: File[]): Promise<void> {
     problems.replaceChildren(); const fresh: Opened[] = [];
     for (const f of files) {
-      try { fresh.push({ id: `file-${opened.length + fresh.length + 1}`, name: f.name.replace(/\.\w+$/, ''), recording: await readFile(f) }); }
+      try { fresh.push({ id: `file-${++numbered}`, name: f.name.replace(/\.\w+$/, ''), recording: await readFile(f) }); }
       catch (e) { problems.append(h('li', {}, h('strong', {}, f.name), `: ${e instanceof Error ? e.message : 'This file could not be read.'}`)); }
     }
-    if (!fresh.length || signal.aborted) return;
-    opened.push(...fresh); table.classList.add('own');
+    opened.push(...fresh); if (!fresh.length || signal.aborted) return;
+    table.classList.add('own');
     await readAll(opened.map(mine), opened.length === 1 ? 'your recording' : `your ${opened.length} recordings`);
   }
   input.addEventListener('change', () => { void take([...(input.files ?? [])]); input.value = ''; });
@@ -82,7 +84,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
 
   root.replaceChildren(h('div', { class: 'archive part' },
     h('header', {}, h('h1', {}, 'Every five minutes of a birth: ', h('br'), 'whose heart was that?'),
-      h('p', { class: 'lede' }, 'After a difficult birth, midwives and doctors go back through hours of recording. The software reads it first, marks every five minutes, and lists the moments in which the monitor was likely not showing the baby. You decide each one.')),
+      h('p', { class: 'lede' }, 'After a difficult birth, midwives and doctors go back through hours of recording. The software reads it first, marks every five minutes, and lists the moments in which it doubts the number on the monitor. You decide each one.')),
     h('div', { class: 'tools' }, input, h('label', { for: 'files', class: 'outlined' }, 'Open your recordings'), h('p', {}, 'Several at once, .fhrm or .csv. They stay on this computer.')),
     h('div', { role: 'alert' }, problems), state, key, h('label', { class: 'order' }, 'Recordings ', order), table,
     h('div', { class: 'notes' },

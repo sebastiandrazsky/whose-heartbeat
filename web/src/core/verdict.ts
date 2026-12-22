@@ -23,12 +23,12 @@ export function decide(p: number, beltPresent: boolean, motherAge: number, polic
 /** A flag without a recent number from the mother's sensor is right about one time in three, with one about seven times in ten (design births). */
 export const isSure = (motherAge: number, policy: Policy): boolean => motherAge <= policy.motherSilent;
 
-/** What the model found about one second, in words. Under 110 it never says "not the baby": the slow heart may be the baby's. */
+/** What the model found about one second, in words. Under 110 it never says "not the baby": the low number may be the baby's own slow heart. */
 export function headline(v: Verdict, screenRate: number, sure = true): string {
   if (v === 'no-signal') return 'No reading';
-  const slow = screenRate > 0 && screenRate < SLOW;
-  if (v === 'no-mixup-found') return slow ? 'Slow heart. No mix-up found' : 'No mix-up found';
-  if (slow) return 'Slow heart. Baby or mother?';
+  const low = screenRate > 0 && screenRate < SLOW;
+  if (v === 'no-mixup-found') return low ? 'Low number. No mix-up found' : 'No mix-up found';
+  if (low) return 'Low number. Whose is it?';
   return v === 'cannot-tell' ? 'Can’t tell' : sure ? 'Likely not the baby' : 'Possibly not the baby';
 }
 

@@ -11,9 +11,14 @@ export interface Results {
   scored_at: string; revision: string; births: number; births_with_a_mixup: number;
   same_false_flags: Same[]; same_false_flags_while_her_sensor_gives_a_number: Same[];
   same_false_flags_interval_95: { alarm_caught: Pair; model_caught: Pair; difference: Pair; births_where_more_was_caught_by: { model: number; alarm: number; equal: number } };
-  by_birth: { median_birth: { births: number; model_caught: number; alarm_caught: number }; without_largest: Group; her_sensor_gave_no_number: number; births: Birth[] };
+  by_birth: { median_birth: { births: number; model_caught: number; alarm_caught: number }; without_largest: Group; mostly_wrong_births: Group; her_sensor_gave_no_number: number; births: Birth[] };
   events: Record<string, { events: number; caught: number; fresh: number; fresh_caught: number; median_delay_s: number }>;
   all: Block; 'sensor on': Block; 'sensor off': Block;
+}
+/** What became of every second in which the screen was wrong, and of every second in which it was right. The marks are those of the five-minute blocks. */
+export function fates(rows: [string, Rates][]): HTMLElement {
+  const bar = (what: string, flagged: number, doubted: number) => { const parts = [['look', 'flagged', flagged], ['open', 'can’t tell', doubted], ['clear', 'passed', 1 - flagged - doubted]] as const; return h('div', { class: 'fate' }, h('p', {}, what), h('div', { class: 'parts', 'aria-hidden': 'true' }, ...parts.map(([mark, , share]) => (share > 0 ? h('i', { class: `box ${mark}`, style: `flex-grow:${share}` }) : null))), h('p', { class: 'told' }, parts.filter(([, , share]) => share > 0).map(([, word, share]) => `${pct(share)} ${word}`).join(', '))); };
+  return h('figure', { class: 'fates' }, ...rows.map(([name, r]) => h('div', { class: 'fate-row' }, h('h3', {}, name), bar('Of the wrong seconds', r.caught, r.cannot_tell), bar('Of the correct seconds', r.false_flag, r.right_doubted))));
 }
 export const pct = (v: number) => `${Math.round(v * 100)}%`;
 
@@ -23,6 +28,6 @@ export function allWrong(r: Results): HTMLElement {
   const lane = (share: number, who: string, caught: (b: Birth) => number) => h('div', { class: 'lane' },
     h('p', {}, h('b', { class: 'n' }, pct(share)), h('span', {}, who)),
     h('div', { class: 'columns', 'aria-hidden': 'true' }, ...births.map((b) => h('i', { style: `flex-grow:${b.wrong_s}` }, h('b', { style: `height:${((caught(b) / b.wrong_s) * 100).toFixed(1)}%` })))));
-  return h('figure', { class: 'all-wrong' }, lane(same.alarm_caught, 'noticed by the simulated alarm', (b) => b.alarm_caught_s), lane(same.model_caught, 'noticed by the software', (b) => b.model_caught_s),
-    h('figcaption', {}, `Every column is one birth, as wide as the time its screen was wrong: ${Math.round(same.wrong_minutes)} minutes in ${births.length} births. Black is the part that was noticed.`));
+  return h('figure', { class: 'all-wrong' }, h('figcaption', {}, `Every column is one birth, as wide as the time its screen was wrong: ${Math.round(same.wrong_minutes)} minutes in ${births.length} births, up to ${Math.round(births[0].wrong_s / 60)} in one. Black was noticed, white was missed.`),
+    lane(same.alarm_caught, 'noticed by the simulated alarm', (b) => b.alarm_caught_s), lane(same.model_caught, 'noticed by the software', (b) => b.model_caught_s));
 }

@@ -8,7 +8,9 @@ import { dropHolds, HZ, type Recording } from './recording';
 const NAMES = ['belt', 'mother', 'contractions', 'electrode'] as const;
 
 export function parseTable(text: string): Recording {
-  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim()), head = lines[0] ?? '';
+  // A row of empty cells is a silent quarter of a second, not a blank line. Only the end of the file may be blank.
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/); while (lines.length && !lines.at(-1)) lines.pop(); while (lines.length && !lines[0].trim()) lines.shift();
+  const head = lines[0] ?? '';
   const sep = [';', '\t', ','].find((c) => head.includes(c)) ?? ',', cells = (l: string) => l.split(sep).map((c) => c.trim().replace(/^"|"$/g, ''));
   const names = cells(head).map((c) => c.toLowerCase()), column = (name: string) => names.indexOf(name);
   if (column('belt') < 0 || column('mother') < 0) throw new Error('This table needs a first line with the column names belt and mother.');

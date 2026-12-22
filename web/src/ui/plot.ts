@@ -4,7 +4,6 @@ import { HZ } from '../core/recording';
 export interface Frame { from: number; to: number; low: number; high: number; width: number; height: number }
 export const x = (f: Frame, second: number): number => ((second - f.from) / (f.to - f.from)) * f.width;
 export const y = (f: Frame, rate: number): number => ((f.high - rate) / (f.high - f.low)) * f.height;
-export const secondAt = (f: Frame, px: number): number => f.from + (px / f.width) * (f.to - f.from);
 
 /** Stretches without a gap, as sample indexes. A gap shorter than `bridge` seconds is a missed beat, not a silence. */
 export function pieces(series: Float32Array, from: number, to: number, bridge = 1.5): [number, number][] {

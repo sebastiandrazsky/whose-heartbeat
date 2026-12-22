@@ -1,6 +1,6 @@
 import { coincidence } from './alarm';
 import { evidence } from './evidence';
-import { check, missed, suspects, type Check, type Suspect } from './moments';
+import { check, outside, suspects, type Check, type Outside, type Suspect } from './moments';
 import { HOLD_SECONDS, lastNumber, type Recording } from './recording';
 import type { Reading } from './run';
 import { record, type Block } from './record';
@@ -59,10 +59,10 @@ export class Session {
 
   /** The three numbers of one second. */
   readonly numbers = (s: number) => ({ screen: this.screenAt(s), mother: lastNumber(this.recording.mother, s + 1, 6), baby: lastNumber(this.recording.electrode, s + 1, 3) });
-  /** What the electrode says about a stretch, and which wrong stretches are on no list. */
-  check(m: { from: number; to: number; at: number }): Check { return check(m, this.numbers); }
-  missed(listed: Suspect[]): { from: number; to: number }[] { return missed(this.recording.seconds, listed, this.numbers); }
+  /** What the electrode says about a stretch, and where else it shows the screen to be wrong. */
+  check(m: { from: number; to: number; at: number }): Check { return check(m, this.numbers, (s) => this.readings[s]?.verdict === 'not-the-baby'); }
+  outside(listed: Suspect[]): Outside { return outside(this.recording.seconds, listed, this.numbers); }
 
   /** The birth in blocks of five minutes. */
-  record(): Block[] { return record(this.readings, this.policy, this.recording.seconds); }
+  record(): Block[] { return record(this.readings, this.policy, this.recording.seconds, (s) => this.screenAt(s)); }
 }

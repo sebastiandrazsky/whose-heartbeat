@@ -19,7 +19,7 @@ export function boxes(blocks: Block[], seconds: number, go?: (b: Block) => void,
 }
 
 const ALL = ['look', 'open', 'clear'] as const, MEANS: Record<State, string> = {
-  look: 'For 15 seconds or more in total, the screen was likely not showing the baby.',
+  look: 'For 15 seconds or more in total, the software doubted the number: likely not the baby, or a low number that may be the mother’s pulse or a slow heart of the baby.',
   open: 'Too little to judge by, mostly because the mother’s sensor gave no number. A pulse taken by hand is not in the recording.',
   clear: 'For a minute or more in total there was enough to judge by, and nothing stood out. This is not a check of the baby’s health.',
 };
@@ -48,7 +48,7 @@ export class Whole {
     const f: Frame = { from: 0, to: s.seconds, low: 40, high: 230, width: w, height: hgt }, path = (d: string, c: string) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); p.setAttribute('class', c); return p; };
     this.art.setAttribute('viewBox', `0 0 ${w} ${hgt}`); this.art.replaceChildren(...(this.showBaby ? [path(overviewPath(s.electrode, f), 'baby')] : []), path(overviewPath(s.belt, f), 'screen'));
     const step = s.seconds < 3600 ? 600 : s.seconds / 3600 > 2.5 && w < 700 ? 3600 : 1800, hours = this.root.querySelector('.hours')!; hours.replaceChildren();
-    for (let t = 0; t < s.seconds - step * 0.2; t += step) { const e = h('span', {}, t ? `${Math.floor(t / 3600) ? `${Math.floor(t / 3600)} h` : ''}${t % 3600 ? ` ${(t % 3600) / 60} min` : ''}`.trim() : '0'); hours.append(e); e.style.left = `${Math.min((t / s.seconds) * w, w - e.offsetWidth)}px`; } // the last one stays on the page
+    for (let t = 0; t < s.seconds - step * 0.2; t += step) { const e = h('span', {}, t ? `${Math.floor(t / 3600) ? `${Math.floor(t / 3600)} h` : ''}${t % 3600 ? ` ${(t % 3600) / 60} min` : ''}`.trim() : '0'); hours.append(e); e.style.left = `min(${((t / s.seconds) * 100).toFixed(3)}%, calc(100% - ${e.offsetWidth}px))`; } // in percent, so that they also fit on paper; the last one stays on the page
   }
   /** Marks the stretch in view and the box it belongs to. */
   show(from: number, to: number, at: number, baby: boolean): void {

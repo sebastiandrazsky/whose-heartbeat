@@ -1,5 +1,5 @@
 import type { Reading } from './run';
-import { isSure, type Policy } from './verdict';
+import { isSure, SLOW, type Policy } from './verdict';
 
 /**
  * The record of a birth: every five minutes, were the two hearts told apart?
@@ -9,31 +9,34 @@ export const BLOCK = 300;
 /** Seconds that count as a mix-up, and clear seconds needed to say that no mix-up was found. */
 const LONG = 15, ENOUGH = 60;
 
-/** `look`: look again, `open`: can't tell, `clear`: no mix-up found. A slow heart that may be the baby's also asks for a second look. */
+/** `look`: look again, `open`: can't tell, `clear`: no mix-up found. A low number that may be the baby's own slow heart also asks for a second look. */
 export type State = 'look' | 'open' | 'clear';
-export interface Block { from: number; to: number; state: State; /** Seconds likely not the baby, without a mix-up, with a number on the screen, and with a recent number from her sensor. */ likely: number; clear: number; shown: number; hers: number }
+export interface Block { from: number; to: number; state: State; /** Seconds likely not the baby, without a mix-up, with a number on the screen, and with a recent number from her sensor. */ likely: number; clear: number; shown: number; hers: number; /** Those of the first with a number under 110 on the screen, about which nothing is claimed. */ low: number }
 
-export function record(readings: Reading[], policy: Policy, seconds = readings.length): Block[] {
+export function record(readings: Reading[], policy: Policy, seconds = readings.length, screenAt: (second: number) => number = () => 0): Block[] {
   const out: Block[] = [];
   for (let from = 0; from < seconds; from += BLOCK) {
-    const to = Math.min(seconds, from + BLOCK); let likely = 0, clear = 0, shown = 0, hers = 0;
+    const to = Math.min(seconds, from + BLOCK); let likely = 0, clear = 0, shown = 0, hers = 0, low = 0;
     // The last piece of a birth is often short. It joins the block before it unless it holds a minute.
     if (to - from < ENOUGH && out.length) { out.at(-1)!.to = to; break; }
     for (let s = from; s < to; s++) {
       const r = readings[s]; if (!r) continue;
       const sure = isSure(r.motherAge, policy); if (sure) hers++;
       if (r.verdict === 'no-signal') continue;
-      shown++; if (r.verdict === 'not-the-baby' && sure) likely++; else if (r.verdict === 'no-mixup-found') clear++;
+      shown++; if (r.verdict === 'not-the-baby' && sure) { likely++; const n = screenAt(s); if (n > 0 && n < SLOW) low++; } else if (r.verdict === 'no-mixup-found') clear++;
     }
-    out.push({ from, to, likely, clear, shown, hers, state: likely >= LONG ? 'look' : clear >= ENOUGH ? 'clear' : 'open' });
+    out.push({ from, to, likely, clear, shown, hers, low, state: likely >= LONG ? 'look' : clear >= ENOUGH ? 'clear' : 'open' });
   }
   return out;
 }
 
+/** What a block that can't be judged lacks: a number on the monitor, one from the mother's sensor, or numbers that settle it. */
+export const missing = (b: Block): 'monitor' | 'mother' | 'numbers' => (b.shown < (b.to - b.from) / 2 ? 'monitor' : b.hers < (b.to - b.from) / 2 ? 'mother' : 'numbers');
+
 /** Why a block got its mark, in one sentence. */
 export function why(b: Block): string {
-  const n = b.to - b.from;
-  if (b.state === 'look') return `For ${b.likely} seconds the screen was likely not showing the baby.`;
+  const high = b.likely - b.low, low = 'may be the mother’s pulse or a slow heart of the baby';
+  if (b.state === 'look') return !b.low ? `For ${high} seconds the screen was likely not showing the baby.` : !high ? `For ${b.low} seconds the screen showed a low number that ${low}.` : `For ${high} seconds the screen was likely not showing the baby. For ${b.low} more it showed a low number that ${low}.`;
   if (b.state === 'clear') return 'The software found no mix-up of 15 seconds or more.';
-  return b.shown < n / 2 ? 'The monitor showed no number for most of it.' : b.hers < n / 2 ? 'The mother’s sensor gave no number for most of it.' : 'The numbers fit neither answer.';
+  return { monitor: 'The monitor showed no number for most of it.', mother: 'The mother’s sensor gave no number for most of it.', numbers: 'The numbers fit neither answer.' }[missing(b)];
 }
