@@ -4,12 +4,12 @@ import type { Session } from '../core/session';
 import { h } from './dom';
 import { clock, overviewPath, pieces, type Frame } from './plot';
 
-export const STATES: Record<State, string> = { look: 'look again', apart: 'told apart', open: 'not told apart' };
+export const STATES: Record<State, string> = { look: 'look again', open: 'can’t tell', clear: 'no mix-up found' };
 const count = (blocks: Block[], s: State) => blocks.filter((b) => b.state === s).length;
 
-/** The record of a birth in one row: a box for every five minutes. */
-export function boxes(blocks: Block[], seconds: number, go?: (b: Block) => void): HTMLElement {
-  const row = h(go ? 'ol' : 'span', { class: 'boxes', ...(go ? { 'aria-label': 'The birth in blocks of five minutes' } : { 'aria-hidden': 'true' }) });
+/** The record of a birth in one row: a box for every five minutes. `longest` puts births of different length on one scale. */
+export function boxes(blocks: Block[], seconds: number, go?: (b: Block) => void, longest = seconds): HTMLElement {
+  const row = h(go ? 'ol' : 'span', { class: 'boxes', style: longest > seconds ? `width:${((seconds / longest) * 100).toFixed(2)}%` : null, ...(go ? { 'aria-label': 'The birth in blocks of five minutes' } : { 'aria-hidden': 'true' }) });
   for (const b of blocks) {
     const size = `flex-grow:${(b.to - b.from) / seconds}`;
     if (go) row.append(h('li', { style: size }, h('button', { type: 'button', class: `box ${b.state}`, 'data-from': b.from, 'aria-label': `${clock(b.from)} to ${clock(b.to)}: ${STATES[b.state]}`, onclick: () => go(b) })));
@@ -18,9 +18,18 @@ export function boxes(blocks: Block[], seconds: number, go?: (b: Block) => void)
   return row;
 }
 
-/** The three kinds of box with their counts. It explains the boxes and sums them up. */
+const ALL = ['look', 'open', 'clear'] as const, MEANS: Record<State, string> = {
+  look: 'For 15 seconds or more, the screen was likely not showing the baby.',
+  open: 'Too little to judge by, mostly because the mother’s sensor was silent. A pulse taken by hand is not in the recording.',
+  clear: 'For a minute or more there was enough to judge by, and nothing stood out. This is not a check of the baby’s health.',
+};
+/** The three kinds of box with their counts. */
 export function tally(blocks: Block[]): HTMLElement {
-  return h('ul', { class: 'tally' }, ...(['look', 'open', 'apart'] as const).map((s) => h('li', {}, h('i', { class: `box ${s}`, 'aria-hidden': 'true' }), h('b', {}, String(count(blocks, s))), ` ${STATES[s]}`)));
+  return h('ul', { class: 'tally' }, ...ALL.map((s) => h('li', {}, h('i', { class: `box ${s}`, 'aria-hidden': 'true' }), h('b', {}, String(count(blocks, s))), ` ${STATES[s]}`)));
+}
+/** The same with what each one means. */
+export function meanings(blocks: Block[]): HTMLElement {
+  return h('ul', { class: 'meanings' }, ...ALL.map((s) => h('li', {}, h('p', {}, h('i', { class: `box ${s}`, 'aria-hidden': 'true' }), h('b', {}, String(count(blocks, s))), ` ${STATES[s]}`), h('p', { class: 'quiet' }, MEANS[s]))));
 }
 
 /** The whole birth above its boxes. The bracket shows which stretch the plot below is showing. */

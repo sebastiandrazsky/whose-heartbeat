@@ -15,13 +15,13 @@ The electrode on the baby's head. More than 20 beats a minute away from the belt
 75 births have both a belt and an electrode recording. They were split once, by birth, before the network was designed:
 
 - 25 design births. Used to choose the network, its training and both thresholds.
-- 50 locked births. Scored once, after everything below is frozen.
+- 50 locked births. Scored once, after everything below was frozen. Every later run only repeats that scoring and compares it with the saved result.
 
 The other recordings have no matching electrode, or less than three minutes of overlap with one, and only help with training. The public set contains some recordings twice, whole or in part, under other names. Ten such copies are left out. A test compares the belt signal of all recordings at every time shift and fails if a design or locked birth holds a stretch twice, or if any stretch appears in two different births.
 
 The files carry no dates and no patient numbers. So shared signal can be ruled out, but not that two separate recordings come from the same mother.
 
-The questions of the guided tour come from locked births. They were picked by hand from the recorded signals, before the alarm or the model was run on them, and nothing in the recipe was changed because of them.
+The recordings in the demo come from locked births, each read by a network that was not trained on it. The five moments on the first page were picked by hand to show five different situations, among them a mix-up the model misses and a right number it doubts. They are examples, not a measurement. No threshold, network or number in the results was changed because of them.
 
 An early exploratory test with a different, simpler model looked at all pairs before the split existed. No choice was taken from it.
 
@@ -73,3 +73,12 @@ Three AI reviewers that had not written the code were asked to break it. None of
 - The electrode was shifted by half a second in one direction. It needed a quarter of a second in the other.
 - Four more copies were found, all without the mother's pulse, so the alarm could not have worked in them.
 - The first version of the main result had no range, and hid that a few births decide much of it.
+
+## After the locked test
+
+These questions came up later. They were answered on the 25 design births only, with the frozen networks and thresholds.
+
+- **Stronger opponents** (`results/opponents.json`). A rule that waits as long as the model does, in 72 settings, and boosted trees on the same inputs. The best setting of each is compared, which favours them. At the alarm's share of false flags the rule noticed 26% of the wrong seconds, the trees 42% and the model 48%. The range for the difference between model and trees includes zero.
+- **A slow finger clip** (`results/experiments.json`, `late_finger_clip`). The mother's pulse is delayed by up to 12 seconds.
+- **Swapped hearts** (`swap`). In 42 stretches where the screen was right, 40 seconds of the mother's real pulse are written over it.
+- **The five-minute record** (`five_minute_record`). A block is marked *look again* when at least 15 of its seconds were flagged while the mother's sensor was working, *no mix-up found* when at least 60 seconds were clear, and *can't tell* otherwise. The result file still uses the older names `told apart` and `not told apart`. It is checked in the 118 blocks in which the electrode gave at least a minute of readings.

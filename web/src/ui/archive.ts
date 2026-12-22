@@ -4,7 +4,7 @@ import { Session } from '../core/session';
 import type { Store } from '../core/store';
 import { parseTable, toTable } from '../core/table';
 import { h } from './dom';
-import { boxes, tally } from './record';
+import { boxes, meanings } from './record';
 
 /** A recording the visitor opened. It lives only in this tab. */
 export interface Opened { id: string; name: string; recording: Recording; session?: Session }
@@ -22,35 +22,36 @@ interface Entry { id: string; name: string; seconds: number; load: () => Promise
 
 export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal): void {
   const { clips } = store.library, hours = Math.round(clips.reduce((n, c) => n + c.seconds, 0) / 3600);
-  const body = h('tbody'), state = h('p', { class: 'state', role: 'status' }), problems = h('ul', { class: 'problems', role: 'alert' });
+  const body = h('tbody'), state = h('p', { class: 'state', role: 'status' }), problems = h('ul', { class: 'problems' });
   let sums: Block[] = []; const key = h('div', { class: 'key' });
-  const rows = new Map<string, { row: HTMLTableRowElement; look: number }>();
+  let rows: { row: HTMLTableRowElement; look: number }[] = [], longest = 1;
 
-  /** One line of the worklist. It fills in when the recording has been read; the row keeps its height, so nothing jumps. */
+  /** One line of the worklist. It fills in when the recording has been read; the row keeps its height, so nothing jumps. A recording that did not load can be tried again. Gives the seconds read. */
   function line(e: Entry): Promise<number> {
     const cell = (cls: string, name: string, text = '') => h('td', { class: cls, 'data-name': name }, text), bar = h('td', { class: 'where' });
-    const look = cell('number', 'Look again', 'Reading'), open = cell('number', 'Not told apart'), moments = cell('number', 'Moments');
+    const look = cell('number', 'Look again', 'Reading'), open = cell('number', 'Can’t tell'), moments = cell('number', 'Moments');
     const row = h('tr', {}, h('th', { scope: 'row' }, h('a', { href: `#review?birth=${encodeURIComponent(e.id)}` }, e.name)), cell('number', 'Length', `${Math.round(e.seconds / 60)} min`), bar, look, open, moments);
-    rows.set(e.id, { row, look: -1 }); body.append(row);
-    return e.load().then((s) => {
+    const mine = { row, look: -1 }, read = (): Promise<number> => { look.textContent = 'Reading'; return e.load().then((s) => {
       const blocks = s.record(), found = s.moments().filter((m) => m.sure).length, n = (state: string) => blocks.filter((b) => b.state === state).length;
-      bar.append(boxes(blocks, e.seconds)); look.textContent = String(n('look')); open.textContent = String(n('open')); moments.textContent = String(found);
-      const mine = rows.get(e.id); if (mine?.row === row) { mine.look = n('look') / blocks.length; sums.push(...blocks); } return found;
-    }, (error: Error) => { look.textContent = 'Not read'; look.title = error.message; return 0; });
+      bar.append(boxes(blocks, e.seconds, undefined, longest)); look.textContent = String(n('look')); open.textContent = String(n('open')); moments.textContent = String(found);
+      mine.look = n('look') / blocks.length; if (rows.includes(mine)) sums.push(...blocks); return e.seconds;
+    }, (error: Error) => { look.textContent = 'Not read'; bar.replaceChildren(h('span', { class: 'quiet' }, `${error.message} `), h('button', { type: 'button', class: 'plain', onclick: () => { bar.replaceChildren(); void read().then(() => { if (sums.length && rows.includes(mine)) key.replaceChildren(meanings(sums)); }); } }, 'Try again')); return 0; }); };
+    rows.push(mine); body.append(row); return read();
   }
-  /** The recording with the largest share of blocks to look at again comes first. This happens once, when everything is read. */
-  const rank = () => body.append(...[...rows.values()].sort((a, b) => b.look - a.look).map((r) => r.row));
+  /** Puts the recordings with the largest share of blocks to look at again first. Only on request, so that no row moves while someone aims at it. */
+  const order = h('select', { 'aria-label': 'Order' }, h('option', { value: 'as' }, 'in their own order'), h('option', { value: 'most' }, 'most to look at first'));
+  const rank = () => body.append(...(order.value === 'most' ? [...rows].sort((a, b) => b.look - a.look) : rows).map((r) => r.row)); order.addEventListener('change', rank);
 
   let batch = 0;
   /** A newer list replaces an older one, even while the older one is still being read. */
   async function readAll(entries: Entry[], what: string): Promise<void> {
-    const mine = ++batch, over = () => signal.aborted || mine !== batch; body.replaceChildren(); rows.clear();
-    const started = performance.now(); let done = 0, found = 0; sums = []; key.replaceChildren();
+    const mine = ++batch, over = () => signal.aborted || mine !== batch; body.replaceChildren(); rows = []; longest = Math.max(...entries.map((e) => e.seconds)); order.value = 'as';
+    const started = performance.now(); let done = 0, total = 0; sums = []; key.replaceChildren();
     state.textContent = `Reading ${what}. 0 of ${entries.length} done.`;
-    await Promise.all(entries.map((e) => line(e).then((n) => { found += n; done++; if (!over()) state.textContent = `Reading ${what}. ${done} of ${entries.length} done.`; })));
+    await Promise.all(entries.map((e) => line(e).then((n) => { total += n; done++; if (!over()) state.textContent = `Reading ${what}. ${done} of ${entries.length} done.`; })));
     if (over()) return;
-    rank(); key.replaceChildren(tally(sums)); const total = Math.round(entries.reduce((n, e) => n + e.seconds, 0) / 60), took = Math.max(1, Math.round((performance.now() - started) / 1000));
-    state.textContent = `${total < 120 ? `${total} minutes` : `${Math.round(total / 60)} hours`} of recording read in ${took} ${took === 1 ? 'second' : 'seconds'}, on this computer. ${found} ${found === 1 ? 'moment needs' : 'moments need'} a second look.`;
+    key.replaceChildren(meanings(sums)); const spent = Math.max(1, Math.round((performance.now() - started) / 1000)), length = Math.round(total / 60);
+    state.textContent = `${length < 120 ? `${length} minutes` : `${Math.round(length / 60)} hours`} of recording read in ${spent} ${spent === 1 ? 'second' : 'seconds'}, on this computer.`;
   }
 
   const mine = (o: Opened): Entry => ({ id: o.id, name: o.name, seconds: o.recording.seconds, load: async () => (o.session ??= new Session(o.recording, store.delay, store.library.policy, await store.read(o.recording))) });
@@ -72,20 +73,20 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
       h('a', { href: url, download: 'example-recording.csv' }).click(); setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch (e) { problems.replaceChildren(h('li', {}, e instanceof Error ? e.message : 'The example could not be loaded.')); }
   };
-  const table = h('table', { class: 'births' }, h('caption', { class: 'unseen' }, 'Recordings, with the largest share of blocks to look at again first'),
-    h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Recording'), h('th', { scope: 'col', class: 'number' }, 'Length'), h('th', { scope: 'col', class: 'where' }, 'Every five minutes'), h('th', { scope: 'col', class: 'number' }, 'Look again'), h('th', { scope: 'col', class: 'number' }, 'Not told apart'), h('th', { scope: 'col', class: 'number' }, 'Moments'))), body);
+  const table = h('table', { class: 'births' }, h('caption', { class: 'unseen' }, 'Recordings, and what the software found in each'),
+    h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Recording'), h('th', { scope: 'col', class: 'number' }, 'Length'), h('th', { scope: 'col', class: 'where' }, 'Every five minutes'), h('th', { scope: 'col', class: 'number' }, 'Look again'), h('th', { scope: 'col', class: 'number' }, 'Can’t tell'), h('th', { scope: 'col', class: 'number' }, 'Moments'))), body);
 
   root.replaceChildren(h('div', { class: 'archive part' },
-    h('header', {}, h('h1', {}, 'Every five minutes of a birth: whose heart was that?'),
-      h('p', { class: 'lede' }, 'After a difficult birth, midwives and doctors go back through hours of recording. The software reads it first, checks every five minutes, and lists each moment in which the monitor was likely not showing the baby.')),
+    h('header', {}, h('h1', {}, 'Every five minutes of a birth: ', h('br'), 'whose heart was that?'),
+      h('p', { class: 'lede' }, 'After a difficult birth, midwives and doctors go back through hours of recording. The software reads it first, marks every five minutes, and lists the moments in which the monitor was likely not showing the baby. You decide each one.')),
     h('div', { class: 'tools' }, input, h('label', { for: 'files', class: 'outlined' }, 'Open your recordings'), h('p', {}, 'Several at once, .fhrm or .csv. They stay on this computer.')),
-    problems, state, key, table,
+    h('div', { role: 'alert' }, problems), state, key, h('label', { class: 'order' }, 'Recordings ', order), table,
     h('div', { class: 'notes' },
-      h('p', {}, `These are ${clips.length} recordings, ${hours} hours, from the 50 births of the test: every one in which the monitor was both wrong and right for at least 20 seconds. Each is read by a model that never met that birth.`),
+      h('p', {}, `These are ${clips.length} recordings from the 50 births of the test: every one in which the electrode shows the monitor wrong for 20 seconds in a row, and right for 20 seconds in a row. Each is read by a network that never met that birth.`),
       h('details', {}, h('summary', {}, 'Which files work'),
         h('p', {}, 'A .fhrm file, the format of the public recordings from Lille. Or a .csv table with four rows for every second and the columns belt and mother, in beats a minute. The columns contractions and electrode are optional. Leave a cell empty when the monitor showed nothing.'),
         h('p', {}, h('button', { type: 'button', class: 'plain', onclick: () => { void sample(); } }, 'Save an example table')),
-        h('p', {}, `Your files are read by a model that learned from all ${store.library.births} public births. On those same births it looks better than it would on a new one.`)))));
+        h('p', {}, `Your files are read by a sixth network, which learned from all ${store.library.births} public births. The test on the evidence page was done with the other five.`)))));
   const drop = (e: DragEvent) => { e.preventDefault(); if (e.type === 'drop') void take([...(e.dataTransfer?.files ?? [])]); };
   root.addEventListener('dragover', drop, { signal }); root.addEventListener('drop', drop, { signal });
 

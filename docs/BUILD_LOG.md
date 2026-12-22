@@ -1,12 +1,22 @@
 # Build log
 
-Built from 22 December 2026 for ForgeHacks. One person, with Claude Code as the coding assistant. Times are Vienna time. The commits carry the exact dates.
+Built from 22 December 2026 for ForgeHacks by one person with Claude Code. Sebastian set the goal, the rules and the limits. Agents did the research, the code and the reviews.
 
 ## Who did what
 
-- One main agent wrote the code and was the only one allowed to change it.
-- Separate reviewer agents got the finished parts with the task to break them. They did not change the project.
-- All decisions are in `docs/decisions`, the test plan is in `docs/PROTOCOL.md`.
+One main agent wrote the code and was the only one allowed to change it. The others worked in groups, each agent with its own question and without seeing the others' answers.
+
+| Group | Agents | Their task | What it changed |
+|---|---|---|---|
+| Discovery | 10 | Find open recordings with a measured truth, and problems worth solving | This problem and this data were chosen |
+| Sceptics | 9 | Argue against each candidate: has it been done, can it be tested, who would be misled | An earlier favourite was dropped. The software never says that a baby is fine |
+| Breakers | 3 | Break the evaluation before the locked births are scored | Four hidden copies found, a timing error corrected, every network trained again |
+| Judges | 8 | Judge the first complete version as a stranger would: page, texts, film, repository | It explained too much and showed too little. The app was rebuilt around one moment |
+| Rivals and evidence | 7 | Compare with published work, build stronger opponents, find ways the app fails | The five-minute record, the two stronger opponents, flags without the mother's pulse are listed apart |
+| Designers | 3 | Build three working versions of the same moment, separately | The splitting line, the instrument and the handle each come from a different one |
+| Fresh viewers | 5, then 6 | Use the site without being told what it is | See the last section |
+
+Decisions are in `docs/decisions`, the test plan is in `docs/PROTOCOL.md`.
 
 ## What went wrong, and what changed
 

@@ -25,21 +25,15 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   // Before the answer, no value from the electrode is anywhere on the page.
   await expect(page.locator('.sentence .b, .sentence .blue').first()).toHaveCSS('opacity', '0');
   await page.getByRole('button', { name: 'The baby’s', exact: true }).click();
-  await expect(page.getByText('You said the baby’s. So did the screen.')).toBeVisible();
-  await expect(page.locator('.sentence')).toContainText('76 beats apart'); await expect(slider(page)).toHaveAttribute('aria-valuetext', /^1:59:20\. Monitor 137\. Baby’s electrode 61\. Mother’s pulse 127\. Simulated alarm silent\. Software: likely not the baby, answered 18 seconds later\.$/);
+  await expect(page.getByText('You said the baby’s. So did the monitor. The belt had most likely picked up the mother.')).toBeVisible();
+  await expect(page.locator('.sentence')).toContainText(/76 beats too high/); await expect(slider(page)).toHaveAttribute('aria-valuetext', /^1:59:20\. Monitor 137\. Baby’s electrode 61\. Mother’s pulse 127\. Simulated alarm silent\. Software: likely not the baby, answered 18 seconds later\.$/);
+  await expect(page.getByRole('heading', { name: 'The alarm stayed silent. The software noticed.' })).toBeVisible(); await expect(page.getByText('At this second they were 10 apart')).toBeVisible();
   await page.getByRole('button', { name: 'Play what happened next' }).click();
-  await expect(page.getByText('The lines run together. The screen shows the baby.')).toBeVisible();
-  await page.getByRole('button', { name: 'Pause' }).click(); const at = Number(await slider(page).inputValue());
+  await expect(page.getByText('Black is the monitor, blue the baby, dotted the mother’s pulse.')).toBeVisible();
+  // A pause keeps what comes later hidden: the line of the screen does not grow.
+  await page.getByRole('button', { name: 'Pause' }).click(); const at = Number(await slider(page).inputValue()), drawn = await page.locator('.art .screen').first().getAttribute('d'); expect(drawn!.length).toBeGreaterThan(20);
   await page.getByRole('button', { name: 'On 1 s' }).click(); await expect(slider(page)).toHaveValue(String(at + 1));
-  await page.getByRole('link', { name: 'Go through this birth' }).click(); await expect(page.getByText(/^Moment 1 of/)).toBeVisible();
-});
-
-test('the moment, by hand: pull the line out, or let go too early', async ({ page }) => {
-  await page.goto('/'); const grip = page.getByRole('button', { name: 'Pull out the baby’s line' }), box = (await grip.boundingBox())!, x = box.x + box.width / 2, y = box.y + 20;
-  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + 30, { steps: 5 }); await page.mouse.up();
-  await expect(page.getByRole('button', { name: 'Someone else’s' })).toBeVisible(); await expect(page.locator('.time')).toBeDisabled();
-  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + 170, { steps: 12 }); await page.mouse.up();
-  await expect(page.locator('.sentence')).toContainText('76 beats apart'); await expect(page.getByRole('button', { name: 'Play what happened next' })).toBeVisible();
+  await page.getByRole('link', { name: 'Go through this birth' }).click(); await expect(page.getByText(/^Moment \d+ of/)).toBeVisible();
 });
 
 test('the moment, by keyboard alone', async ({ page }) => {
@@ -50,11 +44,21 @@ test('the moment, by keyboard alone', async ({ page }) => {
   await page.keyboard.press(' '); await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible(); await page.keyboard.press(' '); await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
 });
 
-test('every case tells the truth about its second', async ({ page }) => {
+/** Words of the chart that overlap each other or leave the screen. */
+const collisions = (page: Page) => page.evaluate(() => {
+  const r = [...document.querySelectorAll('.sentence .aside, .sentence .n, .sentence .phrase, .track')].filter((e) => getComputedStyle(e).opacity !== '0' && e.textContent !== ',').map((e) => { const b = e.getBoundingClientRect(), cut = e.matches('.n') ? 0.22 : e.matches('.phrase') ? 0.2 : 0.12; return { t: e.textContent, x: b.left, r: b.right, y: b.top + b.height * cut, b: b.bottom - b.height * cut }; });
+  return [...r.filter((e) => e.r > innerWidth).map((e) => `${e.t} | the edge`), ...r.flatMap((p, i) => r.slice(i + 1).filter((q) => p.x < q.r && q.x < p.r && p.y < q.b && q.y < p.b).map((q) => `${p.t} | ${q.t}`))];
+});
+
+test('every case tells the truth about its second, and no words overlap', async ({ page, isMobile }) => {
   for (const [i, c] of library.cases.entries()) {
-    await page.goto(`/#moment?case=${i + 1}`); await page.getByRole('button', { name: c.wrong ? 'Someone else’s' : 'The baby’s', exact: true }).click();
-    await expect(page.getByText(/^You were right/)).toBeVisible(); await expect(page.locator('.sentence')).toContainText(c.wrong ? 'beats apart' : 'The electrode agrees');
+    await page.setViewportSize({ width: isMobile ? 390 : 1440, height: 850 }); await page.goto(`/#moment?case=${i + 1}`); await page.getByRole('button', { name: c.wrong ? 'The mother’s' : 'The baby’s', exact: true }).click();
+    await expect(page.getByText(/^You were right/)).toBeVisible(); await expect(page.locator('.sentence')).toContainText(c.wrong ? /beats too (high|low)/ : /lectrode agrees/);
     await expect(page.locator('.track').last()).toContainText(/likely not the baby|possibly not|can’t tell|no mix-up found|slow/i);
+    // A hollow number means one thing: the electrode shows another heart.
+    await expect(page.locator('.sentence .n').first()).toHaveClass(c.wrong ? /hollow/ : /^n$/);
+    // The small lines and the rows below never run into each other.
+    for (const [width, height] of isMobile ? [[390, 844], [360, 740], [320, 640]] : [[1440, 900], [1280, 720], [1024, 700]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(420); expect.soft(await collisions(page), `${c.clip} at ${width} by ${height}`).toEqual([]); }
   }
 });
 
@@ -64,10 +68,21 @@ test('review: decide on a moment, then the electrode answers, then save', async 
   await page.goto('/#review?birth=DopMHRTrain0157&at=7160'); await expect(page.getByText(/Whose heartbeat was on the screen\?/)).toBeVisible();
   await expect(page.locator('.column .blue')).toBeHidden(); await expect(slider(page)).not.toHaveAttribute('aria-valuetext', /electrode/);
   await page.getByRole('button', { name: /^The mother’s/ }).click();
-  await expect(page.getByText(/^You decided: the mother’s\. The electrode says \d+, the screen said \d+\. The screen was not showing the baby\.$/)).toBeVisible(); await expect(page.locator('.column .blue')).toBeVisible();
-  if (!isMobile) { await page.keyboard.press('n'); await expect(page.getByText(/^Moment 8 of/)).toBeVisible(); await page.keyboard.press('u'); await expect(page.getByText(/^You decided: unclear/)).toBeVisible(); }
+  await expect(page.getByText(/^You decided: the mother’s\. In (all )?\d+( of \d+)? seconds with a number from the electrode, the screen was more than 20 beats away from it\. It was not showing the baby\.$/)).toBeVisible(); await expect(page.locator('.column .blue')).toBeVisible();
+  if (!isMobile) { await page.keyboard.press('n'); await expect(page.getByText(/^Moment 8 of/)).toBeVisible(); await page.keyboard.press('u'); await expect(page.getByText(/^You decided: can’t tell/)).toBeVisible(); }
   const saved = page.waitForEvent('download'); await page.getByRole('button', { name: 'Save as a table' }).click();
-  const table = readFileSync((await (await saved).path())!, 'utf8'); expect(table.split('\n')[0]).toContain('reviewer'); expect(table).toMatch(/,136,\d+,\d+,likely not the baby,mother,/);
+  const table = readFileSync((await (await saved).path())!, 'utf8'); expect(table.split('\n')[0]).toContain('reviewer'); expect(table).toMatch(/,1[23]\d,1[23]\d,\d+,\d+,\d+,likely not the baby,mother,,/);
+});
+
+test('a recording that does not load can be tried again, and is not counted', async ({ page }) => {
+  const last = library.clips.at(-1)!.id; await page.route(`**/clips/${last}*`, (r) => r.abort()); await page.goto('/#review'); await expect(page.getByText('Not read')).toBeVisible(); await expect(page.getByText(/^(18|19|20|21) hours of recording read in/)).toBeVisible();
+  await page.unroute(`**/clips/${last}*`); await page.getByRole('button', { name: 'Try again' }).click(); await expect(page.getByText('Not read')).toBeHidden(); await expect(page.locator('.births .boxes')).toHaveCount(library.clips.length);
+});
+
+test('a finished record says what the software did not list', async ({ page, isMobile }) => {
+  test.skip(isMobile); await page.goto('/#review?birth=DopMHRTrain0193'); await expect(page.getByText(/^Moment \d+ of/)).toBeVisible(); await expect(page.getByText('not on the list')).toBeHidden();
+  for (let i = 0; i < 40 && !(await page.getByRole('link', { name: 'See the finished record' }).isVisible()); i++) { await page.keyboard.press('m'); await page.waitForTimeout(150); await page.keyboard.press('Enter'); await page.waitForTimeout(100); }
+  await expect(page.getByText('Wrong for 15 seconds or more, and not on the list')).toBeVisible(); await expect(page.locator('.jumps li').first()).toBeVisible();
 });
 
 test('own file: a real recording, a table, and files that do not work', async ({ page }) => {
@@ -76,11 +91,11 @@ test('own file: a real recording, a table, and files that do not work', async ({
   await input.setInputFiles([{ name: clip, mimeType: '', buffer: readFileSync(new URL(clip, clips)) }, { name: 'mine.csv', mimeType: 'text/csv', buffer: Buffer.from(rows) }, { name: 'broken.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b\n1,2\n') }, { name: 'empty.fhrm', mimeType: '', buffer: Buffer.alloc(0) }]);
   await expect(page.getByRole('alert').getByText('broken.csv')).toBeVisible(); await expect(page.getByRole('alert').getByText('empty.fhrm')).toBeVisible();
   await expect(page.getByText(/recording read in \d+ seconds?, on this computer/)).toBeVisible(); await expect(page.locator('.births tbody tr')).toHaveCount(2);
-  await page.getByRole('link', { name: 'mine' }).click(); await expect(page.getByText('In this birth the software found no stretch')).toBeVisible();
+  await page.getByRole('link', { name: 'mine' }).click(); await expect(page.getByText('In this birth there is no moment to look at again.')).toBeVisible();
 });
 
 test('evidence: the numbers on the page are the stored ones', async ({ page }) => {
-  await page.goto('/#evidence'); await expect(page.getByRole('heading', { level: 1 })).toContainText('58% of the wrong seconds'); await expect(page.getByRole('heading', { level: 1 })).toContainText('31%');
+  await page.goto('/#evidence'); await expect(page.getByRole('heading', { level: 1 })).toContainText('58% of the time'); await expect(page.getByRole('heading', { level: 1 })).toContainText('31%');
   await page.getByRole('link', { name: 'Here it misses a mix-up' }).click(); await expect(page.getByRole('heading', { name: 'Whose heartbeat is on that screen?' })).toBeVisible();
 });
 

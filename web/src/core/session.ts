@@ -1,6 +1,6 @@
 import { coincidence } from './alarm';
 import { evidence } from './evidence';
-import { suspects, type Suspect } from './moments';
+import { check, missed, suspects, type Check, type Suspect } from './moments';
 import { HOLD_SECONDS, lastNumber, type Recording } from './recording';
 import type { Reading } from './run';
 import { record, type Block } from './record';
@@ -11,7 +11,7 @@ export interface Instant {
   second: number;
   screen: number; mother: number; baby: number;
   /** Null while the model has not read this far. */ verdict: Verdict | null;
-  headline: string; /** Her sensor gave a number within the last minute. */ sure: boolean; reason: string | null; alarm: boolean;
+  headline: string; /** Her sensor gave a number within the last minute. */ sure: boolean; alarm: boolean;
   /** The moment in the recording from which the answer could be shown. */ knownAt: number;
 }
 
@@ -36,13 +36,17 @@ export class Session {
 
   at(second: number): Instant {
     const s = Math.max(0, Math.min(this.recording.seconds - 1, Math.floor(second))), r = this.readings[s], screen = this.screenAt(s);
-    const sure = !!r && isSure(r.motherAge, this.policy), silent = 'The mother’s sensor had been silent for over a minute';
-    const reason = !r || r.verdict === 'no-signal' || r.verdict === 'no-mixup-found' ? null
-      : !sure ? `${silent}${r.verdict === 'not-the-baby' ? ', so this is only a suspicion.' : '.'}` : evidence(this.recording, s);
+    const sure = !!r && isSure(r.motherAge, this.policy);
     return {
-      second: s, screen, mother: lastNumber(this.recording.mother, s + 1, 6), baby: lastNumber(this.recording.electrode, s + 1, 3),
-      verdict: r?.verdict ?? null, headline: r ? headline(r.verdict, screen, sure) : 'Reading', sure, reason, alarm: this.alarm[s] === 1, knownAt: s + this.late + 1,
+      second: s, ...this.numbers(s),
+      verdict: r?.verdict ?? null, headline: r ? headline(r.verdict, screen, sure) : 'Reading', sure, alarm: this.alarm[s] === 1, knownAt: s + this.late + 1,
     };
+  }
+
+  /** One fact in the recorded numbers that fits the doubt, or that the mother's sensor is missing. */
+  reason(s: number): string | null {
+    const r = this.readings[s]; if (!r || r.verdict === 'no-signal' || r.verdict === 'no-mixup-found') return null;
+    return isSure(r.motherAge, this.policy) ? evidence(this.recording, s) : 'The mother’s sensor had been silent for over a minute.';
   }
 
   /** How each second is drawn, for the seconds read so far. */
@@ -51,15 +55,14 @@ export class Session {
     return this.marks;
   }
 
-  moments(): Suspect[] { return suspects(this.readings, this.policy, (s) => this.screenAt(s), this.late); }
+  moments(): Suspect[] { return suspects(this.readings, this.policy, (s) => this.screenAt(s), this.late, this.record()); }
+
+  /** The three numbers of one second. */
+  readonly numbers = (s: number) => ({ screen: this.screenAt(s), mother: lastNumber(this.recording.mother, s + 1, 6), baby: lastNumber(this.recording.electrode, s + 1, 3) });
+  /** What the electrode says about a stretch, and which wrong stretches are on no list. */
+  check(m: { from: number; to: number; at: number }): Check { return check(m, this.numbers); }
+  missed(listed: Suspect[]): { from: number; to: number }[] { return missed(this.recording.seconds, listed, this.numbers); }
 
   /** The birth in blocks of five minutes. */
   record(): Block[] { return record(this.readings, this.policy, this.recording.seconds); }
-
-  /** Seconds with a number on the screen, and how many of them were likely not the baby. */
-  summary(): { shown: number; likely: number } {
-    let shown = 0, likely = 0;
-    for (const r of this.readings) if (r.verdict !== 'no-signal') { shown++; if (r.verdict === 'not-the-baby' && isSure(r.motherAge, this.policy)) likely++; }
-    return { shown, likely };
-  }
 }

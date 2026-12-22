@@ -9,8 +9,9 @@ export interface Clip { id: string; file: string; /** The model that never saw t
 export interface Case { clip: string; name: string; /** The second the case is about. */ at: number; /** What the electrode says about it. */ wrong: boolean }
 export interface Library { clips: Clip[]; cases: Case[]; /** How many births the network for own files learned from. */ births: number; policy: Policy }
 
+/** A connection that breaks is tried once more before anyone hears about it. */
 async function get(path: string): Promise<Response> {
-  const r = await fetch(path).catch(() => { throw new Error('Could not load the recording. Check your connection and try again.'); });
+  const r = await fetch(path).catch(() => new Promise<Response>((done, fail) => { setTimeout(() => fetch(path).then(done, fail), 400); })).catch(() => { throw new Error('Could not load the recording. Check your connection and try again.'); });
   if (!r.ok) throw new Error(`Could not load ${path} (${r.status}). Try again or reload the page.`);
   return r;
 }
