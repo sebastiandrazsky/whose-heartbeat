@@ -22,3 +22,4 @@ Built from 22 December 2026 for ForgeHacks. One person, with Claude Code as the 
 | The answer rule for slow numbers looked at the number from 18 seconds ago | The answer is late, the screen is not | It uses the lower of both numbers |
 | The release check accepted a demo with empty networks | It only looked at the file size | It now rebuilds the demo and compares every byte |
 | The quiz said "likely not the baby" at 88 beats | The rule for slow numbers was only applied on one page | One function writes all messages, and a browser test checks the rule |
+| A button became dark text on a dark background once it was pressed and the pointer stayed on it | Two style rules in the wrong order. Nobody saw it until the app was filmed | Fixed, with a browser test |
