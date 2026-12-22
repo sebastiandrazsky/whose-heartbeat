@@ -25,6 +25,13 @@ function table(block: Block): HTMLElement {
       ...cols.map(([k]) => h('td', {}, h('strong', {}, pct(r[k] as number)), range(block.interval_95[name]?.[k]))))))));
 }
 
+/** One hundred marks, one per hundredth of the wrong readings. Caught ones are filled. */
+function marks(name: string, share: number, kind: string): HTMLElement {
+  const caught = Math.round(share * 100);
+  return h('div', { class: 'marks' }, h('p', {}, h('strong', {}, `${caught} of 100`), ` ${name}`),
+    h('div', { class: `grid ${kind}`, role: 'img', 'aria-label': `${name}: ${caught} of every 100 wrong readings caught` }, ...Array.from({ length: 100 }, (_, i) => h('i', { class: i < caught ? 'hit' : '' }))));
+}
+
 const link = (href: string, text: string) => h('a', { href, rel: 'noreferrer' }, text);
 
 export async function proofView(root: HTMLElement, _store: Store): Promise<void> {
@@ -33,7 +40,8 @@ export async function proofView(root: HTMLElement, _store: Store): Promise<void>
   const r = (await answer.json()) as Results, same = r.same_false_flags[0], model = r.events['This model'], alarm = r.events["Alarm in today's monitors"];
   root.replaceChildren(h('div', { class: 'read' },
     h('section', {}, h('h1', {}, `It caught ${pct(same.model_caught)} of the wrong readings. The alarm in today’s monitors caught ${pct(same.alarm_caught)}.`),
-      h('p', {}, `Both were allowed the same number of false alarms, ${(same.false_flag * 100).toFixed(1)}% of correct seconds. The test covers ${r.births} births the model had never seen. In ${r.births_with_a_mixup} of them the screen was wrong at some point. The electrode on the baby’s head decided who was right.`)),
+      h('p', {}, `Both were allowed the same number of false alarms, ${(same.false_flag * 100).toFixed(1)}% of correct seconds. The test covers ${r.births} births the model had never seen. In ${r.births_with_a_mixup} of them the screen was wrong at some point. The electrode on the baby’s head decided who was right.`),
+      h('div', { class: 'pair' }, marks('caught by the alarm in today’s monitors', same.alarm_caught ?? 0, 'alarm'), marks('caught by this model', same.model_caught, 'model'))),
     h('section', {}, h('h2', {}, 'As the demo uses it'),
       h('p', {}, 'Here the model may also answer “can’t tell”. Brackets show the range for 95% of resampled groups of births.'), table(r.all)),
     h('section', {}, h('h2', {}, 'With the mother’s sensor on'), table(r['sensor on'])),

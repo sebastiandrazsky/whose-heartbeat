@@ -57,6 +57,8 @@ export function playView(root: HTMLElement, store: Store, signal: AbortSignal): 
       sound.rate = () => truth; sound.pitch = 1; sound.start();
       await run(1500, (p) => strip.draw({ ...view, showBaby: true, babyProgress: p }), signal);
       if (signal.aborted) return;
+      const hers = median(recording.mother, m.from, m.to + 12);
+      strip.draw({ ...view, showBaby: true, showMother: true });
       const model = summarise(readings, m.from, m.to);
       let hits = 0; for (let s = m.from; s < m.to; s++) hits += alarm[s];
       const rang = hits * 2 >= m.to - m.from;
@@ -69,8 +71,8 @@ export function playView(root: HTMLElement, store: Store, signal: AbortSignal): 
       after.replaceChildren(
         h('div', { class: 'after' },
           h('div', {}, h('p', { class: 'who' }, 'The electrode on the baby’s head'),
-            h('strong', {}, m.wrong ? `Not the baby. The baby’s heart beat ${truth} times a minute.` : `It was the baby, at ${truth}.`),
-            h('p', {}, `You: ${mark((answer === 'other') === m.wrong, answer === 'unsure')}`)),
+            h('strong', {}, m.wrong ? `Not the baby. The baby’s heart was at ${truth}.` : `It was the baby, at ${truth}.`),
+            h('p', {}, `You: ${mark((answer === 'other') === m.wrong, answer === 'unsure')}`), h('p', {}, hers ? `The mother’s pulse was ${hers}.` : 'The mother’s sensor gave no number.')),
           h('div', {}, h('p', { class: 'who' }, 'The alarm in today’s monitors'),
             h('strong', {}, rang ? 'Rang' : 'Stayed silent'), h('p', {}, mark(rang === m.wrong))),
           h('div', {}, h('p', { class: 'who' }, 'This model'),

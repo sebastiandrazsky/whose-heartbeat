@@ -3,6 +3,8 @@ import { h } from './dom';
 import { replay } from './replay';
 
 export async function wardView(root: HTMLElement, store: Store, signal: AbortSignal): Promise<void> {
+  // A link such as #ward?birth=DopMHRTrain0147&at=8600 opens a birth at that second.
+  const asked = new URLSearchParams(location.hash.split('?')[1] ?? ''), wanted = asked.get('birth'), at = Number(asked.get('at'));
   const list = store.library.ward, box = h('div', { class: 'ward' });
   const pick = h('select', { id: 'birth', onchange: () => void open(pick.value) },
     ...list.map((id, i) => h('option', { value: id }, `Birth ${i + 1}, ${Math.round(store.clip(id).seconds / 60)} minutes`)));
@@ -10,10 +12,11 @@ export async function wardView(root: HTMLElement, store: Store, signal: AbortSig
     h('p', {}, 'The model never sees the electrode. Its answer comes 18 seconds late.')),
     h('div', { class: 'row' }, h('label', { for: 'birth' }, 'Recording'), pick)), box);
   let inner = new AbortController(); signal.addEventListener('abort', () => inner.abort());
-  async function open(id: string): Promise<void> {
+  async function open(id: string, start?: number): Promise<void> {
     inner.abort(); inner = new AbortController(); const mine = inner.signal;
     const clip = store.clip(id), recording = await store.recording(id);
-    if (!mine.aborted) replay(box, recording, store.net(clip.model), store.library.policy, mine, { hasElectrode: true });
+    if (!mine.aborted) replay(box, recording, store.net(clip.model), store.library.policy, mine, { hasElectrode: true, start });
   }
-  await open(list[0]);
+  const first = wanted && list.includes(wanted) ? wanted : list[0]; pick.value = first;
+  await open(first, wanted === first && at > 0 ? at : undefined);
 }
