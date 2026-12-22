@@ -555,7 +555,15 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   await expect(page.getByText('29 seconds flagged by the software, 2 more unsure')).toBeVisible();
   await expect(page.locator('.ticks').first().locator('.look')).toHaveCount(3);
   await expect(page.locator('.ticks').last().locator('.look')).toHaveCount(29);
+  // The first question of every obstetrician is answered in the open, not behind a fold.
+  await expect(
+    page.getByRole('heading', { name: 'Could the belt have counted the slow heart twice?' }),
+  ).toBeVisible();
+  await expect(page.getByText(/^Twice 61 is 122, so it is a fair question\./)).toBeVisible();
   await page.getByText('How this was counted').click();
+  await expect(
+    page.getByText('The screen was within 10 beats of the mother’s pulse in 23 of the 26 seconds'),
+  ).toBeVisible();
   await expect(
     page.getByText('At this second her sensor gave no new number, and the last one was 10 beats away.'),
   ).toBeVisible();

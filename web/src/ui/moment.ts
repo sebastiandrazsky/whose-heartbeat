@@ -30,12 +30,18 @@ function sketch(belt: Float32Array, at: number): SVGSVGElement {
   return art;
 }
 
-/** What else the numbers around a moment show. For the first one: is 61 real, and was it the mother? */
-const LOOK_CLOSER: Record<string, [string, string]> = {
-  DopMHRTrain0157: [
-    'A contraction set in. The baby’s heart fell, and the number on the screen rose.',
-    'Half a minute before this moment, belt and electrode agreed at about 130. With the contraction the baby’s heart fell to 92 within three seconds, and the belt lost its signal. When it came back it showed 115, and the mother’s pulse was 113. From there the screen climbed to 137, while the electrode measured the baby in the sixties.',
-  ],
+/** What else the numbers around a moment show, as a heading and its text. For the first one: is 61 real, and was it the mother? */
+const LOOK_CLOSER: Record<string, Record<'before' | 'twice', [string, string]>> = {
+  DopMHRTrain0157: {
+    before: [
+      'A contraction set in. The baby’s heart fell, and the number on the screen rose.',
+      'Half a minute before this moment, belt and electrode agreed at about 130. With the contraction the baby’s heart fell to 92 within three seconds, and the belt lost its signal. When it came back it showed 115, and the mother’s pulse was 113. From there the screen climbed to 137, while the electrode measured the baby in the sixties.',
+    ],
+    twice: [
+      'Could the belt have counted the slow heart twice?',
+      'Twice 61 is 122, so it is a fair question. But when the baby’s heart came back to about 100, the screen stayed near 130, and the mother’s pulse had just been 134. So it was most likely hers. Either way, a normal number hid a slow heart.',
+    ],
+  },
 };
 
 /**
@@ -74,7 +80,7 @@ function around(s: Session, at: number): [number, number] {
   return [end(-1), end(1) + 1];
 }
 
-/** A slow heart counted twice looks much like a mother's pulse. Where both could explain the number, the recording is asked which fits better. */
+/** A slow heart counted twice looks much like a mother's pulse. Where both could explain the number, the seconds are counted in which each of them fits. */
 function twice(s: Session, i: Instant, from: number, to: number): string[] {
   let hers = 0,
     met = 0,
@@ -94,7 +100,7 @@ function twice(s: Session, i: Instant, from: number, to: number): string[] {
   }
   if (i.screen < 110 || i.baby >= 110 || !met || double * 3 < read || hers / met <= double / read) return [];
   return [
-    `Could the belt have counted the baby’s slow heart twice? The mother’s pulse fits better. The screen was within 10 beats of it in ${hers} of ${met} seconds, and within 10 beats of twice the baby’s number in ${double} of ${read}. Either way, a normal number hid a slow heart.`,
+    `The screen was within 10 beats of the mother’s pulse in ${hers} of the ${met} seconds in which both gave a number, and within 10 beats of twice the baby’s number in ${double} of ${read}.`,
   ];
 }
 
@@ -713,7 +719,8 @@ export async function momentView(
       );
     }),
   );
-  const who = h('div'),
+  const closer = LOOK_CLOSER[c.clip],
+    who = h('div'),
     again = h('div'),
     birth = h('div'),
     compare = h('section', { class: 'part split' }),
@@ -817,11 +824,11 @@ export async function momentView(
   }
   rest.append(
     who,
-    ...(LOOK_CLOSER[c.clip]
+    ...(closer
       ? [
           part(
-            LOOK_CLOSER[c.clip][0],
-            p(LOOK_CLOSER[c.clip][1]),
+            closer.before[0],
+            p(closer.before[1]),
             p(
               'A mother’s pulse typically rises with a contraction. A baby’s heart more often falls. ',
               h(
@@ -832,6 +839,7 @@ export async function momentView(
               ' names this pattern as a sign that the belt may have found the mother.',
             ),
           ),
+          part(closer.twice[0], p(closer.twice[1])),
         ]
       : []),
     again,

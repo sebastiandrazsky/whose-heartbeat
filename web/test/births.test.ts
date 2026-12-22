@@ -52,3 +52,23 @@ test('in every listed moment the second that is shown fits the sentence above it
   expect(listed).toBeGreaterThan(100);
   expect(slow).toBeGreaterThan(20);
 }, 120_000);
+
+const recorded = (id: string) => {
+  const file = readFileSync(new URL(`clips/${library.clips.find((c) => c.id === id)!.file}`, data));
+  return parseFhrm(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);
+};
+test('the slow heart was most likely not counted twice: the numbers the first page names are in the recording', () => {
+  const { belt, electrode, mother } = recorded('DopMHRTrain0157'),
+    values = (line: Float32Array, from: number, to: number) =>
+      [...line.slice(from * 4, to * 4)].filter((v) => v > 0);
+  expect(Math.round(values(electrode, 7160, 7161)[0]!)).toBe(61);
+  // The baby came back to about 100 at 1:59:26 and from 1:59:30 to 1:59:32. The screen stayed near 130.
+  const back = [...values(electrode, 7166, 7167), ...values(electrode, 7170, 7173)],
+    screen = [...values(belt, 7166, 7167), ...values(belt, 7170, 7173)];
+  expect(back.length).toBeGreaterThan(8);
+  expect(Math.min(...back)).toBeGreaterThan(91);
+  expect(Math.max(...back)).toBeLessThan(105);
+  expect(Math.min(...screen)).toBeGreaterThan(120);
+  expect(Math.max(...screen)).toBeLessThan(134);
+  expect(values(mother, 7165, 7166)[0]).toBe(134);
+});
