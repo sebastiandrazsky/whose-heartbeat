@@ -14,7 +14,7 @@ export const unpack = (x: Packed): Reading[] => Array.from(x.verdict, (v, i) => 
 
 /** Reads whole recordings away from the page, several at once, so that the page stays quick. */
 export class Archive {
-  private readonly free: Worker[] = [];
+  private readonly free: Worker[] = []; private readonly dead = new WeakSet<Worker>();
   private readonly waiting: { order: () => Promise<Order>; done: (r: Reading[]) => void; fail: (e: Error) => void }[] = [];
   private made = 0;
   private readonly most = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
@@ -25,16 +25,23 @@ export class Archive {
     return new Promise((done, fail) => { this.waiting[first ? 'unshift' : 'push']({ order, done, fail }); this.next(); });
   }
 
+  /** A worker that breaks, or whose script never arrived because the connection was gone, never answers again. The next recording gets a new one. */
+  private make(): Worker {
+    const w = new Worker(new URL('./archive.worker.ts', import.meta.url), { type: 'module' }); this.made++; w.postMessage(this.setup);
+    w.addEventListener('error', () => { if (this.dead.has(w)) return; this.dead.add(w); w.terminate(); this.made--; const i = this.free.indexOf(w); if (i >= 0) this.free.splice(i, 1); });
+    return w;
+  }
+
   private next(): void {
     if (!this.waiting.length) return;
     let worker = this.free.pop();
     if (!worker) {
       if (this.made >= this.most) return;
-      this.made++; worker = new Worker(new URL('./archive.worker.ts', import.meta.url), { type: 'module' }); worker.postMessage(this.setup);
+      worker = this.make();
     }
-    const job = this.waiting.shift()!, mine = worker, end = () => { mine.onmessage = null; mine.onerror = null; this.free.push(mine); this.next(); };
+    const job = this.waiting.shift()!, mine = worker, end = () => { mine.onmessage = null; mine.onerror = null; if (!this.dead.has(mine)) this.free.push(mine); this.next(); };
     mine.onmessage = (e: MessageEvent<{ packed?: Packed; error?: string }>) => { if (e.data.packed) job.done(unpack(e.data.packed)); else job.fail(new Error(e.data.error)); end(); };
-    mine.onerror = () => { job.fail(new Error('This recording could not be read.')); end(); };
+    mine.onerror = (e) => { job.fail(new Error(e.message ? 'This recording could not be read.' : 'Could not load the recording. Check your connection and try again.')); end(); };
     job.order().then((o) => mine.postMessage(o), (e: Error) => { job.fail(e); end(); });
   }
 }

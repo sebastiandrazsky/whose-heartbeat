@@ -79,6 +79,13 @@ test('a recording that does not load can be tried again, and is not counted', as
   await page.unroute(`**/clips/${last}*`); await page.getByRole('button', { name: 'Try again' }).click(); await expect(page.getByText('Not read')).toBeHidden(); await expect(page.locator('.births .boxes')).toHaveCount(library.clips.length); await expect(page.getByText('22 hours of recording read, on this computer.')).toBeVisible();
 });
 
+test('a connection that is gone for a while leaves nothing hanging', async ({ page, isMobile }) => {
+  test.skip(isMobile); await page.goto('/'); await expect(page.getByRole('button', { name: 'The baby’s', exact: true })).toBeVisible(); await page.route(/worker|clips/, (r) => r.abort()); await page.getByRole('link', { name: 'Review a birth' }).click();
+  await expect(page.getByText('Not read').first()).toBeVisible(); await page.waitForTimeout(1500); await page.unroute(/worker|clips/);
+  for (let i = 0; i < 40 && (await page.getByRole('button', { name: 'Try again' }).count()); i++) { await page.getByRole('button', { name: 'Try again' }).first().click(); await page.waitForTimeout(250); }
+  await expect(page.locator('.births .boxes')).toHaveCount(library.clips.length); await expect(page.getByText(/^22 hours of recording read/)).toBeVisible();
+});
+
 test('a finished record says what the software did not list', async ({ page, isMobile }) => {
   test.skip(isMobile); await page.goto('/#review?birth=DopMHRTrain0193'); await expect(page.getByText(/^Moment \d+ of/)).toBeVisible(); await expect(page.getByText('Decide first. Then the software gives its reason and the electrode answers.')).toBeVisible(); await expect(page.locator('.track').last()).toContainText('after you decide');
   for (let i = 0; i < 40 && !(await page.getByRole('link', { name: 'See the finished record' }).isVisible()); i++) { await page.keyboard.press('m'); await page.waitForTimeout(150); await page.keyboard.press('Enter'); await page.waitForTimeout(100); }
