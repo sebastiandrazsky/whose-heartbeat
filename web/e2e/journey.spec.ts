@@ -33,6 +33,18 @@ test('guided tour: answer, reveal, compare, finish', async ({ page }) => {
   expect(await page.evaluate(() => (window as unknown as { asked: string[] }).asked)).toEqual([]);
 });
 
+test('a slow number is never called “not the baby”', async ({ page }) => {
+  await page.goto('/');
+  for (let i = 0; i < 12; i++) {
+    const shown = Number(await page.locator('.monitor .rate').textContent());
+    await page.getByRole('button', { name: 'Can’t tell' }).click();
+    const says = await page.locator('.state').textContent();
+    if (shown < 110) expect(says).not.toContain('not the baby');
+    await page.getByRole('button', { name: /Next recording|Keep playing|Another random moment/ }).click();
+    await expect(page.getByRole('button', { name: 'Can’t tell' })).toBeEnabled();
+  }
+});
+
 test('replay: play, unplug her sensor, show the electrode', async ({ page }) => {
   await page.goto('/#ward');
   await page.getByRole('button', { name: 'Play', exact: true }).click();
@@ -55,6 +67,13 @@ test('own file: a real recording works, a wrong file is explained and can be rep
   await input.setInputFiles({ name, mimeType: 'application/octet-stream', buffer: readFileSync(new URL(name, clips)) });
   await expect(page.getByText(/minutes\. Likely not the baby for about/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+});
+
+test('the page cannot send a recording anywhere else', async ({ page }) => {
+  await page.goto('/#file');
+  const blocked = await page.evaluate(async () => { try { await fetch('https://example.com/', { method: 'POST', body: 'x' }); return false; } catch { return true; } });
+  expect(blocked).toBe(true);
+  await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute('content', /connect-src 'self'/);
 });
 
 test('results page shows the limits next to the numbers', async ({ page }) => {

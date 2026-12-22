@@ -212,6 +212,21 @@ def choose_policy(rows: list[Scored]) -> dict:
     return {"flag": round(flag, 3), "doubt": round(float(np.quantile(on, 1 - (on > flag).mean() - 0.10)), 3), "motherSilent": SENSOR_SILENT}
 
 
+def compare(before: dict, now: dict, tolerance: float = 0.003) -> None:
+    """Scores are recomputed on the CPU, so the last digits may differ from the saved run."""
+    worst = 0.0
+    for only in ("all", "sensor on", "sensor off"):
+        for method, rates in before[only]["rates"].items():
+            for key, value in rates.items():
+                if key != "minutes" and value == value:
+                    worst = max(worst, abs(value - now[only]["rates"][method][key]))
+    for a, b in zip(before["same_false_flags"], now["same_false_flags"], strict=True):
+        worst = max(worst, abs(a["model_caught"] - b["model_caught"]))
+    if before["births"] != now["births"] or before["policy"] != now["policy"] or worst > tolerance:
+        raise SystemExit(f"The scores do not match the saved results. Largest difference {worst:.4f}")
+    print(f"{now['births']} births scored again, largest difference {100 * worst:.2f} percentage points")
+
+
 def revision() -> str:
     try:
         return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
@@ -224,6 +239,7 @@ def main() -> None:
     a.add_argument("--role", choices=("dev", "test"), required=True)
     a.add_argument("--seeds", default="0")
     a.add_argument("--set-policy", action="store_true")
+    a.add_argument("--check", action="store_true", help="score again and compare with the saved results, without writing anything")
     args = a.parse_args()
     if args.role == "test" and (args.set_policy or not POLICY.exists()):
         raise SystemExit("Thresholds are chosen on the dev births only. Run --role dev --set-policy first.")
@@ -244,6 +260,9 @@ def main() -> None:
     }
     for only in ("all", "sensor on", "sensor off"):
         result[only] = {"rates": summary(rows, policy, only), "interval_95": bootstrap(rows, policy, only)}
+    if args.check:
+        compare(json.loads((RESULTS / f"{args.role}.json").read_text()), json.loads(json.dumps(result)))
+        return
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / f"{args.role}.json").write_text(json.dumps(result, indent=1) + "\n")
     with (RESULTS / "scoring_log.txt").open("a") as f:

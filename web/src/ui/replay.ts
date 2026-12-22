@@ -38,7 +38,10 @@ export function replay(root: HTMLElement, original: Recording, net: MixupNet, po
   root.replaceChildren(
     h('div', { class: 'live' }, h('div', {}, rate, h('span', { class: 'unit' }, 'on the screen')), says),
     h('div', { class: 'sheet' }, canvas),
-    h('div', {}, scrub, h('div', { class: 'row' }, play, pace, plug, options.hasElectrode && truth, mute, time)));
+    h('div', {}, scrub, h('div', { class: 'row' }, play, pace, plug, options.hasElectrode && truth, mute, time)),
+    h('details', {}, h('summary', {}, 'What staff can do when in doubt'),
+      h('ul', {}, ...['Clip a pulse oximeter on the mother and compare the two numbers.', 'Look at the baby’s heart with ultrasound at the bed.', 'Listen with a Pinard stethoscope while feeling the mother’s pulse.', 'Attach an electrode to the baby’s head, together with the mother’s sensor.', 'If doubt remains, call an obstetrician or senior midwife at once.'].map((t) => h('li', {}, t))),
+      h('p', {}, 'From ', h('a', { href: 'https://www.nice.org.uk/guidance/ng229/chapter/Recommendations', rel: 'noreferrer' }, 'NICE guideline NG229'), ', sections 1.4.6 to 1.4.8.')));
   const strip = new Strip(canvas);
   sound.rate = () => screenRate(); sound.pitch = 1.25;
 

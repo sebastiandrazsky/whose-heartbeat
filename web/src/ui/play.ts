@@ -3,7 +3,7 @@ import { evidence } from '../core/evidence';
 import { HZ } from '../core/recording';
 import { checkAll, summarise } from '../core/run';
 import type { Moment, Store } from '../core/store';
-import type { Verdict } from '../core/verdict';
+import { message } from '../core/verdict';
 import { h, run } from './dom';
 import { Heartbeat } from './sound';
 import { Strip } from './strip';
@@ -15,8 +15,6 @@ function median(series: Float32Array, from: number, to: number): number {
   const v = Array.from(series.subarray(Math.floor(from * HZ), Math.floor(to * HZ))).filter((x) => x > 0).sort((a, b) => a - b);
   return v.length ? Math.round(v[v.length >> 1]) : 0;
 }
-
-const SAYS: Record<Verdict, string> = { 'not-the-baby': 'Likely not the baby', 'cannot-tell': 'Can’t tell. Check now', 'no-mixup-found': 'No mix-up found', 'no-signal': 'No reading' };
 
 export function playView(root: HTMLElement, store: Store, signal: AbortSignal): void {
   const sound = new Heartbeat(); signal.addEventListener('abort', () => sound.stop());
@@ -76,10 +74,10 @@ export function playView(root: HTMLElement, store: Store, signal: AbortSignal): 
           h('div', {}, h('p', { class: 'who' }, 'The alarm in today’s monitors'),
             h('strong', {}, rang ? 'Rang' : 'Stayed silent'), h('p', {}, mark(rang === m.wrong))),
           h('div', {}, h('p', { class: 'who' }, 'This model'),
-            h('strong', {}, h('span', { class: `state ${model}` }, SAYS[model])),
+            h('strong', {}, h('span', { class: `state ${model}` }, message(model, shown, 0, store.library.policy).title)),
             h('p', {}, mark((model === 'not-the-baby') === m.wrong, model === 'cannot-tell'), why && ` ${why}`))));
       const end = !random && index === tour.length - 1;
-      const bar = h('div', { class: 'next', style: 'background:var(--drape);color:#fff' });
+      const bar = h('div', { class: 'next' });
       if (end || random) bar.append(h('p', {}, `After ${score.n}: you ${score.you} right, today’s alarm ${score.alarm}, this model ${score.model}.`));
       const go = h('button', { type: 'button', onclick: () => { if (end) random = true; else index++; void round(next()); } }, end ? 'Keep playing with random moments' : random ? 'Another random moment' : 'Next recording');
       bar.append(go, h('button', { type: 'button', class: 'quiet', 'aria-pressed': String(sound.muted), onclick: (e: Event) => { sound.muted = !sound.muted; (e.currentTarget as HTMLElement).setAttribute('aria-pressed', String(sound.muted)); } }, 'Mute heartbeat'));

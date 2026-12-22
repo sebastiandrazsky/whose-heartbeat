@@ -19,7 +19,7 @@ export function decide(p: number, beltPresent: boolean, motherAge: number, polic
 
 export interface Message { title: string; detail: string }
 
-/** Wording follows SOGC Technical Update 429 and NICE NG229 1.4.6: the baby's rate is unknown, check it now. */
+/** What to do follows NICE NG229, 1.4.6 to 1.4.8: find out whose heart it is, and call for help if doubt remains. */
 export function message(v: Verdict, screenRate: number, motherAge: number, policy: Policy): Message {
   const slow = screenRate > 0 && screenRate < 110;
   switch (v) {
