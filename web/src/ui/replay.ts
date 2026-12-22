@@ -1,4 +1,5 @@
 import { HOLD_SECONDS, HZ, unplugMother, type Recording } from '../core/recording';
+import { evidence } from '../core/evidence';
 import type { MixupNet } from '../core/net';
 import { checkAll, type Reading } from '../core/run';
 import { message, type Policy, type Verdict } from '../core/verdict';
@@ -46,10 +47,11 @@ export function replay(root: HTMLElement, original: Recording, net: MixupNet, po
   let lastKey = '';
   function paint(): void {
     const from = Math.max(0, Math.min(now - WINDOW * 0.94, original.seconds - WINDOW)), t = Math.floor(now) - delay, r = readings[t];
-    const bpm = screenRate(), verdict: Verdict = r?.verdict ?? 'no-signal', m = message(verdict, bpm, r?.motherAge ?? Infinity, policy);
+    const bpm = screenRate(), verdict: Verdict = bpm && r ? r.verdict : 'no-signal', m = message(verdict, bpm, r?.motherAge ?? Infinity, policy);
     rate.textContent = bpm ? String(bpm) : '– –';
-    const key = `${verdict}|${m.title}|${m.detail}`;
-    if (key !== lastKey) { lastKey = key; says.className = `says ${verdict}`; says.replaceChildren(h('strong', {}, t < 0 ? 'Listening' : m.title), h('span', {}, t < 0 ? `The first answer comes after ${delay} seconds.` : m.detail)); }
+    const why = (verdict === 'not-the-baby' || verdict === 'cannot-tell') && t > 0 ? evidence(recording, t) : null;
+    const key = `${verdict}|${m.title}|${m.detail}|${why ?? ''}`;
+    if (key !== lastKey) { lastKey = key; says.className = `says ${verdict}`; says.replaceChildren(h('strong', {}, t < 0 ? 'Listening' : m.title), h('span', {}, t < 0 ? `The first answer comes after ${delay} seconds.` : why ? `${m.detail} ${why}` : m.detail)); }
     scrub.value = String(Math.floor(now)); time.textContent = `${clock(now)} of ${clock(original.seconds)}`;
     strip.draw({ recording, from, to: from + WINDOW, now, showMother: true, showBaby: electrode, verdicts: readings.slice(0, Math.max(0, t + 1)).map((x) => x.verdict), labels: true });
   }

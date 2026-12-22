@@ -1,0 +1,78 @@
+import { describe, expect, test } from 'vitest';
+import { coincidence } from '../src/core/alarm';
+import { evidence } from '../src/core/evidence';
+import { dropHolds, HZ, parseFhrm, unplugMother, type Recording } from '../src/core/recording';
+import { decide, message, type Policy, type Verdict } from '../src/core/verdict';
+
+const policy: Policy = { flag: 0.5, doubt: 0.1, motherSilent: 60 };
+
+function made(belt: (s: number) => number, mother: (s: number) => number, seconds = 400): Recording {
+  const fill = (f: (s: number) => number) => Float32Array.from({ length: seconds * HZ }, (_, i) => { const v = f(i / HZ); return v > 0 ? v + (i % 3) * 0.25 : 0; });
+  return { belt: fill(belt), mother: fill(mother), electrode: new Float32Array(seconds * HZ), toco: new Float32Array(seconds * HZ), seconds };
+}
+function file(samples: [number, number, number, number][]): ArrayBuffer {
+  const b = new ArrayBuffer(4 + samples.length * 8), v = new DataView(b);
+  samples.forEach(([f, e, m, t], i) => { v.setUint16(4 + i * 8, f * 4, true); v.setUint16(6 + i * 8, e * 4, true); v.setUint16(8 + i * 8, m * 4, true); v.setUint8(10 + i * 8, t * 2); });
+  return b;
+}
+
+describe('reading files', () => {
+  test('reads every channel', () => {
+    const r = parseFhrm(file(Array.from({ length: 8 }, (_, i) => [140 + i, 70 + i, 90, 20] as [number, number, number, number])));
+    expect(r.seconds).toBe(2); expect(r.belt[3]).toBe(143); expect(r.electrode[7]).toBe(77); expect(r.mother[0]).toBe(90); expect(r.toco[0]).toBe(20);
+  });
+  test('refuses what is not a recording', () => {
+    expect(() => parseFhrm(new ArrayBuffer(10))).toThrow('too short');
+    expect(() => parseFhrm(new ArrayBuffer(4 + 8 * 8 + 3))).toThrow('layout');
+    const noise = new Uint8Array(4 + 80 * 8).fill(255);
+    expect(() => parseFhrm(noise.buffer)).toThrow('not a readable');
+  });
+  test('frozen belt values count as no signal, the mother’s steady value does not', () => {
+    const r = parseFhrm(file(Array.from({ length: 40 }, (_, i) => [i < 5 ? 140 + i : 145, 0, 88, 0] as [number, number, number, number])));
+    expect(r.belt[4]).toBe(144); expect(r.belt[20]).toBe(0); expect(r.mother[20]).toBe(88);
+    expect(Array.from(dropHolds(Float32Array.from([1, 1, 1, 2])))).toEqual([1, 1, 1, 2]);
+  });
+  test('unplugging touches only her sensor and only the chosen time', () => {
+    const r = made(() => 140, () => 90), u = unplugMother(r, 100, 200);
+    expect(u.mother[99 * HZ]).toBeGreaterThan(0); expect(u.mother[150 * HZ]).toBe(0); expect(u.mother[201 * HZ]).toBeGreaterThan(0);
+    expect(u.belt).toBe(r.belt); expect(r.mother[150 * HZ]).toBeGreaterThan(0);
+  });
+});
+
+describe('today’s alarm', () => {
+  test('rings when both numbers coincide after the sensor delay, and only then', () => {
+    const rings = coincidence(made((s) => (s > 100 && s < 200 ? 90 : 140), () => 90));
+    expect(rings[150]).toBe(1); expect(rings[50]).toBe(0);
+  });
+  test('cannot ring without the mother’s sensor', () => {
+    expect(coincidence(made(() => 90, () => 0)).some((v) => v === 1)).toBe(false);
+  });
+});
+
+describe('what the screen may say', () => {
+  const all: Verdict[] = ['no-signal', 'not-the-baby', 'cannot-tell', 'no-mixup-found'];
+  test('no answer ever says the baby is fine', () => {
+    for (const v of all) for (const rate of [0, 70, 109, 110, 150, 190]) for (const age of [0, 61, Infinity]) {
+      const m = message(v, rate, age, policy), text = `${m.title} ${m.detail}`;
+      expect(text).not.toMatch(/is fine|is ok|all good|normal|healthy|is the baby\b/i);
+    }
+  });
+  test('a slow rate is never dismissed as “not the baby”', () => {
+    for (const rate of [40, 80, 109]) expect(message('not-the-baby', rate, 0, policy).title).toBe('Slow rate. Baby or mother?');
+    expect(message('not-the-baby', 110, 0, policy).title).toBe('Likely not the baby');
+  });
+  test('nothing is confirmed when her sensor has been silent for a minute', () => {
+    expect(decide(0.01, true, 61, policy)).toBe('cannot-tell'); expect(decide(0.01, true, 60, policy)).toBe('no-mixup-found');
+    expect(decide(0.9, true, Infinity, policy)).toBe('not-the-baby'); expect(decide(0.2, true, 0, policy)).toBe('cannot-tell');
+    expect(decide(NaN, true, 0, policy)).toBe('no-signal'); expect(decide(0.9, false, 0, policy)).toBe('no-signal');
+  });
+});
+
+describe('evidence line', () => {
+  test('names the mother’s pulse, its double, or a jump', () => {
+    expect(evidence(made(() => 91, () => 90), 200)).toMatch(/mother’s pulse is 90/);
+    expect(evidence(made(() => 150, () => 75), 200)).toMatch(/75\. The screen shows about double/);
+    expect(evidence(made((s) => (s < 180 ? 145 : 95), () => 0), 200)).toMatch(/jumped from 145 to 9/);
+  });
+  test('stays silent when nothing stands out', () => { expect(evidence(made(() => 140, () => 85), 200)).toBeNull(); });
+});

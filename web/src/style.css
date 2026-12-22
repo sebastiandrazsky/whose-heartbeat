@@ -71,6 +71,8 @@ button[aria-pressed='true'] { background: var(--flag); color: var(--ink); box-sh
 
 /* Watch a birth */
 .ward { padding: 1rem var(--edge) 1.5rem; display: grid; gap: 1.1rem; }
+.ward.top { grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding-bottom: 0; }
+.ward.top > div:first-child { display: grid; gap: 0.3rem; }
 .live { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem 2.5rem; align-items: center; }
 .live .rate { font-weight: 800; font-size: clamp(4rem, 9vw, 7.5rem); line-height: 0.85; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; min-width: 2.4ch; }
 .says { border-radius: 14px; padding: 1rem 1.4rem; background: var(--drape-deep); min-height: 6.4rem; }
@@ -103,6 +105,6 @@ input[type='file']::file-selector-button { font: inherit; font-weight: 700; colo
   .monitor .unit { margin: 0; }
   .after { grid-template-columns: 1fr; }
   .after > div, .after > div:first-child { padding: 0.8rem var(--edge); border-left: 0; border-top: 1px solid var(--rose); }
-  .live { grid-template-columns: 1fr; }
+  .live, .ward.top { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

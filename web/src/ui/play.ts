@@ -1,4 +1,5 @@
 import { coincidence } from '../core/alarm';
+import { evidence } from '../core/evidence';
 import { HZ } from '../core/recording';
 import { checkAll, summarise } from '../core/run';
 import type { Moment, Store } from '../core/store';
@@ -61,6 +62,7 @@ export function playView(root: HTMLElement, store: Store, signal: AbortSignal): 
       const model = summarise(readings, m.from, m.to);
       let hits = 0; for (let s = m.from; s < m.to; s++) hits += alarm[s];
       const rang = hits * 2 >= m.to - m.from;
+      const why = model === 'no-mixup-found' ? null : evidence(recording, m.to - 1);
       score.n++;
       if ((answer === 'other') === m.wrong && answer !== 'unsure') score.you++;
       if (rang === m.wrong) score.alarm++;
@@ -75,7 +77,7 @@ export function playView(root: HTMLElement, store: Store, signal: AbortSignal): 
             h('strong', {}, rang ? 'Rang' : 'Stayed silent'), h('p', {}, mark(rang === m.wrong))),
           h('div', {}, h('p', { class: 'who' }, 'This model'),
             h('strong', {}, h('span', { class: `state ${model}` }, SAYS[model])),
-            h('p', {}, mark((model === 'not-the-baby') === m.wrong, model === 'cannot-tell')))));
+            h('p', {}, mark((model === 'not-the-baby') === m.wrong, model === 'cannot-tell'), why && ` ${why}`))));
       const end = !random && index === tour.length - 1;
       const bar = h('div', { class: 'next', style: 'background:var(--drape);color:#fff' });
       if (end || random) bar.append(h('p', {}, `After ${score.n}: you ${score.you} right, today’s alarm ${score.alarm}, this model ${score.model}.`));
