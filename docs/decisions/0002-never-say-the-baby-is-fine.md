@@ -11,6 +11,6 @@ If the number on the screen is under 110, every answer changes. A slow reading m
 - The model suspects a mix-up or is not sure: "Slow rate. Baby or mother?", with "get help and check now".
 - The model sees no mix-up: "Slow rate. No mix-up found.", with "treat it as the baby's heart and get help".
 
-The network can be wrong about slow readings, so nothing important may depend on it there. In the quiz, such a question earns the model no point.
+The network can be wrong about slow readings, so nothing important may depend on it there. In the quiz, such a question is shown as "asked for a check", not as a right answer.
 
 The model never hides the trace and never shows a corrected heart rate.

@@ -39,7 +39,7 @@ export function message(v: Verdict, screenRate: number, motherAge: number, polic
   return { title: 'Can’t tell', detail: noClip ? 'No pulse from the mother. Put her finger clip on.' : 'The reading does not fit. Check the mother’s pulse.' };
 }
 
-/** What an answer commits to. A question such as "baby or mother?" commits to nothing and earns nothing in the quiz. */
+/** What an answer commits to. A question such as "baby or mother?" commits to nothing. */
 export function claim(v: Verdict, screenRate: number): 'baby' | 'other' | 'unsure' {
   if (v === 'no-mixup-found') return 'baby';
   return v === 'not-the-baby' && screenRate >= SLOW ? 'other' : 'unsure';

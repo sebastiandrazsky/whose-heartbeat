@@ -2,9 +2,9 @@
 
 Birth monitors sometimes show the mother's pulse as if it were the baby's. This software notices, using only the numbers the monitor already records.
 
-**[Try it in your browser](LINK_DEMO)** (no login, nothing to install, no extra hardware) or [watch the video](LINK_VIDEO).
+**[Try it in your browser](https://sebastiandrazsky.github.io/whose-heartbeat/)**. No login, nothing to install, no extra hardware.
 
-![A real recording. The screen says 1XX. The electrode on the baby says XX.](docs/images/reveal.png)
+![A real recording. The screen says 154, just like the mother's pulse. The electrode on the baby says 102.](docs/images/reveal.png)
 
 ## The problem
 
@@ -36,7 +36,24 @@ Judging? [This three-minute tour](docs/JUDGING.md) says where to click and which
 
 ## Does it work?
 
-RESULTS_BLOCK
+<!-- numbers from results/test.json -->
+The test covers 50 births the model had never seen, scored once. In 45 of them the screen was wrong at some point, 83 minutes in total. Both methods were set to flag the same share of correct seconds (3.3%).
+
+| Share of wrong seconds noticed | Simulated monitor alarm | This model |
+|---|---|---|
+| All 50 births | 31% | **58%** |
+| Range when the births are drawn again at random | 19 to 43% | 42 to 73% |
+| Only seconds in which the mother's sensor gave a number | 62% | 85% |
+| Without the birth that has the longest mix-ups | 29% | 56% |
+| Births where the screen was mostly right | 32% | 58% |
+| Middle birth | 21% | 55% |
+
+The alarm needs the mother's sensor, and in 50% of the wrong seconds that sensor gave no number.
+
+With the fixed thresholds of the demo, 5% of the wrong seconds pass without a flag or a "can't tell". With the alarm plus a simple reminder to put the mother's sensor back on, it is 48%. The price: the model calls 6% of the correct seconds wrong and can't vouch for another 28%, mostly because the mother's sensor is off.
+
+When the baby's heart really was slow, the model took it for the mother in 11% of those seconds. That is why every number under 110 asks for help, whatever the model thinks.
+<!-- numbers from results/test.json -->
 
 The full method was [written down before the locked births were scored](docs/PROTOCOL.md). All numbers are in [`results/test.json`](results/test.json).
 

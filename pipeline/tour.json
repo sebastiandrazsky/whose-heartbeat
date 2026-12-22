@@ -1,7 +1,7 @@
 {
- "chosen": "Picked by hand from the recorded numbers of the locked births, before the alarm or the model was run on them. The random game is not picked.",
+ "chosen": "Picked by hand from the recorded numbers of the locked births, before the alarm or the model was run on them. After the test the first one was cut two seconds shorter, so that the number asked about (154) lies in the normal range. The random game is not picked.",
  "tour": [
-  {"clip": "DopMHRTrain0170", "from": 638, "to": 652, "wrong": true},
+  {"clip": "DopMHRTrain0170", "from": 638, "to": 650, "wrong": true},
   {"clip": "DopMHRTrain0162", "from": 10783, "to": 10823, "wrong": false},
   {"clip": "DopMHRTrain0129", "from": 8208, "to": 8242, "wrong": true},
   {"clip": "DopMHRTrain0185", "from": 708, "to": 748, "wrong": false},

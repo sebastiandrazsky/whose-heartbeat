@@ -1,0 +1,457 @@
+{
+ "policy": {
+  "flag": 0.416,
+  "doubt": 0.036,
+  "motherSilent": 60
+ },
+ "clips": [
+  {
+   "id": "DopMHRTrain0125",
+   "file": "DopMHRTrain0125.fhrm",
+   "model": 1,
+   "birth": "b124",
+   "source": {
+    "belt": "DopMHRTrain0125.fhrm",
+    "electrode": "ScalpTrain0009.fhrm"
+   },
+   "seconds": 10509
+  },
+  {
+   "id": "DopMHRTrain0129",
+   "file": "DopMHRTrain0129.fhrm",
+   "model": 2,
+   "birth": "b128",
+   "source": {
+    "belt": "DopMHRTrain0129.fhrm",
+    "electrode": "ScalpTrain0012.fhrm, ScalpTrain0013.fhrm"
+   },
+   "seconds": 8925
+  },
+  {
+   "id": "DopMHRTrain0130",
+   "file": "DopMHRTrain0130.fhrm",
+   "model": 1,
+   "birth": "b129",
+   "source": {
+    "belt": "DopMHRTrain0130.fhrm",
+    "electrode": "ScalpTrain0014.fhrm"
+   },
+   "seconds": 1691
+  },
+  {
+   "id": "DopMHRTrain0140",
+   "file": "DopMHRTrain0140.fhrm",
+   "model": 2,
+   "birth": "b139",
+   "source": {
+    "belt": "DopMHRTrain0140.fhrm",
+    "electrode": "ScalpTrain0029.fhrm, ScalpTrain0030.fhrm"
+   },
+   "seconds": 5121
+  },
+  {
+   "id": "DopMHRTrain0147",
+   "file": "DopMHRTrain0147.fhrm",
+   "model": 3,
+   "birth": "b146",
+   "source": {
+    "belt": "DopMHRTrain0147.fhrm",
+    "electrode": "ScalpTrain0037.fhrm, ScalpTrain0038.fhrm"
+   },
+   "seconds": 9370
+  },
+  {
+   "id": "DopMHRTrain0154",
+   "file": "DopMHRTrain0154.fhrm",
+   "model": 0,
+   "birth": "b153",
+   "source": {
+    "belt": "DopMHRTrain0154.fhrm",
+    "electrode": "ScalpTrain0044.fhrm, ScalpTrain0045.fhrm"
+   },
+   "seconds": 14316
+  },
+  {
+   "id": "DopMHRTrain0157",
+   "file": "DopMHRTrain0157.fhrm",
+   "model": 3,
+   "birth": "b156",
+   "source": {
+    "belt": "DopMHRTrain0157.fhrm",
+    "electrode": "ScalpTrain0049.fhrm"
+   },
+   "seconds": 7725
+  },
+  {
+   "id": "DopMHRTrain0158",
+   "file": "DopMHRTrain0158.fhrm",
+   "model": 4,
+   "birth": "b157",
+   "source": {
+    "belt": "DopMHRTrain0158.fhrm",
+    "electrode": "ScalpTrain0050.fhrm"
+   },
+   "seconds": 3955
+  },
+  {
+   "id": "DopMHRTrain0162",
+   "file": "DopMHRTrain0162.fhrm",
+   "model": 2,
+   "birth": "b161",
+   "source": {
+    "belt": "DopMHRTrain0162.fhrm",
+    "electrode": "ScalpTrain0058.fhrm"
+   },
+   "seconds": 13299
+  },
+  {
+   "id": "DopMHRTrain0170",
+   "file": "DopMHRTrain0170.fhrm",
+   "model": 1,
+   "birth": "b169",
+   "source": {
+    "belt": "DopMHRTrain0170.fhrm",
+    "electrode": "ScalpTrain0069.fhrm"
+   },
+   "seconds": 1485
+  },
+  {
+   "id": "DopMHRTrain0185",
+   "file": "DopMHRTrain0185.fhrm",
+   "model": 3,
+   "birth": "b184",
+   "source": {
+    "belt": "DopMHRTrain0185.fhrm",
+    "electrode": "ScalpTrain0084.fhrm"
+   },
+   "seconds": 1435
+  },
+  {
+   "id": "DopMHRTrain0193",
+   "file": "DopMHRTrain0193.fhrm",
+   "model": 2,
+   "birth": "b192",
+   "source": {
+    "belt": "DopMHRTrain0193.fhrm",
+    "electrode": "ScalpTrain0094.fhrm"
+   },
+   "seconds": 1951
+  },
+  {
+   "id": "DopMHRTrain0198",
+   "file": "DopMHRTrain0198.fhrm",
+   "model": 0,
+   "birth": "b197",
+   "source": {
+    "belt": "DopMHRTrain0198.fhrm",
+    "electrode": "ScalpTrain0098.fhrm"
+   },
+   "seconds": 1988
+  },
+  {
+   "id": "DopMHRVal0032",
+   "file": "DopMHRVal0032.fhrm",
+   "model": 0,
+   "birth": "b610",
+   "source": {
+    "belt": "DopMHRVal0032.fhrm",
+    "electrode": "ScalpVal0003.fhrm, ScalpVal0004.fhrm, ScalpVal0005.fhrm"
+   },
+   "seconds": 14199
+  }
+ ],
+ "tour": [
+  {
+   "clip": "DopMHRTrain0170",
+   "from": 638,
+   "to": 650,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0162",
+   "from": 10783,
+   "to": 10823,
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRTrain0129",
+   "from": 8208,
+   "to": 8242,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0185",
+   "from": 708,
+   "to": 748,
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRTrain0158",
+   "from": 3514,
+   "to": 3554,
+   "wrong": true
+  }
+ ],
+ "ward": [
+  "DopMHRTrain0170",
+  "DopMHRTrain0147",
+  "DopMHRTrain0158",
+  "DopMHRTrain0129",
+  "DopMHRTrain0185",
+  "DopMHRTrain0193"
+ ],
+ "pool": [
+  {
+   "clip": "DopMHRTrain0125",
+   "from": 8945,
+   "to": 8966,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0125",
+   "from": 9093,
+   "to": 9113,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0125",
+   "from": 9235,
+   "to": 9258,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0125",
+   "from": 7172,
+   "to": 7195,
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRTrain0125",
+   "from": 9420,
+   "to": 9442,
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRTrain0125",
+   "from": 7244,
+   "to": 7266,
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRTrain0129",
+   "from": 8106,
+   "to": 8136,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0129",
+   "from": 8202,
+   "to": 8242,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0129",
+   "from": 2115,
+   "to": 2155,
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRTrain0129",
+   "from": 3158,
+   "to": 3198,
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRTrain0130",
+   "from": 1167,
+   "to": 1187,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0130",
+   "from": 557,
+   "to": 592,
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRTrain0140",
+   "from": 1734,
+   "to": 1772,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0140",
+   "from": 1933,
+   "to": 1973,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0140",
+   "from": 1507,
+   "to": 1547,
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRTrain0140",
+   "from": 1975,
+   "to": 2015,
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRTrain0147",
+   "from": 8136,
+   "to": 8162,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0147",
+   "from": 8777,
+   "to": 8801,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0147",
+   "from": 8038,
+   "to": 8078,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0147",
+   "from": 6701,
+   "to": 6741,
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRTrain0147",
+   "from": 4809,
+   "to": 4833,
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRTrain0147",
+   "from": 8676,
+   "to": 8704,
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRTrain0154",
+   "from": 9865,
+   "to": 9895,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0154",
+   "from": 9820,
+   "to": 9860,
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRTrain0157",
+   "from": 7360,
+   "to": 7380,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0157",
+   "from": 6830,
+   "to": 6851,
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRTrain0158",
+   "from": 3415,
+   "to": 3455,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0158",
+   "from": 3744,
+   "to": 3769,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0158",
+   "from": 3514,
+   "to": 3554,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0158",
+   "from": 2506,
+   "to": 2528,
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRTrain0158",
+   "from": 3121,
+   "to": 3161,
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRTrain0158",
+   "from": 3197,
+   "to": 3237,
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRTrain0193",
+   "from": 1810,
+   "to": 1844,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0193",
+   "from": 1879,
+   "to": 1907,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0193",
+   "from": 1058,
+   "to": 1083,
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRTrain0193",
+   "from": 1754,
+   "to": 1778,
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRTrain0198",
+   "from": 1629,
+   "to": 1658,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0198",
+   "from": 948,
+   "to": 981,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0198",
+   "from": 456,
+   "to": 476,
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRTrain0198",
+   "from": 418,
+   "to": 441,
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRVal0032",
+   "from": 8823,
+   "to": 8843,
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRVal0032",
+   "from": 3131,
+   "to": 3159,
+   "wrong": false
+  }
+ ]
+}

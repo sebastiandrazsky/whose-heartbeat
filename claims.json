@@ -1,0 +1,149 @@
+[
+ {
+  "from": "test/births_with_a_mixup",
+  "as": "45 of them",
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "from": "test/same_false_flags/0/wrong_minutes",
+  "as": "83 minutes",
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "from": "test/same_false_flags/0/false_flag",
+  "as": "3.3%",
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "from": "test/same_false_flags/0/alarm_caught",
+  "as": "31%",
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "from": "test/same_false_flags/0/model_caught",
+  "as": "58%",
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "from": "test/same_false_flags_while_her_sensor_gives_a_number/0/alarm_caught",
+  "as": "62%",
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "from": "test/same_false_flags_while_her_sensor_gives_a_number/0/model_caught",
+  "as": "85%",
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "from": "test/by_birth/without_largest/alarm_caught",
+  "as": "29%",
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "from": "test/by_birth/without_largest/model_caught",
+  "as": "56%",
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "from": "test/by_birth/mostly_right_births/alarm_caught",
+  "as": "32%",
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "from": "test/by_birth/mostly_right_births/model_caught",
+  "as": "58%",
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "from": "test/by_birth/median_birth/alarm_caught",
+  "as": "21%",
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "from": "test/by_birth/median_birth/model_caught",
+  "as": "55%",
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "from": "test/by_birth/her_sensor_gave_no_number",
+  "as": "50%",
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "from": "test/all/rates/This model/false_reassurance",
+  "as": "5%",
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "from": "test/all/rates/Simulated alarm plus 'her sensor is off' reminder/false_reassurance",
+  "as": "48%",
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "from": "test/all/rates/This model/false_flag",
+  "as": "6%",
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "from": "test/all/rates/This model/right_doubted",
+  "as": "28%",
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "from": "test/all/rates/This model/slow_baby_flagged",
+  "as": "11%",
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "from": "test/same_false_flags_interval_95/alarm_caught/1",
+  "as": "to 43%",
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "from": "test/same_false_flags_interval_95/model_caught/1",
+  "as": "to 73%",
+  "in": [
+   "README.md"
+  ]
+ }
+]

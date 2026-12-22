@@ -3,7 +3,7 @@
 You need a browser. No login, no hardware, no microphone or camera.
 
 1. **Your turn.** Look at the strip and answer the question. The blue line that appears afterwards is what an electrode on the baby's head measured in the same minute.
-2. **Next recording**, four more times. Two of the five are babies shown correctly, so always answering "no" does not work. At the end you see your score next to the simulated alarm and the model.
+2. **Next recording**, four more times. Two of the five are babies shown correctly, so always answering "no" does not work. At the end you see your score, and how often the simulated alarm and the model spoke up.
 3. **Watch a birth**, then press Play. Press **Unplug the mother's sensor**. The model goes on reading, but it stops confirming anything and asks for the finger clip.
 4. In the same view, press **Show the electrode on the baby**. The amber stretches are what the model flagged. Some mix-ups have no amber: those are the ones it missed.
 5. **Does it work?** shows the test on 50 births, where the model is weak, and what the test cannot show.
