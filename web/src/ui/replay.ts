@@ -1,6 +1,7 @@
 import { HOLD_SECONDS, HZ, unplugMother, type Recording } from '../core/recording';
 import { evidence } from '../core/evidence';
 import type { MixupNet } from '../core/net';
+import { suspects, toCsv } from '../core/moments';
 import { checkAll, type Reading } from '../core/run';
 import { message, type Policy, type Verdict } from '../core/verdict';
 import { h } from './dom';
@@ -11,7 +12,7 @@ const WINDOW = 300;
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 /** Plays a recording as the bedside monitor would show it, with the model reading along. */
-export function replay(root: HTMLElement, original: Recording, net: MixupNet, policy: Policy, signal: AbortSignal, options: { start?: number; hasElectrode: boolean }): void {
+export function replay(root: HTMLElement, original: Recording, net: MixupNet, policy: Policy, signal: AbortSignal, options: { name: string; start?: number; hasElectrode: boolean }): void {
   // The answer needs 15 s of context plus the time it takes to notice that a value is frozen.
   const delay = net.manifest.delay + HOLD_SECONDS;
   let recording = original, readings: Reading[] = checkAll(net, policy, recording);
@@ -27,7 +28,7 @@ export function replay(root: HTMLElement, original: Recording, net: MixupNet, po
   const plug = h('button', { type: 'button', class: 'quiet', 'aria-pressed': 'false', onclick: () => {
     unplugged = !unplugged; recording = unplugged ? unplugMother(original, now) : original;
     readings = checkAll(net, policy, recording); plug.setAttribute('aria-pressed', String(unplugged));
-    plug.textContent = unplugged ? 'Plug her sensor back in' : 'Unplug the mother’s sensor'; paint();
+    plug.textContent = unplugged ? 'Plug her sensor back in' : 'Unplug the mother’s sensor'; paint(); list();
   } }, 'Unplug the mother’s sensor');
   const truth = h('button', { type: 'button', class: 'quiet', 'aria-pressed': 'false', onclick: () => { electrode = !electrode; truth.setAttribute('aria-pressed', String(electrode)); paint(); } }, 'Show the electrode on the baby');
   const mute = h('button', { type: 'button', class: 'quiet', 'aria-pressed': 'false', onclick: () => { sound.muted = !sound.muted; mute.setAttribute('aria-pressed', String(!sound.muted)); if (!sound.muted && playing) sound.start(); } }, 'Heartbeat sound');
@@ -35,10 +36,12 @@ export function replay(root: HTMLElement, original: Recording, net: MixupNet, po
     ...[1, 5, 10, 30].map((s) => { const o = h('option', { value: s }, s === 1 ? 'Real time' : `${s} times faster`); o.selected = s === speed; return o; }));
   scrub.addEventListener('input', () => { now = Number(scrub.value); paint(); });
 
+  const review = h('section', { class: 'review', 'aria-label': 'Moments to look at again' });
   root.replaceChildren(
     h('div', { class: 'live' }, h('div', {}, rate, h('span', { class: 'unit' }, 'on the screen')), says),
     h('div', { class: 'sheet' }, canvas),
     h('div', {}, scrub, h('div', { class: 'row' }, play, pace, plug, options.hasElectrode && truth, mute, time)),
+    review,
     h('details', {}, h('summary', {}, 'What staff can do when in doubt'),
       h('ul', {}, ...['Clip a pulse oximeter on the mother and compare the two numbers.', 'Look at the baby’s heart with ultrasound at the bed.', 'Listen with a Pinard stethoscope while feeling the mother’s pulse.', 'Attach an electrode to the baby’s head, together with the mother’s sensor.', 'If doubt remains, call an obstetrician or senior midwife at once.'].map((t) => h('li', {}, t))),
       h('p', {}, 'From ', h('a', { href: 'https://www.nice.org.uk/guidance/ng229/chapter/Recommendations', rel: 'noreferrer' }, 'NICE guideline NG229'), ', sections 1.4.6 to 1.4.8.')));
@@ -58,6 +61,15 @@ export function replay(root: HTMLElement, original: Recording, net: MixupNet, po
     scrub.value = String(Math.floor(now)); time.textContent = `${clock(now)} of ${clock(original.seconds)}`;
     strip.draw({ recording, from, to: from + WINDOW, now, showMother: true, showBaby: electrode, verdicts: readings.slice(0, Math.max(0, t + 1)).map((x) => x.verdict), labels: true });
   }
+  /** What a review team would work through after the birth. */
+  function list(): void {
+    const screenAt = (s: number) => { let sum = 0, n = 0; for (let i = s * HZ; i < s * HZ + HZ; i++) if (original.belt[i] > 0) { sum += original.belt[i]; n++; } return n ? sum / n : 0; };
+    const found = suspects(readings, screenAt), longest = [...found].sort((a, b) => b.to - b.from - (a.to - a.from)).slice(0, 8).sort((a, b) => a.from - b.from);
+    const save = h('a', { class: 'save', download: `${options.name}-moments.csv`, href: `data:text/csv;charset=utf-8,${encodeURIComponent(toCsv(options.name, found))}` }, 'Save the full list');
+    review.replaceChildren(h('h2', {}, found.length ? `${found.length} ${found.length === 1 ? 'moment' : 'moments'} to look at again` : 'No moment of 15 seconds or more was flagged'),
+      h('p', {}, found.length ? `For reviewing a birth afterwards. ${found.length > 8 ? 'These are the eight longest.' : ''}` : 'This does not say the baby was well.'),
+      h('div', { class: 'row' }, ...longest.map((m) => h('button', { type: 'button', class: 'quiet', onclick: () => { now = Math.min(original.seconds - 1, m.to + delay); paint(); canvas.scrollIntoView({ block: 'center' }); } }, `${clock(m.from)}, screen ${m.screen}`)), found.length > 0 && save));
+  }
   function toggle(on: boolean): void {
     if (on && now >= original.seconds - 1) now = 0;
     playing = on; play.textContent = on ? 'Pause' : 'Play'; before = 0;
@@ -69,5 +81,5 @@ export function replay(root: HTMLElement, original: Recording, net: MixupNet, po
     before = t; paint();
     if (now >= original.seconds - 1) toggle(false); else requestAnimationFrame(tick);
   }
-  paint();
+  paint(); list();
 }

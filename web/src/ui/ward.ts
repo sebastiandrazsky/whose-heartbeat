@@ -15,7 +15,7 @@ export async function wardView(root: HTMLElement, store: Store, signal: AbortSig
   async function open(id: string, start?: number): Promise<void> {
     inner.abort(); inner = new AbortController(); const mine = inner.signal;
     const clip = store.clip(id), recording = await store.recording(id);
-    if (!mine.aborted) replay(box, recording, store.net(clip.model), store.library.policy, mine, { hasElectrode: true, start });
+    if (!mine.aborted) replay(box, recording, store.net(clip.model), store.library.policy, mine, { name: id, hasElectrode: true, start });
   }
   const first = wanted && list.includes(wanted) ? wanted : list[0]; pick.value = first;
   await open(first, wanted === first && at > 0 ? at : undefined);

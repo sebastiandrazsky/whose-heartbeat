@@ -4,6 +4,9 @@
  */
 export type Verdict = 'no-signal' | 'not-the-baby' | 'cannot-tell' | 'no-mixup-found';
 
+/** Under this rate a reading may be a baby in trouble, so it is never dismissed. */
+export const SLOW = 110;
+
 export interface Policy {
   /** Probability above which the reading is flagged as not the baby. */ flag: number;
   /** Probability above which the reading is no longer trusted. */ doubt: number;
@@ -21,7 +24,7 @@ export interface Message { title: string; detail: string }
 
 /** What to do follows NICE NG229, 1.4.6 to 1.4.8: find out whose heart it is, and call for help if doubt remains. */
 export function message(v: Verdict, screenRate: number, motherAge: number, policy: Policy): Message {
-  const slow = screenRate > 0 && screenRate < 110;
+  const slow = screenRate > 0 && screenRate < SLOW;
   switch (v) {
     case 'not-the-baby':
       return slow

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { coincidence } from '../src/core/alarm';
 import { evidence } from '../src/core/evidence';
+import { suspects, toCsv } from '../src/core/moments';
 import { dropHolds, HZ, parseFhrm, unplugMother, type Recording } from '../src/core/recording';
 import { decide, message, type Policy, type Verdict } from '../src/core/verdict';
 
@@ -65,6 +66,16 @@ describe('what the screen may say', () => {
     expect(decide(0.01, true, 61, policy)).toBe('cannot-tell'); expect(decide(0.01, true, 60, policy)).toBe('no-mixup-found');
     expect(decide(0.9, true, Infinity, policy)).toBe('not-the-baby'); expect(decide(0.2, true, 0, policy)).toBe('cannot-tell');
     expect(decide(NaN, true, 0, policy)).toBe('no-signal'); expect(decide(0.9, false, 0, policy)).toBe('no-signal');
+  });
+});
+
+describe('moments to look at again', () => {
+  const reading = (verdict: Verdict) => ({ p: 0.5, verdict, motherAge: 0 });
+  test('joins short gaps, drops short stretches, keeps the slow-rate wording', () => {
+    const list = Array.from({ length: 300 }, (_, s) => reading((s >= 50 && s < 60) || (s >= 65 && s < 75) || (s >= 120 && s < 130) || (s >= 200 && s < 220) ? 'not-the-baby' : 'no-mixup-found'));
+    const found = suspects(list, (s) => (s < 150 ? 140 : 85));
+    expect(found).toEqual([{ from: 50, to: 75, screen: 140, note: 'Likely not the baby' }, { from: 200, to: 220, screen: 85, note: 'Slow rate. Baby or mother?' }]);
+    expect(toCsv('=evil,name', found).split('\n')[1]).toBe('"\'=evil,name",50,75,140,Likely not the baby');
   });
 });
 
