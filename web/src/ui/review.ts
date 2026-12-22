@@ -41,7 +41,7 @@ export async function reviewView(root: HTMLElement, store: Store, signal: AbortS
   if (!own && n < 0) { try { births.waiting = sessionStorage.getItem(`name ${id}`) ?? ''; } catch { /* no storage, no hint */ } location.replace('#review'); return; }
   births.own = !!own;
   const name = own?.name ?? `Birth ${n + 1}`;
-  root.replaceChildren(h('div', { class: 'review' }, h('header', { class: 'part head' }, h('h1', {}, name), h('p', { class: 'state', role: 'status' }, 'Reading the whole birth.'))));
+  root.replaceChildren(h('div', { class: 'review' }, h('header', { class: 'part head' }, h('h1', {}, name), h('p', { class: 'state', role: 'status' }, 'Reading the whole recording.'))));
   let session: Session;
   if (own) session = own.session ??= new Session(own.recording, store.delay, store.library.policy, await store.read(own.recording));
   else { const [recording, readings] = await Promise.all([store.recording(id), store.readings(id, true)]); session = new Session(recording, store.delay, store.library.policy, readings); }

@@ -2,7 +2,7 @@
 
 You need a browser. No login, no hardware, no microphone or camera.
 
-1. **The moment.** The monitor says 137. Whose heartbeat is it? Answer, and the blue line appears: what an electrode on the baby's head measured in the same seconds. Below it stands how long the mix-up lasted and who noticed. Then press **Play what happened next** and watch the lines meet again.
+1. **The moment.** You hold the monitor's sensor. It says 137 is the baby's heart. Slide it, and it says 61 is. Choose one, and the blue line appears: what an electrode on the baby's head measured in the same seconds. **See the whole recording** then draws back from this minute to all 129. Further down stands how long the mix-up lasted and who noticed it.
 2. **Four more moments**, further down the same page. In two of the five the screen was right, so always answering "the mother's" does not work. In one the software misses the mix-up, and in one it doubts a number that was right.
 3. **Review a birth.** 11 births, 22 hours, read in your browser while you look. Every box is five minutes. Open Birth 7 and decide on a moment with the buttons, or the keys B, M, X, C and U. For the moments on its list, the software and the electrode answer only after you. Your answer from the first page is already in the record.
 4. At the end of that page is **the record of this birth**. It keeps every decision and says where a slow heart was hidden behind a normal number. Once the list is done, it asks about the stretches the software left out. Save it as a table or print it.
@@ -13,6 +13,7 @@ You need a browser. No login, no hardware, no microphone or camera.
 | Part | Source |
 |---|---|
 | All heart rates, pulses and contractions | Recorded in real births at one hospital, published without names |
+| Where the two hearts lie on the belly, on the first screen | Made up. Both numbers there were recorded, in the same second of one birth |
 | The electrode readings that decide who was right | Recorded in the same births, matched by the contraction curve. `uv run python -m heartbeat.pair` finds the matches again |
 | The software's answers | Computed in your browser while you watch. Each birth is read by a network that was not trained on it |
 | The alarm it is compared with | Simulated from the recorded numbers |

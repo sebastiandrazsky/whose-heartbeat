@@ -28,7 +28,7 @@ export class Whole {
     // Zooming feels even when every step takes the same share of what is left, so the scale moves on a logarithm.
     const e = p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2, scale1 = end.width / r.seconds, scale = s0.perSecond * (scale1 / s0.perSecond) ** e, left = mix(s0.left, end.left, e), mark = this.at + 0.75;
     const cx = mix(s0.left + (mark - this.known[0]) * s0.perSecond, end.left + mark * scale1, e), from = mark - (cx - left) / scale;
-    const foot1 = tall - (narrow ? 60 : 72), top1 = narrow ? 34 : 44, unit1 = (foot1 - 16 - top1) / (205 - 45), y160 = mix(s0.y160, top1 + 45 * unit1, e), y110 = mix(s0.y110, top1 + 95 * unit1, e), unit = (y110 - y160) / 50;
+    const foot1 = tall - (narrow ? 60 : 72), top1 = narrow ? 54 : 44, unit1 = (foot1 - 16 - top1) / (205 - 45), y160 = mix(s0.y160, top1 + 45 * unit1, e), y110 = mix(s0.y110, top1 + 95 * unit1, e), unit = (y110 - y160) / 50;
     const plot = w - left, f: Frame = { from, to: from + plot / scale, low: 0, high: 160 + y160 / unit, width: plot, height: y160 + 160 * unit };
     // While the view opens, the line runs on to the right, where the words stood.
     const pen = p >= 0.3 ? r.seconds : Math.min(r.seconds, this.at + 1 + (p / 0.3) ** 2 * (plot / scale)), fine = scale > 3, a = Math.max(0, from), z = Math.min(pen, f.to);

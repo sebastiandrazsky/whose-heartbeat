@@ -22,7 +22,7 @@ British guidance asks staff to tell the two hearts apart at least every five min
 
 It is made for the people who go back through a birth: midwives and doctors in a case review, and the lead midwife for fetal monitoring who prepares it.
 
-- **It reads the whole birth first.** The 11 births of the demo, 22 hours together, take a few seconds inside the browser.
+- **It reads the whole recording first.** The 11 births of the demo, 22 hours together, take a few seconds inside the browser.
 - **It keeps the five-minute record.** Each block gets one of three marks: *look again*, *can't tell*, or *no mix-up found*, with the reason.
 - **It brings you to the moments it doubts.** You see the screen, the mother's pulse and the alarm on the same second, and you decide.
 - **Only then do the software and the electrode answer.** The software gives its reason. Where an electrode was attached, it shows whether the screen was right. At the end you also decide on the stretches the software left off its list.

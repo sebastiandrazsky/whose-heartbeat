@@ -39,9 +39,9 @@ async function journey(chromium, dist, breakIt) {
   page.on('pageerror', (e) => errors.push(e.message)); page.on('request', (r) => { if (!r.url().startsWith(`http://127.0.0.1:${PORT}/`) && !/^(data|blob):/.test(r.url())) outside.push(r.url()); });
   const press = (name) => page.getByRole('button', { name, exact: true }).click(), text = async (s) => (await page.locator(s).first().innerText()).replace(/\s+/g, ' ').trim();
   try {
-    // 1. The moment: a real second, the question, the electrode's answer, and what happened next.
-    await page.goto(`http://127.0.0.1:${PORT}/whose-heartbeat/`); await page.getByRole('button', { name: 'The baby’s', exact: true }).waitFor(); seen.first_question_after_s = seconds(t);
-    await press('The baby’s'); await page.getByRole('button', { name: 'Play what happened next' }).waitFor(); await page.getByRole('heading', { name: /^The mix-up lasted/ }).waitFor();
+    // 1. The moment: two hearts and one sensor, the electrode's answer, and what happened next.
+    await page.goto(`http://127.0.0.1:${PORT}/whose-heartbeat/`); await page.getByRole('button', { name: 'That’s the baby' }).waitFor(); await page.getByText('137').first().waitFor(); seen.first_question_after_s = seconds(t);
+    await page.getByRole('slider', { name: 'Sensor on the mother’s belly' }).press('ArrowLeft'); await page.locator('.sentence').filter({ hasText: '61is the baby’s heart' }).waitFor(); await page.getByRole('slider', { name: 'Sensor on the mother’s belly' }).press('ArrowRight'); await page.locator('.sentence').filter({ hasText: '137is the baby’s heart' }).waitFor(); await press('That’s the baby'); await page.getByRole('button', { name: 'Play what happened next' }).waitFor(); await page.getByRole('heading', { name: /^The mix-up lasted/ }).waitFor();
     await page.waitForFunction(() => /likely not the baby/.test(document.querySelector('input[type=range]')?.getAttribute('aria-valuetext') ?? '')); seen.moment = await page.getByRole('slider').getAttribute('aria-valuetext'); seen.who_noticed = await page.getByRole('heading', { name: /^The mix-up lasted/ }).innerText(); need(/Monitor 137\. Baby’s electrode 61\./.test(seen.moment), `the reveal says: ${seen.moment}`);
     await press('Play what happened next'); await page.getByRole('button', { name: 'Pause' }).waitFor();
     // 2. All births. In the last run the server goes away before they are loaded, and comes back.

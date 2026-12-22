@@ -29,4 +29,6 @@ async function show(): Promise<void> {
 }
 document.querySelector('.skip')!.addEventListener('click', (e) => { e.preventDefault(); view.focus(); });
 addEventListener('hashchange', () => { scrollTo(0, 0); view.focus({ preventScroll: true }); void show(); });
+// The name and the menu lead to a fresh page, also from that page itself.
+document.querySelector('.top')!.addEventListener('click', (e) => { const a = (e.target as Element).closest('a'); if (a && a.hash === location.hash) { e.preventDefault(); scrollTo(0, 0); void show(); } });
 void show();
