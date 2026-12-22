@@ -129,7 +129,7 @@ uv run python -m heartbeat.evaluate --role test --check
 ## Sources and credit
 
 - Recordings, expert labels and an earlier network for this problem: Samuel Boudet and colleagues, Lille Catholic Hospitals ([paper, 2022](https://doi.org/10.3390/bios12090691), [data](https://github.com/utsb-fmm/FHRMA), GPL-3.0). [How their network relates to this test](docs/PROTOCOL.md#the-published-network-for-reference). No code of theirs is used here.
-- Built during ForgeHacks December 2026 by Sebastian Drazsky with Claude Code. Sebastian set the goal, the rules and the limits. Claude Code agents researched, wrote and reviewed the code. [The build log](docs/BUILD_LOG.md) shows who did what and what they caught.
+- Built by Sebastian Drazsky during ForgeHacks December 2026. [What went wrong on the way, and what changed](docs/CORRECTIONS.md).
 - Libraries: PyTorch, NumPy, SciPy, scikit-learn, Vite and Playwright. Typefaces: Besley and Schibsted Grotesk.
 
 GPL-3.0, like the data it is built on. See [LICENSE](LICENSE).

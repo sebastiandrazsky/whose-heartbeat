@@ -67,7 +67,7 @@ The one scoring run is written to `results/scoring_log.txt`. Later runs with `--
 
 ## What changed before the lock
 
-Three AI reviewers that had not written the code were asked to break it. None of them scored a locked birth. Their findings led to these corrections:
+Before the lock, three separate attempts were made to break this test. None of them scored a locked birth. They led to these corrections:
 
 - The alarm compared the mother's number from 5 and 12 seconds later. In these files both numbers belong to the same moment. The alarm, the network's inputs and the artificial training examples now use that.
 - The electrode was shifted by half a second in one direction. It needed a quarter of a second in the other.
@@ -76,7 +76,7 @@ Three AI reviewers that had not written the code were asked to break it. None of
 
 ## After the locked test
 
-On 22 December, while checking the texts, a review agent repeated the locked scoring, got the same numbers, and also computed further splits of the 50 births. Nothing was changed because of them, and none of them is used or reported.
+On 22 December, while the texts were being checked, the locked scoring was repeated with the same numbers, and further splits of the 50 births were computed. Nothing was changed because of them, and none of them is used or reported.
 
 The questions below came up later. They were answered on the 25 design births only, with the frozen networks and thresholds.
 

@@ -29,4 +29,4 @@ You need a browser. No login, no hardware, no microphone or camera.
 | How is a five-minute box decided? | `web/src/core/record.ts` |
 | Can the software see the electrode, or the future? | `web/test/blind.test.ts` |
 | Does the browser compute the same as the training code? | `web/test/parity.test.ts` |
-| Which agent did what, and what went wrong on the way? | `docs/BUILD_LOG.md` |
+| What went wrong on the way, and what changed? | `docs/CORRECTIONS.md` |

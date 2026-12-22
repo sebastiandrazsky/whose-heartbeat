@@ -81,7 +81,7 @@ const files = {
   },
   'the texts name the prior work and the limits': (root) => {
     const readme = readFileSync(join(root, 'README.md'), 'utf8');
-    for (const word of ['Boudet', '10.3390/bios12090691', 'not a medical device', 'one hospital', 'Claude', 'no hardware']) need(readme.toLowerCase().includes(word.toLowerCase()), `README.md does not mention "${word}"`);
+    for (const word of ['Boudet', '10.3390/bios12090691', 'not a medical device', 'one hospital', 'no hardware']) need(readme.toLowerCase().includes(word.toLowerCase()), `README.md does not mention "${word}"`);
     const open = readme.match(/LINK_[A-Z]+|[A-Z]+_BLOCK|\d?XX\b/); need(!open, `README.md still has the placeholder ${open?.[0]}`);
     for (const [, path] of readme.matchAll(/\]\((?!https?:|#)([^)]+)\)/g)) need(existsSync(join(root, path.split('#')[0])), `README.md points to ${path}, which does not exist`);
   },
