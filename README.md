@@ -32,6 +32,8 @@ In the demo you can:
 - replay a whole birth and unplug the mother's sensor while it runs
 - open a `.fhrm` recording of your own. It never leaves your computer.
 
+Judging? [This three-minute tour](docs/JUDGING.md) says where to click and which parts are recorded, simulated or generated.
+
 ## Does it work?
 
 RESULTS_BLOCK
