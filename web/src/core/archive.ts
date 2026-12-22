@@ -18,7 +18,9 @@ export class Archive {
   private readonly waiting: { order: () => Promise<Order>; done: (r: Reading[]) => void; fail: (e: Error) => void }[] = [];
   private made = 0;
   private readonly most = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
-  constructor(private readonly setup: Setup) {}
+  private readonly ready = new WeakSet<Worker>();
+  /** `setup` brings the network. It may still be on its way when the first recording is shown. */
+  constructor(private readonly setup: () => Promise<Setup>) {}
 
   /** `first` puts a recording someone is waiting for ahead of the others. */
   read(order: () => Promise<Order>, first = false): Promise<Reading[]> {
@@ -27,7 +29,7 @@ export class Archive {
 
   /** A worker that breaks, or whose script never arrived because the connection was gone, never answers again. The next recording gets a new one. */
   private make(): Worker {
-    const w = new Worker(new URL('./archive.worker.ts', import.meta.url), { type: 'module' }); this.made++; w.postMessage(this.setup);
+    const w = new Worker(new URL('./archive.worker.ts', import.meta.url), { type: 'module' }); this.made++;
     w.addEventListener('error', () => { if (this.dead.has(w)) return; this.dead.add(w); w.terminate(); this.made--; const i = this.free.indexOf(w); if (i >= 0) this.free.splice(i, 1); });
     return w;
   }
@@ -42,6 +44,6 @@ export class Archive {
     const job = this.waiting.shift()!, mine = worker, end = () => { mine.onmessage = null; mine.onerror = null; if (!this.dead.has(mine)) this.free.push(mine); this.next(); };
     mine.onmessage = (e: MessageEvent<{ packed?: Packed; error?: string }>) => { if (e.data.packed) job.done(unpack(e.data.packed)); else job.fail(new Error(e.data.error)); end(); };
     mine.onerror = (e) => { job.fail(new Error(e.message ? 'This recording could not be read.' : 'Could not load the recording. Check your connection and try again.')); end(); };
-    job.order().then((o) => mine.postMessage(o), (e: Error) => { job.fail(e); end(); });
+    Promise.all([this.setup(), job.order()]).then(([s, o]) => { if (!this.ready.has(mine)) { this.ready.add(mine); mine.postMessage(s); } mine.postMessage(o); }, (e: Error) => { job.fail(e); end(); });
   }
 }

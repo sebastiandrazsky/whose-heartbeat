@@ -10,8 +10,8 @@ export interface Case { clip: string; name: string; /** The second the case is a
 export interface Library { clips: Clip[]; cases: Case[]; /** How many births the network for own files learned from. */ births: number; policy: Policy }
 
 /** A connection that breaks is tried once more before anyone hears about it. */
-async function get(path: string): Promise<Response> {
-  const r = await fetch(path).catch(() => new Promise<Response>((done, fail) => { setTimeout(() => fetch(path).then(done, fail), 400); })).catch(() => { throw new Error('Could not load the recording. Check your connection and try again.'); });
+async function get(path: string, how: RequestInit = {}): Promise<Response> {
+  const r = await fetch(path, how).catch(() => new Promise<Response>((done, fail) => { setTimeout(() => fetch(path, how).then(done, fail), 400); })).catch(() => { throw new Error('Could not load the recording. Check your connection and try again.'); });
   if (!r.ok) throw new Error(`Could not load ${path} (${r.status}). Try again or reload the page.`);
   return r;
 }
@@ -20,15 +20,17 @@ export class Store {
   private readonly recordings = new Map<string, Promise<Recording>>();
   private readonly answers = new Map<string, Promise<Reading[]>>();
   private readonly archive: Archive;
-  private constructor(readonly library: Library, private readonly manifest: ModelManifest, weights: ArrayBuffer) { this.archive = new Archive({ manifest, weights, policy: library.policy }); }
+  private weights?: Promise<ArrayBuffer>;
+  private constructor(readonly library: Library, private readonly manifest: ModelManifest) { this.archive = new Archive(async () => ({ manifest, weights: await this.network(), policy: library.policy })); this.network().catch(() => {}); }
+  /** The network is 1.6 MB and nobody waits for it: the first recording can be seen before it has arrived. */
+  private network(): Promise<ArrayBuffer> { return (this.weights ??= get('data/model.bin', { priority: 'low' }).then((r) => r.arrayBuffer()).catch((e: Error) => { this.weights = undefined; throw e; })); }
 
   static async open(): Promise<Store> {
-    const [library, manifest, weights] = await Promise.all([
+    const [library, manifest] = await Promise.all([
       get('data/library.json').then((r) => r.json() as Promise<Library>),
       get('data/model.json').then((r) => r.json() as Promise<ModelManifest>),
-      get('data/model.bin').then((r) => r.arrayBuffer()),
     ]);
-    return new Store(library, manifest, weights);
+    return new Store(library, manifest);
   }
 
   clip(id: string): Clip {
