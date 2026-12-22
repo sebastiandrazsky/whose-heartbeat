@@ -119,6 +119,16 @@ test('a recording that fails to load is explained and can be tried again', async
   await expect(page.getByRole('button', { name: 'Yes, the baby' })).toBeVisible();
 });
 
+test('a connection that drops between two questions can be tried again without reloading', async ({ page }) => {
+  await page.goto('/'); await page.getByRole('button', { name: 'Yes, the baby' }).click();
+  const next = page.getByRole('button', { name: 'Next recording' }); await next.waitFor();
+  await page.route('**/data/clips/*', (r) => r.abort()); await next.click();
+  await expect(page.getByRole('alert')).toHaveText('Could not load the recording. Check your connection and try again.'); await expect(next).toBeEnabled();
+  await page.unroute('**/data/clips/*'); await next.click();
+  await expect(page.getByRole('button', { name: 'Yes, the baby' })).toBeEnabled(); await page.getByRole('button', { name: 'Yes, the baby' }).click();
+  await expect(page.locator('.next')).toContainText('2 of 5');
+});
+
 test('own file: a real recording works, a wrong file is explained and can be replaced', async ({ page }) => {
   await page.goto('/#file');
   const input = page.getByLabel('Recording');

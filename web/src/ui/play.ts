@@ -78,9 +78,16 @@ export async function playView(root: HTMLElement, store: Store, signal: AbortSig
             h('p', {}, mark(says, 'Asked for a check.'), why && ` ${why}`))));
       const end = !random && index === tour.length - 1, bar = h('div', { class: 'next' });
       if (end || random) bar.append(h('p', {}, `After ${score.n}: you ${score.you} right. ${tally('wrong')} ${tally('right')}`));
-      const go = h('button', { type: 'button', onclick: () => { if (end) random = true; else index++; go.disabled = true; void round(next()).catch((e: unknown) => {
-        if (!signal.aborted) after.append(h('p', { class: 'error', role: 'alert' }, e instanceof Error ? e.message : 'This recording could not be loaded.'));
-      }); } }, end ? 'Keep playing with random moments' : random ? 'Another random moment' : 'Next recording');
+      let coming: Moment | null = null; // chosen once, so that a second try loads the same recording
+      const failed = h('p', { class: 'error', role: 'alert' });
+      const go = h('button', { type: 'button', onclick: () => {
+        if (!coming) { if (end) random = true; else index++; coming = next(); }
+        go.disabled = true; failed.remove();
+        void round(coming).catch((e: unknown) => {
+          if (signal.aborted) return;
+          failed.textContent = e instanceof Error ? e.message : 'This recording could not be loaded.'; after.append(failed); go.disabled = false; go.focus();
+        });
+      } }, end ? 'Keep playing with random moments' : random ? 'Another random moment' : 'Next recording');
       bar.append(go);
       if (end) bar.append(h('p', {}, `These ${tour.length} were picked by hand, before the model was run on them. The random ones are not picked.`));
       else if (!random) bar.append(h('p', {}, `${index + 1} of ${tour.length}`));

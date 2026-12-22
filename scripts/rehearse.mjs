@@ -41,19 +41,19 @@ async function journey(chromium, dist, breakIt) {
   try {
     await page.goto(`http://127.0.0.1:${PORT}/whose-heartbeat/`); seen.opening = await text('h1'); seen.first_question_after_s = seconds(t);
     seen.tour = [];
+    const ready = () => page.getByRole('button', { name: 'Yes, the baby' }).and(page.locator(':enabled')).waitFor();
     for (let i = 0; ; i++) {
-      if (breakIt && i === 1) {
-        // The server goes away before the next recording is loaded.
-        await server.stop(); await press('Yes, the baby'); await page.locator('.after').waitFor(); await press('Next recording');
-        seen.while_down = await text('[role=alert]'); need(/Could not load/.test(seen.while_down), 'a lost server is not explained');
-        server = await serve(dist); await page.getByRole('link', { name: 'Does it work?' }).click(); await page.locator('.pair').waitFor(); await page.getByRole('link', { name: 'Your turn' }).click();
-        await page.getByRole('button', { name: 'Yes, the baby' }).waitFor(); seen.recovered = true; breakIt = false; i = -1; seen.tour = []; continue;
-      }
       await press('Yes, the baby'); await page.locator('.after').waitFor();
       seen.tour.push((await page.locator('.after > div').allInnerTexts()).map((x) => x.split('\n').filter(Boolean).slice(1).join(' ')));
-      const more = page.getByRole('button', { name: 'Next recording' });
-      if (!(await more.count())) break;
-      await more.click(); await page.getByRole('button', { name: 'Yes, the baby' }).and(page.locator(':enabled')).waitFor();
+      if (!(await page.getByRole('button', { name: 'Next recording' }).count())) break;
+      if (breakIt && i === 1) {
+        // The server goes away before the next recording is loaded. Pressing the same button again must be enough.
+        await server.stop(); await press('Next recording');
+        seen.while_down = await text('[role=alert]'); need(/Could not load/.test(seen.while_down), `a lost server is not explained: ${seen.while_down}`);
+        server = await serve(dist);
+      }
+      await press('Next recording'); await ready();
+      if (breakIt && i === 1) seen.recovered = true;
     }
     seen.score = await text('.next p'); need(/^After \d+: you/.test(seen.score), 'the tour gives no score');
     await page.getByRole('link', { name: 'Watch a birth' }).click(); await page.locator('.review h2').filter({ hasText: /look at again|was flagged/ }).waitFor();
