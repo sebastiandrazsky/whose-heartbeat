@@ -9,9 +9,13 @@ import { headline, isSure, mark, type Mark, type Policy, type Verdict } from './
 /** Everything known about one recorded second. The numbers, the answer and the alarm always describe this same second. */
 export interface Instant {
   second: number;
-  screen: number; mother: number; baby: number;
+  screen: number;
+  mother: number;
+  baby: number;
   /** Null while the model has not read this far. */ verdict: Verdict | null;
-  headline: string; /** Her sensor gave a number within the last minute. */ sure: boolean; alarm: boolean;
+  headline: string;
+  /** Her sensor gave a number within the last minute. */ sure: boolean;
+  alarm: boolean;
   /** The moment in the recording from which the answer could be shown. */ knownAt: number;
 }
 
@@ -23,50 +27,98 @@ export class Session {
   private marks: (Mark | null)[] = [];
 
   /** `delay` is how many seconds the network listens on before it answers. */
-  constructor(readonly recording: Recording, delay: number, readonly policy: Policy, readings: Reading[] = []) { this.alarm = coincidence(recording); this.late = delay + HOLD_SECONDS; this.readings = readings; }
+  constructor(
+    readonly recording: Recording,
+    delay: number,
+    readonly policy: Policy,
+    readings: Reading[] = [],
+  ) {
+    this.alarm = coincidence(recording);
+    this.late = delay + HOLD_SECONDS;
+    this.readings = readings;
+  }
 
   /** Takes the answers when they arrive. They are worked out in the background. */
-  learn(readings: Reading[]): void { this.readings = readings; this.marks = []; }
+  learn(readings: Reading[]): void {
+    this.readings = readings;
+    this.marks = [];
+  }
 
   /** The number the monitor showed in second `s`. It stays until a frozen value can be told from a real one, so nothing later is needed. */
-  screenAt(s: number): number { return lastNumber(this.recording.belt, s + 1, HOLD_SECONDS); }
+  screenAt(s: number): number {
+    return lastNumber(this.recording.belt, s + 1, HOLD_SECONDS);
+  }
 
   /** The latest second about which the model could already have answered at time `now`. */
-  judged(now: number): number { return Math.floor(now) - this.late - 1; }
+  judged(now: number): number {
+    return Math.floor(now) - this.late - 1;
+  }
 
   at(second: number): Instant {
-    const s = Math.max(0, Math.min(this.recording.seconds - 1, Math.floor(second))), r = this.readings[s], screen = this.screenAt(s);
+    const s = Math.max(0, Math.min(this.recording.seconds - 1, Math.floor(second))),
+      r = this.readings[s],
+      screen = this.screenAt(s);
     const sure = !!r && isSure(r.motherAge, this.policy);
     return {
-      second: s, ...this.numbers(s),
-      verdict: r?.verdict ?? null, headline: r ? headline(r.verdict, screen, sure) : 'Reading', sure, alarm: this.alarm[s] === 1, knownAt: s + this.late + 1,
+      second: s,
+      ...this.numbers(s),
+      verdict: r?.verdict ?? null,
+      headline: r ? headline(r.verdict, screen, sure) : 'Reading',
+      sure,
+      alarm: this.alarm[s] === 1,
+      knownAt: s + this.late + 1,
     };
   }
 
   /** One fact in the recorded numbers that fits the doubt, or that the mother's sensor is missing. */
   reason(s: number): string | null {
-    const r = this.readings[s]; if (!r || r.verdict === 'no-signal' || r.verdict === 'no-mixup-found') return null;
-    return isSure(r.motherAge, this.policy) ? evidence(this.recording, s) : 'The mother’s sensor had given no number for over a minute.';
+    const r = this.readings[s];
+    if (!r || r.verdict === 'no-signal' || r.verdict === 'no-mixup-found') return null;
+    return isSure(r.motherAge, this.policy)
+      ? evidence(this.recording, s)
+      : 'The mother’s sensor had given no number for over a minute.';
   }
 
   /** How each second is drawn, for the seconds read so far. */
   drawn(): (Mark | null)[] {
-    for (let s = this.marks.length; s < this.readings.length; s++) this.marks[s] = mark(this.readings[s].verdict, this.screenAt(s), isSure(this.readings[s].motherAge, this.policy));
+    for (let s = this.marks.length; s < this.readings.length; s++)
+      this.marks[s] = mark(
+        this.readings[s].verdict,
+        this.screenAt(s),
+        isSure(this.readings[s].motherAge, this.policy),
+      );
     return this.marks;
   }
 
   /** Her sensor was silent for most of the recording. Then the unsure moments are nearly all there is, and they are listed from the start. */
-  deaf(): boolean { return this.readings.filter((r) => !isSure(r.motherAge, this.policy)).length * 2 > this.readings.length; }
-  moments(): Suspect[] { return suspects(this.readings, this.policy, (s) => this.screenAt(s), this.late, this.record()); }
+  deaf(): boolean {
+    return this.readings.filter((r) => !isSure(r.motherAge, this.policy)).length * 2 > this.readings.length;
+  }
+  moments(): Suspect[] {
+    return suspects(this.readings, this.policy, (s) => this.screenAt(s), this.late, this.record());
+  }
 
   /** Whether her sensor sent a new number within this second. A held one is up to six seconds old. */
-  fresh(s: number): boolean { const m = this.recording.mother; return [0, 1, 2, 3].some((k) => m[s * 4 + k] > 0); }
+  fresh(s: number): boolean {
+    const m = this.recording.mother;
+    return [0, 1, 2, 3].some((k) => m[s * 4 + k] > 0);
+  }
   /** The three numbers of one second. */
-  readonly numbers = (s: number) => ({ screen: this.screenAt(s), mother: lastNumber(this.recording.mother, s + 1, 6), baby: lastNumber(this.recording.electrode, s + 1, 3) });
+  readonly numbers = (s: number) => ({
+    screen: this.screenAt(s),
+    mother: lastNumber(this.recording.mother, s + 1, 6),
+    baby: lastNumber(this.recording.electrode, s + 1, 3),
+  });
   /** What the electrode says about a stretch, and where else it shows the screen to be wrong. */
-  check(m: { from: number; to: number; at: number }): Check { return check(m, this.numbers, (s) => this.readings[s]?.verdict === 'not-the-baby'); }
-  outside(listed: Suspect[]): Outside { return outside(this.recording.seconds, listed, this.numbers); }
+  check(m: { from: number; to: number; at: number }): Check {
+    return check(m, this.numbers, (s) => this.readings[s]?.verdict === 'not-the-baby');
+  }
+  outside(listed: Suspect[]): Outside {
+    return outside(this.recording.seconds, listed, this.numbers);
+  }
 
   /** The birth in blocks of five minutes. */
-  record(): Block[] { return record(this.readings, this.policy, this.recording.seconds, (s) => this.screenAt(s)); }
+  record(): Block[] {
+    return record(this.readings, this.policy, this.recording.seconds, (s) => this.screenAt(s));
+  }
 }

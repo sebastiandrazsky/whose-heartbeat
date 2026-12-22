@@ -2,126 +2,596 @@ import type { Store } from '../core/store';
 import { calm, h } from './dom';
 import { allWrong, fates, pct, type Pair, type Rates, type Results } from './sum';
 
-interface Late { late_by_s: number; false_flag: number; alarm_caught: number; model_caught: number }
-interface Cell { blocks: number; with_a_mixup: number }
+interface Late {
+  late_by_s: number;
+  false_flag: number;
+  alarm_caught: number;
+  model_caught: number;
+}
+interface Cell {
+  blocks: number;
+  with_a_mixup: number;
+}
 type Boxes = Record<'look again' | 'told apart' | 'not told apart', Cell>;
-interface Experiments { births: number; late_finger_clip: Late[]; five_minute_record: { model: Boxes; alarm: Boxes }; a_flag_is_right: Record<string, { share_right: number }>; where_the_gain_is: { false_flag: number; at_one_percent_false_flags: number; wrong_seconds: Record<string, { share_of_wrong: number; alarm_caught: number; model_caught: number }>; manual_rule: { caught: number } } }
-interface Opponents { births: number; rules_tried: unknown[]; same_false_flags: { false_flag: number; caught: { 'Patient rule': number; 'Decision trees': number; 'This model': number } }[] }
+interface Experiments {
+  births: number;
+  late_finger_clip: Late[];
+  five_minute_record: { model: Boxes; alarm: Boxes };
+  a_flag_is_right: Record<string, { share_right: number }>;
+  where_the_gain_is: {
+    false_flag: number;
+    at_one_percent_false_flags: number;
+    wrong_seconds: Record<string, { share_of_wrong: number; alarm_caught: number; model_caught: number }>;
+    manual_rule: { caught: number };
+  };
+}
+interface Opponents {
+  births: number;
+  rules_tried: unknown[];
+  same_false_flags: {
+    false_flag: number;
+    caught: { 'Patient rule': number; 'Decision trees': number; 'This model': number };
+  }[];
+}
 
-const ALARM = 'Simulated monitor alarm', MODEL = 'This model' as const, REMINDER = "Simulated alarm plus 'her sensor is off' reminder";
+const ALARM = 'Simulated monitor alarm',
+  MODEL = 'This model' as const,
+  REMINDER = "Simulated alarm plus 'her sensor is off' reminder";
 const one = (v: number) => `${(v * 100).toFixed(1)}%`;
-const link = (href: string, text: string) => h('a', { href, ...(href.startsWith('#') ? {} : { rel: 'noreferrer' }) }, text);
+const link = (href: string, text: string) =>
+  h('a', { href, ...(href.startsWith('#') ? {} : { rel: 'noreferrer' }) }, text);
 
-interface Row { name: string; note?: string; alarm: number; model: number; alarmRange?: Pair; modelRange?: Pair; cost: string }
+interface Row {
+  name: string;
+  note?: string;
+  alarm: number;
+  model: number;
+  alarmRange?: Pair;
+  modelRange?: Pair;
+  cost: string;
+}
 
 /** One row for each comparison, all on the same axis from 0 to 100%. The numbers stand in the row, so nothing has to be read off the drawing. */
-function comparison(caption: string, rows: Row[], against = 'Alarm', cost = 'Correct seconds flagged by mistake'): HTMLElement {
-  const place = (v: number) => `left:${(v * 100).toFixed(2)}%`, span = (r?: Pair) => r && `left:${(r[0] * 100).toFixed(2)}%;width:${((r[1] - r[0]) * 100).toFixed(2)}%`;
-  const line = (r: Row) => h('div', { class: 'scale', 'aria-hidden': 'true' },
-    r.alarmRange && h('i', { class: 'range alarm', style: span(r.alarmRange) }), r.modelRange && h('i', { class: 'range model', style: span(r.modelRange) }),
-    h('i', { class: 'lead', style: `left:${(Math.min(r.alarm, r.model) * 100).toFixed(2)}%;width:${(Math.abs(r.model - r.alarm) * 100).toFixed(2)}%` }),
-    h('i', { class: 'point alarm', style: place(r.alarm) }), h('i', { class: 'point model', style: place(r.model) }));
-  const said = (v: number, r?: Pair) => [h('strong', {}, pct(v)), r && h('span', { class: 'between' }, ` ${Math.round(r[0] * 100)} to ${Math.round(r[1] * 100)}`)];
-  return h('table', { class: 'compare' }, h('caption', {}, caption),
-    h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Measured on'), h('th', { scope: 'col', class: 'number' }, against), h('th', { scope: 'col', class: 'number' }, 'Software'),
-      h('th', { scope: 'col', class: 'axis' }, h('span', { 'aria-hidden': 'true' }, '0%'), h('span', { 'aria-hidden': 'true' }, '50%'), h('span', { 'aria-hidden': 'true' }, '100%'), h('span', { class: 'unseen' }, 'The same shares as a line')), h('th', { scope: 'col', class: 'cost' }, cost))),
-    h('tbody', {}, ...rows.map((r) => h('tr', {}, h('th', { scope: 'row' }, r.name, r.note && h('span', { class: 'note' }, r.note)),
-      h('td', { class: 'number', 'data-name': against }, ...said(r.alarm, r.alarmRange)), h('td', { class: 'number model', 'data-name': 'Software' }, ...said(r.model, r.modelRange)),
-      h('td', { class: 'axis' }, line(r)), h('td', { class: 'cost', 'data-name': cost }, r.cost)))));
+function comparison(
+  caption: string,
+  rows: Row[],
+  against = 'Alarm',
+  cost = 'Correct seconds flagged by mistake',
+): HTMLElement {
+  const place = (v: number) => `left:${(v * 100).toFixed(2)}%`,
+    span = (r?: Pair) => r && `left:${(r[0] * 100).toFixed(2)}%;width:${((r[1] - r[0]) * 100).toFixed(2)}%`;
+  const line = (r: Row) =>
+    h(
+      'div',
+      { class: 'scale', 'aria-hidden': 'true' },
+      r.alarmRange && h('i', { class: 'range alarm', style: span(r.alarmRange) }),
+      r.modelRange && h('i', { class: 'range model', style: span(r.modelRange) }),
+      h('i', {
+        class: 'lead',
+        style: `left:${(Math.min(r.alarm, r.model) * 100).toFixed(2)}%;width:${(Math.abs(r.model - r.alarm) * 100).toFixed(2)}%`,
+      }),
+      h('i', { class: 'point alarm', style: place(r.alarm) }),
+      h('i', { class: 'point model', style: place(r.model) }),
+    );
+  const said = (v: number, r?: Pair) => [
+    h('strong', {}, pct(v)),
+    r && h('span', { class: 'between' }, ` ${Math.round(r[0] * 100)} to ${Math.round(r[1] * 100)}`),
+  ];
+  return h(
+    'table',
+    { class: 'compare' },
+    h('caption', {}, caption),
+    h(
+      'thead',
+      {},
+      h(
+        'tr',
+        {},
+        h('th', { scope: 'col' }, 'Measured on'),
+        h('th', { scope: 'col', class: 'number' }, against),
+        h('th', { scope: 'col', class: 'number' }, 'Software'),
+        h(
+          'th',
+          { scope: 'col', class: 'axis' },
+          h('span', { 'aria-hidden': 'true' }, '0%'),
+          h('span', { 'aria-hidden': 'true' }, '50%'),
+          h('span', { 'aria-hidden': 'true' }, '100%'),
+          h('span', { class: 'unseen' }, 'The same shares as a line'),
+        ),
+        h('th', { scope: 'col', class: 'cost' }, cost),
+      ),
+    ),
+    h(
+      'tbody',
+      {},
+      ...rows.map((r) =>
+        h(
+          'tr',
+          {},
+          h('th', { scope: 'row' }, r.name, r.note && h('span', { class: 'note' }, r.note)),
+          h('td', { class: 'number', 'data-name': against }, ...said(r.alarm, r.alarmRange)),
+          h('td', { class: 'number model', 'data-name': 'Software' }, ...said(r.model, r.modelRange)),
+          h('td', { class: 'axis' }, line(r)),
+          h('td', { class: 'cost', 'data-name': cost }, r.cost),
+        ),
+      ),
+    ),
+  );
 }
 
 export async function resultsView(root: HTMLElement, store: Store, signal: AbortSignal): Promise<void> {
-  const [r, tried, extra, lille] = await Promise.all([store.json<Results>('test'), store.json<Opponents>('opponents'), store.json<Experiments>('experiments'), store.json<{ published_caught: number }>('published_network')]);
+  const [r, tried, extra, lille] = await Promise.all([
+    store.json<Results>('test'),
+    store.json<Opponents>('opponents'),
+    store.json<Experiments>('experiments'),
+    store.json<{ published_caught: number }>('published_network'),
+  ]);
   if (signal.aborted) return;
-  const same = r.same_false_flags[0], sure = r.same_false_flags_interval_95, by = sure.births_where_more_was_caught_by, her = r.same_false_flags_while_her_sensor_gives_a_number[0], each = r.by_birth;
-  const on = r['sensor on'], silent = r['sensor off'], m = r.all.rates[MODEL], a = r.all.rates[ALARM], reminder = r.all.rates[REMINDER], events = [r.events[ALARM], r.events[MODEL]], dev = tried.same_false_flags[0];
+  const same = r.same_false_flags[0],
+    sure = r.same_false_flags_interval_95,
+    by = sure.births_where_more_was_caught_by,
+    her = r.same_false_flags_while_her_sensor_gives_a_number[0],
+    each = r.by_birth;
+  const on = r['sensor on'],
+    silent = r['sensor off'],
+    m = r.all.rates[MODEL],
+    a = r.all.rates[ALARM],
+    reminder = r.all.rates[REMINDER],
+    events = [r.events[ALARM], r.events[MODEL]],
+    dev = tried.same_false_flags[0];
   // How often a quiet answer is wrong: wrong seconds let through, as a share of all seconds let through.
-  const quiet = (x: Rates) => (x.false_reassurance * x.minutes.wrong) / (x.false_reassurance * x.minutes.wrong + (1 - x.false_flag - x.right_doubted) * x.minutes.right);
-  const right = (x: Rates) => (x.caught * x.minutes.wrong) / (x.caught * x.minutes.wrong + x.false_flag * x.minutes.right);
-  const both = (x: number, y: number) => `Alarm ${one(x)}, software ${one(y)}`, [now, late] = [extra.late_finger_clip[0], extra.late_finger_clip.at(-1)!];
-  const gain = extra.where_the_gain_is, day = new Date(r.scored_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }), split = (title: string, ...body: Node[]) => h('section', { class: 'split' }, h('h2', {}, title), h('div', {}, ...body)), p = (...t: (Node | string)[]) => h('p', {}, ...t);
+  const quiet = (x: Rates) =>
+    (x.false_reassurance * x.minutes.wrong) /
+    (x.false_reassurance * x.minutes.wrong + (1 - x.false_flag - x.right_doubted) * x.minutes.right);
+  const right = (x: Rates) =>
+    (x.caught * x.minutes.wrong) / (x.caught * x.minutes.wrong + x.false_flag * x.minutes.right);
+  const both = (x: number, y: number) => `Alarm ${one(x)}, software ${one(y)}`,
+    [now, late] = [extra.late_finger_clip[0], extra.late_finger_clip.at(-1)!];
+  const gain = extra.where_the_gain_is,
+    day = new Date(r.scored_at).toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }),
+    split = (title: string, ...body: Node[]) =>
+      h('section', { class: 'split' }, h('h2', {}, title), h('div', {}, ...body)),
+    p = (...t: (Node | string)[]) => h('p', {}, ...t);
 
-  const marks = (who: 'model' | 'alarm') => { const x = extra.five_minute_record[who]; return { look: x['look again'], clear: x['told apart'], open: x['not told apart'] }; }, ours = marks('model'), theirs = marks('alarm'), of = (c: Cell) => `${c.with_a_mixup} of ${c.blocks}`;
+  const marks = (who: 'model' | 'alarm') => {
+      const x = extra.five_minute_record[who];
+      return { look: x['look again'], clear: x['told apart'], open: x['not told apart'] };
+    },
+    ours = marks('model'),
+    theirs = marks('alarm'),
+    of = (c: Cell) => `${c.with_a_mixup} of ${c.blocks}`;
   const rivals = h('h2', { id: 'opponents', tabindex: -1 }, 'Stronger opponents');
-  const fold = (title: string, ...body: Node[]) => h('details', { class: 'fold' }, h('summary', {}, h('h2', {}, title)), ...body), wrongest = each.mostly_wrong_births;
+  const fold = (title: string, ...body: Node[]) =>
+      h('details', { class: 'fold' }, h('summary', {}, h('h2', {}, title)), ...body),
+    wrongest = each.mostly_wrong_births;
 
-  root.replaceChildren(h('article', { class: 'evidence part' },
-    h('header', {}, h('h1', {}, 'The software noticed almost twice as many of the wrong seconds as a simulated monitor alarm.'),
-      h('p', { class: 'lede' }, `Tested on ${r.births} births the software had never seen, scored once, on ${day}. The electrode on the baby’s head decided: wrong is more than 20 beats away from it, whatever the cause. The alarm is simulated. It rings at once, as soon as both sensors deliver new numbers within 5 beats of each other. For this comparison both raise a false flag in ${one(same.false_flag)} of the correct seconds.`)),
-    allWrong(r),
-    h('p', { class: 'under' }, `The software noticed more in ${by.model} births, the alarm in ${by.alarm}, and in ${by.equal} they were equal. Drawn again at random, 95 of 100 sets of ${r.births} births put the software ${Math.round(sure.difference[0] * 100)} to ${Math.round(sure.difference[1] * 100)} points ahead. Stronger opponents had to be tried on the ${extra.births} design births, where the software reached ${pct(dev.caught[MODEL])}: the best of ${tried.rules_tried.length} alarm settings came to ${pct(dev.caught['Patient rule'])}, and a simpler kind of AI to ${pct(dev.caught['Decision trees'])}. `, h('a', { href: '#opponents', onclick: (e: Event) => { e.preventDefault(); rivals.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); rivals.focus({ preventScroll: true }); } }, 'See them all'), '.'),
+  root.replaceChildren(
+    h(
+      'article',
+      { class: 'evidence part' },
+      h(
+        'header',
+        {},
+        h(
+          'h1',
+          {},
+          'The software noticed almost twice as many of the wrong seconds as a simulated monitor alarm.',
+        ),
+        h(
+          'p',
+          { class: 'lede' },
+          `Tested on ${r.births} births the software had never seen, scored once, on ${day}. The electrode on the baby’s head decided: wrong is more than 20 beats away from it, whatever the cause. The alarm is simulated. It rings at once, as soon as both sensors deliver new numbers within 5 beats of each other. For this comparison both raise a false flag in ${one(same.false_flag)} of the correct seconds.`,
+        ),
+      ),
+      allWrong(r),
+      h(
+        'p',
+        { class: 'under' },
+        `The software noticed more in ${by.model} births, the alarm in ${by.alarm}, and in ${by.equal} they were equal. Drawn again at random, 95 of 100 sets of ${r.births} births put the software ${Math.round(sure.difference[0] * 100)} to ${Math.round(sure.difference[1] * 100)} points ahead. Stronger opponents had to be tried on the ${extra.births} design births, where the software reached ${pct(dev.caught[MODEL])}: the best of ${tried.rules_tried.length} alarm settings came to ${pct(dev.caught['Patient rule'])}, and a simpler kind of AI to ${pct(dev.caught['Decision trees'])}. `,
+        h(
+          'a',
+          {
+            href: '#opponents',
+            onclick: (e: Event) => {
+              e.preventDefault();
+              rivals.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' });
+              rivals.focus({ preventScroll: true });
+            },
+          },
+          'See them all',
+        ),
+        '.',
+      ),
 
-    h('section', {}, h('h2', {}, 'Where the two numbers can be compared, comparing them is just as good. In most wrong seconds they can’t.'),
-      comparison(`Share of the wrong seconds noticed on ${extra.births} design births`, ([['the screen is within 10 beats of her', 'The screen is within 10 beats of the mother’s pulse'], ['she has a number, the screen is further away', 'Her sensor gives a number, but the screen is further away'], ['no number from her', 'Her sensor gives no number']] as const).map(([k, name]) => { const x = gain.wrong_seconds[k]; return { name, note: `${pct(x.share_of_wrong)} of the wrong seconds`, alarm: x.alarm_caught, model: x.model_caught, cost: `${one(gain.false_flag)} for both` }; })),
-      h('p', { class: 'under' }, 'That is why this takes a network and not a rule: it also learns from how the number moves, from the contractions and from what came minutes before.')),
+      h(
+        'section',
+        {},
+        h(
+          'h2',
+          {},
+          'Where the two numbers can be compared, comparing them is just as good. In most wrong seconds they can’t.',
+        ),
+        comparison(
+          `Share of the wrong seconds noticed on ${extra.births} design births`,
+          (
+            [
+              ['the screen is within 10 beats of her', 'The screen is within 10 beats of the mother’s pulse'],
+              [
+                'she has a number, the screen is further away',
+                'Her sensor gives a number, but the screen is further away',
+              ],
+              ['no number from her', 'Her sensor gives no number'],
+            ] as const
+          ).map(([k, name]) => {
+            const x = gain.wrong_seconds[k];
+            return {
+              name,
+              note: `${pct(x.share_of_wrong)} of the wrong seconds`,
+              alarm: x.alarm_caught,
+              model: x.model_caught,
+              cost: `${one(gain.false_flag)} for both`,
+            };
+          }),
+        ),
+        h(
+          'p',
+          { class: 'under' },
+          'That is why this takes a network and not a rule: it also learns from how the number moves, from the contractions and from what came minutes before.',
+        ),
+      ),
 
-    h('section', {}, h('h2', {}, 'This site also says when it can’t tell. That leaves few wrong numbers unquestioned, and costs a second look.'),
-      fates([['Simulated alarm', a], ['Simulated alarm that also reminds staff of a silent sensor', reminder], ['Software, as set on this site', m]]),
-      h('p', { class: 'under' }, `The most misleading seconds look normal: 110 or more on the screen, the baby under 100. There were ${Math.round(m.minutes.danger)} minutes of them. The alarm questioned ${pct(1 - a.danger_missed)}, with the reminder ${pct(1 - reminder.danger_missed)}. The software questioned ${pct(1 - m.danger_missed)}: it flagged the number or answered “can’t tell”. The price: it also questioned ${pct(m.false_flag + m.right_doubted)} of the seconds in which the screen was right. The settings of this site were fixed beforehand on other births. Flagged here means every second above the software’s threshold, also a number under 110, where the site asks whose it is instead.`)),
+      h(
+        'section',
+        {},
+        h(
+          'h2',
+          {},
+          'This site also says when it can’t tell. That leaves few wrong numbers unquestioned, and costs a second look.',
+        ),
+        fates([
+          ['Simulated alarm', a],
+          ['Simulated alarm that also reminds staff of a silent sensor', reminder],
+          ['Software, as set on this site', m],
+        ]),
+        h(
+          'p',
+          { class: 'under' },
+          `The most misleading seconds look normal: 110 or more on the screen, the baby under 100. There were ${Math.round(m.minutes.danger)} minutes of them. The alarm questioned ${pct(1 - a.danger_missed)}, with the reminder ${pct(1 - reminder.danger_missed)}. The software questioned ${pct(1 - m.danger_missed)}: it flagged the number or answered “can’t tell”. The price: it also questioned ${pct(m.false_flag + m.right_doubted)} of the seconds in which the screen was right. The settings of this site were fixed beforehand on other births. Flagged here means every second above the software’s threshold, also a number under 110, where the site asks whose it is instead.`,
+        ),
+      ),
 
-    split('Where it goes wrong',
-      p(link('#moment?case=4', 'Here it misses a mix-up'), ': the screen climbs to 151 while the baby falls to 83. ', link('#moment?case=5', 'Here it doubts a correct number'), '.'),
-      p(`For ${Math.round(m.minutes.slow_baby)} minutes the baby’s heart really was under 110 and the screen said so. The software suspected the mother in ${pct(m.slow_baby_flagged)} of those seconds, as often as the alarm. So under 110 it never says “not the baby”. When it doubts such a number, it asks whose it is.`),
-      p(`Of all flagged seconds, ${pct(right(on.rates[MODEL]))} were truly wrong while the mother’s sensor worked and ${pct(right(silent.rates[MODEL]))} while it was silent. In births with fewer wrong numbers it is less often. So the review lists the first kind and keeps the second behind a box to tick.`),
-      p('All recordings come from one hospital and one brand of monitor, from births in which staff had attached the electrode. Next come a second hospital and a review by midwives.')),
+      split(
+        'Where it goes wrong',
+        p(
+          link('#moment?case=4', 'Here it misses a mix-up'),
+          ': the screen climbs to 151 while the baby falls to 83. ',
+          link('#moment?case=5', 'Here it doubts a correct number'),
+          '.',
+        ),
+        p(
+          `For ${Math.round(m.minutes.slow_baby)} minutes the baby’s heart really was under 110 and the screen said so. The software suspected the mother in ${pct(m.slow_baby_flagged)} of those seconds, as often as the alarm. So under 110 it never says “not the baby”. When it doubts such a number, it asks whose it is.`,
+        ),
+        p(
+          `Of all flagged seconds, ${pct(right(on.rates[MODEL]))} were truly wrong while the mother’s sensor worked and ${pct(right(silent.rates[MODEL]))} while it was silent. In births with fewer wrong numbers it is less often. So the review lists the first kind and keeps the second behind a box to tick.`,
+        ),
+        p(
+          'All recordings come from one hospital and one brand of monitor, from births in which staff had attached the electrode. Next come a second hospital and a review by midwives.',
+        ),
+      ),
 
-    h('section', {}, h('h2', {}, 'The same comparison, taken apart'),
-      comparison('When both raise the same share of false flags', [
-        { name: `All ${r.births} births`, alarm: same.alarm_caught, model: same.model_caught, alarmRange: sure.alarm_caught, modelRange: sure.model_caught, cost: `${one(same.false_flag)} for both` },
-        { name: 'Seconds with a number from the mother’s sensor', note: `false flags matched again for these seconds. In the other ${pct(each.her_sensor_gave_no_number)} of the wrong seconds the alarm has nothing to compare`, alarm: her.alarm_caught, model: her.model_caught, cost: `${one(her.false_flag)} for both` },
-        { name: 'The middle birth', note: `of ${each.median_birth.births} with half a minute or more of wrong numbers`, alarm: each.median_birth.alarm_caught, model: each.median_birth.model_caught, cost: `${one(same.false_flag)} for both` },
-        { name: 'Without the birth that was wrong the longest', alarm: each.without_largest.alarm_caught, model: each.without_largest.model_caught, cost: both(each.without_largest.alarm_false, each.without_largest.model_false) },
-        { name: `The ${wrongest.births} births in which the screen was mostly wrong`, note: 'few correct seconds, so many of them are flagged', alarm: wrongest.alarm_caught, model: wrongest.model_caught, cost: both(wrongest.alarm_false, wrongest.model_false) },
-      ]),
-      h('p', { class: 'under' }, `Light bars and small numbers show where 95 of 100 results land when the ${r.births} births are drawn again at random. For this table the software’s threshold was set so that its false flags match the alarm’s on the same births.`)),
+      h(
+        'section',
+        {},
+        h('h2', {}, 'The same comparison, taken apart'),
+        comparison('When both raise the same share of false flags', [
+          {
+            name: `All ${r.births} births`,
+            alarm: same.alarm_caught,
+            model: same.model_caught,
+            alarmRange: sure.alarm_caught,
+            modelRange: sure.model_caught,
+            cost: `${one(same.false_flag)} for both`,
+          },
+          {
+            name: 'Seconds with a number from the mother’s sensor',
+            note: `false flags matched again for these seconds. In the other ${pct(each.her_sensor_gave_no_number)} of the wrong seconds the alarm has nothing to compare`,
+            alarm: her.alarm_caught,
+            model: her.model_caught,
+            cost: `${one(her.false_flag)} for both`,
+          },
+          {
+            name: 'The middle birth',
+            note: `of ${each.median_birth.births} with half a minute or more of wrong numbers`,
+            alarm: each.median_birth.alarm_caught,
+            model: each.median_birth.model_caught,
+            cost: `${one(same.false_flag)} for both`,
+          },
+          {
+            name: 'Without the birth that was wrong the longest',
+            alarm: each.without_largest.alarm_caught,
+            model: each.without_largest.model_caught,
+            cost: both(each.without_largest.alarm_false, each.without_largest.model_false),
+          },
+          {
+            name: `The ${wrongest.births} births in which the screen was mostly wrong`,
+            note: 'few correct seconds, so many of them are flagged',
+            alarm: wrongest.alarm_caught,
+            model: wrongest.model_caught,
+            cost: both(wrongest.alarm_false, wrongest.model_false),
+          },
+        ]),
+        h(
+          'p',
+          { class: 'under' },
+          `Light bars and small numbers show where 95 of 100 results land when the ${r.births} births are drawn again at random. For this table the software’s threshold was set so that its false flags match the alarm’s on the same births.`,
+        ),
+      ),
 
-    h('section', {}, rivals,
-      p(`The alarm also got the software’s waiting time and the best of ${tried.rules_tried.length} settings. A second kind of AI, boosted trees, learned from the same inputs. This ran on the ${extra.births} births used for design, never on the ${r.births} locked ones.`),
-      comparison(`Share of the wrong seconds noticed on ${extra.births} design births, at the alarm’s ${one(dev.false_flag)} false flags`, [
-        { name: 'The alarm as simulated', alarm: now.alarm_caught, model: dev.caught[MODEL], cost: `${one(dev.false_flag)} for both` },
-        { name: `The best of ${tried.rules_tried.length} alarm settings`, alarm: dev.caught['Patient rule'], model: dev.caught[MODEL], cost: `${one(dev.false_flag)} for both` },
-        { name: 'Boosted trees', note: 'too close to call on so few births', alarm: dev.caught['Decision trees'], model: dev.caught[MODEL], cost: `${one(dev.false_flag)} for both` },
-        { name: `The mother’s pulse arrives ${late.late_by_s} seconds late`, note: 'a delay that UK investigators warned about in 2025', alarm: late.alarm_caught, model: late.model_caught, cost: `${one(late.false_flag)} for both` },
-      ], 'Opponent'),
-      h('p', { class: 'under' }, `A finger clip that reports late makes one heart look like two. The alarm then falls from ${pct(now.alarm_caught)} to ${pct(late.alarm_caught)}, the software from ${pct(now.model_caught)} to ${pct(late.model_caught)}. `, link('https://www.mnsi.org.uk/publications/safety-spotlight-investigations-into-equipment-and-technology-used-for-continuous-fetal-heart-rate-monitoring/', 'Read the investigators’ notice'), '.'),
-      h('h3', { class: 'also' }, 'The network from Lille'),
-      p(`The Lille team published a network for this problem in 2022. On births it had not seen, where experts could look at the electrode, its authors measured 53% of the false signals found, at about 1% false flags. At 1%, this software finds ${pct(gain.at_one_percent_false_flags)} on its design births. The births and the rules differ, so the two can’t be ranked, but the figures favour theirs. It reads a finished recording from both ends, and the answers of its test were not published.`),
-      p(`This software needs 18 seconds instead of the end of the recording, runs in the browser, and every answer of its test is open. On the ${extra.births} design births the Lille network found ${pct(lille.published_caught)}, but it had learned from them. Two experts who could not see the electrode found 16% and 61% in the Lille test. On 30 routine recordings, judged by experts without an electrode, the Lille network found 93%. `, link('https://doi.org/10.3390/bios12090691', 'Read the paper'), '.')),
+      h(
+        'section',
+        {},
+        rivals,
+        p(
+          `The alarm also got the software’s waiting time and the best of ${tried.rules_tried.length} settings. A second kind of AI, boosted trees, learned from the same inputs. This ran on the ${extra.births} births used for design, never on the ${r.births} locked ones.`,
+        ),
+        comparison(
+          `Share of the wrong seconds noticed on ${extra.births} design births, at the alarm’s ${one(dev.false_flag)} false flags`,
+          [
+            {
+              name: 'The alarm as simulated',
+              alarm: now.alarm_caught,
+              model: dev.caught[MODEL],
+              cost: `${one(dev.false_flag)} for both`,
+            },
+            {
+              name: `The best of ${tried.rules_tried.length} alarm settings`,
+              alarm: dev.caught['Patient rule'],
+              model: dev.caught[MODEL],
+              cost: `${one(dev.false_flag)} for both`,
+            },
+            {
+              name: 'Boosted trees',
+              note: 'too close to call on so few births',
+              alarm: dev.caught['Decision trees'],
+              model: dev.caught[MODEL],
+              cost: `${one(dev.false_flag)} for both`,
+            },
+            {
+              name: `The mother’s pulse arrives ${late.late_by_s} seconds late`,
+              note: 'a delay that UK investigators warned about in 2025',
+              alarm: late.alarm_caught,
+              model: late.model_caught,
+              cost: `${one(late.false_flag)} for both`,
+            },
+          ],
+          'Opponent',
+        ),
+        h(
+          'p',
+          { class: 'under' },
+          `A finger clip that reports late makes one heart look like two. The alarm then falls from ${pct(now.alarm_caught)} to ${pct(late.alarm_caught)}, the software from ${pct(now.model_caught)} to ${pct(late.model_caught)}. `,
+          link(
+            'https://www.mnsi.org.uk/publications/safety-spotlight-investigations-into-equipment-and-technology-used-for-continuous-fetal-heart-rate-monitoring/',
+            'Read the investigators’ notice',
+          ),
+          '.',
+        ),
+        h('h3', { class: 'also' }, 'The network from Lille'),
+        p(
+          `The Lille team published a network for this problem in 2022. On births it had not seen, where experts could look at the electrode, its authors measured 53% of the false signals found, at about 1% false flags. At 1%, this software finds ${pct(gain.at_one_percent_false_flags)} on its design births. The births and the rules differ, so the two can’t be ranked, but the figures favour theirs. It reads a finished recording from both ends, and the answers of its test were not published.`,
+        ),
+        p(
+          `This software needs 18 seconds instead of the end of the recording, runs in the browser, and every answer of its test is open. On the ${extra.births} design births the Lille network found ${pct(lille.published_caught)}, but it had learned from them. Two experts who could not see the electrode found 16% and 61% in the Lille test. On 30 routine recordings, judged by experts without an electrode, the Lille network found 93%. `,
+          link('https://doi.org/10.3390/bios12090691', 'Read the paper'),
+          '.',
+        ),
+      ),
 
-    h('section', {}, h('h2', {}, 'How often a five-minute mark is right'),
-      p(`On the ${extra.births} design births the electrode could check ${ours.look.blocks + ours.open.blocks + ours.clear.blocks} blocks. This many of them held a wrong stretch of 15 seconds or more:`),
-      h('table', { class: 'kept' }, h('thead', {}, h('tr', {}, ...['Mark', 'Software', 'Simulated alarm with reminder'].map((t, k) => h('th', { scope: 'col', class: k ? 'number' : null }, t)))), h('tbody', {}, ...([['look', 'look again'], ['open', 'can’t tell'], ['clear', 'no mix-up found']] as const).map(([k, t]) => h('tr', {}, h('th', { scope: 'row' }, h('i', { class: `box ${k}`, 'aria-hidden': 'true' }), t), h('td', { class: 'number' }, of(ours[k])), h('td', { class: 'number' }, of(theirs[k])))))),
-      h('p', { class: 'under' }, `The software’s black marks are right more often and hold more of the mix-ups. It also clears more blocks, ${ours.clear.blocks} against ${theirs.clear.blocks}.`)),
+      h(
+        'section',
+        {},
+        h('h2', {}, 'How often a five-minute mark is right'),
+        p(
+          `On the ${extra.births} design births the electrode could check ${ours.look.blocks + ours.open.blocks + ours.clear.blocks} blocks. This many of them held a wrong stretch of 15 seconds or more:`,
+        ),
+        h(
+          'table',
+          { class: 'kept' },
+          h(
+            'thead',
+            {},
+            h(
+              'tr',
+              {},
+              ...['Mark', 'Software', 'Simulated alarm with reminder'].map((t, k) =>
+                h('th', { scope: 'col', class: k ? 'number' : null }, t),
+              ),
+            ),
+          ),
+          h(
+            'tbody',
+            {},
+            ...(
+              [
+                ['look', 'look again'],
+                ['open', 'can’t tell'],
+                ['clear', 'no mix-up found'],
+              ] as const
+            ).map(([k, t]) =>
+              h(
+                'tr',
+                {},
+                h('th', { scope: 'row' }, h('i', { class: `box ${k}`, 'aria-hidden': 'true' }), t),
+                h('td', { class: 'number' }, of(ours[k])),
+                h('td', { class: 'number' }, of(theirs[k])),
+              ),
+            ),
+          ),
+        ),
+        h(
+          'p',
+          { class: 'under' },
+          `The software’s black marks are right more often and hold more of the mix-ups. It also clears more blocks, ${ours.clear.blocks} against ${theirs.clear.blocks}.`,
+        ),
+      ),
 
-    fold('With the settings of this site, sensor by sensor and mix-up by mix-up',
-      comparison('Settings fixed beforehand on other births', [
-        { name: `All ${r.births} births`, alarm: a.caught, model: m.caught, alarmRange: r.all.interval_95[ALARM].caught, modelRange: r.all.interval_95[MODEL].caught, cost: both(a.false_flag, m.false_flag) },
-        { name: 'Mother’s sensor working', note: 'a number from it within the last minute', alarm: on.rates[ALARM].caught, model: on.rates[MODEL].caught, alarmRange: on.interval_95[ALARM].caught, modelRange: on.interval_95[MODEL].caught, cost: both(on.rates[ALARM].false_flag, on.rates[MODEL].false_flag) },
-        { name: 'Mother’s sensor silent', note: 'for more than a minute', alarm: silent.rates[ALARM].caught, model: silent.rates[MODEL].caught, modelRange: silent.interval_95[MODEL].caught, cost: both(silent.rates[ALARM].false_flag, silent.rates[MODEL].false_flag) },
-        { name: 'Mix-ups of 15 seconds or more', note: `counts mix-ups flagged for five seconds in a row: ${events[0].caught} and ${events[1].caught} of ${events[0].events}`, alarm: events[0].caught / events[0].events, model: events[1].caught / events[1].events, cost: both(a.false_flag, m.false_flag) },
-      ]),
-      p(`Where the software found no mix-up, the number was wrong in ${one(quiet(m))} of the seconds. Where the alarm did not ring, in ${one(quiet(a))}. With the reminder, in ${one(quiet(reminder))}.`),
-      p(`The software needs time. ${events[0].fresh} mix-ups began after 30 seconds without a wrong number. The software caught ${events[1].fresh_caught} of them, half within ${Math.round(events[1].median_delay_s)} seconds, counting the 18 it waits. The alarm caught ${events[0].fresh_caught}, half within ${Math.round(events[0].median_delay_s)}.`)),
+      fold(
+        'With the settings of this site, sensor by sensor and mix-up by mix-up',
+        comparison('Settings fixed beforehand on other births', [
+          {
+            name: `All ${r.births} births`,
+            alarm: a.caught,
+            model: m.caught,
+            alarmRange: r.all.interval_95[ALARM].caught,
+            modelRange: r.all.interval_95[MODEL].caught,
+            cost: both(a.false_flag, m.false_flag),
+          },
+          {
+            name: 'Mother’s sensor working',
+            note: 'a number from it within the last minute',
+            alarm: on.rates[ALARM].caught,
+            model: on.rates[MODEL].caught,
+            alarmRange: on.interval_95[ALARM].caught,
+            modelRange: on.interval_95[MODEL].caught,
+            cost: both(on.rates[ALARM].false_flag, on.rates[MODEL].false_flag),
+          },
+          {
+            name: 'Mother’s sensor silent',
+            note: 'for more than a minute',
+            alarm: silent.rates[ALARM].caught,
+            model: silent.rates[MODEL].caught,
+            modelRange: silent.interval_95[MODEL].caught,
+            cost: both(silent.rates[ALARM].false_flag, silent.rates[MODEL].false_flag),
+          },
+          {
+            name: 'Mix-ups of 15 seconds or more',
+            note: `counts mix-ups flagged for five seconds in a row: ${events[0].caught} and ${events[1].caught} of ${events[0].events}`,
+            alarm: events[0].caught / events[0].events,
+            model: events[1].caught / events[1].events,
+            cost: both(a.false_flag, m.false_flag),
+          },
+        ]),
+        p(
+          `Where the software found no mix-up, the number was wrong in ${one(quiet(m))} of the seconds. Where the alarm did not ring, in ${one(quiet(a))}. With the reminder, in ${one(quiet(reminder))}.`,
+        ),
+        p(
+          `The software needs time. ${events[0].fresh} mix-ups began after 30 seconds without a wrong number. The software caught ${events[1].fresh_caught} of them, half within ${Math.round(events[1].median_delay_s)} seconds, counting the 18 it waits. The alarm caught ${events[0].fresh_caught}, half within ${Math.round(events[0].median_delay_s)}.`,
+        ),
+      ),
 
-    fold('How the answer is checked',
-      h('dl', { class: 'facts' }, ...([
-        ['What counts as wrong', 'Screen and electrode more than 20 beats a minute apart. Less than 8 apart counts as right. Seconds in between are not scored.'],
-        ['How much could be checked', `In ${Math.round(m.minutes.wrong + m.minutes.right)} minutes of the ${r.births} births, belt and electrode both gave a number and these were clearly close or clearly apart. Only those minutes are scored.`],
-        ['What kind of error', `The electrode shows that the number is wrong, not why. The belt can follow the mother, count a slow heart twice, or pick up noise. Where the mother’s sensor gave a number, the screen was within 5 beats of it in ${pct(her.alarm_caught)} of the wrong seconds.`],
-        ['When the electrode errs', 'Pieces of its signal shorter than 5 seconds do not count, because they are often its own fault. Its curve is laid over the belt’s by the contractions, to a quarter of a second.'],
-        ['What the alarm does', ['Makers use different rules. ', link('http://www.frankshospitalworkshop.com/equipment/documents/ultrasonographs/user_manuals/Huntleigh%20Sonicaid%20FM-800%20Fetal%20Monitor%20-%20User%20manual.pdf', 'One manual'), ' warns when two rates stay within 3 beats for more than three minutes. ', link('http://www.frankshospitalworkshop.com/equipment/documents/ecg/user_manuals/GE%20Corometrix%20250cx%20Monitor%20-%20User%20manual.pdf', 'Another'), ` compares the timing of the beats for about a minute. The alarm here is simulated and does not wait, so it speaks up earlier. On the ${extra.births} design births the three-minute rule rang in ${pct(gain.manual_rule.caught)} of the wrong seconds, the alarm used here in ${pct(now.alarm_caught)}.`]],
-        ['What the software gets', 'The belt, the mother’s pulse and the contractions. A test replaces the electrode with nonsense and reads the birth again: every answer stays the same.'],
-        ['How far it looks ahead', '18 seconds. A second test overwrites everything recorded after that: every answer stays the same. So the same network could one day run beside a monitor.'],
-        ['What it learned from', `The electrode where a birth has one, the labels of the hospital’s experts elsewhere, in about 700 recordings. Some of these come from pregnancy, and some may show other hours of the same birth. Five networks share the ${r.births} test births. Each birth is read by the one that never met it, while the others may have learned from it.`],
-        ['What it is', 'A network with 65,857 parameters that runs in this browser. No recording leaves the computer.'],
-        ['When the rules were fixed', `Births, method and thresholds in revision 0936074. Then the networks were trained, and revision ad4d516 was scored once.`],
-      ] as const).map(([t, d]) => h('div', {}, h('dt', {}, t), h('dd', {}, ...(typeof d === 'string' ? [d] : d))))),
-      p(link('https://github.com/sebastiandrazsky/whose-heartbeat/blob/main/docs/PROTOCOL.md', 'Read the full method'), '. The numbers behind this page are in the results folder of the same place, and its first page has the three commands that repeat the test.')),
+      fold(
+        'How the answer is checked',
+        h(
+          'dl',
+          { class: 'facts' },
+          ...(
+            [
+              [
+                'What counts as wrong',
+                'Screen and electrode more than 20 beats a minute apart. Less than 8 apart counts as right. Seconds in between are not scored.',
+              ],
+              [
+                'How much could be checked',
+                `In ${Math.round(m.minutes.wrong + m.minutes.right)} minutes of the ${r.births} births, belt and electrode both gave a number and these were clearly close or clearly apart. Only those minutes are scored.`,
+              ],
+              [
+                'What kind of error',
+                `The electrode shows that the number is wrong, not why. The belt can follow the mother, count a slow heart twice, or pick up noise. Where the mother’s sensor gave a number, the screen was within 5 beats of it in ${pct(her.alarm_caught)} of the wrong seconds.`,
+              ],
+              [
+                'When the electrode errs',
+                'Pieces of its signal shorter than 5 seconds do not count, because they are often its own fault. Its curve is laid over the belt’s by the contractions, to a quarter of a second.',
+              ],
+              [
+                'What the alarm does',
+                [
+                  'Makers use different rules. ',
+                  link(
+                    'http://www.frankshospitalworkshop.com/equipment/documents/ultrasonographs/user_manuals/Huntleigh%20Sonicaid%20FM-800%20Fetal%20Monitor%20-%20User%20manual.pdf',
+                    'One manual',
+                  ),
+                  ' warns when two rates stay within 3 beats for more than three minutes. ',
+                  link(
+                    'http://www.frankshospitalworkshop.com/equipment/documents/ecg/user_manuals/GE%20Corometrix%20250cx%20Monitor%20-%20User%20manual.pdf',
+                    'Another',
+                  ),
+                  ` compares the timing of the beats for about a minute. The alarm here is simulated and does not wait, so it speaks up earlier. On the ${extra.births} design births the three-minute rule rang in ${pct(gain.manual_rule.caught)} of the wrong seconds, the alarm used here in ${pct(now.alarm_caught)}.`,
+                ],
+              ],
+              [
+                'What the software gets',
+                'The belt, the mother’s pulse and the contractions. A test replaces the electrode with nonsense and reads the birth again: every answer stays the same.',
+              ],
+              [
+                'How far it looks ahead',
+                '18 seconds. A second test overwrites everything recorded after that: every answer stays the same. So the same network could one day run beside a monitor.',
+              ],
+              [
+                'What it learned from',
+                `The electrode where a birth has one, the labels of the hospital’s experts elsewhere, in about 700 recordings. Some of these come from pregnancy, and some may show other hours of the same birth. Five networks share the ${r.births} test births. Each birth is read by the one that never met it, while the others may have learned from it.`,
+              ],
+              [
+                'What it is',
+                'A network with 65,857 parameters that runs in this browser. No recording leaves the computer.',
+              ],
+              [
+                'When the rules were fixed',
+                `Births, method and thresholds in revision 0936074. Then the networks were trained, and revision ad4d516 was scored once.`,
+              ],
+            ] as const
+          ).map(([t, d]) => h('div', {}, h('dt', {}, t), h('dd', {}, ...(typeof d === 'string' ? [d] : d)))),
+        ),
+        p(
+          link(
+            'https://github.com/sebastiandrazsky/whose-heartbeat/blob/main/docs/PROTOCOL.md',
+            'Read the full method',
+          ),
+          '. The numbers behind this page are in the results folder of the same place, and its first page has the three commands that repeat the test.',
+        ),
+      ),
 
-    split('Sources',
-      h('ul', {},
-        h('li', {}, 'Recordings, expert labels and an earlier network for this problem: Samuel Boudet and colleagues, Lille Catholic Hospitals. ', link('https://doi.org/10.3390/bios12090691', 'Paper, 2022'), ', ', link('https://github.com/utsb-fmm/FHRMA', 'data'), '.'),
-        h('li', {}, 'Harm from mix-ups: ', link('https://doi.org/10.1016/j.jogc.2025.103128', 'Oppenheimer and colleagues, 2025'), '. In 13 of 34 closed Canadian legal cases, experts judged that the mother’s pulse on the monitor had delayed the birth, by about 44 minutes on average.'),
-        h('li', {}, 'Why the belt comes first: ', link('https://doi.org/10.1016/j.ijgo.2015.06.020', 'FIGO consensus guideline, 2015'), ', section 3.3.'),
-        h('li', {}, 'What staff should do in doubt: ', link('https://www.nice.org.uk/guidance/ng229/chapter/Recommendations', 'NICE guideline NG229'), ', recommendation 1.4.35 for the second stage of labour, 1.4.5 for the time before.')))));
+      split(
+        'Sources',
+        h(
+          'ul',
+          {},
+          h(
+            'li',
+            {},
+            'Recordings, expert labels and an earlier network for this problem: Samuel Boudet and colleagues, Lille Catholic Hospitals. ',
+            link('https://doi.org/10.3390/bios12090691', 'Paper, 2022'),
+            ', ',
+            link('https://github.com/utsb-fmm/FHRMA', 'data'),
+            '.',
+          ),
+          h(
+            'li',
+            {},
+            'Harm from mix-ups: ',
+            link('https://doi.org/10.1016/j.jogc.2025.103128', 'Oppenheimer and colleagues, 2025'),
+            '. In 13 of 34 closed Canadian legal cases, experts judged that the mother’s pulse on the monitor had delayed the birth, by about 44 minutes on average.',
+          ),
+          h(
+            'li',
+            {},
+            'Why the belt comes first: ',
+            link('https://doi.org/10.1016/j.ijgo.2015.06.020', 'FIGO consensus guideline, 2015'),
+            ', section 3.3.',
+          ),
+          h(
+            'li',
+            {},
+            'What staff should do in doubt: ',
+            link('https://www.nice.org.uk/guidance/ng229/chapter/Recommendations', 'NICE guideline NG229'),
+            ', recommendation 1.4.35 for the second stage of labour, 1.4.5 for the time before.',
+          ),
+        ),
+      ),
+    ),
+  );
 }

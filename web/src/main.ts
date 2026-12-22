@@ -6,29 +6,85 @@ import { momentView } from './ui/moment';
 import { resultsView } from './ui/results';
 import { reviewView } from './ui/review';
 
-type View = (root: HTMLElement, store: Store, signal: AbortSignal, asked: URLSearchParams) => void | Promise<void>;
+type View = (
+  root: HTMLElement,
+  store: Store,
+  signal: AbortSignal,
+  asked: URLSearchParams,
+) => void | Promise<void>;
 const view = document.querySelector<HTMLElement>('#view')!;
 const pages: Record<string, { title: string; show: View }> = {
   moment: { title: 'Whose Heartbeat?', show: momentView },
-  review: { title: 'Review a birth', show: (root, data, signal, asked) => (asked.has('birth') ? reviewView : archiveView)(root, data, signal, asked) },
+  review: {
+    title: 'Review a birth',
+    show: (root, data, signal, asked) =>
+      (asked.has('birth') ? reviewView : archiveView)(root, data, signal, asked),
+  },
   evidence: { title: 'Evidence', show: resultsView },
 };
-let leave = new AbortController(), store = Store.open();
+let leave = new AbortController(),
+  store = Store.open();
 
 async function show(): Promise<void> {
-  const [name, query = ''] = location.hash.slice(1).split('?'), page = pages[name] ? name : 'moment';
-  leave.abort(); leave = new AbortController(); const signal = leave.signal;
-  document.title = page === 'moment' ? pages.moment.title : `${pages[page].title} – Whose Heartbeat?`; view.dataset.page = page;
-  document.querySelectorAll<HTMLAnchorElement>('.top nav a').forEach((a) => { if (a.hash === `#${page}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  const [name, query = ''] = location.hash.slice(1).split('?'),
+    page = pages[name] ? name : 'moment';
+  leave.abort();
+  leave = new AbortController();
+  const signal = leave.signal;
+  document.title = page === 'moment' ? pages.moment.title : `${pages[page].title} – Whose Heartbeat?`;
+  view.dataset.page = page;
+  document.querySelectorAll<HTMLAnchorElement>('.top nav a').forEach((a) => {
+    if (a.hash === `#${page}`) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
   // A page that is still loading when the visitor moves on must not appear over the new one.
-  try { const data = await store; if (!signal.aborted) await pages[page].show(view, data, signal, new URLSearchParams(query)); }
-  catch (e) {
+  try {
+    const data = await store;
+    if (!signal.aborted) await pages[page].show(view, data, signal, new URLSearchParams(query));
+  } catch (e) {
     if (signal.aborted) return;
-    view.replaceChildren(h('section', { class: 'part failed' }, h('h1', {}, 'This page did not load.'), h('p', { role: 'alert' }, e instanceof Error ? e.message : 'Something went wrong.'), h('p', {}, h('button', { type: 'button', class: 'solid', onclick: () => { store = Store.open(); void show(); } }, 'Try again'))));
+    view.replaceChildren(
+      h(
+        'section',
+        { class: 'part failed' },
+        h('h1', {}, 'This page did not load.'),
+        h('p', { role: 'alert' }, e instanceof Error ? e.message : 'Something went wrong.'),
+        h(
+          'p',
+          {},
+          h(
+            'button',
+            {
+              type: 'button',
+              class: 'solid',
+              onclick: () => {
+                store = Store.open();
+                void show();
+              },
+            },
+            'Try again',
+          ),
+        ),
+      ),
+    );
   }
 }
-document.querySelector('.skip')!.addEventListener('click', (e) => { e.preventDefault(); view.focus(); });
-addEventListener('hashchange', () => { scrollTo(0, 0); view.focus({ preventScroll: true }); void show(); });
+document.querySelector('.skip')!.addEventListener('click', (e) => {
+  e.preventDefault();
+  view.focus();
+});
+addEventListener('hashchange', () => {
+  scrollTo(0, 0);
+  view.focus({ preventScroll: true });
+  void show();
+});
 // The name and the menu lead to a fresh page, also from that page itself.
-document.querySelector('.top')!.addEventListener('click', (e) => { const a = (e.target as Element).closest('a'); if (a && a.hash === location.hash) { e.preventDefault(); scrollTo(0, 0); void show(); } });
+document.querySelector('.top')!.addEventListener('click', (e) => {
+  const a = (e.target as Element).closest('a');
+  if (a && a.hash === location.hash) {
+    e.preventDefault();
+    scrollTo(0, 0);
+    void show();
+  }
+});
 void show();

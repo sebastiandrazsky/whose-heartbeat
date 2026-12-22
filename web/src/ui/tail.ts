@@ -4,57 +4,236 @@ import { clock, linePath, stretches, timeMarks, x, type Frame } from './plot';
 import { mix, piece, place, type Start } from './whole';
 
 /** What the numbers of a longer stretch say, in seconds. */
-export interface Count { seconds: number; /** Monitor and mother's sensor both gave a number, and how often they were within 10 beats. */ met: number; near: number; alarm: number; flagged: number; /** Monitor and electrode both gave a number, how often they were more than 20 beats apart, and how often less than 8. */ read: number; off: number; right: number }
+export interface Count {
+  seconds: number;
+  /** Monitor and mother's sensor both gave a number, and how often they were within 10 beats. */ met: number;
+  near: number;
+  alarm: number;
+  flagged: number;
+  /** Monitor and electrode both gave a number, how often they were more than 20 beats apart, and how often less than 8. */ read: number;
+  off: number;
+  right: number;
+}
 export function count(s: Session, from: number, to: number): Count {
-  const c: Count = { seconds: to - from, met: 0, near: 0, alarm: 0, flagged: 0, read: 0, off: 0, right: 0 }, drawn = s.drawn();
+  const c: Count = { seconds: to - from, met: 0, near: 0, alarm: 0, flagged: 0, read: 0, off: 0, right: 0 },
+    drawn = s.drawn();
   for (let t = from; t < to; t++) {
-    const n = s.numbers(t); if (s.alarm[t] === 1) c.alarm++; if (drawn[t] === 'likely') c.flagged++; if (!n.screen) continue;
-    if (n.mother) { c.met++; if (Math.abs(n.screen - n.mother) <= 10) c.near++; } if (n.baby) { c.read++; const apart = Math.abs(n.screen - n.baby); if (apart > 20) c.off++; else if (apart < 8) c.right++; }
+    const n = s.numbers(t);
+    if (s.alarm[t] === 1) c.alarm++;
+    if (drawn[t] === 'likely') c.flagged++;
+    if (!n.screen) continue;
+    if (n.mother) {
+      c.met++;
+      if (Math.abs(n.screen - n.mother) <= 10) c.near++;
+    }
+    if (n.baby) {
+      c.read++;
+      const apart = Math.abs(n.screen - n.baby);
+      if (apart > 20) c.off++;
+      else if (apart < 8) c.right++;
+    }
   }
   return c;
 }
 
 /** The second after the electrode's last number. */
-export function silence(s: Session): number { const e = s.recording.electrode; let i = e.length - 1; while (i > 0 && !(e[i] > 0)) i--; return Math.floor(i / 4) + 1; }
+export function silence(s: Session): number {
+  const e = s.recording.electrode;
+  let i = e.length - 1;
+  while (i > 0 && !(e[i] > 0)) i--;
+  return Math.floor(i / 4) + 1;
+}
 
 /** The last stretch the software doubts, when it runs to the end of the recording and lasts three minutes or more. */
 export function lastStretch(s: Session): [number, number] | null {
-  const end = s.recording.seconds; let from = end; for (const m of s.moments().filter((m) => m.sure).reverse()) if (from - m.to <= 10) from = m.from; else break;
+  const end = s.recording.seconds;
+  let from = end;
+  for (const m of s
+    .moments()
+    .filter((m) => m.sure)
+    .reverse())
+    if (from - m.to <= 10) from = m.from;
+    else break;
   return end - from >= 180 ? [from, end] : null;
 }
 
 /** From one minute to the end of the recording. The chart draws together, `draw(1, …)`, and then time runs on: every line is drawn up to `pen`. */
 export class Tail {
-  readonly root = h('div', { class: 'whole-birth tail', 'aria-hidden': 'true' }); private readonly art = piece('svg', {}); private p = 0; private pen: number; private readonly watch: ResizeObserver; private readonly silent: number; private readonly deepest: number; private at0: Start = { left: 0, perSecond: 1, y160: 0, y110: 1, foot: 0 };
-  constructor(private readonly session: Session, at: number, private readonly from: () => number, private readonly stretch: [number, number], private readonly start: () => Start, signal: AbortSignal) {
-    this.pen = at + 1; this.root.append(this.art); this.watch = new ResizeObserver(() => this.draw(this.p, this.pen)); this.watch.observe(this.root); signal.addEventListener('abort', () => this.watch.disconnect());
-    this.silent = silence(session); this.deepest = session.numbers(this.silent - 1).baby;
+  readonly root = h('div', { class: 'whole-birth tail', 'aria-hidden': 'true' });
+  private readonly art = piece('svg', {});
+  private p = 0;
+  private pen: number;
+  private readonly watch: ResizeObserver;
+  private readonly silent: number;
+  private readonly deepest: number;
+  private at0: Start = { left: 0, perSecond: 1, y160: 0, y110: 1, foot: 0 };
+  constructor(
+    private readonly session: Session,
+    at: number,
+    private readonly from: () => number,
+    private readonly stretch: [number, number],
+    private readonly start: () => Start,
+    signal: AbortSignal,
+  ) {
+    this.pen = at + 1;
+    this.root.append(this.art);
+    this.watch = new ResizeObserver(() => this.draw(this.p, this.pen));
+    this.watch.observe(this.root);
+    signal.addEventListener('abort', () => this.watch.disconnect());
+    this.silent = silence(session);
+    this.deepest = session.numbers(this.silent - 1).baby;
   }
   /** Where this picture stands, for the next one that begins on it. */
   readonly stands = (): Start => this.at0;
 
   draw(p: number, pen: number): void {
-    this.p = p; this.pen = pen; const w = this.root.clientWidth, tall = this.root.clientHeight; if (!w || !tall) return;
-    const r = this.session.recording, from = this.from(), end = place(this.root), narrow = w < 760, s0 = this.start(), e = p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
-    const scale = s0.perSecond * (end.width / (r.seconds - from) / s0.perSecond) ** e, left = mix(s0.left, end.left, e), bar = 14, step = narrow ? 50 : 56, foot = tall - 34 - bar - step, top = narrow ? 74 : 62;
-    const unit1 = (foot - (narrow ? 34 : 38) - top) / (172 - 52), y160 = mix(s0.y160, top + 12 * unit1, e), y110 = mix(s0.y110, top + 62 * unit1, e), unit = (y110 - y160) / 50, plot = w - left, f: Frame = { from, to: from + plot / scale, low: 0, high: 160 + y160 / unit, width: plot, height: y160 + 160 * unit };
-    const stop = Math.min(pen, f.to), rows = [mix(s0.foot - (narrow ? 48 : 30), foot, e), mix(s0.foot, foot + step, e)], y = (v: number) => y160 + (160 - v) * unit, [a, z] = this.stretch, done = pen >= r.seconds, x1 = Math.min(plot, x(f, r.seconds)), c = count(this.session, a, Math.max(a, Math.min(z, Math.floor(pen)))), drawn = this.session.drawn();
+    this.p = p;
+    this.pen = pen;
+    const w = this.root.clientWidth,
+      tall = this.root.clientHeight;
+    if (!w || !tall) return;
+    const r = this.session.recording,
+      from = this.from(),
+      end = place(this.root),
+      narrow = w < 760,
+      s0 = this.start(),
+      e = p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
+    const scale = s0.perSecond * (end.width / (r.seconds - from) / s0.perSecond) ** e,
+      left = mix(s0.left, end.left, e),
+      bar = 14,
+      step = narrow ? 50 : 56,
+      foot = tall - 34 - bar - step,
+      top = narrow ? 74 : 62;
+    const unit1 = (foot - (narrow ? 34 : 38) - top) / (172 - 52),
+      y160 = mix(s0.y160, top + 12 * unit1, e),
+      y110 = mix(s0.y110, top + 62 * unit1, e),
+      unit = (y110 - y160) / 50,
+      plot = w - left,
+      f: Frame = {
+        from,
+        to: from + plot / scale,
+        low: 0,
+        high: 160 + y160 / unit,
+        width: plot,
+        height: y160 + 160 * unit,
+      };
+    const stop = Math.min(pen, f.to),
+      rows = [mix(s0.foot - (narrow ? 48 : 30), foot, e), mix(s0.foot, foot + step, e)],
+      y = (v: number) => y160 + (160 - v) * unit,
+      [a, z] = this.stretch,
+      done = pen >= r.seconds,
+      x1 = Math.min(plot, x(f, r.seconds)),
+      c = count(this.session, a, Math.max(a, Math.min(z, Math.floor(pen)))),
+      drawn = this.session.drawn();
     this.at0 = { left, perSecond: scale, y160, y110, foot: rows[1] };
-    const words = (t: string, props: Record<string, string | number>) => piece('text', props, t), g: Element[] = [piece('rect', { class: 'band', x: 0, y: y160, width: x1, height: y110 - y160 })];
-    if (stop > a) g.push(piece('rect', { class: 'moment', x: x(f, a), y: y(172), width: x(f, Math.min(stop, z)) - x(f, a), height: rows[1] + bar - y(172) }));
-    g.push(piece('path', { class: 'baby', d: linePath(r.electrode, f, from, stop), 'stroke-width': mix(narrow ? 8 : 11, narrow ? 4 : 6.5, e) }), piece('path', { class: 'hers', d: linePath(r.mother, f, from, stop), opacity: e }), piece('path', { class: 'screen', d: linePath(r.belt, f, from, stop), 'stroke-width': mix(narrow ? 2.2 : 3, narrow ? 1.3 : 2, e) }), piece('path', { class: 'mother', d: linePath(r.mother, f, from, stop) }));
-    const say = p >= 1 ? 1 : 0, block = (t0: number, t1: number, k: 0 | 1, high: number, cls: string) => g.push(piece('rect', { class: cls, x: x(f, t0), y: rows[k] + bar - high, width: Math.max(1, x(f, t1) - x(f, t0)), height: high }));
-    for (const yy of rows) g.push(piece('line', { class: 'rule', x1: 0, x2: x1, y1: yy + bar, y2: yy + bar }));
-    for (const [t0, t1] of stretches(from, stop, (s) => this.session.alarm[s] === 1)) block(t0, t1, 0, bar, 'full');
-    for (const [t0, t1] of stretches(from, stop, (s) => drawn[s] === 'unclear')) block(t0, t1, 1, 5, 'half'); for (const [t0, t1] of stretches(from, stop, (s) => drawn[s] === 'likely')) block(t0, t1, 1, bar, 'full');
+    const words = (t: string, props: Record<string, string | number>) => piece('text', props, t),
+      g: Element[] = [piece('rect', { class: 'band', x: 0, y: y160, width: x1, height: y110 - y160 })];
+    if (stop > a)
+      g.push(
+        piece('rect', {
+          class: 'moment',
+          x: x(f, a),
+          y: y(172),
+          width: x(f, Math.min(stop, z)) - x(f, a),
+          height: rows[1] + bar - y(172),
+        }),
+      );
+    g.push(
+      piece('path', {
+        class: 'baby',
+        d: linePath(r.electrode, f, from, stop),
+        'stroke-width': mix(narrow ? 8 : 11, narrow ? 4 : 6.5, e),
+      }),
+      piece('path', { class: 'hers', d: linePath(r.mother, f, from, stop), opacity: e }),
+      piece('path', {
+        class: 'screen',
+        d: linePath(r.belt, f, from, stop),
+        'stroke-width': mix(narrow ? 2.2 : 3, narrow ? 1.3 : 2, e),
+      }),
+      piece('path', { class: 'mother', d: linePath(r.mother, f, from, stop) }),
+    );
+    const say = p >= 1 ? 1 : 0,
+      block = (t0: number, t1: number, k: 0 | 1, high: number, cls: string) =>
+        g.push(
+          piece('rect', {
+            class: cls,
+            x: x(f, t0),
+            y: rows[k] + bar - high,
+            width: Math.max(1, x(f, t1) - x(f, t0)),
+            height: high,
+          }),
+        );
+    for (const yy of rows)
+      g.push(piece('line', { class: 'rule', x1: 0, x2: x1, y1: yy + bar, y2: yy + bar }));
+    for (const [t0, t1] of stretches(from, stop, (s) => this.session.alarm[s] === 1))
+      block(t0, t1, 0, bar, 'full');
+    for (const [t0, t1] of stretches(from, stop, (s) => drawn[s] === 'unclear')) block(t0, t1, 1, 5, 'half');
+    for (const [t0, t1] of stretches(from, stop, (s) => drawn[s] === 'likely')) block(t0, t1, 1, bar, 'full');
     if (say) {
-      g.push(words('Usual for a baby: 110 to 160', { x: 0, y: y(172) - 8 }), words(narrow ? 'Dotted on red: the mother’s pulse' : 'Black: the monitor. Dotted on red: the mother’s pulse. Blue: the baby’s electrode.', narrow ? { x: 0, y: y(172) - 28 } : { x: x1, y: y(172) - 8, 'text-anchor': 'end' }));
-      const rows2 = [['Simulated alarm: ', 'rang for', c.alarm], ['Software: ', 'flagged', c.flagged]] as const;
-      rows2.forEach(([who, did, n], k) => { const t = words('', { class: 'row', x: 0, y: rows[k] - 7 }), b = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); b.setAttribute('class', 'who'); b.textContent = who; t.append(b, stop > a ? `${did} ${n} of ${narrow ? '' : 'the '}${done ? c.seconds : Math.floor(Math.min(z, stop)) - a}${narrow ? '' : ' shaded'} seconds` : ''); g.push(t); });
-      if (stop > this.silent + 25) { const px = x(f, this.silent), py = Math.min(y(Math.min(this.deepest, 70)) + 6, y110 + (rows[0] - y110) * 0.55); g.push(words(narrow ? 'The electrode falls silent.' : 'Here the electrode falls silent.', { class: 'blue', x: px + (narrow ? 0 : 10), y: py, 'text-anchor': narrow ? 'middle' : 'start' })); }
+      g.push(
+        words('Usual for a baby: 110 to 160', { x: 0, y: y(172) - 8 }),
+        words(
+          narrow
+            ? 'Dotted on red: the mother’s pulse'
+            : 'Black: the monitor. Dotted on red: the mother’s pulse. Blue: the baby’s electrode.',
+          narrow ? { x: 0, y: y(172) - 28 } : { x: x1, y: y(172) - 8, 'text-anchor': 'end' },
+        ),
+      );
+      const rows2 = [
+        ['Simulated alarm: ', 'rang for', c.alarm],
+        ['Software: ', 'flagged', c.flagged],
+      ] as const;
+      rows2.forEach(([who, did, n], k) => {
+        const t = words('', { class: 'row', x: 0, y: rows[k] - 7 }),
+          b = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+        b.setAttribute('class', 'who');
+        b.textContent = who;
+        t.append(
+          b,
+          stop > a
+            ? `${did} ${n} of ${narrow ? '' : 'the '}${done ? c.seconds : Math.floor(Math.min(z, stop)) - a}${narrow ? '' : ' shaded'} seconds`
+            : '',
+        );
+        g.push(t);
+      });
+      if (stop > this.silent + 25) {
+        const px = x(f, this.silent),
+          py = Math.min(y(Math.min(this.deepest, 70)) + 6, y110 + (rows[0] - y110) * 0.55);
+        g.push(
+          words(narrow ? 'The electrode falls silent.' : 'Here the electrode falls silent.', {
+            class: 'blue',
+            x: px + (narrow ? 0 : 10),
+            y: py,
+            'text-anchor': narrow ? 'middle' : 'start',
+          }),
+        );
+      }
     }
-    for (const t of timeMarks({ ...f, to: r.seconds, width: x(f, r.seconds) }, narrow ? 84 : 110)) { const px = x(f, t); if (px > plot - 20) break; g.push(piece('text', { x: px, y: rows[1] + bar + 22, 'text-anchor': px < 24 ? 'start' : 'middle' }, clock(t))); }
-    g.push(piece('line', { class: 'cursor', x1: x(f, Math.min(stop, r.seconds)), x2: x(f, Math.min(stop, r.seconds)), y1: y(172), y2: rows[1] + bar, opacity: done ? 0 : 1 }));
-    this.art.setAttribute('viewBox', `${-left} 0 ${w} ${tall}`); const inner = piece('g', {}); inner.append(...g); this.art.replaceChildren(inner); this.root.style.setProperty('--from', `${left - 6}px`);
+    for (const t of timeMarks({ ...f, to: r.seconds, width: x(f, r.seconds) }, narrow ? 84 : 110)) {
+      const px = x(f, t);
+      if (px > plot - 20) break;
+      g.push(
+        piece(
+          'text',
+          { x: px, y: rows[1] + bar + 22, 'text-anchor': px < 24 ? 'start' : 'middle' },
+          clock(t),
+        ),
+      );
+    }
+    g.push(
+      piece('line', {
+        class: 'cursor',
+        x1: x(f, Math.min(stop, r.seconds)),
+        x2: x(f, Math.min(stop, r.seconds)),
+        y1: y(172),
+        y2: rows[1] + bar,
+        opacity: done ? 0 : 1,
+      }),
+    );
+    this.art.setAttribute('viewBox', `${-left} 0 ${w} ${tall}`);
+    const inner = piece('g', {});
+    inner.append(...g);
+    this.art.replaceChildren(inner);
+    this.root.style.setProperty('--from', `${left - 6}px`);
   }
 }

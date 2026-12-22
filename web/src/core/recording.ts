@@ -19,16 +19,24 @@ export function parseFhrm(buffer: ArrayBuffer): Recording {
   if (body % SAMPLE !== 0) throw new Error('This file does not have the .fhrm layout.');
   const n = Math.floor(body / SAMPLE / HZ) * HZ;
   const view = new DataView(buffer, HEADER);
-  const r: Recording = { belt: new Float32Array(n), electrode: new Float32Array(n), mother: new Float32Array(n), toco: new Float32Array(n), seconds: n / HZ };
+  const r: Recording = {
+    belt: new Float32Array(n),
+    electrode: new Float32Array(n),
+    mother: new Float32Array(n),
+    toco: new Float32Array(n),
+    seconds: n / HZ,
+  };
   for (let i = 0; i < n; i++) {
     const o = i * SAMPLE;
     r.belt[i] = view.getUint16(o, true) / 4;
     r.electrode[i] = view.getUint16(o + 2, true) / 4;
     r.mother[i] = view.getUint16(o + 4, true) / 4;
     r.toco[i] = view.getUint8(o + 6) / 2;
-    if (r.belt[i] > 300 || r.electrode[i] > 300 || r.mother[i] > 300) throw new Error('Heart rates above 300 found. This is not a readable .fhrm file.');
+    if (r.belt[i] > 300 || r.electrode[i] > 300 || r.mother[i] > 300)
+      throw new Error('Heart rates above 300 found. This is not a readable .fhrm file.');
   }
-  r.belt = dropHolds(r.belt); r.electrode = dropHolds(r.electrode);
+  r.belt = dropHolds(r.belt);
+  r.electrode = dropHolds(r.electrode);
   return r;
 }
 
@@ -41,21 +49,35 @@ export function lastNumber(series: Float32Array, at: number, patience: number): 
 
 /** A short mark of the content. Two births exported under the same name never share a review. */
 export function fingerprint(r: Recording): string {
-  let a = 0x811c9dc5, b = 0x9e3779b9;
-  for (const line of [r.belt, r.mother, r.electrode, r.toco]) for (let i = 0; i < line.length; i++) { const v = Math.round(line[i] * 4) + 1; a = Math.imul(a ^ v, 0x01000193); b = Math.imul(b + v ^ (b >>> 13), 0x5bd1e995); }
+  let a = 0x811c9dc5,
+    b = 0x9e3779b9;
+  for (const line of [r.belt, r.mother, r.electrode, r.toco])
+    for (let i = 0; i < line.length; i++) {
+      const v = Math.round(line[i] * 4) + 1;
+      a = Math.imul(a ^ v, 0x01000193);
+      b = Math.imul((b + v) ^ (b >>> 13), 0x5bd1e995);
+    }
   return `${(a >>> 0).toString(36)}${(b >>> 0).toString(36)}`;
 }
 
 /** Seconds in which the belt gave a number. Throws when there is nothing the model could check. */
 export function beltSeconds(r: Recording): number {
-  let seconds = 0, n = 0, odd = 0;
+  let seconds = 0,
+    n = 0,
+    odd = 0;
   for (let s = 0; s < r.seconds; s++) {
     let any = false;
-    for (let i = s * HZ; i < s * HZ + HZ; i++) if (r.belt[i] > 0) { any = true; n++; if (r.belt[i] < 30 || r.belt[i] > 240) odd++; }
+    for (let i = s * HZ; i < s * HZ + HZ; i++)
+      if (r.belt[i] > 0) {
+        any = true;
+        n++;
+        if (r.belt[i] < 30 || r.belt[i] > 240) odd++;
+      }
     if (any) seconds++;
   }
   if (!seconds) throw new Error('This file has no belt signal, so there is nothing to check.');
-  if (odd * 2 > n) throw new Error('Most rates in this file are not heart rates. It may be a different kind of file.');
+  if (odd * 2 > n)
+    throw new Error('Most rates in this file are not heart rates. It may be a different kind of file.');
   return seconds;
 }
 
@@ -64,10 +86,15 @@ export const HOLD_SECONDS = 3;
 
 /** Monitors repeat the last value when the belt loses the signal. Three seconds of identical values count as no signal. */
 export function dropHolds(rate: Float32Array): Float32Array {
-  const out = rate.slice(), need = HOLD_SECONDS * HZ;
+  const out = rate.slice(),
+    need = HOLD_SECONDS * HZ;
   for (let i = 1; i < rate.length;) {
-    if (rate[i] === 0 || rate[i] !== rate[i - 1]) { i++; continue; }
-    let j = i; while (j < rate.length && rate[j] === rate[j - 1]) j++;
+    if (rate[i] === 0 || rate[i] !== rate[i - 1]) {
+      i++;
+      continue;
+    }
+    let j = i;
+    while (j < rate.length && rate[j] === rate[j - 1]) j++;
     if (j - i >= need) out.fill(0, i, j);
     i = j;
   }

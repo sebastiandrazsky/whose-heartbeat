@@ -12,11 +12,25 @@ export default defineConfig({
   workers: 2,
   reporter: [['list']],
   use: { baseURL: running ?? 'http://127.0.0.1:4317' },
-  webServer: running ? undefined : { command: 'npx vite preview --host 127.0.0.1 --port 4317 --strictPort', url: 'http://127.0.0.1:4317', reuseExistingServer: !process.env.CI, timeout: 60_000 },
+  webServer: running
+    ? undefined
+    : {
+        command: 'npx vite preview --host 127.0.0.1 --port 4317 --strictPort',
+        url: 'http://127.0.0.1:4317',
+        reuseExistingServer: !process.env.CI,
+        timeout: 60_000,
+      },
   projects: [
     { name: 'laptop', use: { viewport: { width: 1440, height: 900 }, launchOptions } },
-    { name: 'phone', use: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, launchOptions } },
+    {
+      name: 'phone',
+      use: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, launchOptions },
+    },
     // Safari's engine. The journeys a visitor takes, not every edge case again.
-    { name: 'safari', grep: /button|decide|own file|heart/, use: { browserName: 'webkit', viewport: { width: 1280, height: 760 } } },
+    {
+      name: 'safari',
+      grep: /button|decide|own file|heart/,
+      use: { browserName: 'webkit', viewport: { width: 1280, height: 760 } },
+    },
   ],
 });

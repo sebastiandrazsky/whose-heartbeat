@@ -8,21 +8,47 @@ import { Session } from '../src/core/session';
 import type { Library } from '../src/core/store';
 
 // The eleven births of the site, read by the networks of the site.
-const data = new URL('../public/data/', import.meta.url), json = (f: string) => JSON.parse(readFileSync(new URL(f, data), 'utf8'));
-const library = json('library.json') as Library, manifest = json('model.json'), raw = readFileSync(new URL('model.bin', data)), weights = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer;
+const data = new URL('../public/data/', import.meta.url),
+  json = (f: string) => JSON.parse(readFileSync(new URL(f, data), 'utf8'));
+const library = json('library.json') as Library,
+  manifest = json('model.json'),
+  raw = readFileSync(new URL('model.bin', data)),
+  weights = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer;
 
 test('in every listed moment the second that is shown fits the sentence above it', () => {
-  let listed = 0, slow = 0;
+  let listed = 0,
+    slow = 0;
   for (const c of library.clips) {
-    const file = readFileSync(new URL(`clips/${c.file}`, data)), recording = parseFhrm(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer), net = new MixupNet(manifest, weights, c.model);
-    const s = new Session(recording, manifest.delay, library.policy, checkAll(net, library.policy, recording)), deaf = s.deaf();
+    const file = readFileSync(new URL(`clips/${c.file}`, data)),
+      recording = parseFhrm(
+        file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer,
+      ),
+      net = new MixupNet(manifest, weights, c.model);
+    const s = new Session(
+        recording,
+        manifest.delay,
+        library.policy,
+        checkAll(net, library.policy, recording),
+      ),
+      deaf = s.deaf();
     for (const m of s.moments().filter((x) => x.sure || deaf)) {
-      const k = s.check(m), kind = truthOf(k), where = `${c.id} at ${m.from}`; listed++;
-      expect(k.at, where).toBeGreaterThanOrEqual(m.from); expect(k.at, where).toBeLessThan(m.to); if (k.read < LEAST) continue;
+      const k = s.check(m),
+        kind = truthOf(k),
+        where = `${c.id} at ${m.from}`;
+      listed++;
+      expect(k.at, where).toBeGreaterThanOrEqual(m.from);
+      expect(k.at, where).toBeLessThan(m.to);
+      if (k.read < LEAST) continue;
       if (kind === 'wrong' || kind === 'part') expect(Math.abs(k.screen - k.baby), where).toBeGreaterThan(19);
       if (kind === 'right') expect(Math.abs(k.screen - k.baby), where).toBeLessThan(9);
-      if (k.slow >= 5 && (kind === 'wrong' || kind === 'part')) { slow++; expect(k.baby, where).toBeLessThan(110); expect(k.screen, where).toBeGreaterThanOrEqual(110); expect(Math.abs(k.baby - k.slowAt), where).toBeLessThan(25); }
+      if (k.slow >= 5 && (kind === 'wrong' || kind === 'part')) {
+        slow++;
+        expect(k.baby, where).toBeLessThan(110);
+        expect(k.screen, where).toBeGreaterThanOrEqual(110);
+        expect(Math.abs(k.baby - k.slowAt), where).toBeLessThan(25);
+      }
     }
   }
-  expect(listed).toBeGreaterThan(100); expect(slow).toBeGreaterThan(20);
+  expect(listed).toBeGreaterThan(100);
+  expect(slow).toBeGreaterThan(20);
 }, 120_000);
