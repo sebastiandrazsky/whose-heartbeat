@@ -1,6 +1,6 @@
 # How the model is tested
 
-Written before any locked birth was scored. The commit called "Lock" is the last one before that. The last section lists what changed on the way, and why.
+Written before any locked birth was scored. After the commit called "Lock", no code, threshold or split in `pipeline/` changed until the scoring. The last section lists what changed on the way, and why.
 
 ## Question
 
