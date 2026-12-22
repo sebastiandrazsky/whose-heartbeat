@@ -19,19 +19,22 @@ const many = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : (/(s|ch)$/
 const listed = (all: string[]) => (all.length < 2 ? all.join('') : `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`);
 
 /** What matters most: a slow heart behind a normal number. */
-const behind = (c: Check) => (c.slow < 5 ? '' : ` ${c.slow >= c.wrong * 0.8 ? 'The' : `For ${c.slow} of them the`} baby’s heart was slow, around ${c.slowAt}.`);
+const behind = (c: Check) => (c.slow < 5 ? '' : ` ${c.slow >= c.wrong * 0.8 ? 'The baby’s heart was slow then' : `In ${c.slow} seconds the baby’s heart was slow`}, around ${c.slowAt}.`);
 
-/** What the electrode says about a whole stretch, after the decision. It can show that the number was wrong, not whose it was. */
-function verdict(c: Check): string {
-  const where = (n: number) => `${n === c.read ? `all ${n}` : `${n} of the ${c.read}`} seconds it could check`;
-  const twice = c.times === 1 ? '' : c.times === 2 ? ' It was about twice the baby’s number: the belt may have counted one heart twice.' : ' It was about half the baby’s number: the belt may have missed every second beat.';
-  switch (truthOf(c)) {
-    case 'wrong': return `The electrode says: not the baby, in ${where(c.wrong)}.${twice}${behind(c)}`;
-    case 'part': return `The electrode says: not the baby in ${where(c.wrong)}${c.right ? `, the baby in ${c.right}` : ''}.${twice}${behind(c)}`;
-    case 'right': return `The electrode says: the baby, in ${where(c.right)}. This was a false flag.`;
-    case 'mixed': return `The electrode does not settle it: of ${c.read} seconds it could check, the screen ${c.right ? `agreed in ${c.right}` : 'never agreed'} and was far off in ${c.wrong}.`;
-    default: return c.read ? `The electrode gave a number in only ${long(c.read)}, too little to check it.` : 'The electrode gave no number here, so nothing can confirm it.';
-  }
+/** What the electrode says to a decision, in plain words. It can show that the number was wrong, not whose it was. */
+function reply(d: Decision, c: Check): string {
+  const says = truthOf(c);
+  if (says === 'none') return c.read ? `The electrode gave a number in only ${long(c.read)}, too little to check it.` : 'The electrode gave no number here, so nothing can confirm it.';
+  if (says === 'mixed') return 'The electrode does not settle it.';
+  if (says === 'right') return `The electrode ${d === 'baby' ? 'agrees' : 'says'}: this was the baby. The software was wrong to doubt it.`;
+  if (c.wrong * 2 < c.read) return `The electrode says: partly the baby, partly not.${behind(c)}`;
+  return `${d === 'baby' ? `The electrode disagrees: ${says === 'wrong' ? 'this' : 'most of this'} was not the baby.` : d === 'mother' || d === 'neither' ? 'The electrode agrees that this was not the baby.' : `The electrode says: ${says === 'wrong' ? '' : 'mostly '}not the baby.`}${behind(c)}`;
+}
+/** The seconds behind that answer. */
+function counted(c: Check): string {
+  if (truthOf(c) === 'none') return ''; const close = c.read - c.wrong - c.right, part = [c.wrong && `${c.wrong} not the baby`, c.right && `${c.right} the baby`, close && `${close} too close to call`].filter(Boolean) as string[];
+  const twice = c.times === 1 ? '' : c.times === 2 ? ' The number was about twice the baby’s: the belt may have counted one heart twice.' : ' The number was about half the baby’s: the belt may have missed every second beat.';
+  return `Of the ${c.read} seconds it could check: ${part.join(', ')}.${twice} `;
 }
 const near = (c: Check) => (c.met >= 5 ? ` The screen was within 10 beats of the mother’s pulse in ${c.near} of ${c.met} seconds.` : '');
 
@@ -48,11 +51,11 @@ export async function reviewView(root: HTMLElement, store: Store, signal: AbortS
   const [marks, tested] = await store.json<Tested>('experiments').then((t) => [t.five_minute_record.model, t.births] as const).catch(() => [null, 0] as const), held = marks && (Object.fromEntries((['look', 'open', 'clear'] as const).map((s) => { const c = marks[({ look: 'look again', open: 'not told apart', clear: 'told apart' } as const)[s]]; return [s, `In a check on ${tested} births, ${c.with_a_mixup} of ${c.blocks} such blocks held a mix-up of 15 seconds or more.`]; })) as Record<State, string>);
   if (signal.aborted) return;
 
-  const key = own?.key ?? id, kept = review(key), { decided } = kept, seconds = session.recording.seconds, minutes = Math.round(seconds / 60);
+  const key = own?.key ?? id, kept = review(key), { decided } = kept, deaf = session.deaf(), seconds = session.recording.seconds, minutes = Math.round(seconds / 60);
   const blocks = session.record(), all: Item[] = session.moments(), checks = new Map<number, Check>(), check = (m: Item) => { let c = checks.get(m.from * 1e5 + m.to); if (!c) checks.set(m.from * 1e5 + m.to, c = session.check(m)); return c; };
   const on = session.recording.electrode.reduce((n, v) => n + (v > 0 ? 1 : 0), 0) / 4, electrode = on > 0, dark = blocks.filter((b) => b.state === 'open');
   /** The listed moments, and the wrong stretches outside them. */
-  const unsure = all.filter((m) => !m.sure).length; const some = all.filter((m) => m.sure), pick = () => (kept.more ? all : all.filter((m) => m.sure || decided.has(m.from))); let list: Item[] = pick(), gaps: Item[] = [], kin: Item[] = [], stray = 0, now: Item | null = null, job = 0, again = false;
+  const unsure = all.filter((m) => !m.sure).length; const some = all.filter((m) => m.sure), pick = () => (kept.more ?? deaf ? all : all.filter((m) => m.sure || decided.has(m.from))); let list: Item[] = pick(), gaps: Item[] = [], kin: Item[] = [], stray = 0, now: Item | null = null, job = 0, again = false;
   function leftOut(): void {
     const outside = (from: Item[]) => { const o = electrode ? session.outside(from) : { seconds: 0, stretches: [] }; return { seconds: o.seconds, items: o.stretches.map((g) => { const m: Item = { ...g, at: Math.floor((g.from + g.to) / 2), screen: 0, sure: true, missed: true }; m.at = check(m).at; return m; }) }; };
     const o = outside(list); stray = o.seconds; kin = o.items;
@@ -71,7 +74,8 @@ export async function reviewView(root: HTMLElement, store: Store, signal: AbortS
   // An answer from the first page counts here too, and nobody is asked the same question twice.
   const from1 = carried.get(id), seen = from1 && list.find((m) => from1.at >= m.from && from1.at < m.to); let handed = false;
   if (from1 && seen && from1.decision && !decided.has(seen.from)) { decided.set(seen.from, { at: from1.at, decision: from1.decision }); keep(key); handed = true; } carried.delete(id);
-  const first = list.find((m) => m !== seen && !decided.has(m.from) && check(m).read >= LEAST) ?? list.find((m) => !decided.has(m.from)) ?? list[0];
+  // It opens with that answer, and the way on leads to the next open moment.
+  const first = handed && seen ? seen : (list.find((m) => m !== seen && !decided.has(m.from) && check(m).read >= LEAST) ?? list.find((m) => !decided.has(m.from)) ?? list[0]);
 
   const plot = new Instrument(session, (s) => player.seek(s), signal);
   plot.view = { from: 0, at: 0, pen: 0, truth: true, electrode: false, words: 'column', live: false, line: 1, fall: 1, toco: true };
@@ -79,7 +83,9 @@ export async function reviewView(root: HTMLElement, store: Store, signal: AbortS
   const whole = new Whole(session, blocks, (b) => { const m = list.find((x) => x.at >= b.from && x.at < b.to) ?? list.find((x) => x.from < b.to && x.to > b.from); if (m) go(m, Math.max(b.from, Math.min(b.to - 1, m.at))); else look(Math.floor((b.from + b.to) / 2)); }, (s) => look(s), signal);
 
   /** Shows a second that belongs to no stretch of the record, or the stretch it belongs to. */
-  function look(second: number): void { player.pause(); job++; const m = shown().find((x) => second >= x.from && second < x.to); if (m) return go(m, second); now = null; show(second, true); }
+  function look(second: number): void { player.pause(); job++; const m = shown().find((x) => second >= x.from && second < x.to); if (m) return go(m, second);
+    // In a block to look at again, a tap leads to its nearest moment. The rest of the block shows nothing to decide.
+    const b = blocks.find((x) => second >= x.from && second < x.to), near = b?.state === 'look' ? list.filter((x) => x.from < b.to && x.to > b.from).sort((p, q) => Math.abs((p.from + p.to) / 2 - second) - Math.abs((q.from + q.to) / 2 - second))[0] : undefined; if (near) return go(near); now = null; show(second, true); }
   function peek(k: number): void { const b = dark[k]; now = null; player.pause(); job++; kept.looked.add(b.from); keep(key); show(Math.floor((b.from + b.to) / 2), true); sheet(); }
   function show(wanted: number, answered: boolean, from = plot.around(wanted)): void {
     const second = Math.max(0, Math.min(seconds - 1, wanted));
@@ -108,7 +114,9 @@ export async function reviewView(root: HTMLElement, store: Store, signal: AbortS
   /** The one way forward: the next open moment, then what the software left out, then the record. */
   function forward(cls = 'solid'): HTMLElement {
     const key = cls === 'solid' ? 'Enter' : undefined;
-    const open = left(), over = leftOver(), after = (some: Item[]) => some.find((m) => m.from > (now?.from ?? plot.view.at)) ?? some[0];
+    const open = left(), over = leftOver();
+    // First the moments the electrode can answer, then the rest.
+    const after = (some: Item[]) => { const can = some.filter((m) => check(m).read >= LEAST), pool = can.length ? can : some; return pool.find((m) => m.from > (now?.from ?? plot.view.at)) ?? pool[0]; };
     if (open.length) return button(now ? `Next, ${open.length} to decide` : `Go on, ${open.length} to decide`, cls, () => go(after(open)), key);
     if (over.length) return button(now?.missed ? `Next, ${over.length} to decide` : `See ${many(over.length, 'stretch')} it left out`, cls, () => go(now?.missed ? after(over) : over[0]), key);
     return h('a', { class: cls, href: '#sheet', onclick: (e: Event) => { e.preventDefault(); record.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); title.focus({ preventScroll: true }); } }, 'See the record');
@@ -126,11 +134,11 @@ export async function reviewView(root: HTMLElement, store: Store, signal: AbortS
     const c = check(now), weak = now.missed && all.some((m) => !list.includes(m) && m.from < now!.to && m.to > now!.from), [flags, doubts] = now.missed ? noted(now) : [0, 0]; where.textContent = now.missed ? `Not on the software’s list: ${long(now.to - now.from)} from ${clock(now.from)}` : `Moment ${k + 1} of ${list.length}: ${long(now.to - now.from)} from ${clock(now.from)}`;
     if (!d || again) {
       talk.classList.add('open'); what.textContent = now.missed ? `In ${c.wrong} of ${c.read} seconds the electrode does not match. Whose heartbeat was on the screen?` : 'Whose heartbeat was on the screen?';
-      because.textContent = again ? `${now.missed || c.read < LEAST ? '' : 'You have seen the electrode. '}Your first answer stays in the record.` : now.missed ? `The screen showed ${c.screen}, the electrode ${c.baby}.${near(c)}` : `${handed && now === first ? 'Your answer from the first page is in the record. ' : now === first && seen && !decided.size ? `You have already seen the answer to moment ${list.indexOf(seen) + 1}. ` : now === first && k > 0 && !decided.size && c.read >= LEAST ? 'The first one the electrode can check. ' : ''}Decide first. Then the software${c.read >= LEAST ? ' and the electrode answer' : ' answers'}.`;
-      because.classList.toggle('routine', !again && !now.missed && !(handed && now === first)); swap(choose); return;
+      because.textContent = again ? `${now.missed || c.read < LEAST ? '' : 'You have seen the electrode. '}Your first answer stays in the record.` : now.missed ? `The screen showed ${c.screen}, the electrode ${c.baby}.${near(c)}` : `${now === first && seen && !decided.size ? `You have already seen the answer to moment ${list.indexOf(seen) + 1}. ` : now === first && k > 0 && !decided.size && c.read >= LEAST ? 'The first one the electrode can check. ' : ''}Decide first. Then the alarm${c.read >= LEAST ? ', the software and the electrode' : ' and the software'} answer.`;
+      because.classList.toggle('routine', !again && !now.missed); swap(choose); return;
     }
     const reason = near(c) || ` ${session.reason(now.at) ?? (c.met < 5 ? 'The mother’s sensor gave almost no number here.' : 'Nothing simple in the numbers explains it.')}`;
-    what.textContent = `You decided: ${WORDS[d.decision]}. ${verdict(c)}`; because.textContent = now.missed ? `${weak ? 'The software flagged part of it, but without a number from the mother’s sensor. Such moments are in the box below.' : flags ? `The software flagged ${flags} of these ${now.to - now.from} seconds, too few for its list${doubts ? `, and was unsure in ${doubts}` : ''}.` : doubts ? `The software flagged nothing here and was unsure for ${long(doubts)}.` : 'The software noticed nothing here.'}${near(c)}` : `The software, for the whole stretch: ${said(session.at(now.at)).replace(/[^?]$/, '$&.')}${reason}`;
+    what.textContent = `You decided: ${WORDS[d.decision]}. ${reply(d.decision, c)}`; because.textContent = counted(c) + (now.missed ? `${weak ? 'The software flagged part of it, but without a number from the mother’s sensor. Such moments are in the box below.' : flags ? `The software flagged ${flags} of these ${now.to - now.from} seconds, too few for its list${doubts ? `, and was unsure in ${doubts}` : ''}.` : doubts ? `The software flagged nothing here and was unsure for ${long(doubts)}.` : 'The software noticed nothing here.'}${near(c)}` : `${handed && now === seen ? 'This was your answer on the first page. ' : ''}The software: ${said(session.at(now.at)).replace(/[^?]$/, '$&.')}${reason}`);
     swap([forward(), button('Change', 'plain', () => { again = true; refresh(); })]);
   }
   /** Changes the buttons only when they are different ones, and keeps the keyboard where it was. */
@@ -157,7 +165,7 @@ export async function reviewView(root: HTMLElement, store: Store, signal: AbortS
       return h('tr', { 'aria-current': now === m ? 'true' : null }, h('th', { scope: 'row' }, jump(m.from, () => go(m)), small(long(m.to - m.from)), t && small(t) || null),
         h('td', { class: 'picture' }, trace(session.recording, m, c.at, j.open)),
         cell('Screen', 'number', String(c.screen || 'none')), cell('Mother', 'number', String(c.mother || 'none')), cell('Electrode', `number ${!j.open && c.baby ? 'blue' : 'quiet'}`, j.open ? '' : String(c.baby || 'none')),
-        cell('Electrode says', '', ...(j.open ? [small('after you decide')] : says ? [says, small(`${truthOf(c) === 'right' ? c.right : c.wrong} of ${c.read} s`)] : [small(c.read ? 'too little to check' : 'no electrode')])),
+        cell('Electrode says', '', ...(j.open ? [small(c.read ? 'after you decide' : 'no electrode here')] : says ? [says, small(`${truthOf(c) === 'right' ? c.right : c.wrong} of ${c.read} s`)] : [small(c.read ? 'too little to check' : 'no electrode')])),
         cell('Slow heart behind a normal number', '', ...(j.open || c.slow < LEAST ? [] : [`${long(c.slow)}, around ${c.slowAt}`])),
         cell('Software', '', ...(j.open ? [] : [j.software, c.met >= LEAST && small(`like the mother ${c.near} of ${c.met} s`) || null])), cell('You decided', '', j.decision ? `${WORDS[j.decision]}${!j.first ? '' : j.first === j.decision ? ', changed and changed back' : `, at first ${WORDS[j.first]}`}` : ''));
     }));
@@ -186,7 +194,7 @@ export async function reviewView(root: HTMLElement, store: Store, signal: AbortS
     h('div', { class: 'remark' }, field('input', 'Case number', 'caseNumber', { type: 'text' }), field('input', 'Reviewed by', 'reviewer', { type: 'text' }), field('input', 'Recording began at', 'began', { type: 'datetime-local', step: 1 }), field('textarea', 'Remarks', 'remarks', { rows: 2 }), written),
     h('div', { class: 'acts' }, h('button', { type: 'button', class: 'outlined', onclick: () => print() }, 'Print'), h('button', { type: 'button', class: 'outlined', onclick: save }, 'Save as a table')), h('p', { class: 'quiet keeps' }, 'The review stays in this tab until you close it. Print it or save the table to keep it.'));
 
-  const more = unsure ? h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: kept.more }), `Also list ${many(unsure, 'moment')} where the mother’s sensor had given no number for over a minute. Such flags are right one time in three, the others seven times in ten.`) : null;
+  const more = unsure ? h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: kept.more ?? deaf }), `${deaf ? `The mother’s sensor was silent for most of this recording. List ${many(unsure, 'moment')} where it` : `Also list ${many(unsure, 'moment')} where the mother’s sensor`} had given no number for over a minute. On the births used for design such flags were right one time in three, the others seven times in ten.`) : null;
   more?.querySelector('input')!.addEventListener('change', (e) => { kept.more = (e.target as HTMLInputElement).checked; keep(key); list = pick(); leftOut(); const t = now?.from; now = null; const same = [...list, ...gaps].find((m) => m.from === t); if (same) go(same); else look(plot.view.at); sheet(); });
   const other = h('select', { 'aria-label': 'Recording' }, ...(own ? opened.map((o) => h('option', { value: o.id, selected: o.id === id }, o.name)) : store.library.clips.map((c, k) => h('option', { value: c.id, selected: c.id === id }, `Birth ${k + 1}`)))); other.addEventListener('change', () => { location.hash = `#review?birth=${other.value}`; });
 

@@ -1,3 +1,4 @@
+import { LEAST } from '../core/moments';
 import type { Block } from '../core/record';
 import { beltSeconds, fingerprint, parseFhrm, type Recording } from '../core/recording';
 import { Session } from '../core/session';
@@ -21,10 +22,10 @@ async function readFile(f: File): Promise<Recording> {
   beltSeconds(r); return r;
 }
 
-interface Entry { id: string; name: string; seconds: number; recording: () => Promise<Recording>; load: () => Promise<Session>; /** Takes an own recording off the list. */ drop?: () => void }
+interface Entry { id: string; name: string; seconds: number; recording: () => Promise<Recording>; load: () => Promise<Session>; note?: string; /** Takes an own recording off the list. */ drop?: () => void }
 
 export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal): void {
-  const { clips } = store.library, hours = Math.round(clips.reduce((n, c) => n + c.seconds, 0) / 3600);
+  const { clips, cases } = store.library, known = cases[0].clip, hours = Math.round(clips.reduce((n, c) => n + c.seconds, 0) / 3600);
   const body = h('tbody'), scale = h('div', { class: 'hours', 'aria-hidden': 'true' }), axis = h('th', { scope: 'col', class: 'where' }, h('span', { class: 'unseen' }, 'Every five minutes'), scale), state = h('p', { class: 'state', role: 'status' }), problems = h('ul', { class: 'problems' });
   let sums: Block[] = [], total = 0, busy = false; const key = h('div', { class: 'key' });
   /** What has been read so far, in words and as the sum of all blocks. A recording that needed a second try counts as soon as it is there. */
@@ -38,10 +39,10 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
   /** One birth on the sheet. Its line is there as soon as the file is, and turns black where the software doubts it when the software has read it. A recording that did not load can be tried again. Gives the seconds read. */
   function line(e: Entry): Promise<number> {
     const said = h('span', { class: 'quiet' }, 'Reading'), sheet = new Sheet(e.seconds, longest, (second) => { location.hash = `#review?birth=${encodeURIComponent(e.id)}&at=${second}`; }), bar = h('td', { class: 'where' }, sheet.root);
-    const row = h('tr', {}, h('th', { scope: 'row' }, h('a', { href: `#review?birth=${encodeURIComponent(e.id)}` }, e.name), said, e.drop && h('button', { type: 'button', class: 'plain drop', 'aria-label': `Remove ${e.name} from the list`, onclick: e.drop }, 'Remove')), bar);
+    const row = h('tr', {}, h('th', { scope: 'row' }, h('a', { href: `#review?birth=${encodeURIComponent(e.id)}` }, e.name), e.note ? h('span', { class: 'quiet' }, e.note) : null, said, e.drop && h('button', { type: 'button', class: 'plain drop', 'aria-label': `Remove ${e.name} from the list`, onclick: e.drop }, 'Remove')), bar);
     const mine = { row, look: -1, sheet }, read = (): Promise<number> => { said.textContent = 'Reading'; void e.recording().then((r) => sheet.trace(r), () => {}); return e.load().then((s) => {
-      const blocks = s.record(), found = s.moments().filter((m) => m.sure).length, n = (state: string) => blocks.filter((b) => b.state === state).length;
-      sheet.trace(s.recording); sheet.ink(blocks); said.replaceChildren(`${found} ${found === 1 ? 'moment' : 'moments'} to decide`, h('span', { class: 'unseen' }, `, ${Math.round(e.seconds / 60)} minutes: ${n('look')} blocks of five minutes to look at again, ${n('open')} it can’t tell`));
+      const blocks = s.record(), deaf = s.deaf(), listed = s.moments().filter((m) => m.sure || deaf), found = listed.length, can = listed.filter((m) => s.check(m).read >= LEAST).length, n = (state: string) => blocks.filter((b) => b.state === state).length;
+      sheet.trace(s.recording); sheet.ink(blocks); said.replaceChildren(`${found} ${found === 1 ? 'moment' : 'moments'} to decide${can === found || !s.recording.electrode.some((v) => v > 0) ? '' : `, ${can || 'none'} with electrode`}`, h('span', { class: 'unseen' }, `, ${Math.round(e.seconds / 60)} minutes: ${n('look')} blocks of five minutes to look at again, ${n('open')} it can’t tell`));
       mine.look = n('look') / blocks.length; if (rows.includes(mine)) sums.push(...blocks); return e.seconds;
     }, (error: Error) => { said.textContent = 'Not read'; const again = h('p', { class: 'quiet' }, `${error.message} `, h('button', { type: 'button', class: 'plain', onclick: () => { again.replaceWith(sheet.root); void read().then((n) => { if (n && rows.includes(mine)) { total += n; if (!busy) tell(); } }); } }, 'Try again')); bar.replaceChildren(again); return 0; }); };
     rows.push(mine); body.append(row); sheet.draw(); return read();
@@ -82,7 +83,8 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
     about.textContent = list.own ? `These are your recordings. They are read by a sixth network, which learned from all ${store.library.births} public recordings.` : `These are ${clips.length} recordings from the 50 births of the test: every one in which the electrode shows the monitor wrong for 20 seconds in a row, and right for 20 seconds in a row. Each is read by a network that never met that birth.`;
     other.hidden = !opened.length; other.textContent = list.own ? `Show the ${clips.length} public births` : opened.length === 1 ? 'Show your recording' : `Show your ${opened.length} recordings`;
     if (list.own) await readAll(opened.map(mine), opened.length === 1 ? 'your recording' : `your ${opened.length} recordings`);
-    else await readAll(clips.map((c, i) => ({ id: c.id, name: `Birth ${i + 1}`, seconds: c.seconds, recording: () => store.recording(c.id), load: async () => new Session(await store.recording(c.id), store.delay, store.library.policy, await store.readings(c.id)) })), `${clips.length} births, ${hours} hours`);
+    // The birth from the first page stands first, under its own number.
+    else await readAll(clips.map((c, i) => ({ id: c.id, name: `Birth ${i + 1}`, note: c.id === known ? 'the one from the first page' : '', seconds: c.seconds, recording: () => store.recording(c.id), load: async () => new Session(await store.recording(c.id), store.delay, store.library.policy, await store.readings(c.id)) })).sort((a, b) => Number(b.id === known) - Number(a.id === known)), `${clips.length} births, ${hours} hours`);
   }
   const about = h('p'), other = h('button', { type: 'button', class: 'plain', onclick: () => { void show(!list.own); } }), waiting = h('p', { class: 'waiting', hidden: !list.waiting }, `To go on with the review of “${list.waiting}”, open the file again. Your decisions are kept in this tab.`); list.waiting = '';
   input.addEventListener('change', () => { void take([...(input.files ?? [])]); input.value = ''; });

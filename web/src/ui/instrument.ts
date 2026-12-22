@@ -153,7 +153,7 @@ export class Instrument {
       const block = (a: number, z: number, yy: number, tall: number, cls: string) => svg('rect', { class: cls, x: this.X(a), y: yy + 7 - tall, width: Math.max(1.5, this.X(z) - this.X(a)), height: tall }, this.tracks);
       if (v.moment) { const a = Math.max(v.from, v.moment[0]), z = Math.min(this.end, v.moment[1]); if (z > a) svg('rect', { class: 'moment', x: this.X(a), y: top - 6, width: this.X(z) - this.X(a), height: axis - top + 6 }, this.tracks); }
       for (const [a, z] of v.asking ? [] : v.covered ?? []) { const p = Math.max(v.from, a), q = Math.min(this.end, z); if (q > p) { const w = this.X(q) - this.X(p); svg('rect', { class: 'later', x: this.X(p), y: top - 6, width: w, height: axis - top + 6 }, this.tracks); if (w > 104) svg('text', { class: 'later', x: this.X(p) + 8, y: axis - 10 }, this.tracks).textContent = 'Still to decide'; } }
-      for (const [a, z] of stretches(v.from, pen, (s) => this.session.alarm[s] === 1)) block(a, z, y0, 14, 'full');
+      for (const [a, z] of v.asking ? [] : stretches(v.from, pen, (s) => this.session.alarm[s] === 1)) block(a, z, y0, 14, 'full');
       const until = v.asking ? 0 : Math.min(this.end, Math.floor(judged) + (v.live ? 1 : 0), drawn.length);
       for (const [a, z] of stretches(v.from, until, (s) => drawn[s] === 'unclear' && !this.hides(s))) block(a, z, y1, 5, 'half');
       for (const [a, z] of stretches(v.from, until, (s) => drawn[s] === 'likely' && !this.hides(s))) block(a, z, y1, 14, 'full');
@@ -200,7 +200,8 @@ export class Instrument {
     s.n.classList.toggle('hollow', v.truth && v.fall >= 1 && disproved(i));
     s.mother.style.opacity = s.gap.style.opacity = v.truth && v.fall >= 1 ? '1' : '0'; s.gap.classList.toggle('blue', agree);
     const off = Math.round(i.screen) - Math.round(i.baby); text(s.gap, !v.truth ? '' : agree ? `${narrow ? 'Electrode' : 'The electrode'} agrees: ${Math.round(i.baby)}.` : `${narrow ? '' : 'That is '}${Math.abs(off)}${narrow ? '' : ' beats'} ${off > 0 ? 'below' : 'above'} the monitor.`);
-    const fresh = this.session.fresh(i.second); text(s.mother.lastElementChild!, !v.truth ? '' : i.mother > 0 ? (narrow ? `Mother’s ${fresh ? 'pulse' : 'last'}: ${Math.round(i.mother)}.` : `${Math.round(i.mother)} ${fresh ? 'is the mother’s pulse' : 'was the mother’s last number'}.`) : narrow ? 'Mother: no number.' : 'The mother’s sensor gives no number.'); (s.mother.firstElementChild as HTMLElement).hidden = !(i.mother > 0);
+    const fresh = this.session.fresh(i.second), next = v.truth && !fresh && i.mother > 0 ? this.session.recording.mother.slice((i.second + 1) * 4, (i.second + 11) * 4).find((x) => x > 0) : 0;
+    text(s.mother.lastElementChild!, !v.truth ? '' : next ? (narrow ? (innerWidth < 360 ? `Mother: ${Math.round(i.mother)}, ${Math.round(next)}.` : `Mother: ${Math.round(i.mother)}, then ${Math.round(next)}.`) : `The mother’s pulse was ${Math.round(i.mother)} just before and ${Math.round(next)} just after.`) : i.mother > 0 ? (narrow ? `Mother’s ${fresh ? 'pulse' : 'last'}: ${Math.round(i.mother)}.` : `${Math.round(i.mother)} ${fresh ? 'is the mother’s pulse' : 'was the mother’s last number'}.`) : narrow ? 'Mother: no number.' : 'The mother’s sensor gives no number.'); (s.mother.firstElementChild as HTMLElement).hidden = !(i.mother > 0);
     // The mother's pulse stands under the first number and the difference under the second, never on an edge of the band or in the rows below.
     const small = narrow ? 15 : Math.min(22, Math.max(17, size * 0.16)), step = small * 1.42, edges = [this.Y(160), this.Y(110)]; this.sentence.style.setProperty('--s', `${small}px`);
     const clear = (yy: number, up = false) => { for (const e of edges) if (yy > e - 7 && yy - small * 0.78 < e + 5) return up ? e - 8 : e + small * 0.78 + 6; return yy; };
@@ -244,10 +245,10 @@ export class Instrument {
     const [answer, note] = this.rows.software.querySelectorAll<HTMLElement>('span,em'); const [ring, before] = this.rows.alarm.querySelectorAll<HTMLElement>('span,em'), told = v.words === 'sentence';
     // The words name the second they are about, or an alarm that is not ringing beside black marks looks like a contradiction.
     let rang = 0; if (told) for (let s = Math.max(0, v.at - BEFORE); s < v.at; s++) rang += this.session.alarm[s] === 1 ? 1 : 0;
-    text(ring, i.alarm ? 'ringing' : told && rang ? `rang for ${rang} ${rang === 1 ? 'second' : 'seconds'}` : 'not ringing'); text(before, !told && !i.alarm && this.box.column >= 280 ? ` at ${clock(v.at)}` : '');
+    text(ring, v.asking ? 'after you decide' : i.alarm ? 'ringing' : told && rang ? `rang for ${rang} ${rang === 1 ? 'second' : 'seconds'}` : 'not ringing'); text(before, !v.asking && !told && !i.alarm && this.box.column >= 280 ? ` at ${clock(v.at)}` : '');
     const quiet = v.asking || this.hides(about.second);
     if (quiet) { text(answer, 'after you decide'); text(note, ''); } else { text(answer, v.live && judged <= v.from ? 'listening' : said(about)); text(note, v.live && judged > v.from ? ` at ${clock(Math.floor(judged))}` : told ? '' : this.box.column >= 280 ? ` at ${clock(v.at)}` : ''); }
-    this.root.classList.toggle('told', told); this.rows.alarm.classList.toggle('on', i.alarm); this.rows.software.classList.toggle('on', !quiet && about.headline.includes('not the baby'));
+    this.root.classList.toggle('told', told); this.rows.alarm.classList.toggle('on', i.alarm && !v.asking); this.rows.software.classList.toggle('on', !quiet && about.headline.includes('not the baby'));
     const x0 = beside ? cx + 24 : narrow ? 16 : left + plot + 22;
     move(this.rows.alarm, x0, this.rowY(0) - (narrow ? 34 : 10)); move(this.rows.software, x0, this.rowY(1) - (narrow ? 34 : 10));
     // A long answer keeps its words and gives up the second it belongs to.
@@ -257,6 +258,6 @@ export class Instrument {
   /** The same second in words, for a screen reader. */
   spoken(i = this.now()): string {
     const n = (v: number, none: string) => (v > 0 ? String(Math.round(v)) : none);
-    return `${clock(i.second)}. Monitor ${n(i.screen, 'blank')}.${this.view.truth ? `${this.view.electrode && !this.hides(i.second) ? ` Baby’s electrode ${n(i.baby, 'no reading')}.` : ''} Mother’s pulse ${n(i.mother, 'no number')}. Simulated alarm ${i.alarm ? 'ringing' : 'not ringing'}. Software: ${this.view.asking || this.hides(i.second) ? 'answers after you decide' : `${said(i)}, answered ${this.session.late} seconds later`}.` : ''}`;
+    return `${clock(i.second)}. Monitor ${n(i.screen, 'blank')}.${this.view.truth ? `${this.view.electrode && !this.hides(i.second) ? ` Baby’s electrode ${n(i.baby, 'no reading')}.` : ''} Mother’s pulse ${n(i.mother, 'no number')}. Simulated alarm ${this.view.asking ? 'after you decide' : i.alarm ? 'ringing' : 'not ringing'}. Software: ${this.view.asking || this.hides(i.second) ? 'answers after you decide' : `${said(i)}, answered ${this.session.late} seconds later`}.` : ''}`;
   }
 }

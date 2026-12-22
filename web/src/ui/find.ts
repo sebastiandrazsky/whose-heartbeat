@@ -8,7 +8,7 @@ type Heart = 'baby' | 'mother';
 export interface Found { took: Heart | null; both: boolean }
 
 /** Where the two hearts lie, from 0 under the breast to 1 above the thigh, and how far from there the sensor hears them. This is made up. What the sensor hears there is recorded. */
-const PLACE: Record<Heart, number> = { baby: 0.2, mother: 0.68 }, REACH = 0.11, DRAW = 750;
+const PLACE: Record<Heart, number> = { baby: 0.8, mother: 0.32 }, REACH = 0.11, DRAW = 750;
 
 const NS = 'http://www.w3.org/2000/svg';
 const round = (x: number, middle: number, half: number, high: number, power: number) => high * Math.max(0, 1 - ((x - middle) / half) ** 2) ** power, hill = (x: number, middle: number, wide: number, high: number) => high * Math.exp(-(((x - middle) / wide) ** 2));
@@ -19,7 +19,7 @@ const body = (x: number) => 2 * Math.log(Math.exp(1) + Math.exp(hill(x, -21, x <
  * Two hearts and one sensor. It starts where the belt was in this birth, on the mother's heart. At the other place it hears what the electrode recorded in the same seconds.
  * Both times the monitor says that this is the baby. The clock never moves.
  */
-export function find(session: Session, plot: Instrument, at: number, flip: boolean, signal: AbortSignal, done: (f: Found) => void): { belly: HTMLElement; hands: HTMLElement } {
+export function find(session: Session, plot: Instrument, at: number, flip: boolean, signal: AbortSignal, done: (f: Found) => void): { belly: HTMLElement; hands: HTMLElement; tell: () => void } {
   const { belt, electrode } = session.recording, stop = (at + 1) * 4, place = (k: Heart) => (flip ? 1 - PLACE[k] : PLACE[k]), other = (k: Heart): Heart => (k === 'baby' ? 'mother' : 'baby');
   // The belt was silent before this stretch, which begins where a number came back. Only this stretch belongs to a place. It is drawn on a copy, because the software reads the recording.
   let back = stop - 1; for (let i = stop - 1, quiet = 0; i >= 0 && quiet < 8; i--) { if (belt[i] > 0) { back = i; quiet = 0; } else quiet++; }
@@ -27,10 +27,10 @@ export function find(session: Session, plot: Instrument, at: number, flip: boole
 
   const draw = (tag: string, cls: string) => { const e = document.createElementNS(NS, tag); e.setAttribute('class', cls); art.append(e); return e; }, art = document.createElementNS(NS, 'svg'); art.setAttribute('aria-hidden', 'true');
   const skin = draw('path', 'skin'), ring = draw('circle', 'ring'), hers = draw('circle', 'hers'), his = draw('circle', 'his'), knob = draw('g', 'sensor'), halo = document.createElementNS(NS, 'circle'), dot = document.createElementNS(NS, 'circle'), grip = document.createElementNS(NS, 'path'); knob.append(halo, dot, grip); halo.setAttribute('class', 'halo');
-  const side = (k: Heart) => (place(k) < 0.5 ? 0 : 1), range = h('input', { type: 'range', class: 'unseen', min: 0, max: 1, step: 1, 'aria-label': 'Sensor on the mother’s belly' }), slide = h('span', { class: 'tag' }, 'Slide the sensor'), hear = h('p', { class: 'unseen', role: 'status' });
+  const side = (k: Heart) => (place(k) < 0.5 ? 0 : 1), range = h('input', { type: 'range', class: 'unseen', min: 0, max: 1, step: 1, 'aria-label': 'Sensor on the mother’s belly' }), slide = h('span', { class: 'tag' }, 'Slide the sensor on her belly'), hear = h('p', { class: 'unseen', role: 'status' });
   // Read aloud, the two names would run into one sentence. The text above the chart says who was who.
   const names = h('div', { class: 'names', 'aria-hidden': 'true' }, h('span', { class: 'tag blue' }, 'the baby'), h('span', { class: 'tag' }, 'most likely ', h('span', {}, 'the mother'))), [babys, mothers] = names.children as unknown as HTMLElement[]; names.hidden = true;
-  const sound = h('button', { type: 'button', class: 'plain', onclick: () => { beat.toggle(); sound.textContent = beat.on ? 'Sound off' : 'Sound on'; } }, 'Sound on');
+  const sound = h('button', { type: 'button', class: 'plain', onclick: () => { beat.toggle(); sound.textContent = beat.on ? 'Sound off' : 'Sound on'; hint(); } }, 'Sound on');
   const hands = h('div', { class: 'bar hands' }, h('button', { type: 'button', class: 'solid', onclick: () => end(goal) }, 'That’s the baby'), h('button', { type: 'button', class: 'plain', onclick: () => end(null) }, 'Just show me')), belly = h('div', { class: 'belly' }, art, range, slide, names, sound, hear);
 
   let goal: Heart = 'mother', heart: Heart | null = goal, u = place(goal), since = -Infinity, frame = 0, trip = 0, over = false, touched = false; const met = { baby: false, mother: true };
@@ -47,16 +47,19 @@ export function find(session: Session, plot: Instrument, at: number, flip: boole
     dot.setAttribute('r', String(size)); halo.setAttribute('r', String(size + 6)); ring.setAttribute('r', String(size)); grip.setAttribute('d', 'M-6-5l-5 5 5 5M6-5l5 5-5 5'); rest();
   }
   /** The sensor lies on the skin, wherever it is moved. */
-  function rest(v = u): void { knob.setAttribute('transform', `translate(${X(v).toFixed(1)} ${Y(v).toFixed(1)})`); ring.setAttribute('cx', String(X(v))); ring.setAttribute('cy', String(Y(v))); slide.style.left = `${X(v)}px`; slide.style.top = `${Y(v) - size - 10}px`; }
+  function rest(v = u): void { knob.setAttribute('transform', `translate(${X(v).toFixed(1)} ${Y(v).toFixed(1)})`); ring.setAttribute('cx', String(X(v))); ring.setAttribute('cy', String(Y(v))); slide.style.left = `${Math.max(16 + slide.offsetWidth / 2, Math.min(wide - 16 - slide.offsetWidth / 2, X(v)))}px`; slide.style.top = `${Y(v) - size - 10}px`; }
+
+  /** What to do with the sensor: slide it, until someone has. With the sound on, hold it. */
+  let moved = false; const hint = () => { slide.textContent = beat.on ? 'Hold the sensor to listen' : 'Slide the sensor on her belly'; slide.hidden = moved && !beat.on; rest(); };
 
   /** The line of the heart under the sensor runs up to the cursor. The number is the one the line has reached. */
   function step(now: number): void {
     if (over) return; const p = calm() ? 1 : Math.min(1, (now - since) / DRAW), to = back + Math.round(p * (stop - back)), line = blank.slice(); let number = 0;
     if (heart) { const from = heard(heart); for (let i = back; i < to; i++) { line[i] = from[i]; if (from[i] > 0) number = Math.round(from[i]); } for (let i = to; i < stop && !number; i++) number = Math.round(from[i]); }
-    if (heart && p === 1) { met[heart] = true; hear.textContent = `${number} beats a minute. The monitor says this is the baby’s heart.`; range.setAttribute('aria-valuetext', `${side(heart) ? 'Right' : 'Left'} side, ${number} beats a minute`); slide.hidden = met.baby && met.mother; }
+    if (heart && p === 1) { met[heart] = true; hear.textContent = `${number} beats a minute. The monitor says this is the baby’s heart.`; range.setAttribute('aria-valuetext', `${side(heart) ? 'Right' : 'Left'} side, ${number} beats a minute`); }
     beat.follow(number); plot.set({ heard: { line, number, level: heart ? level(heart) : 0, full: !!heart && p === 1 } }); if (heart && p < 1) frame = requestAnimationFrame(step);
   }
-  function move(to: number): void { if (over) return; touched = true; u = Math.max(0, Math.min(1, to)); rest(); const n = near(); if (n === heart) return; heart = n; since = performance.now(); cancelAnimationFrame(frame); step(since); }
+  function move(to: number): void { if (over) return; touched = true; u = Math.max(0, Math.min(1, to)); rest(); const n = near(); if (n === heart) return; if (!moved) { moved = true; hint(); } heart = n; since = performance.now(); cancelAnimationFrame(frame); step(since); }
   /** Wherever it is let go, the sensor comes to rest on a heart. */
   function settle(k: Heart): void { const mine = ++trip, from = u; goal = k; range.value = String(side(k)); void run(calm() ? 0 : 160 + 420 * Math.abs(place(k) - from), (p) => { if (mine === trip) move(from + (place(k) - from) * p * p * (3 - 2 * p)); }, signal); }
   range.value = String(side(goal)); range.addEventListener('input', () => { beat.hold(2000); settle(side('baby') === Number(range.value) ? 'baby' : 'mother'); }); range.addEventListener('focus', () => { touched = true; rest(); belly.classList.toggle('keys', held < 0); }); range.addEventListener('keydown', () => belly.classList.add('keys'));
@@ -75,8 +78,8 @@ export function find(session: Session, plot: Instrument, at: number, flip: boole
   async function invite(): Promise<void> { const lean = 0.09 * Math.sign(place('baby') - place('mother')); for (let n = 0; n < 6 && !calm(); n++) { await run(n ? 2000 : 900, () => {}, signal); if (touched || signal.aborted) return; await run(1100, (p) => { if (!touched) rest(u + lean * Math.sin(Math.PI * p) ** 2); }, signal); } }
 
   function end(took: Heart | null): void {
-    if (over) return; over = true; trip++; cancelAnimationFrame(frame); beat.follow(0); beat.release(); belly.classList.add('told'); range.disabled = range.hidden = true; slide.hidden = true; sound.remove(); hear.remove(); names.hidden = false; hands.remove(); plot.set({ heard: null }); done({ took, both: met.baby && met.mother });
+    if (over) return; over = true; trip++; cancelAnimationFrame(frame); beat.follow(0); beat.release(); belly.classList.add('still'); range.disabled = range.hidden = true; slide.hidden = true; sound.remove(); hear.remove(); hands.remove(); plot.set({ heard: null }); done({ took, both: met.baby && met.mother });
   }
   const watch = new ResizeObserver(layout); watch.observe(belly); signal.addEventListener('abort', () => watch.disconnect());
-  step(performance.now()); hear.textContent = ''; void invite(); return { belly, hands };
+  step(performance.now()); hear.textContent = ''; void invite(); return { belly, hands, tell: () => { belly.classList.add('told'); names.hidden = false; layout(); } };
 }

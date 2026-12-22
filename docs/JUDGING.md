@@ -2,11 +2,11 @@
 
 You need a browser. No login, no hardware, no microphone or camera.
 
-1. **The moment.** You hold the monitor's sensor. It says 137 is the baby's heart. Slide it, and it says 61 is. Choose one, and the blue line appears: what an electrode on the baby's head measured in the same seconds. **See the whole recording** then draws back from this minute to all 129. Further down stands how long the mix-up lasted and who noticed it.
+1. **The moment.** You hold the monitor's sensor. It says 137 is the baby's heart. Slide it, and it says 61 is. Choose one, and the blue line appears: what an electrode on the baby's head measured in the same seconds. **See what came after** shows that it happened again a minute later and went on until the recording ended. **See all 129 minutes** then draws back to the whole birth. Further down stands how long the first mix-up lasted and who noticed it.
 2. **Four more moments**, further down the same page. In two of the five the screen was right, so always answering "the mother's" does not work. In one the software misses the mix-up, and in one it doubts a number that was right.
-3. **Review a birth.** 11 births, 22 hours, read in your browser while you look. Every box is five minutes. Open Birth 7 and decide on a moment with the buttons, or the keys B, M, X, C and U. For the moments on its list, the software and the electrode answer only after you. Your answer from the first page is already in the record.
+3. **Review a birth.** 11 births, 22 hours, read in your browser while you look. Every box is five minutes. Open Birth 7, the one from the first page: your answer is already there, with the electrode's reply. Go to the next moment and decide with the buttons, or the keys B, M, X, C and U. The alarm, the software and the electrode answer only after you.
 4. At the end of that page is **the record of this birth**. It keeps every decision and says where a slow heart was hidden behind a normal number. Once the list is done, it asks about the stretches the software left out. Save it as a table or print it.
-5. **Evidence** draws the test on 50 births, one column for each of the 45 in which the screen was wrong. Below it stand the price of its caution, where it goes wrong, stronger opponents and how often a five-minute box is right.
+5. **Evidence** draws the test on 50 births, one column for each of the 45 in which the screen was wrong. Below it stand the price of its caution, where it goes wrong, stronger opponents, where the gain comes from and how often a five-minute box is right.
 
 ## What is real
 

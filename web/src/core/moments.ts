@@ -64,9 +64,11 @@ export function check(m: { from: number; to: number; at: number }, numbers: Numb
   const all = Array.from({ length: m.to - m.from }, (_, k) => ({ s: m.from + k, ...numbers(m.from + k) })).filter((x) => x.screen > 0);
   const read = all.filter((x) => x.baby > 0), off = read.filter((x) => Math.abs(x.screen - x.baby) > WRONG), on = read.filter((x) => Math.abs(x.screen - x.baby) < SAME), met = all.filter((x) => x.mother > 0);
   const c: Check = { read: read.length, wrong: off.length, right: on.length, met: met.length, near: met.filter((x) => Math.abs(x.screen - x.mother) <= 10).length, at: m.at, screen: 0, mother: 0, baby: 0, times: 1, slow: 0, slowAt: 0 };
-  const hidden = off.filter((x) => x.screen >= SLOW && x.baby < SLOW).map((x) => x.baby).sort((a, b) => a - b); c.slow = hidden.length; c.slowAt = Math.round(hidden[hidden.length >> 1] ?? 0);
-  const kind = truthOf(c), shows = kind === 'wrong' || kind === 'part' ? off : kind === 'right' ? on : read;
-  if (kind !== 'none') c.at = shows.map((x) => x.s).sort((a, b) => Number(flagged(b)) - Number(flagged(a)) || Math.abs(a - m.at) - Math.abs(b - m.at))[0] ?? m.at;
+  const hidden = off.filter((x) => x.screen >= SLOW && x.baby < SLOW), rates = hidden.map((x) => x.baby).sort((a, b) => a - b); c.slow = hidden.length; c.slowAt = Math.round(rates[rates.length >> 1] ?? 0);
+  const kind = truthOf(c), shows = kind === 'wrong' || kind === 'part' ? (hidden.length >= 5 ? hidden : off) : kind === 'right' ? on : read;
+  // Behind a normal number, the second shown is one in which the heart was about as slow as the sentence says.
+  const far = (s: number) => (shows === hidden ? Math.abs(numbers(s).baby - c.slowAt) : 0);
+  if (kind !== 'none') c.at = shows.map((x) => x.s).sort((a, b) => Number(flagged(b)) - Number(flagged(a)) || far(a) - far(b) || Math.abs(a - m.at) - Math.abs(b - m.at))[0] ?? m.at;
   const n = numbers(c.at); c.screen = Math.round(n.screen); c.mother = Math.round(n.mother); c.baby = Math.round(n.baby);
   // Only where the mother's pulse does not explain the number better: twice a slow heart is often close to hers.
   const hers = off.filter((x) => x.mother > 0), explained = hers.length >= 5 && hers.filter((x) => Math.abs(x.screen - x.mother) <= 10).length * 2 >= hers.length;

@@ -41,9 +41,9 @@ async function journey(chromium, dist, breakIt) {
   try {
     // 1. The moment: two hearts and one sensor, the electrode's answer, and what happened next.
     await page.goto(`http://127.0.0.1:${PORT}/whose-heartbeat/`); await page.getByRole('button', { name: 'That’s the baby' }).waitFor(); await page.getByText('137').first().waitFor(); seen.first_question_after_s = seconds(t);
-    await page.getByRole('slider', { name: 'Sensor on the mother’s belly' }).press('ArrowLeft'); await page.locator('.sentence').filter({ hasText: '61is the baby’s heart' }).waitFor(); await page.getByRole('slider', { name: 'Sensor on the mother’s belly' }).press('ArrowRight'); await page.locator('.sentence').filter({ hasText: '137is the baby’s heart' }).waitFor(); await press('That’s the baby'); await page.getByRole('button', { name: 'Play what happened next' }).waitFor(); await page.getByRole('heading', { name: /^The mix-up lasted/ }).waitFor();
+    await page.getByRole('slider', { name: 'Sensor on the mother’s belly' }).press('ArrowRight'); await page.locator('.sentence').filter({ hasText: '61is the baby’s heart' }).waitFor(); await page.getByRole('slider', { name: 'Sensor on the mother’s belly' }).press('ArrowLeft'); await page.locator('.sentence').filter({ hasText: '137is the baby’s heart' }).waitFor(); await press('That’s the baby'); await page.getByRole('button', { name: 'Play what happened next' }).waitFor(); await page.getByRole('heading', { name: /^The mix-up lasted/ }).waitFor();
     await page.waitForFunction(() => /likely not the baby/.test(document.querySelector('input[type=range]')?.getAttribute('aria-valuetext') ?? '')); seen.moment = await page.getByRole('slider').getAttribute('aria-valuetext'); seen.who_noticed = await page.getByRole('heading', { name: /^The mix-up lasted/ }).innerText(); need(/Monitor 137\. Baby’s electrode 61\./.test(seen.moment), `the reveal says: ${seen.moment}`);
-    await press('Play what happened next'); await page.getByRole('button', { name: 'Pause' }).waitFor();
+    await press('See what came after'); await page.getByRole('button', { name: 'See all 129 minutes' }).waitFor(); seen.after = await text('.caption'); await press('See all 129 minutes'); await page.getByRole('link', { name: 'Go through this birth' }).waitFor(); await press('Back to the minute'); await press('Play what happened next'); await page.getByRole('button', { name: 'Pause' }).waitFor();
     // 2. All births. In the last run the server goes away before they are loaded, and comes back.
     if (breakIt) await server.stop();
     await page.getByRole('link', { name: 'Review a birth' }).click();
@@ -54,7 +54,7 @@ async function journey(chromium, dist, breakIt) {
     }
     await page.getByText(/^22 hours of recording read/).waitFor(); seen.births = await page.locator('.births tbody tr').allInnerTexts().then((rows) => rows.map((x) => x.replace(/\s+/g, ' ').trim()));
     // 3. One birth: decide, then the software and the electrode answer, then the record.
-    await page.getByRole('link', { name: 'Birth 7' }).click(); await page.getByText('Whose heartbeat was on the screen?').waitFor(); need(!(await page.locator('.column .blue').isVisible()), 'the electrode is visible before the decision');
+    await page.getByRole('link', { name: 'Birth 7' }).click(); await page.locator('.what').filter({ hasText: /^You decided: the baby’s/ }).waitFor(); seen.first_answer = await text('.what'); await page.getByRole('button', { name: /^Next, / }).click(); await page.getByText('Whose heartbeat was on the screen?').waitFor(); need(!(await page.locator('.column .blue').isVisible()), 'the electrode is visible before the decision');
     await page.keyboard.press('m'); await page.locator('.what').filter({ hasText: /^You decided: the mother’s/ }).waitFor(); seen.decision = await text('.what'); seen.record = await text('.sum');
     const saved = page.waitForEvent('download'); await press('Save as a table'); seen.table = readFileSync(await (await saved).path(), 'utf8').trim().split('\n').slice(0, 2); need(seen.table[1]?.includes('mother') || seen.table.length > 1, 'the saved table is empty');
     // 4. The evidence.
@@ -73,7 +73,7 @@ for (let i = 1; i <= times + 1; i++) {
   const lost = i > times, r = await journey(chromium, join(copy, 'web/dist'), lost); runs.push({ run: i, kind: lost ? 'server lost and restarted' : i === 1 ? 'cold start' : 'repeat', ...r });
   console.log(`${r.ok ? 'ok    ' : 'FAILED'} run ${i} (${runs.at(-1).kind}) in ${r.seconds} s${r.ok ? '' : `: ${r.why}`}`);
 }
-const same = new Set(runs.filter((r) => r.ok).map((r) => JSON.stringify([r.moment, r.who_noticed, r.births, r.decision, r.record, r.table, r.results]))).size === 1;
+const same = new Set(runs.filter((r) => r.ok).map((r) => JSON.stringify([r.moment, r.who_noticed, r.after, r.births, r.first_answer, r.decision, r.record, r.table, r.results]))).size === 1;
 console.log(same ? 'every run said the same' : 'FAILED the runs did not all say the same');
 const failed = runs.filter((r) => !r.ok).length + (same ? 0 : 1);
 if (option('--out')) writeFileSync(option('--out'), `${JSON.stringify({ revision, cold_start_s: cold, input: 'recorded births (real data), replayed', runs, failed }, null, 1)}\n`);
