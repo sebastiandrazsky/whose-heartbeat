@@ -6,6 +6,7 @@ Every second is labelled by the electrode where a birth has one, otherwise by th
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import time
 from dataclasses import asdict, dataclass
@@ -33,6 +34,13 @@ class Recipe:
     splice: float = 0.5  # share of windows with an artificial mix-up made from the mother's real signal
     slowdown: float = 0.35  # share of windows where a correctly shown baby slows down smoothly
     slow_weight: float = 4.0  # loss weight of correct readings under 110
+
+
+def fingerprint() -> str:
+    """Changes when the split, the truth, the inputs or the training change. Networks with another one are not scored."""
+    here = Path(__file__).resolve().parent
+    parts = [here.parent / "splits.json", *(here / f for f in ("reader.py", "dataset.py", "model.py", "train.py"))]
+    return hashlib.sha256("".join(f.read_text().replace("\r\n", "\n") for f in parts).encode()).hexdigest()[:16]
 
 
 def device() -> torch.device:
@@ -186,12 +194,12 @@ def main() -> None:
     kept = [o for o in rows if o.birth not in births]
     if fold and not held:
         raise SystemExit(f"there is no fold {args.hold}")
-    recipe = Recipe(steps=args.steps)
+    recipe, made_with = Recipe(steps=args.steps), fingerprint()
     net = train(kept, recipe, args.seed, SHORT if args.short_memory else DILATIONS)
     out = MODELS / f"{role}{fold}s{args.seed}{'short' if args.short_memory else ''}"
     out.mkdir(parents=True, exist_ok=True)
     torch.save({k: v.cpu() for k, v in net.state_dict().items()}, out / "model.pt")
-    (out / "run.json").write_text(json.dumps({"held": args.hold, "seed": args.seed, "short_memory": args.short_memory, "recipe": asdict(recipe), "births_held": sorted(births), "births_trained": len({o.birth for o in kept})}, indent=1))
+    (out / "run.json").write_text(json.dumps({"held": args.hold, "seed": args.seed, "short_memory": args.short_memory, "fingerprint": made_with, "recipe": asdict(recipe), "births_held": sorted(births), "births_trained": len({o.birth for o in kept})}, indent=1))
     print("saved", out)
 
 

@@ -17,7 +17,11 @@ The electrode on the baby's head. More than 20 beats a minute away from the belt
 - 25 design births. Used to choose the network, its training and both thresholds.
 - 50 locked births. Scored once, after everything below is frozen.
 
-The recordings of the other births have no matching electrode and only help with training. The public set contains some recordings twice, whole or in part, under other names. Ten such copies are left out. A test compares the belt signal of all recordings at every time shift and fails if a design or locked birth holds a stretch twice, or if any stretch appears in two different births.
+The other recordings have no matching electrode, or less than three minutes of overlap with one, and only help with training. The public set contains some recordings twice, whole or in part, under other names. Ten such copies are left out. A test compares the belt signal of all recordings at every time shift and fails if a design or locked birth holds a stretch twice, or if any stretch appears in two different births.
+
+The files carry no dates and no patient numbers. So shared signal can be ruled out, but not that two separate recordings come from the same mother.
+
+The questions of the guided tour come from locked births. They were picked by hand from the recorded signals, before the alarm or the model was run on them, and nothing in the recipe was changed because of them.
 
 An early exploratory test with a different, simpler model looked at all pairs before the split existed. No choice was taken from it.
 
@@ -51,7 +55,7 @@ Every scoring run is written to `results/scoring_log.txt`.
 
 ## What changed before the lock
 
-Three reviewers who had not written the code were asked to break it. None of them scored a locked birth. Their findings led to these corrections:
+Three AI reviewers that had not written the code were asked to break it. None of them scored a locked birth. Their findings led to these corrections:
 
 - The alarm compared the mother's number from 5 and 12 seconds later. In these files both numbers belong to the same moment. The alarm, the network's inputs and the artificial training examples now use that.
 - The electrode was shifted by half a second in one direction. It needed a quarter of a second in the other.

@@ -1,307 +1,617 @@
 {
  "role": "dev",
- "revision": "ea90cbfb302480b7bd466181b0114c408fd9f949",
- "scored_at": "2026-12-22T01:15:46+00:00",
- "seeds": "9",
+ "revision": "ee608a5b01efad32424213e541c10436376d5d1f",
+ "scored_at": "2026-12-22T02:15:10+00:00",
+ "seeds": "0",
  "policy": {
-  "flag": 0.618,
-  "doubt": 0.105,
+  "flag": 0.416,
+  "doubt": 0.036,
   "motherSilent": 60
  },
  "births": 25,
- "births_with_a_mixup": 24,
+ "births_with_a_mixup": 22,
  "same_false_flags": [
   {
-   "false_flag": 0.04594820384294068,
-   "alarm_caught": 0.13395931142410017,
-   "model_caught": 0.5683881064162755,
-   "slow_baby_flagged": 0.1771694214876033
+   "budget": "the alarm's own share",
+   "false_flag": 0.03456892961266139,
+   "alarm_caught": 0.14562458249833,
+   "alarm_tolerance": 5,
+   "model_caught": 0.48263193052772213,
+   "slow_baby_flagged": 0.1034939121228163,
+   "wrong_minutes": 49.9
   },
   {
+   "budget": "5%",
    "false_flag": 0.05,
-   "alarm_caught": null,
-   "model_caught": 0.578716744913928,
-   "slow_baby_flagged": 0.1934400826446281
+   "alarm_caught": 0.15965263861055445,
+   "alarm_tolerance": 7,
+   "model_caught": 0.5484301937207748,
+   "slow_baby_flagged": 0.1455796717840127,
+   "wrong_minutes": 49.9
   }
  ],
- "events": {
-  "Alarm in today's monitors": {
-   "events": 42,
-   "caught": 9,
-   "median_delay_s": 1.0
+ "same_false_flags_interval_95": {
+  "alarm_caught": [
+   0.06634767105158977,
+   0.2283865239657405
+  ],
+  "model_caught": [
+   0.262866869548858,
+   0.679732126429678
+  ],
+  "difference": [
+   0.15106141390205371,
+   0.49693234973350764
+  ],
+  "births_where_more_was_caught_by": {
+   "model": 11,
+   "alarm": 4,
+   "equal": 7
+  }
+ },
+ "same_false_flags_while_her_sensor_gives_a_number": [
+  {
+   "budget": "the alarm's own share",
+   "false_flag": 0.05108041575492341,
+   "alarm_caught": 0.46531483457844186,
+   "alarm_tolerance": 5,
+   "model_caught": 0.8356456776947705,
+   "slow_baby_flagged": 0.16666666666666666,
+   "wrong_minutes": 15.616666666666667
   },
-  "Alarm plus 'her sensor is off' reminder": {
-   "events": 42,
-   "caught": 9,
-   "median_delay_s": 1.0
+  {
+   "budget": "5%",
+   "false_flag": 0.05,
+   "alarm_caught": 0.42689434364994666,
+   "alarm_tolerance": 4,
+   "model_caught": 0.8313767342582711,
+   "slow_baby_flagged": 0.1640893470790378,
+   "wrong_minutes": 15.616666666666667
+  }
+ ],
+ "by_birth": {
+  "median_birth": {
+   "births": 11,
+   "model_caught": 0.4791666666666667,
+   "alarm_caught": 0.06666666666666667
+  },
+  "mostly_right_births": {
+   "births": 23,
+   "wrong_minutes": 26.766666666666666,
+   "model_caught": 0.3219178082191781,
+   "alarm_caught": 0.13138231631382316,
+   "model_false": 0.02726678494724064,
+   "alarm_false": 0.03361658418152955
+  },
+  "mostly_wrong_births": {
+   "births": 2,
+   "wrong_minutes": 23.133333333333333,
+   "model_caught": 0.6685878962536023,
+   "alarm_caught": 0.16210374639769454,
+   "model_false": 0.8534031413612565,
+   "alarm_false": 0.14136125654450263
+  },
+  "without_largest": {
+   "births": 24,
+   "wrong_minutes": 32.266666666666666,
+   "model_caught": 0.41890495867768596,
+   "alarm_caught": 0.12035123966942149,
+   "model_false": 0.032874298697083505,
+   "alarm_false": 0.034589882691148516
+  },
+  "her_sensor_gave_no_number": 0.6870407481629927,
+  "births": [
+   {
+    "birth": "b000",
+    "wrong_s": 6,
+    "right_s": 86,
+    "model_caught_s": 0,
+    "alarm_caught_s": 0,
+    "model_false_s": 54,
+    "alarm_false_s": 0
+   },
+   {
+    "birth": "b119",
+    "wrong_s": 4,
+    "right_s": 192,
+    "model_caught_s": 0,
+    "alarm_caught_s": 1,
+    "model_false_s": 7,
+    "alarm_false_s": 5
+   },
+   {
+    "birth": "b123",
+    "wrong_s": 28,
+    "right_s": 4421,
+    "model_caught_s": 0,
+    "alarm_caught_s": 0,
+    "model_false_s": 12,
+    "alarm_false_s": 91
+   },
+   {
+    "birth": "b127",
+    "wrong_s": 34,
+    "right_s": 541,
+    "model_caught_s": 1,
+    "alarm_caught_s": 8,
+    "model_false_s": 6,
+    "alarm_false_s": 85
+   },
+   {
+    "birth": "b130",
+    "wrong_s": 24,
+    "right_s": 752,
+    "model_caught_s": 14,
+    "alarm_caught_s": 14,
+    "model_false_s": 7,
+    "alarm_false_s": 3
+   },
+   {
+    "birth": "b150",
+    "wrong_s": 28,
+    "right_s": 1327,
+    "model_caught_s": 14,
+    "alarm_caught_s": 12,
+    "model_false_s": 49,
+    "alarm_false_s": 32
+   },
+   {
+    "birth": "b154",
+    "wrong_s": 365,
+    "right_s": 1347,
+    "model_caught_s": 15,
+    "alarm_caught_s": 0,
+    "model_false_s": 1,
+    "alarm_false_s": 0
+   },
+   {
+    "birth": "b162",
+    "wrong_s": 1058,
+    "right_s": 42,
+    "model_caught_s": 634,
+    "alarm_caught_s": 203,
+    "model_false_s": 38,
+    "alarm_false_s": 1
+   },
+   {
+    "birth": "b165",
+    "wrong_s": 39,
+    "right_s": 192,
+    "model_caught_s": 0,
+    "alarm_caught_s": 0,
+    "model_false_s": 2,
+    "alarm_false_s": 0
+   },
+   {
+    "birth": "b171",
+    "wrong_s": 29,
+    "right_s": 117,
+    "model_caught_s": 10,
+    "alarm_caught_s": 26,
+    "model_false_s": 0,
+    "alarm_false_s": 0
+   },
+   {
+    "birth": "b172",
+    "wrong_s": 9,
+    "right_s": 849,
+    "model_caught_s": 1,
+    "alarm_caught_s": 0,
+    "model_false_s": 0,
+    "alarm_false_s": 17
+   },
+   {
+    "birth": "b175",
+    "wrong_s": 78,
+    "right_s": 1936,
+    "model_caught_s": 71,
+    "alarm_caught_s": 62,
+    "model_false_s": 19,
+    "alarm_false_s": 40
+   },
+   {
+    "birth": "b176",
+    "wrong_s": 28,
+    "right_s": 1324,
+    "model_caught_s": 0,
+    "alarm_caught_s": 1,
+    "model_false_s": 14,
+    "alarm_false_s": 79
+   },
+   {
+    "birth": "b179",
+    "wrong_s": 330,
+    "right_s": 149,
+    "model_caught_s": 294,
+    "alarm_caught_s": 22,
+    "model_false_s": 125,
+    "alarm_false_s": 26
+   },
+   {
+    "birth": "b180",
+    "wrong_s": 9,
+    "right_s": 535,
+    "model_caught_s": 0,
+    "alarm_caught_s": 0,
+    "model_false_s": 0,
+    "alarm_false_s": 62
+   },
+   {
+    "birth": "b183",
+    "wrong_s": 3,
+    "right_s": 1230,
+    "model_caught_s": 0,
+    "alarm_caught_s": 0,
+    "model_false_s": 0,
+    "alarm_false_s": 38
+   },
+   {
+    "birth": "b185",
+    "wrong_s": 0,
+    "right_s": 225,
+    "model_caught_s": 0,
+    "alarm_caught_s": 0,
+    "model_false_s": 0,
+    "alarm_false_s": 25
+   },
+   {
+    "birth": "b187",
+    "wrong_s": 251,
+    "right_s": 319,
+    "model_caught_s": 183,
+    "alarm_caught_s": 36,
+    "model_false_s": 154,
+    "alarm_false_s": 15
+   },
+   {
+    "birth": "b193",
+    "wrong_s": 0,
+    "right_s": 210,
+    "model_caught_s": 0,
+    "alarm_caught_s": 0,
+    "model_false_s": 0,
+    "alarm_false_s": 0
+   },
+   {
+    "birth": "b195",
+    "wrong_s": 332,
+    "right_s": 548,
+    "model_caught_s": 20,
+    "alarm_caught_s": 9,
+    "model_false_s": 28,
+    "alarm_false_s": 9
+   },
+   {
+    "birth": "b196",
+    "wrong_s": 116,
+    "right_s": 1666,
+    "model_caught_s": 19,
+    "alarm_caught_s": 0,
+    "model_false_s": 33,
+    "alarm_false_s": 115
+   },
+   {
+    "birth": "b202",
+    "wrong_s": 48,
+    "right_s": 658,
+    "model_caught_s": 23,
+    "alarm_caught_s": 0,
+    "model_false_s": 118,
+    "alarm_false_s": 50
+   },
+   {
+    "birth": "b616",
+    "wrong_s": 14,
+    "right_s": 799,
+    "model_caught_s": 0,
+    "alarm_caught_s": 0,
+    "model_false_s": 13,
+    "alarm_false_s": 0
+   },
+   {
+    "birth": "b618",
+    "wrong_s": 161,
+    "right_s": 1067,
+    "model_caught_s": 146,
+    "alarm_caught_s": 42,
+    "model_false_s": 35,
+    "alarm_false_s": 54
+   },
+   {
+    "birth": "b620",
+    "wrong_s": 0,
+    "right_s": 1077,
+    "model_caught_s": 0,
+    "alarm_caught_s": 0,
+    "model_false_s": 32,
+    "alarm_false_s": 0
+   }
+  ]
+ },
+ "events": {
+  "Simulated monitor alarm": {
+   "events": 88,
+   "caught": 15,
+   "fresh": 20,
+   "fresh_caught": 1,
+   "median_delay_s": 10.0
+  },
+  "Simulated alarm plus 'her sensor is off' reminder": {
+   "events": 88,
+   "caught": 15,
+   "fresh": 20,
+   "fresh_caught": 1,
+   "median_delay_s": 10.0
   },
   "This model": {
-   "events": 42,
-   "caught": 29,
-   "median_delay_s": 0.0
+   "events": 88,
+   "caught": 57,
+   "fresh": 20,
+   "fresh_caught": 8,
+   "median_delay_s": 24.5
   }
  },
  "all": {
   "rates": {
-   "Alarm in today's monitors": {
-    "caught": 0.13395931142410017,
+   "Simulated monitor alarm": {
+    "caught": 0.14562458249833,
     "cannot_tell": 0.0,
-    "false_reassurance": 0.8660406885758999,
-    "danger_missed": 0.9851767388825542,
-    "false_flag": 0.04594820384294068,
+    "false_reassurance": 0.85437541750167,
+    "danger_missed": 0.9766584766584766,
+    "false_flag": 0.03456892961266139,
     "right_doubted": 0.0,
-    "slow_baby_flagged": 0.14359504132231404,
+    "slow_baby_flagged": 0.10640550555849657,
     "minutes": {
-     "wrong": 53.25,
-     "danger": 14.616666666666667,
-     "right": 379.05,
-     "slow_baby": 64.53333333333333
+     "wrong": 49.9,
+     "danger": 13.566666666666666,
+     "right": 360.15,
+     "slow_baby": 62.96666666666667
     }
    },
-   "Alarm plus 'her sensor is off' reminder": {
-    "caught": 0.13395931142410017,
-    "cannot_tell": 0.297339593114241,
-    "false_reassurance": 0.5687010954616588,
-    "danger_missed": 0.6316989737742303,
-    "false_flag": 0.04594820384294068,
-    "right_doubted": 0.23629248559996482,
-    "slow_baby_flagged": 0.14359504132231404,
+   "Simulated alarm plus 'her sensor is off' reminder": {
+    "caught": 0.14562458249833,
+    "cannot_tell": 0.2965931863727455,
+    "false_reassurance": 0.5577822311289246,
+    "danger_missed": 0.6216216216216216,
+    "false_flag": 0.03456892961266139,
+    "right_doubted": 0.21125456985515295,
+    "slow_baby_flagged": 0.10640550555849657,
     "minutes": {
-     "wrong": 53.25,
-     "danger": 14.616666666666667,
-     "right": 379.05,
-     "slow_baby": 64.53333333333333
+     "wrong": 49.9,
+     "danger": 13.566666666666666,
+     "right": 360.15,
+     "slow_baby": 62.96666666666667
     }
    },
    "This model": {
-    "caught": 0.578716744913928,
-    "cannot_tell": 0.32018779342723,
-    "false_reassurance": 0.10109546165884194,
-    "danger_missed": 0.18814139110604333,
-    "false_flag": 0.050081343710152576,
-    "right_doubted": 0.293540869718155,
-    "slow_baby_flagged": 0.19369834710743802,
+    "caught": 0.5484301937207748,
+    "cannot_tell": 0.3824315297261189,
+    "false_reassurance": 0.06913827655310621,
+    "danger_missed": 0.11547911547911548,
+    "false_flag": 0.050025452357813874,
+    "right_doubted": 0.26974871581285575,
+    "slow_baby_flagged": 0.1455796717840127,
     "minutes": {
-     "wrong": 53.25,
-     "danger": 14.616666666666667,
-     "right": 379.05,
-     "slow_baby": 64.53333333333333
+     "wrong": 49.9,
+     "danger": 13.566666666666666,
+     "right": 360.15,
+     "slow_baby": 62.96666666666667
     }
    }
   },
   "interval_95": {
-   "Alarm in today's monitors": {
+   "Simulated monitor alarm": {
     "caught": [
-     0.05384010696021651,
-     0.2056657256685153
+     0.06634767105158977,
+     0.2283865239657405
     ],
     "false_reassurance": [
-     0.7943342743314847,
-     0.9461598930397835
+     0.7716134760342596,
+     0.9336523289484102
     ],
     "danger_missed": [
-     0.9703678678678678,
-     0.9984563341027265
+     0.9433318711587284,
+     0.9958533533533533
     ],
     "false_flag": [
-     0.029246224974515306,
-     0.06949229032558361
+     0.023230095478063168,
+     0.05087177837712918
     ],
     "right_doubted": [
      0.0,
      0.0
     ],
     "slow_baby_flagged": [
-     0.08205844892821838,
-     0.20425138581236707
+     0.0592958119247925,
+     0.15001865670583617
     ]
    },
-   "Alarm plus 'her sensor is off' reminder": {
+   "Simulated alarm plus 'her sensor is off' reminder": {
     "caught": [
-     0.05384010696021651,
-     0.2056657256685153
+     0.06634767105158977,
+     0.2283865239657405
     ],
     "false_reassurance": [
-     0.3560304320957627,
-     0.7181514729542668
+     0.3079943638266614,
+     0.7119588266164874
     ],
     "danger_missed": [
-     0.33857729894177,
-     0.8902579198205776
+     0.2930506910523979,
+     0.8949471256432786
     ],
     "false_flag": [
-     0.029246224974515306,
-     0.06949229032558361
+     0.023230095478063168,
+     0.05087177837712918
     ],
     "right_doubted": [
-     0.09308068059008028,
-     0.4338899048431811
+     0.06961853274539047,
+     0.413310893189539
     ],
     "slow_baby_flagged": [
-     0.08205844892821838,
-     0.20425138581236707
+     0.0592958119247925,
+     0.15001865670583617
     ]
    },
    "This model": {
     "caught": [
-     0.21260357202383431,
-     0.7810151753503631
+     0.27606167190492875,
+     0.7195104019973656
     ],
     "false_reassurance": [
-     0.030145644633795567,
-     0.2688201086669324
+     0.03296732524281332,
+     0.15360929578860913
     ],
     "danger_missed": [
-     0.058823529411764705,
-     0.3568126171010049
+     0.02425421731901298,
+     0.24757281553398058
     ],
     "false_flag": [
-     0.026519787946499007,
-     0.08784483510508767
+     0.02242201789729133,
+     0.09275217892689848
     ],
     "right_doubted": [
-     0.15554590789622852,
-     0.48653865463486773
+     0.13975319265664052,
+     0.4543596620122768
     ],
     "slow_baby_flagged": [
-     0.12231268292533115,
-     0.29355715705655544
+     0.07359872765947346,
+     0.24504526589954573
     ]
    }
   }
  },
  "sensor on": {
   "rates": {
-   "Alarm in today's monitors": {
-    "caught": 0.19064587973273942,
+   "Simulated monitor alarm": {
+    "caught": 0.2070275403608737,
     "cannot_tell": 0.0,
-    "false_reassurance": 0.8093541202672606,
-    "danger_missed": 0.9770723104056437,
-    "false_flag": 0.06016466117796074,
+    "false_reassurance": 0.7929724596391263,
+    "danger_missed": 0.9638095238095238,
+    "false_flag": 0.04382773996714386,
     "right_doubted": 0.0,
-    "slow_baby_flagged": 0.182175622542595,
+    "slow_baby_flagged": 0.13176007866273354,
     "minutes": {
-     "wrong": 37.416666666666664,
-     "danger": 9.45,
-     "right": 289.48333333333335,
-     "slow_baby": 50.86666666666667
+     "wrong": 35.1,
+     "danger": 8.75,
+     "right": 284.06666666666666,
+     "slow_baby": 50.85
     }
    },
-   "Alarm plus 'her sensor is off' reminder": {
-    "caught": 0.19064587973273942,
+   "Simulated alarm plus 'her sensor is off' reminder": {
+    "caught": 0.2070275403608737,
     "cannot_tell": 0.0,
-    "false_reassurance": 0.8093541202672606,
-    "danger_missed": 0.9770723104056437,
-    "false_flag": 0.06016466117796074,
+    "false_reassurance": 0.7929724596391263,
+    "danger_missed": 0.9638095238095238,
+    "false_flag": 0.04382773996714386,
     "right_doubted": 0.0,
-    "slow_baby_flagged": 0.182175622542595,
+    "slow_baby_flagged": 0.13176007866273354,
     "minutes": {
-     "wrong": 37.416666666666664,
-     "danger": 9.45,
-     "right": 289.48333333333335,
-     "slow_baby": 50.86666666666667
+     "wrong": 35.1,
+     "danger": 8.75,
+     "right": 284.06666666666666,
+     "slow_baby": 50.85
     }
    },
    "This model": {
-    "caught": 0.710913140311804,
-    "cannot_tell": 0.14521158129175946,
-    "false_reassurance": 0.14387527839643652,
-    "danger_missed": 0.291005291005291,
-    "false_flag": 0.04058955610570557,
-    "right_doubted": 0.09994818354539697,
-    "slow_baby_flagged": 0.15104849279161206,
+    "caught": 0.6756885090218424,
+    "cannot_tell": 0.22602089268755934,
+    "false_reassurance": 0.09829059829059829,
+    "danger_missed": 0.17904761904761904,
+    "false_flag": 0.03743252757568646,
+    "right_doubted": 0.10015254635062192,
+    "slow_baby_flagged": 0.09603408718452966,
     "minutes": {
-     "wrong": 37.416666666666664,
-     "danger": 9.45,
-     "right": 289.48333333333335,
-     "slow_baby": 50.86666666666667
+     "wrong": 35.1,
+     "danger": 8.75,
+     "right": 284.06666666666666,
+     "slow_baby": 50.85
     }
    }
   },
   "interval_95": {
-   "Alarm in today's monitors": {
+   "Simulated monitor alarm": {
     "caught": [
-     0.09442231572007544,
-     0.2741790211515529
+     0.11715023469215156,
+     0.3290634114688106
     ],
     "false_reassurance": [
-     0.7258209788484471,
-     0.9055776842799246
+     0.6709365885311894,
+     0.8828497653078484
     ],
     "danger_missed": [
-     0.9578910303928836,
-     0.9975788387081681
+     0.8940590690499954,
+     0.9929461419432318
     ],
     "false_flag": [
-     0.03934807655261819,
-     0.09071804802156695
+     0.03000472260387078,
+     0.06542578959304521
     ],
     "right_doubted": [
      0.0,
      0.0
     ],
     "slow_baby_flagged": [
-     0.12007093875420327,
-     0.24161970743245775
+     0.0854565860364935,
+     0.17505405818208866
     ]
    },
-   "Alarm plus 'her sensor is off' reminder": {
+   "Simulated alarm plus 'her sensor is off' reminder": {
     "caught": [
-     0.09442231572007544,
-     0.2741790211515529
+     0.11715023469215156,
+     0.3290634114688106
     ],
     "false_reassurance": [
-     0.7258209788484471,
-     0.9055776842799246
+     0.6709365885311894,
+     0.8828497653078484
     ],
     "danger_missed": [
-     0.9578910303928836,
-     0.9975788387081681
+     0.8940590690499954,
+     0.9929461419432318
     ],
     "false_flag": [
-     0.03934807655261819,
-     0.09071804802156695
+     0.03000472260387078,
+     0.06542578959304521
     ],
     "right_doubted": [
      0.0,
      0.0
     ],
     "slow_baby_flagged": [
-     0.12007093875420327,
-     0.24161970743245775
+     0.0854565860364935,
+     0.17505405818208866
     ]
    },
    "This model": {
     "caught": [
-     0.32484150609954876,
-     0.8492289510963291
+     0.4458433195111951,
+     0.8126026232007849
     ],
     "false_reassurance": [
-     0.04137019134244587,
-     0.43886054178866424
+     0.0459887562131353,
+     0.260008875739645
     ],
     "danger_missed": [
-     0.10445248024981456,
-     0.5259737688690918
+     0.03976723548439145,
+     0.36217326391547355
     ],
     "false_flag": [
-     0.021398935601051987,
-     0.07434930323655199
+     0.01629435495330609,
+     0.08013574726602407
     ],
     "right_doubted": [
-     0.0475503587969841,
-     0.18411596759815932
+     0.059774527072262294,
+     0.1640111111111111
     ],
     "slow_baby_flagged": [
-     0.07738960655121044,
-     0.22868544277890696
+     0.042267592765121424,
+     0.16941198264816212
     ]
    }
   }
  },
  "sensor off": {
   "rates": {
-   "Alarm in today's monitors": {
+   "Simulated monitor alarm": {
     "caught": 0.0,
     "cannot_tell": 0.0,
     "false_reassurance": 1.0,
@@ -310,13 +620,13 @@
     "right_doubted": 0.0,
     "slow_baby_flagged": 0.0,
     "minutes": {
-     "wrong": 15.833333333333334,
-     "danger": 5.166666666666667,
-     "right": 89.56666666666666,
-     "slow_baby": 13.666666666666666
+     "wrong": 14.8,
+     "danger": 4.816666666666666,
+     "right": 76.08333333333333,
+     "slow_baby": 12.116666666666667
     }
    },
-   "Alarm plus 'her sensor is off' reminder": {
+   "Simulated alarm plus 'her sensor is off' reminder": {
     "caught": 0.0,
     "cannot_tell": 1.0,
     "false_reassurance": 0.0,
@@ -325,30 +635,30 @@
     "right_doubted": 1.0,
     "slow_baby_flagged": 0.0,
     "minutes": {
-     "wrong": 15.833333333333334,
-     "danger": 5.166666666666667,
-     "right": 89.56666666666666,
-     "slow_baby": 13.666666666666666
+     "wrong": 14.8,
+     "danger": 4.816666666666666,
+     "right": 76.08333333333333,
+     "slow_baby": 12.116666666666667
     }
    },
    "This model": {
-    "caught": 0.26631578947368423,
-    "cannot_tell": 0.7336842105263158,
+    "caught": 0.24662162162162163,
+    "cannot_tell": 0.7533783783783784,
     "false_reassurance": 0.0,
     "danger_missed": 0.0,
-    "false_flag": 0.08075921101600297,
-    "right_doubted": 0.919240788983997,
-    "slow_baby_flagged": 0.3524390243902439,
+    "false_flag": 0.09704271631982475,
+    "right_doubted": 0.9029572836801752,
+    "slow_baby_flagged": 0.3535075653370014,
     "minutes": {
-     "wrong": 15.833333333333334,
-     "danger": 5.166666666666667,
-     "right": 89.56666666666666,
-     "slow_baby": 13.666666666666666
+     "wrong": 14.8,
+     "danger": 4.816666666666666,
+     "right": 76.08333333333333,
+     "slow_baby": 12.116666666666667
     }
    }
   },
   "interval_95": {
-   "Alarm in today's monitors": {
+   "Simulated monitor alarm": {
     "caught": [
      0.0,
      0.0
@@ -374,7 +684,7 @@
      0.0
     ]
    },
-   "Alarm plus 'her sensor is off' reminder": {
+   "Simulated alarm plus 'her sensor is off' reminder": {
     "caught": [
      0.0,
      0.0
@@ -402,8 +712,8 @@
    },
    "This model": {
     "caught": [
-     0.06583728159502626,
-     0.6401688540332906
+     0.09136063065576343,
+     0.5485624914535758
     ],
     "false_reassurance": [
      0.0,
@@ -414,16 +724,16 @@
      0.0
     ],
     "false_flag": [
-     0.029695794881165256,
-     0.19226682750737414
+     0.033394663741379074,
+     0.2897563197213826
     ],
     "right_doubted": [
-     0.8077331724926258,
-     0.9703042051188346
+     0.7102436802786173,
+     0.966605336258621
     ],
     "slow_baby_flagged": [
-     0.14936220924996216,
-     0.6752113204493455
+     0.12731543054557073,
+     0.7510801868431295
     ]
    }
   }

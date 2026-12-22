@@ -22,7 +22,7 @@ import numpy as np
 
 from .dataset import Second, load
 from .reader import runs
-from .train import predict, saved
+from .train import fingerprint, predict, saved
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "policy.json"
@@ -83,7 +83,7 @@ class Scored:
 
 def score_rows(role: str, seeds: list[int], kind: str = "") -> list[Scored]:
     """Run each recording through the saved networks that were trained without its birth."""
-    rows, nets = [], {}
+    rows, nets, made_with = [], {}, fingerprint()
     for o in load((role,)):
         if not o.electrode.any():
             continue
@@ -92,6 +92,8 @@ def score_rows(role: str, seeds: list[int], kind: str = "") -> list[Scored]:
         for _, run in nets[o.fold]:
             if o.birth not in run["births_held"]:
                 raise SystemExit(f"{o.name}: its network was trained on this birth. Refusing to score.")
+            if run.get("fingerprint", "none" if role == "test" else made_with) != made_with:
+                raise SystemExit(f"{run['held']}: this network was trained with another split or other code. Train it again.")
         screen, baby = rate(o.belt), rate(o.electrode)
         wrong = o.truth == 1
         rows.append(
