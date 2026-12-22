@@ -868,6 +868,87 @@ test('review: where only most of a moment was wrong, the electrode does not agre
   ).toBeVisible();
 });
 
+const FINISHED = '/#review?birth=DopMHRTrain0130&example=1',
+  stored = (page: Page) =>
+    page.evaluate(() => Object.keys(sessionStorage).filter((k) => k.startsWith('review ')));
+test('review: a finished record can be seen, and leaves nothing behind', async ({ page, isMobile }) => {
+  await page.goto('/#review');
+  const link = page.getByRole('link', { name: 'See a finished record' }),
+    rows = page.locator('.sheet tbody tr'),
+    title = page.getByRole('heading', { name: 'The record of this birth' }),
+    note = page.locator('.sheet .example');
+  if (isMobile) await link.tap();
+  else await link.press('Enter');
+  await expect(page).toHaveURL(/#review\?birth=DopMHRTrain0130&example=1$/);
+  // It opens at the record, and a screen reader hears its name and that these are examples.
+  await expect(title).toBeFocused();
+  await expect(title).toBeInViewport({ ratio: 1 });
+  await expect(title).toHaveAccessibleDescription(/^Example decisions\. Clear them to decide yourself\./);
+  await expect(note).toBeInViewport({ ratio: 1 });
+  await expect(rows).toHaveCount(8);
+  await expect(rows.filter({ hasText: 'example' })).toHaveCount(8);
+  await expect(rows.filter({ hasText: 'after you decide' })).toHaveCount(0);
+  await expect(
+    page.getByText(/^The example decides 5 of 5 moments the software listed, and 3 of 3/),
+  ).toBeVisible();
+  const saved = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save as a table' }).click();
+  expect(
+    readFileSync((await (await saved).path())!, 'utf8').match(/example decision, research demo/g),
+  ).toHaveLength(8);
+  expect(await stored(page)).toEqual([]);
+  // The birth itself is still open.
+  await page.goto('/#review?birth=DopMHRTrain0130');
+  await expect(asks(page)).toBeVisible();
+  await expect(note).toBeHidden();
+  await expect(page.getByText(/^You decided 0 of 5/)).toBeVisible();
+  // The address alone leads there as well. Clearing asks the first question.
+  await page.goto('about:blank');
+  await page.goto(FINISHED);
+  await expect(title).toBeFocused();
+  await page.getByRole('button', { name: 'Clear the example' }).press('Enter');
+  await expect(asks(page)).toBeFocused();
+  await expect(asks(page)).toBeInViewport({ ratio: 1 });
+  await expect(page).toHaveURL(/#review\?birth=DopMHRTrain0130$/);
+  await expect(page.getByText(/^You decided 0 of 5/)).toBeVisible();
+  await expect(note).toBeHidden();
+});
+
+test('review: the example never replaces what someone decided, and says so once they change something', async ({
+  page,
+}) => {
+  await page.goto('/#review?birth=DopMHRTrain0130&at=1170');
+  const own = page.locator('.sheet tbody tr').filter({ hasText: '19:17' }),
+    other = page.locator('.sheet tbody tr').filter({ hasText: '14:13' }),
+    note = page.locator('.sheet .example');
+  await expect(page.getByText(/^Moment 2 of 5/)).toBeVisible();
+  await page.getByRole('button', { name: /^Neither/ }).click();
+  await expect(own).toContainText('neither');
+  const before = await page.evaluate(() => sessionStorage.getItem('review DopMHRTrain0130'));
+  await page.goto(FINISHED);
+  await expect(note).toContainText('7 of these 8 are example decisions.');
+  await expect(own).toContainText('neither');
+  await expect(own).not.toContainText('example');
+  await expect(other).toContainText('the mother’sexample');
+  expect(await page.evaluate(() => sessionStorage.getItem('review DopMHRTrain0130'))).toBe(before);
+  // Now one of the examples is changed. From here on it is the visitor's record, and the rest stays marked.
+  await other.getByRole('button').click();
+  await expect(page.getByText(/^The example says: the mother’s\./)).toBeVisible();
+  await page.getByRole('button', { name: 'Change', exact: true }).click();
+  await page.getByRole('button', { name: /^It changed/ }).click();
+  await expect(page.getByText(/^You decided: it changed\./)).toBeVisible();
+  await page.goto('/#review?birth=DopMHRTrain0130');
+  await page.reload();
+  await expect(note).toContainText('6 of these 8 are example decisions.');
+  await expect(other).toContainText('it changed');
+  await page.getByRole('button', { name: 'Clear the example' }).click();
+  await expect(note).toBeHidden();
+  await expect(page.getByText(/^You decided 2 of 5/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/^You decided 2 of 5/)).toBeVisible();
+  await expect(own).toContainText('neither');
+});
+
 test('the sheet of births: a click on a line opens the birth at that minute', async ({ page }) => {
   await page.goto('/#review');
   await expect(page.locator('.births .inked')).toHaveCount(library.clips.length);

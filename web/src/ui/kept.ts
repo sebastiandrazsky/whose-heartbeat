@@ -4,6 +4,7 @@ export interface Kept {
   decision: Decision;
   /** The first answer, if it was changed after the electrode was seen. */ first?: Decision;
   /** The second the reviewer was looking at. */ at: number;
+  /** Not decided by the visitor, but filled in to show a finished record. */ example?: true;
 }
 /** One review: decisions by the first second of their stretch, the blocks looked at, and what was written on the record. */
 export interface Review {
@@ -43,17 +44,17 @@ export function review(id: string): Review {
   }
   return r;
 }
-export function keep(id: string): void {
-  const r = reviews.get(id);
-  if (r)
-    try {
-      sessionStorage.setItem(
-        KEY + id,
-        JSON.stringify({ ...r, decided: [...r.decided], looked: [...r.looked] }),
-      );
-    } catch {
-      /* the review still works, it only does not survive a reload */
-    }
+/** Stores a review as the visitor's own. */
+export function keep(id: string, r: Review): void {
+  reviews.set(id, r);
+  try {
+    sessionStorage.setItem(
+      KEY + id,
+      JSON.stringify({ ...r, decided: [...r.decided], looked: [...r.looked] }),
+    );
+  } catch {
+    /* the review still works, it only does not survive a reload */
+  }
 }
 
 /** An answer given on the first page, which the review takes over. Null when someone only had it shown. */

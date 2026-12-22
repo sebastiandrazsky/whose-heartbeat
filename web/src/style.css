@@ -2025,6 +2025,13 @@ kbd {
   max-width: 46em;
   font: 450 20px/1.4 var(--voice);
 }
+.sheet {
+  scroll-margin-top: 28px;
+}
+.sheet .example {
+  margin: 6px 0 14px;
+  max-width: none;
+}
 .sheet td,
 .sheet th {
   padding-top: 5px;
@@ -2096,6 +2103,9 @@ kbd {
 }
 .sheet td {
   padding-right: 18px;
+}
+.sheet td:last-child {
+  padding-right: 0;
 }
 .sheet th[scope='row'] {
   white-space: nowrap;
@@ -2558,7 +2568,8 @@ thead .axis span:nth-child(3) {
   }
   .remark textarea,
   .keeps,
-  .sheet .notes button {
+  .sheet .notes button,
+  .example :is(.do, button) {
     display: none;
   }
   .sheet tr {

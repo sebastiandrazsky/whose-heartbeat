@@ -13,6 +13,7 @@ import { Session } from '../core/session';
 import type { Store } from '../core/store';
 import { list as births, opened } from './archive';
 import { calm, h, run } from './dom';
+import { filled } from './example';
 import { Instrument, said } from './instrument';
 import { carried, keep, review } from './kept';
 import { Player } from './player';
@@ -146,10 +147,11 @@ export async function reviewView(
       ) as Record<State, string>);
   if (signal.aborted) return;
 
-  const key = own?.key ?? id,
-    kept = review(key),
-    { decided } = kept,
-    deaf = session.deaf(),
+  const key = own?.key ?? id;
+  /** What the page shows and changes. With the example it is a copy, and the first change makes the copy the visitor's own. */
+  let kept = review(key),
+    { decided } = kept;
+  const deaf = session.deaf(),
     seconds = session.recording.seconds,
     minutes = Math.round(seconds / 60);
   const blocks = session.record(),
@@ -224,17 +226,26 @@ export async function reviewView(
   let handed = false;
   if (from1 && seen && from1.decision && !decided.has(seen.from)) {
     decided.set(seen.from, { at: from1.at, decision: from1.decision });
-    keep(key);
+    keep(key, kept);
     handed = true;
   }
   carried.delete(id);
+  /** The first open moment, if possible one the electrode can answer. */
+  const opening = () =>
+    list.find((m) => m !== seen && !decided.has(m.from) && check(m).read >= LEAST) ??
+    list.find((m) => !decided.has(m.from)) ??
+    list[0];
   // It opens with that answer, and the way on leads to the next open moment.
-  const first =
-    handed && seen
-      ? seen
-      : (list.find((m) => m !== seen && !decided.has(m.from) && check(m).read >= LEAST) ??
-        list.find((m) => !decided.has(m.from)) ??
-        list[0]);
+  const first = handed && seen ? seen : opening();
+  const example = asked.has('example');
+  if (example) {
+    decided = filled(
+      id,
+      decided,
+      [...list, ...gaps].map((m) => ({ ...m, at: check(m).at })),
+    );
+    kept = { ...kept, decided };
+  }
 
   const plot = new Instrument(session, (s) => player.seek(s), signal);
   plot.view = {
@@ -288,8 +299,9 @@ export async function reviewView(
     now = null;
     player.pause();
     job++;
+    // A look is no change to the example. The visitor's own review shares this list and is stored without the rest.
     kept.looked.add(b.from);
-    keep(key);
+    keep(key, review(key));
     show(Math.floor((b.from + b.to) / 2), true);
     sheet();
   }
@@ -353,11 +365,11 @@ export async function reviewView(
       here = t >= m.from && t < m.to && n.screen > 0 && (n.baby > 0 || check(m).read < LEAST),
       at = before?.at ?? (here ? t : check(m).at),
       first =
-        before && check(m).read >= LEAST
+        before && !before.example && check(m).read >= LEAST
           ? (before.first ?? (before.decision === d ? undefined : before.decision))
           : undefined;
     decided.set(m.from, { at, decision: d, ...(first ? { first } : {}) });
-    keep(key);
+    keep(key, kept);
     again = false;
     if (before || m.missed) {
       sheet();
@@ -520,7 +532,7 @@ export async function reviewView(
         ? `In ${c.wrong} of ${c.read} seconds the electrode does not match. Whose heartbeat was on the screen?`
         : 'Whose heartbeat was on the screen?';
       because.textContent = again
-        ? `${now.missed || c.read < LEAST ? '' : 'You have seen the electrode. '}Your first answer stays in the record.`
+        ? `${now.missed || c.read < LEAST ? '' : 'You have seen the electrode. '}${d?.example ? 'Your answer replaces the example.' : 'Your first answer stays in the record.'}`
         : now.missed
           ? `The screen showed ${c.screen}, the electrode ${c.baby}.${near(c)}`
           : `${now === first && seen && !decided.size ? `You have already seen the answer to moment ${list.indexOf(seen) + 1}. ` : now === first && k > 0 && !decided.size && c.read >= LEAST ? 'The first one the electrode can check. ' : ''}Decide first. Then the alarm${c.read >= LEAST ? ', the software and the electrode' : ' and the software'} answer.`;
@@ -531,7 +543,7 @@ export async function reviewView(
     const reason =
       near(c) ||
       ` ${session.reason(now.at) ?? (c.met < 5 ? 'The mother’s sensor gave almost no number here.' : 'Nothing simple in the numbers explains it.')}`;
-    what.textContent = `You decided: ${WORDS[d.decision]}. ${reply(d.decision, c)}`;
+    what.textContent = `${d.example ? 'The example says' : 'You decided'}: ${WORDS[d.decision]}. ${reply(d.decision, c)}`;
     because.textContent =
       counted(c) +
       (now.missed
@@ -579,6 +591,13 @@ export async function reviewView(
     record = h('section', { class: 'part sheet', id: 'sheet' }),
     sum = h('p', { class: 'sum' }),
     danger = h('p', { class: 'sum danger' }),
+    note = h(
+      'p',
+      { class: 'example', id: 'example', hidden: true },
+      h('span'),
+      h('span', { class: 'do' }, 'Clear them to decide yourself. '),
+      h('button', { type: 'button', class: 'plain', onclick: () => clearExample() }, 'Clear the example'),
+    ),
     notes = h('div', { class: 'notes' });
   const jump = (s: number, does: () => void) =>
     h(
@@ -619,6 +638,7 @@ export async function reviewView(
           software: !m.missed ? said(session.at(m.at)) : unlisted(noted(m)),
           decision: d?.decision,
           first: d?.first,
+          example: d?.example,
           open: !d && !m.missed,
           check: {
             ...c,
@@ -685,6 +705,7 @@ export async function reviewView(
             j.decision
               ? `${WORDS[j.decision]}${!j.first ? '' : j.first === j.decision ? ', changed and changed back' : `, at first ${WORDS[j.first]}`}`
               : '',
+            (j.example && small('example')) || null,
           ),
         );
       }),
@@ -716,7 +737,15 @@ export async function reviewView(
         )
       : '';
     danger.hidden = !worst;
-    sum.textContent = `You decided ${done.length} of ${many(list.length, 'moment')} the software listed${!gaps.length ? '' : left().length ? `. ${many(gaps.length, 'stretch')} it left out ${gaps.length === 1 ? 'follows' : 'follow'} at the end` : `, and ${over.length} of ${many(gaps.length, 'stretch')} it left out`}.${!done.length ? '' : can ? ` The electrode could check ${can === done.length ? (can === 1 ? 'it' : can === 2 ? 'both' : `all ${can}`) : can} of the listed ones: ${says}.`.replace('could check it of the listed ones', 'could check it') : ' The electrode could check none of the listed ones.'}`;
+    const filledIn = [...decided.values()].filter((k) => k.example).length,
+      yours = decided.size - filledIn;
+    note.hidden = !filledIn;
+    if (filledIn) title.setAttribute('aria-describedby', 'example');
+    else title.removeAttribute('aria-describedby');
+    note.firstChild!.textContent = yours
+      ? `${filledIn} of these ${decided.size} are example decisions. `
+      : 'Example decisions. ';
+    sum.textContent = `${!filledIn ? 'You decided' : yours ? 'You and the example decided' : 'The example decides'} ${done.length} of ${many(list.length, 'moment')} the software listed${!gaps.length ? '' : left().length ? `. ${many(gaps.length, 'stretch')} it left out ${gaps.length === 1 ? 'follows' : 'follow'} at the end` : `, and ${over.length} of ${many(gaps.length, 'stretch')} it left out`}.${!done.length ? '' : can ? ` The electrode could check ${can === done.length ? (can === 1 ? 'it' : can === 2 ? 'both' : `all ${can}`) : can} of the listed ones: ${says}.`.replace('could check it of the listed ones', 'could check it') : ' The electrode could check none of the listed ones.'}`;
     const short = stray - kin.reduce((n, g) => n + check(g).wrong, 0),
       lacks = (['mother', 'monitor', 'numbers'] as const)
         .map((w) => [w, dark.filter((b) => missing(b) === w).length] as const)
@@ -797,7 +826,7 @@ export async function reviewView(
     e.value = kept[which];
     e.addEventListener('input', () => {
       kept[which] = e.value;
-      keep(key);
+      keep(key, kept);
       head();
       box.classList.toggle('empty', !e.value);
       if (which === 'began') sheet();
@@ -807,8 +836,20 @@ export async function reviewView(
     box.classList.toggle('empty', !e.value);
     return box;
   };
+  /** Takes the example away and leaves what the visitor decided. Then the first open moment asks its question. */
+  function clearExample(): void {
+    for (const [from, k] of [...decided]) if (k.example) decided.delete(from);
+    keep(key, kept);
+    // The address no longer asks for the example, so that a reload does not bring it back.
+    history.replaceState(null, '', `#review?birth=${encodeURIComponent(id)}`);
+    leftOut();
+    go(opening(), undefined, false);
+    plot.root.scrollIntoView({ block: 'center', behavior: 'instant' });
+    focusOn();
+  }
   record.append(
     title,
+    note,
     danger,
     sum,
     h(
@@ -869,7 +910,7 @@ export async function reviewView(
     : null;
   more?.querySelector('input')!.addEventListener('change', (e) => {
     kept.more = (e.target as HTMLInputElement).checked;
-    keep(key);
+    keep(key, kept);
     list = pick();
     leftOut();
     const t = now?.from;
@@ -984,6 +1025,12 @@ export async function reviewView(
   );
   // Start where the electrode can answer, so that the first decision gets a reply.
   sheet();
+  if (example && first) {
+    go(first, undefined, false);
+    record.scrollIntoView({ behavior: 'instant' });
+    title.focus({ preventScroll: true });
+    return;
+  }
   const at = Number(asked.get('at'));
   if (at > 0) look(at);
   else if (first) go(first, undefined, false);

@@ -222,6 +222,7 @@ export interface Judged {
   /** What the software said about it, or that it did not list it. */ software: string;
   decision?: Decision;
   /** The answer before the electrode was seen, if it was changed later. */ first?: Decision;
+  /** Filled in to show a finished record, not decided by anyone. */ example?: boolean;
   check: Check;
   /** Nobody has decided yet, so the electrode's numbers stay out. */ open: boolean;
 }
@@ -247,7 +248,7 @@ export function toCsv(p: Paper, list: Judged[]): string {
   return (
     [
       head,
-      ...list.map(({ from, to, software, decision, first, check: c, open }) =>
+      ...list.map(({ from, to, software, decision, first, example, check: c, open }) =>
         [
           p.recording,
           p.caseNumber,
@@ -270,7 +271,7 @@ export function toCsv(p: Paper, list: Judged[]): string {
           word(decision),
           word(first),
           p.remarks,
-          'research demo, not for patient care',
+          `${example ? 'example decision, ' : ''}research demo, not for patient care`,
         ]
           .map(cell)
           .join(','),

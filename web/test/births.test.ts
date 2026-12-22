@@ -6,6 +6,7 @@ import { parseFhrm } from '../src/core/recording';
 import { checkAll } from '../src/core/run';
 import { Session } from '../src/core/session';
 import type { Library } from '../src/core/store';
+import { filled, FINISHED } from '../src/ui/example';
 
 // The eleven births of the site, read by the networks of the site.
 const data = new URL('../public/data/', import.meta.url),
@@ -71,4 +72,34 @@ test('the slow heart was most likely not counted twice: the numbers the first pa
   expect(Math.min(...screen)).toBeGreaterThan(120);
   expect(Math.max(...screen)).toBeLessThan(134);
   expect(values(mother, 7165, 7166)[0]).toBe(134);
+});
+
+test('the example fills every stretch of its birth, and nothing someone has decided', () => {
+  const [, query] = FINISHED.split('?'),
+    id = new URLSearchParams(query).get('birth')!,
+    recording = recorded(id),
+    net = new MixupNet(manifest, weights, library.clips.find((c) => c.id === id)!.model),
+    s = new Session(recording, manifest.delay, library.policy, checkAll(net, library.policy, recording)),
+    list = s.moments().filter((m) => m.sure),
+    all = [...list, ...s.outside(list).stretches.map((g) => ({ ...g, at: g.from }))].sort(
+      (a, b) => a.from - b.from,
+    );
+  const said = filled(id, new Map(), all);
+  expect(all.map((m) => said.get(m.from)?.decision)).toEqual([
+    'mother',
+    'mother',
+    'changed',
+    'mother',
+    'mother',
+    'mother',
+    'unclear',
+    'unclear',
+  ]);
+  expect([...said.values()].every((k) => k.example)).toBe(true);
+  const own = new Map([[all[0]!.from, { at: 1, decision: 'baby' as const }]]),
+    both = filled(id, own, all);
+  expect(both.get(all[0]!.from)).toEqual({ at: 1, decision: 'baby' });
+  expect(both.size).toBe(all.length);
+  expect(own.size).toBe(1);
+  expect(filled('another birth', new Map(), all).size).toBe(0);
 });

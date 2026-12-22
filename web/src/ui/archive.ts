@@ -5,6 +5,7 @@ import { Session } from '../core/session';
 import type { Store } from '../core/store';
 import { parseTable, toTable } from '../core/table';
 import { h } from './dom';
+import { FINISHED } from './example';
 import { hourMarks, meanings, Sheet } from './record';
 
 /** A recording the visitor opened. It lives only in this tab. `key` names its review: the file, its length and its content. */
@@ -376,6 +377,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
         { class: 'tools' },
         input,
         h('label', { for: 'files', class: 'outlined' }, 'Open your recordings'),
+        h('a', { class: 'plain', href: FINISHED }, 'See a finished record'),
         h('p', {}, 'Several at once, .fhrm or .csv. They stay on this computer.'),
       ),
       waiting,
