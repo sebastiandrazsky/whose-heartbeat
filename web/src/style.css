@@ -2348,6 +2348,9 @@ thead .axis span:nth-child(3) {
   .births :is(td, th).where {
     display: block;
   }
+  .births td.where {
+    padding-top: 16px;
+  }
   .births th .drop {
     margin-left: auto;
   }

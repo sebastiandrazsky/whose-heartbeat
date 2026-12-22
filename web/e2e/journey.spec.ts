@@ -125,43 +125,46 @@ const ENDINGS: { name: string; path: ('baby' | 'mother')[]; press: string; told:
 ];
 for (const way of ['mouse', 'touch', 'keys'] as const)
   for (const { name, path, press, told } of ENDINGS)
-    test(`two hearts, by ${way}: ${name}`, async ({ page, isMobile, browserName }) => {
-      test.skip((way === 'touch') !== !!isMobile);
-      await page.goto('/');
-      await expect(
-        page.getByRole('heading', { name: 'Two hearts beat here. Which one is the baby’s?' }),
-      ).toBeVisible();
-      await expect(says(page)).toContainText('137is the baby’s heart,says the monitor.');
-      if (way === 'keys') {
-        if (browserName === 'webkit') await sensor(page).focus();
-        else
-          for (let k = 0; k < 9 && !(await sensor(page).evaluate((e) => e === document.activeElement)); k++)
+    test(
+      `two hearts, by ${way}: ${name}`,
+      { tag: way === 'touch' ? '@phone' : '@laptop' },
+      async ({ page, isMobile, browserName }) => {
+        await page.goto('/');
+        await expect(
+          page.getByRole('heading', { name: 'Two hearts beat here. Which one is the baby’s?' }),
+        ).toBeVisible();
+        await expect(says(page)).toContainText('137is the baby’s heart,says the monitor.');
+        if (way === 'keys') {
+          if (browserName === 'webkit') await sensor(page).focus();
+          else
+            for (let k = 0; k < 9 && !(await sensor(page).evaluate((e) => e === document.activeElement)); k++)
+              await page.keyboard.press('Tab');
+          await expect(sensor(page)).toBeFocused();
+        }
+        for (const heart of path) await slideTo(page, heart, way);
+        const button = page.getByRole('button', { name: press });
+        if (way === 'touch') await button.tap();
+        else if (way === 'mouse') await button.click();
+        else if (browserName === 'webkit') await button.press('Enter');
+        else {
+          for (let k = 0; k < 4 && !(await button.evaluate((e) => e === document.activeElement)); k++)
             await page.keyboard.press('Tab');
-        await expect(sensor(page)).toBeFocused();
-      }
-      for (const heart of path) await slideTo(page, heart, way);
-      const button = page.getByRole('button', { name: press });
-      if (way === 'touch') await button.tap();
-      else if (way === 'mouse') await button.click();
-      else if (browserName === 'webkit') await button.press('Enter');
-      else {
-        for (let k = 0; k < 4 && !(await button.evaluate((e) => e === document.activeElement)); k++)
-          await page.keyboard.press('Tab');
-        await page.keyboard.press('Enter');
-      }
-      await expect(page.locator('.caption')).toHaveText(told + BLUE);
-      await expect(page.locator('.caption')).toBeInViewport({ ratio: 1 });
-      await expect(says(page)).toContainText('61');
-      await expect(slider(page)).toHaveAttribute(
-        'aria-valuetext',
-        /^1:59:20\. Monitor 137\. Baby’s electrode 61\./,
-      );
-      await expect(page.locator('.names')).toContainText('the babymost likely the mother');
-      await expect(page.locator('.belly input')).toBeDisabled();
-      await expect(page.locator('.bar button').first()).toBeFocused();
-      await expect(page.locator('main h1')).toHaveCount(1);
-      await expect(page.getByText('Real recorded heart rates, made-up places.')).toBeVisible();
-    });
+          await page.keyboard.press('Enter');
+        }
+        await expect(page.locator('.caption')).toHaveText(told + BLUE);
+        await expect(page.locator('.caption')).toBeInViewport({ ratio: 1 });
+        await expect(says(page)).toContainText('61');
+        await expect(slider(page)).toHaveAttribute(
+          'aria-valuetext',
+          /^1:59:20\. Monitor 137\. Baby’s electrode 61\./,
+        );
+        await expect(page.locator('.names')).toContainText('the babymost likely the mother');
+        await expect(page.locator('.belly input')).toBeDisabled();
+        await expect(page.locator('.bar button').first()).toBeFocused();
+        await expect(page.locator('main h1')).toHaveCount(1);
+        await expect(page.getByText('Real recorded heart rates, made-up places.')).toBeVisible();
+      },
+    );
 
 test('before the answer, the page shows 61 only as one of two hearts and never says whose it is', async ({
   page,
@@ -193,195 +196,200 @@ test('before the answer, the page shows 61 only as one of two hearts and never s
   expect(await text()).not.toMatch(/\b61\b/);
 });
 
-test('the sensor always comes to rest on a heart: let go anywhere, tapped, or mirrored', async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(isMobile);
-  for (const at of ['/', '/#moment?flip=1']) {
-    await page.goto('about:blank');
-    await page.goto(at);
-    await expect(says(page)).toContainText('137');
-    const [baby] = await middle(page, '.belly .his'),
-      [mother] = await middle(page, '.belly .hers'),
-      box = (await page.locator('.belly').boundingBox())!;
-    expect(baby > mother).toBe(at === '/'); // a baby lying head down is heard low on the belly
-    for (const [to, number] of [
-      [box.x + 5, baby < mother ? 61 : 137],
-      [(baby + mother) / 2 + 12 * Math.sign(baby - mother), 61],
-      [(baby + mother) / 2 + 12 * Math.sign(mother - baby), 137],
-      [box.x + box.width - 5, baby < mother ? 137 : 61],
-    ] as const) {
-      const [x, y] = await middle(page, '.halo');
-      await page.mouse.move(x, y);
-      await page.mouse.down();
-      await page.mouse.move(to, y + 20, { steps: 8 });
-      await page.mouse.up();
-      await expect(says(page)).toContainText(`${number}is the baby’s heart,says the monitor.`);
-      await expect
-        .poll(async () => Math.abs((await middle(page, '.halo'))[0] - (number === 61 ? baby : mother)))
-        .toBeLessThan(1);
+test(
+  'the sensor always comes to rest on a heart: let go anywhere, tapped, or mirrored',
+  { tag: '@laptop' },
+  async ({ page }) => {
+    for (const at of ['/', '/#moment?flip=1']) {
+      await page.goto('about:blank');
+      await page.goto(at);
+      await expect(says(page)).toContainText('137');
+      const [baby] = await middle(page, '.belly .his'),
+        [mother] = await middle(page, '.belly .hers'),
+        box = (await page.locator('.belly').boundingBox())!;
+      expect(baby > mother).toBe(at === '/'); // a baby lying head down is heard low on the belly
+      for (const [to, number] of [
+        [box.x + 5, baby < mother ? 61 : 137],
+        [(baby + mother) / 2 + 12 * Math.sign(baby - mother), 61],
+        [(baby + mother) / 2 + 12 * Math.sign(mother - baby), 137],
+        [box.x + box.width - 5, baby < mother ? 137 : 61],
+      ] as const) {
+        const [x, y] = await middle(page, '.halo');
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(to, y + 20, { steps: 8 });
+        await page.mouse.up();
+        await expect(says(page)).toContainText(`${number}is the baby’s heart,says the monitor.`);
+        await expect
+          .poll(async () => Math.abs((await middle(page, '.halo'))[0] - (number === 61 ? baby : mother)))
+          .toBeLessThan(1);
+      }
+      // A click on the sensor sends it to the other heart.
+      for (let k = 0; k < 2; k++) {
+        const from = await says(page).innerText(),
+          [x, y] = await middle(page, '.halo');
+        await page.mouse.click(x, y);
+        await expect(says(page)).toContainText(from.includes('137') ? '61is' : '137is');
+        await page.waitForTimeout(700);
+      }
     }
-    // A click on the sensor sends it to the other heart.
-    for (let k = 0; k < 2; k++) {
-      const from = await says(page).innerText(),
-        [x, y] = await middle(page, '.halo');
-      await page.mouse.click(x, y);
-      await expect(says(page)).toContainText(from.includes('137') ? '61is' : '137is');
-      await page.waitForTimeout(700);
-    }
-  }
-});
+  },
+);
 
-test('a second click never skips the answer, and holding Enter does not run through it', async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(isMobile);
-  const still = async () => {
-    await page.waitForTimeout(700);
-    await expect(page.locator('.caption')).toContainText('In this birth the monitor');
-    await expect(page.getByRole('button', { name: 'See what came after' })).toBeVisible({ timeout: 8000 });
-    await expect(slider(page)).toHaveValue('7160');
-  };
-  for (const motion of ['no-preference', 'reduce'] as const) {
-    await page.emulateMedia({ reducedMotion: motion });
-    for (const label of ['That’s the baby', 'Just show me']) {
-      await page.goto('about:blank');
-      await page.goto('/');
-      await page.getByRole('button', { name: label }).dblclick({ delay: 40 });
-      await still();
-    }
-    for (const label of ['The baby’s', 'The mother’s', 'Just show me']) {
-      await page.goto('about:blank');
-      await page.goto('/#moment?case=1');
-      const b = page.getByRole('button', { name: label }),
-        [x, y] = await b.evaluate((e) => {
-          const q = e.getBoundingClientRect();
-          return [q.x + q.width / 2, q.y + q.height / 2];
-        });
-      await page.mouse.click(x, y);
-      await page.waitForTimeout(200);
-      await page.mouse.click(x, y);
+test(
+  'a second click never skips the answer, and holding Enter does not run through it',
+  { tag: '@laptop' },
+  async ({ page }) => {
+    const still = async () => {
+      await page.waitForTimeout(700);
+      await expect(page.locator('.caption')).toContainText('In this birth the monitor');
       await expect(page.getByRole('button', { name: 'See what came after' })).toBeVisible({ timeout: 8000 });
       await expect(slider(page)).toHaveValue('7160');
-    }
-    await page.goto('about:blank');
-    await page.goto('/');
-    await took(page).focus();
-    await page.keyboard.down('Enter');
-    for (let k = 0; k < 12; k++) {
+    };
+    for (const motion of ['no-preference', 'reduce'] as const) {
+      await page.emulateMedia({ reducedMotion: motion });
+      for (const label of ['That’s the baby', 'Just show me']) {
+        await page.goto('about:blank');
+        await page.goto('/');
+        await page.getByRole('button', { name: label }).dblclick({ delay: 40 });
+        await still();
+      }
+      for (const label of ['The baby’s', 'The mother’s', 'Just show me']) {
+        await page.goto('about:blank');
+        await page.goto('/#moment?case=1');
+        const b = page.getByRole('button', { name: label }),
+          [x, y] = await b.evaluate((e) => {
+            const q = e.getBoundingClientRect();
+            return [q.x + q.width / 2, q.y + q.height / 2];
+          });
+        await page.mouse.click(x, y);
+        await page.waitForTimeout(200);
+        await page.mouse.click(x, y);
+        await expect(page.getByRole('button', { name: 'See what came after' })).toBeVisible({
+          timeout: 8000,
+        });
+        await expect(slider(page)).toHaveValue('7160');
+      }
+      await page.goto('about:blank');
+      await page.goto('/');
+      await took(page).focus();
       await page.keyboard.down('Enter');
-      await page.waitForTimeout(60);
+      for (let k = 0; k < 12; k++) {
+        await page.keyboard.down('Enter');
+        await page.waitForTimeout(60);
+      }
+      await page.keyboard.up('Enter');
+      await still();
     }
-    await page.keyboard.up('Enter');
-    await still();
-  }
-});
+  },
+);
 
-test('on a very short window the first words of the answer are in view', async ({ page, isMobile }) => {
-  test.skip(isMobile);
-  test.slow();
-  for (const [width, height] of [
-    [720, 450],
-    [844, 390],
-    [960, 470],
-    [1280, 600],
-  ]) {
-    await page.setViewportSize({ width, height });
+test(
+  'on a very short window the first words of the answer are in view',
+  { tag: '@laptop' },
+  async ({ page }) => {
+    test.slow();
+    for (const [width, height] of [
+      [720, 450],
+      [844, 390],
+      [960, 470],
+      [1280, 600],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.goto('about:blank');
+      await page.goto('/');
+      await took(page).scrollIntoViewIfNeeded();
+      await took(page).click();
+      await expect(page.locator('.caption')).toBeInViewport({ ratio: 1 });
+      await whole(page);
+      await expect(page.locator('.caption')).toContainText('Every mark below');
+      await expect(page.locator('.caption')).toBeInViewport({ ratio: 1 });
+    }
+  },
+);
+
+test(
+  'from the whole recording nothing hidden can be reached, and the way back from the review leads to the answer',
+  { tag: '@laptop' },
+  async ({ page }) => {
+    await page.goto('/');
+    await took(page).click();
+    await whole(page);
+    await expect(page.locator('.bar').getByRole('link', { name: 'Go through this birth' })).toBeFocused();
+    expect(
+      await slider(page).evaluate((e) => {
+        (e as HTMLElement).focus();
+        return e === document.activeElement;
+      }),
+    ).toBe(false);
+    await page.getByRole('button', { name: 'Back to the minute' }).click();
+    await expect(slider(page)).toHaveValue('7160');
+    await page.getByRole('button', { name: 'Play what happened next' }).click();
+    await page.waitForTimeout(500);
+    await page.getByRole('button', { name: 'See the reveal again' }).click();
+    await expect(page.locator('.belly')).toBeVisible();
+    await whole(page);
+    await page
+      .locator('.bar')
+      .getByRole('link', { name: 'Go through this birth' })
+      .click({ delay: 20, timeout: 8000 });
+    await expect(page.getByText(/^You decided: the baby’s\. The electrode disagrees/)).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('.caption')).toContainText('The blue line is the baby');
+    // So does the way back from the evidence.
+    await page.getByRole('link', { name: 'See how it was tested' }).click();
+    await expect(page.locator('.compare').first()).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('.caption')).toContainText('The blue line is the baby');
+    // The name of the site leads back to the first question, however often.
+    for (let k = 0; k < 2; k++) {
+      await page.getByRole('link', { name: 'The moment' }).click();
+      await expect(
+        page.getByRole('heading', { name: 'Two hearts beat here. Which one is the baby’s?' }),
+      ).toBeVisible();
+      await page.getByRole('button', { name: 'Just show me' }).click();
+      await expect(page.locator('.caption')).toContainText('In this birth');
+    }
+  },
+);
+
+test(
+  'listening leaves the recording alone: the software answers the same before and after',
+  { tag: '@laptop' },
+  async ({ page }) => {
+    const answers = async () => {
+      await page.goto('/#review?birth=DopMHRTrain0157');
+      await expect(asks(page)).toBeVisible();
+      return page.evaluate(() =>
+        [...document.querySelectorAll('.whole .box')]
+          .map((e) => e.className + e.getAttribute('aria-label'))
+          .concat([...document.querySelectorAll('.sheet tbody tr')].map((e) => e.textContent!)),
+      );
+    };
+    const before = await answers();
+    expect(before.length).toBeGreaterThan(26);
     await page.goto('about:blank');
     await page.goto('/');
-    await took(page).scrollIntoViewIfNeeded();
+    for (const heart of ['baby', 'mother', 'baby'] as const) await slideTo(page, heart, 'mouse');
     await took(page).click();
-    await expect(page.locator('.caption')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: 'Play what happened next' })).toBeVisible();
+    // Finding the baby is no answer about the screen, so nothing is carried into the review.
+    expect(await answers()).toEqual(before);
+    await expect(page.getByText('This was your answer on the first page.')).toHaveCount(0);
+    await page.goto('about:blank');
+    await page.goto('/');
+    await slideTo(page, 'mother', 'mouse');
+    await took(page).click();
     await whole(page);
-    await expect(page.locator('.caption')).toContainText('Every mark below');
-    await expect(page.locator('.caption')).toBeInViewport({ ratio: 1 });
-  }
-});
-
-test('from the whole recording nothing hidden can be reached, and the way back from the review leads to the answer', async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(isMobile);
-  await page.goto('/');
-  await took(page).click();
-  await whole(page);
-  await expect(page.locator('.bar').getByRole('link', { name: 'Go through this birth' })).toBeFocused();
-  expect(
-    await slider(page).evaluate((e) => {
-      (e as HTMLElement).focus();
-      return e === document.activeElement;
-    }),
-  ).toBe(false);
-  await page.getByRole('button', { name: 'Back to the minute' }).click();
-  await expect(slider(page)).toHaveValue('7160');
-  await page.getByRole('button', { name: 'Play what happened next' }).click();
-  await page.waitForTimeout(500);
-  await page.getByRole('button', { name: 'See the reveal again' }).click();
-  await expect(page.locator('.belly')).toBeVisible();
-  await whole(page);
-  await page
-    .locator('.bar')
-    .getByRole('link', { name: 'Go through this birth' })
-    .click({ delay: 20, timeout: 8000 });
-  await expect(page.getByText(/^You decided: the baby’s\. The electrode disagrees/)).toBeVisible();
-  await page.goBack();
-  await expect(page.locator('.caption')).toContainText('The blue line is the baby');
-  // So does the way back from the evidence.
-  await page.getByRole('link', { name: 'See how it was tested' }).click();
-  await expect(page.locator('.compare').first()).toBeVisible();
-  await page.goBack();
-  await expect(page.locator('.caption')).toContainText('The blue line is the baby');
-  // The name of the site leads back to the first question, however often.
-  for (let k = 0; k < 2; k++) {
-    await page.getByRole('link', { name: 'The moment' }).click();
-    await expect(
-      page.getByRole('heading', { name: 'Two hearts beat here. Which one is the baby’s?' }),
-    ).toBeVisible();
-    await page.getByRole('button', { name: 'Just show me' }).click();
-    await expect(page.locator('.caption')).toContainText('In this birth');
-  }
-});
-
-test('listening leaves the recording alone: the software answers the same before and after', async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(isMobile);
-  const answers = async () => {
+    await expect(page.locator('.stage .five.look')).toHaveCount(7);
+    await expect(page.locator('.belly')).toBeHidden();
+    await page.getByRole('button', { name: 'Back to the minute' }).click();
+    await expect(page.locator('.belly')).toBeVisible();
     await page.goto('/#review?birth=DopMHRTrain0157');
-    await expect(asks(page)).toBeVisible();
-    return page.evaluate(() =>
-      [...document.querySelectorAll('.whole .box')]
-        .map((e) => e.className + e.getAttribute('aria-label'))
-        .concat([...document.querySelectorAll('.sheet tbody tr')].map((e) => e.textContent!)),
-    );
-  };
-  const before = await answers();
-  expect(before.length).toBeGreaterThan(26);
-  await page.goto('about:blank');
-  await page.goto('/');
-  for (const heart of ['baby', 'mother', 'baby'] as const) await slideTo(page, heart, 'mouse');
-  await took(page).click();
-  await expect(page.getByRole('button', { name: 'Play what happened next' })).toBeVisible();
-  // Finding the baby is no answer about the screen, so nothing is carried into the review.
-  expect(await answers()).toEqual(before);
-  await expect(page.getByText('This was your answer on the first page.')).toHaveCount(0);
-  await page.goto('about:blank');
-  await page.goto('/');
-  await slideTo(page, 'mother', 'mouse');
-  await took(page).click();
-  await whole(page);
-  await expect(page.locator('.stage .five.look')).toHaveCount(7);
-  await expect(page.locator('.belly')).toBeHidden();
-  await page.getByRole('button', { name: 'Back to the minute' }).click();
-  await expect(page.locator('.belly')).toBeVisible();
-  await page.goto('/#review?birth=DopMHRTrain0157');
-  await expect(page.getByText('This was your answer on the first page.')).toBeVisible();
-  await expect(page.locator('.sheet tbody tr').filter({ hasText: '1:59:01' })).toContainText('the baby’s');
-});
+    await expect(page.getByText('This was your answer on the first page.')).toBeVisible();
+    await expect(page.locator('.sheet tbody tr').filter({ hasText: '1:59:01' })).toContainText('the baby’s');
+  },
+);
 
 test('two hearts: nothing overlaps, and everything is on the first screen', async ({ page, isMobile }) => {
   test.slow();
@@ -452,79 +460,79 @@ test('two hearts: nothing overlaps, and everything is on the first screen', asyn
   }
 });
 
-test('two hearts on a phone: a finger that moves up scrolls the page and leaves the sensor alone', async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(!isMobile);
-  await page.setViewportSize({ width: 390, height: 640 });
-  await page.goto('/');
-  await expect(says(page)).toContainText('137');
-  const before = await sensor(page).inputValue(),
-    belly = (await page.locator('.belly').boundingBox())!;
-  await swipe(page, [300, belly.y + 60], [300, belly.y - 140]);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(60);
-  expect(await sensor(page).inputValue()).toBe(before);
-  // A tap anywhere on the belly puts the sensor there.
-  const [x, y] = await middle(page, '.belly .his');
-  await page.touchscreen.tap(x, y + 30);
-  await expect(says(page)).toContainText('61');
-});
+test(
+  'two hearts on a phone: a finger that moves up scrolls the page and leaves the sensor alone',
+  { tag: '@phone' },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 640 });
+    await page.goto('/');
+    await expect(says(page)).toContainText('137');
+    const before = await sensor(page).inputValue(),
+      belly = (await page.locator('.belly').boundingBox())!;
+    await swipe(page, [300, belly.y + 60], [300, belly.y - 140]);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(60);
+    expect(await sensor(page).inputValue()).toBe(before);
+    // A tap anywhere on the belly puts the sensor there.
+    const [x, y] = await middle(page, '.belly .his');
+    await page.touchscreen.tap(x, y + 30);
+    await expect(says(page)).toContainText('61');
+  },
+);
 
-test('the hearts are silent until someone asks for sound, and beat only while the sensor is held', async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(isMobile);
-  await page.addInitScript(() => {
-    const w = window as unknown as { made: number; beats: number };
-    w.made = w.beats = 0;
-    const Real = window.AudioContext,
-      start = OscillatorNode.prototype.start;
-    window.AudioContext = class extends Real {
-      constructor() {
-        super();
-        w.made++;
-      }
-    };
-    OscillatorNode.prototype.start = function (...a) {
-      w.beats++;
-      return start.apply(this, a);
-    };
-  });
-  const heard = () =>
-      page.evaluate(() => {
-        const w = window as unknown as { made: number; beats: number };
-        return [w.made, w.beats];
-      }),
-    hold = async () => {
-      const [x, y] = await middle(page, '.halo');
-      await page.mouse.move(x, y);
-      await page.mouse.down();
-    };
-  await page.goto('/');
-  await slideTo(page, 'mother', 'mouse');
-  await hold();
-  await page.waitForTimeout(900);
-  await page.mouse.up();
-  expect(await heard()).toEqual([0, 0]);
-  await page.getByRole('button', { name: 'Sound on' }).click();
-  await expect(page.getByRole('button', { name: 'Sound off' })).toBeVisible();
-  await page.waitForTimeout(2300);
-  const idle = (await heard())[1];
-  await page.waitForTimeout(900);
-  expect((await heard())[1]).toBe(idle);
-  await hold();
-  await page.waitForTimeout(2200);
-  const beats = ((await heard())[1] - idle) / 2;
-  await page.mouse.up();
-  expect(beats).toBeGreaterThanOrEqual(4);
-  expect(beats).toBeLessThanOrEqual(6); // 137 a minute are five in 2.2 seconds
-  await took(page).click();
-  const end = (await heard())[1];
-  await page.waitForTimeout(1200);
-  expect((await heard())[1]).toBe(end);
-});
+test(
+  'the hearts are silent until someone asks for sound, and beat only while the sensor is held',
+  { tag: '@laptop' },
+  async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { made: number; beats: number };
+      w.made = w.beats = 0;
+      const Real = window.AudioContext,
+        start = OscillatorNode.prototype.start;
+      window.AudioContext = class extends Real {
+        constructor() {
+          super();
+          w.made++;
+        }
+      };
+      OscillatorNode.prototype.start = function (...a) {
+        w.beats++;
+        return start.apply(this, a);
+      };
+    });
+    const heard = () =>
+        page.evaluate(() => {
+          const w = window as unknown as { made: number; beats: number };
+          return [w.made, w.beats];
+        }),
+      hold = async () => {
+        const [x, y] = await middle(page, '.halo');
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+      };
+    await page.goto('/');
+    await slideTo(page, 'mother', 'mouse');
+    await hold();
+    await page.waitForTimeout(900);
+    await page.mouse.up();
+    expect(await heard()).toEqual([0, 0]);
+    await page.getByRole('button', { name: 'Sound on' }).click();
+    await expect(page.getByRole('button', { name: 'Sound off' })).toBeVisible();
+    await page.waitForTimeout(2300);
+    const idle = (await heard())[1];
+    await page.waitForTimeout(900);
+    expect((await heard())[1]).toBe(idle);
+    await hold();
+    await page.waitForTimeout(2200);
+    const beats = ((await heard())[1] - idle) / 2;
+    await page.mouse.up();
+    expect(beats).toBeGreaterThanOrEqual(4);
+    expect(beats).toBeLessThanOrEqual(6); // 137 a minute are five in 2.2 seconds
+    await took(page).click();
+    const end = (await heard())[1];
+    await page.waitForTimeout(1200);
+    expect((await heard())[1]).toBe(end);
+  },
+);
 
 test('the moment, by button: question, electrode, what happened next', async ({ page }) => {
   await page.goto('/#moment?case=1');
@@ -804,19 +812,19 @@ test('the sheet of births: a click on a line opens the birth at that minute', as
   await expect(page.getByText(/^Moment (7|8|9|10|11) of 11/)).toBeVisible();
 });
 
-test('a tap on a black block opens its nearest moment, also between two of them', async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(isMobile);
-  await page.goto('/#review?birth=DopMHRTrain0157');
-  await expect(asks(page)).toBeVisible();
-  for (const box of await page.locator('.whole .box.look').all()) {
-    await box.click();
-    await expect(page.getByText(/^Moment \d+ of/)).toBeVisible();
-    await expect(page.locator('.sheet tr[aria-current]')).toHaveCount(1);
-  }
-});
+test(
+  'a tap on a black block opens its nearest moment, also between two of them',
+  { tag: '@laptop' },
+  async ({ page }) => {
+    await page.goto('/#review?birth=DopMHRTrain0157');
+    await expect(asks(page)).toBeVisible();
+    for (const box of await page.locator('.whole .box.look').all()) {
+      await box.click();
+      await expect(page.getByText(/^Moment \d+ of/)).toBeVisible();
+      await expect(page.locator('.sheet tr[aria-current]')).toHaveCount(1);
+    }
+  },
+);
 
 test('a recording that does not load can be tried again, and is not counted', async ({ page }) => {
   const last = library.clips.at(-1)!.id;
@@ -831,8 +839,7 @@ test('a recording that does not load can be tried again, and is not counted', as
   await expect(page.getByText('22 hours of recording read, on this computer.')).toBeVisible();
 });
 
-test('a connection that is gone for a while leaves nothing hanging', async ({ page, isMobile }) => {
-  test.skip(isMobile);
+test('a connection that is gone for a while leaves nothing hanging', { tag: '@laptop' }, async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Just show me' })).toBeVisible();
   await page.route(/worker|clips/, (r) => r.abort());
@@ -848,75 +855,78 @@ test('a connection that is gone for a while leaves nothing hanging', async ({ pa
   await expect(page.getByText(/^22 hours of recording read/)).toBeVisible();
 });
 
-test('the review ends with what the software missed, and with an honest record', async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(isMobile);
-  test.slow();
-  await page.goto('/#review?birth=DopMHRTrain0193');
-  await expect(
-    page.getByText(
-      /^\d+ stretch(es)? it left out follows? at the end|\. \d+ stretch(es)? it left out follows? at the end/,
-    ),
-  ).toBeVisible();
-  await expect(page.locator('.sheet .number.blue')).toHaveCount(0);
-  await expect(page.getByText(/^Moment \d+ of/)).toBeVisible();
-  await expect(page.locator('.track').last()).toContainText('after you decide');
-  for (
-    let i = 0;
-    i < 60 && (await page.getByRole('button', { name: /^See \d+ stretch/ }).count()) === 0;
-    i++
-  ) {
-    await page.keyboard.press('m');
-    await page.waitForTimeout(120);
-    if ((await page.getByRole('button', { name: /^See \d+ stretch/ }).count()) === 0) {
-      await page.keyboard.press('Enter');
-      await page.waitForTimeout(80);
+test(
+  'the review ends with what the software missed, and with an honest record',
+  { tag: '@laptop' },
+  async ({ page }) => {
+    test.slow();
+    await page.goto('/#review?birth=DopMHRTrain0193');
+    await expect(
+      page.getByText(
+        /^\d+ stretch(es)? it left out follows? at the end|\. \d+ stretch(es)? it left out follows? at the end/,
+      ),
+    ).toBeVisible();
+    await expect(page.locator('.sheet .number.blue')).toHaveCount(0);
+    await expect(page.getByText(/^Moment \d+ of/)).toBeVisible();
+    await expect(page.locator('.track').last()).toContainText('after you decide');
+    for (
+      let i = 0;
+      i < 60 && (await page.getByRole('button', { name: /^See \d+ stretch/ }).count()) === 0;
+      i++
+    ) {
+      await page.keyboard.press('m');
+      await page.waitForTimeout(120);
+      if ((await page.getByRole('button', { name: /^See \d+ stretch/ }).count()) === 0) {
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(80);
+      }
     }
-  }
-  // The sentence on top counts every stretch of the table that hides a slow heart, also the ones nobody decided yet.
-  const slow = (await page.locator('.sheet td[data-name^="Slow heart"]').allTextContents()).filter((t) =>
-    /\d/.test(t),
-  ).length;
-  expect(slow).toBeGreaterThan(1);
-  await expect(page.locator('.sheet .danger')).toContainText(
-    `In ${slow} stretches the baby’s heart was slow`,
-  );
-  await page.getByRole('button', { name: /^See \d+ stretch/ }).click();
-  await expect(page.getByText(/^Not on the software’s list: \d+/)).toBeVisible();
-  await expect(
-    page.getByText(
-      /^In \d+ of \d+ seconds the electrode does not match\. Whose heartbeat was on the screen\?/,
-    ),
-  ).toBeVisible();
-  await page.keyboard.press('m');
-  await expect(
-    page.getByText(
-      /^You decided (\d+) of \1 moments the software listed, and 1 of \d+ stretch(es)? it left out\./,
-    ),
-  ).toBeVisible();
-  await expect(
-    page.getByText(/^Outside the listed moments the electrode shows the screen wrong for another/),
-  ).toBeVisible();
-});
+    // The sentence on top counts every stretch of the table that hides a slow heart, also the ones nobody decided yet.
+    const slow = (await page.locator('.sheet td[data-name^="Slow heart"]').allTextContents()).filter((t) =>
+      /\d/.test(t),
+    ).length;
+    expect(slow).toBeGreaterThan(1);
+    await expect(page.locator('.sheet .danger')).toContainText(
+      `In ${slow} stretches the baby’s heart was slow`,
+    );
+    await page.getByRole('button', { name: /^See \d+ stretch/ }).click();
+    await expect(page.getByText(/^Not on the software’s list: \d+/)).toBeVisible();
+    await expect(
+      page.getByText(
+        /^In \d+ of \d+ seconds the electrode does not match\. Whose heartbeat was on the screen\?/,
+      ),
+    ).toBeVisible();
+    await page.keyboard.press('m');
+    await expect(
+      page.getByText(
+        /^You decided (\d+) of \1 moments the software listed, and 1 of \d+ stretch(es)? it left out\./,
+      ),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/^Outside the listed moments the electrode shows the screen wrong for another/),
+    ).toBeVisible();
+  },
+);
 
-test('blocks the software can’t judge can be walked through one by one', async ({ page, isMobile }) => {
-  test.skip(isMobile);
-  await page.goto('/#review?birth=DopMHRTrain0193');
-  const go = page.getByRole('button', { name: /^(Go through the \d+ blocks|Look at the block)$/ });
-  await expect(go).toBeVisible();
-  await go.click();
-  const of = Number(
-    /of (\d+)/.exec(await page.getByText(/^Block 1 of \d+ that the software can’t tell\./).innerText())![1],
-  );
-  for (let k = 2; k <= of; k++) {
-    await page.getByRole('button', { name: /^Next block/ }).click();
-    await expect(page.getByText(new RegExp(`^Block ${k} of ${of} `))).toBeVisible();
-  }
-  await expect(page.getByRole('button', { name: /^Next block/ })).toHaveCount(0);
-  await expect(page.getByText(`You looked at ${of} of ${of} block`)).toBeVisible();
-});
+test(
+  'blocks the software can’t judge can be walked through one by one',
+  { tag: '@laptop' },
+  async ({ page }) => {
+    await page.goto('/#review?birth=DopMHRTrain0193');
+    const go = page.getByRole('button', { name: /^(Go through the \d+ blocks|Look at the block)$/ });
+    await expect(go).toBeVisible();
+    await go.click();
+    const of = Number(
+      /of (\d+)/.exec(await page.getByText(/^Block 1 of \d+ that the software can’t tell\./).innerText())![1],
+    );
+    for (let k = 2; k <= of; k++) {
+      await page.getByRole('button', { name: /^Next block/ }).click();
+      await expect(page.getByText(new RegExp(`^Block ${k} of ${of} `))).toBeVisible();
+    }
+    await expect(page.getByRole('button', { name: /^Next block/ })).toHaveCount(0);
+    await expect(page.getByText(`You looked at ${of} of ${of} block`)).toBeVisible();
+  },
+);
 
 test('own file: a real recording, a table, and files that do not work', async ({ page }) => {
   await page.goto('/#review');
@@ -942,6 +952,27 @@ test('own file: a real recording, a table, and files that do not work', async ({
   await expect(
     page.getByText('In this birth there is no moment to look at again.', { exact: false }),
   ).toBeVisible();
+});
+
+test('own file without the mother’s sensor: it says so, offers what it is unsure about, and claims no more', async ({
+  page,
+}) => {
+  const clip = readdirSync(clips).find((f) => f.includes('0157'))!,
+    alone = Buffer.from(readFileSync(new URL(clip, clips)));
+  // Four bytes of header, then eight for every quarter of a second. Her pulse is in the fifth and sixth.
+  for (let i = 4; i + 8 <= alone.length; i += 8) alone.writeUInt16LE(0, i + 4);
+  await page.goto('/#review');
+  await page
+    .locator('#files')
+    .setInputFiles([{ name: 'alone.fhrm', mimeType: 'application/octet-stream', buffer: alone }]);
+  await expect(page.getByText(/recording read in \d+ seconds?, on this computer/)).toBeVisible();
+  await page.getByRole('link', { name: 'alone', exact: true }).click();
+  await expect(page.getByText('The mother’s sensor was silent for most of this recording.')).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Mother’s pulse no number.' })).toHaveCount(1);
+  await expect(page.getByText(/^Moment \d+ of/)).toBeVisible();
+  await page.keyboard.press('m');
+  await expect(page.locator('.talk')).toContainText('The software: possibly not the baby.');
+  await expect(page.locator('.talk')).not.toContainText('likely not the baby');
 });
 
 test('own files: two births with one name keep their own reviews, and the way back stays open', async ({

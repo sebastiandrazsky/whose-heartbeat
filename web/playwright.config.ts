@@ -21,15 +21,17 @@ export default defineConfig({
         timeout: 60_000,
       },
   projects: [
-    { name: 'laptop', use: { viewport: { width: 1440, height: 900 }, launchOptions } },
+    { name: 'laptop', grepInvert: /@phone/, use: { viewport: { width: 1440, height: 900 }, launchOptions } },
     {
       name: 'phone',
+      grepInvert: /@laptop/,
       use: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, launchOptions },
     },
     // Safari's engine. The journeys a visitor takes, not every edge case again.
     {
       name: 'safari',
       grep: /button|decide|own file|heart/,
+      grepInvert: /@phone/,
       use: { browserName: 'webkit', viewport: { width: 1280, height: 760 } },
     },
   ],
