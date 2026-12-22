@@ -1,5 +1,5 @@
 import type { Store } from '../core/store';
-import { h } from './dom';
+import { calm, h } from './dom';
 import { allWrong, fates, pct, type Pair, type Rates, type Results } from './sum';
 
 interface Late { late_by_s: number; false_flag: number; alarm_caught: number; model_caught: number }
@@ -42,13 +42,14 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
   const day = new Date(r.scored_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }), split = (title: string, ...body: Node[]) => h('section', { class: 'split' }, h('h2', {}, title), h('div', {}, ...body)), p = (...t: (Node | string)[]) => h('p', {}, ...t);
 
   const marks = (who: 'model' | 'alarm') => { const x = extra.five_minute_record[who]; return { look: x['look again'], clear: x['told apart'], open: x['not told apart'] }; }, ours = marks('model'), theirs = marks('alarm'), of = (c: Cell) => `${c.with_a_mixup} of ${c.blocks}`;
+  const rivals = h('h2', { id: 'opponents', tabindex: -1 }, 'Stronger opponents');
   const fold = (title: string, ...body: Node[]) => h('details', { class: 'fold' }, h('summary', {}, h('h2', {}, title)), ...body), wrongest = each.mostly_wrong_births;
 
   root.replaceChildren(h('article', { class: 'evidence part' },
     h('header', {}, h('h1', {}, 'The software noticed almost twice as many of the wrong seconds as a simulated monitor alarm.'),
       h('p', { class: 'lede' }, `Tested on ${r.births} births the software had never seen, scored once, on ${day}. The electrode on the baby’s head decided what was wrong. The alarm is simulated, because makers do not publish their exact rules: it rings while both sensors deliver new numbers and these are within 5 beats of each other. For this comparison both raise a false flag in ${one(same.false_flag)} of the correct seconds.`)),
     allWrong(r),
-    h('p', { class: 'under' }, `The software noticed more in ${by.model} births, the alarm in ${by.alarm}, and in ${by.equal} they were equal. Drawn again at random, 95 of 100 sets of ${r.births} births put the software ${Math.round(sure.difference[0] * 100)} to ${Math.round(sure.difference[1] * 100)} points ahead.`),
+    h('p', { class: 'under' }, `The software noticed more in ${by.model} births, the alarm in ${by.alarm}, and in ${by.equal} they were equal. Drawn again at random, 95 of 100 sets of ${r.births} births put the software ${Math.round(sure.difference[0] * 100)} to ${Math.round(sure.difference[1] * 100)} points ahead. Stronger opponents had to be tried on the ${extra.births} design births, where the software reached ${pct(dev.caught[MODEL])}: the best of ${tried.rules_tried.length} alarm settings came to ${pct(dev.caught['Patient rule'])}, and a simpler kind of AI to ${pct(dev.caught['Decision trees'])}. `, h('a', { href: '#opponents', onclick: (e: Event) => { e.preventDefault(); rivals.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); rivals.focus({ preventScroll: true }); } }, 'See them all'), '.'),
 
     h('section', {}, h('h2', {}, 'This site also says when it can’t tell. That leaves few wrong numbers unquestioned, and costs a second look.'),
       fates([['Simulated alarm', a], ['Simulated alarm that also reminds staff of a silent sensor', reminder], ['Software, as set on this site', m]]),
@@ -70,7 +71,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
       ]),
       h('p', { class: 'under' }, `Light bars and small numbers show where 95 of 100 results land when the ${r.births} births are drawn again at random. For this table the software’s threshold was set so that its false flags match the alarm’s on the same births.`)),
 
-    h('section', {}, h('h2', {}, 'Stronger opponents'),
+    h('section', {}, rivals,
       p(`The alarm also got the software’s waiting time and the best of ${tried.rules_tried.length} settings. A second kind of AI, boosted trees, learned from the same inputs. This ran on the ${extra.births} births used for design, never on the ${r.births} locked ones. The last row is a network the Lille team published in 2022.`),
       comparison(`Share of the wrong seconds noticed on ${extra.births} design births, at the alarm’s ${one(dev.false_flag)} false flags`, [
         { name: 'The alarm as simulated', alarm: now.alarm_caught, model: dev.caught[MODEL], cost: `${one(dev.false_flag)} for both` },
