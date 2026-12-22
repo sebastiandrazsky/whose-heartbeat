@@ -2,7 +2,7 @@ import type { Block, State } from '../core/record';
 import { HZ, type Recording } from '../core/recording';
 import type { Session } from '../core/session';
 import { h } from './dom';
-import { clock, linePath, overviewPath, pieces, x, y, type Frame } from './plot';
+import { clock, hours, linePath, overviewPath, pieces, x, y, type Frame } from './plot';
 
 export const STATES: Record<State, string> = { look: 'look again', open: 'can’t tell', clear: 'no mix-up found' };
 const count = (blocks: Block[], s: State) => blocks.filter((b) => b.state === s).length;
@@ -16,6 +16,34 @@ export function boxes(blocks: Block[], seconds: number, go?: (b: Block) => void,
     else row.append(h('i', { style: size, class: `box ${b.state}` }));
   }
   return row;
+}
+
+const NS = 'http://www.w3.org/2000/svg', piece = (tag: string, props: Record<string, string | number>) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(props)) e.setAttribute(k, String(v)); return e; };
+/** Hours under or above a picture of a whole birth: as many as fit without touching. */
+export function hourMarks(row: HTMLElement, seconds: number): void {
+  const w = row.clientWidth; row.replaceChildren(); if (!w) return; const step = [600, 1800, 3600, 7200, 14400, 21600, 43200].find((t) => (seconds / t) * 76 <= w && (t > 600 || seconds < 3600) && (t !== 1800 || seconds < 9000)) ?? 86400;
+  for (let t = 0; t < seconds - step * 0.2; t += step) { const e = h('span', {}, hours(t)); row.append(e); e.style.left = `min(${((t / seconds) * 100).toFixed(3)}%, calc(100% - ${e.offsetWidth}px))`; } // in percent, so that they also fit on paper; the last one stays on the page
+}
+
+/** One birth on the sheet of all births: the line of the belt, black in the blocks the software doubts. All births share one time scale. */
+export class Sheet {
+  readonly root = h('div', { class: 'sheet-row', 'aria-hidden': 'true' }); private readonly pale = piece('svg', { class: 'pale' }); private readonly dark = piece('svg', { class: 'dark' }); private belt: Float32Array | null = null; private blocks: Block[] | null = null; private drawn = '';
+  constructor(private readonly seconds: number, longest: number, open: (second: number) => void) {
+    this.root.style.width = `${((seconds / longest) * 100).toFixed(3)}%`; this.root.append(this.pale, this.dark);
+    this.root.addEventListener('click', (e) => { const r = this.root.getBoundingClientRect(), t = Math.max(0, Math.min(seconds - 1, Math.floor(((e.clientX - r.left) / r.width) * seconds))); open(t); });
+  }
+  trace(r: Recording): void { if (this.belt !== r.belt) { this.belt = r.belt; this.draw(true); } }
+  ink(blocks: Block[]): void { this.blocks = blocks; this.draw(true); }
+  draw(force = false): void {
+    const w = Math.round(this.root.clientWidth), tall = this.root.clientHeight; if (!w || (!force && this.drawn === `${w} ${tall}`)) return; this.drawn = `${w} ${tall}`;
+    const line = tall - 15, at = (s: number) => Math.round((s / this.seconds) * w), f: Frame = { from: 0, to: this.seconds, low: 45, high: 205, width: w, height: line }, pale: Element[] = [piece('rect', { class: 'band', x: 0, y: y(f, 160), width: w, height: y(f, 110) - y(f, 160) })], dark: Element[] = [];
+    for (const s of [this.pale, this.dark]) s.setAttribute('viewBox', `0 0 ${w} ${tall}`);
+    // Blocks of one kind that follow each other share one path, so that the line has no seams.
+    const runs: { from: number; to: number; look: boolean }[] = []; for (const b of this.blocks ?? [{ from: 0, to: this.seconds, state: 'clear' as const }]) { const look = b.state === 'look', last = runs.at(-1); if (last && last.look === look) last.to = b.to; else runs.push({ from: b.from, to: b.to, look }); }
+    if (this.belt) for (const r of runs) { const x0 = at(r.from), width = Math.max(1, at(r.to) - x0); (r.look ? dark : pale).push(piece('path', { transform: `translate(${x0})`, d: overviewPath(this.belt, { ...f, from: r.from, to: r.to, width }) })); }
+    for (const b of this.blocks ?? []) { const x0 = at(b.from) + 0.75, x1 = at(b.to) - 0.75; if (b.state === 'look') dark.push(piece('rect', { x: x0, y: tall - 8, width: Math.max(0.6, x1 - x0), height: 7 })); else if (b.state === 'open') { let d = ''; for (let q = x0 + 1; q < x1 - 2; q += 5) d += `M${q.toFixed(1)} ${tall - 1}l4 -7`; pale.push(piece('path', { class: 'stripes', d: d || `M${x0} ${tall - 4}h0.8` })); } }
+    this.pale.replaceChildren(...pale); this.dark.replaceChildren(...dark); if (this.blocks) this.root.classList.add('inked');
+  }
 }
 
 const ALL = ['look', 'open', 'clear'] as const, MEANS: Record<State, string> = {
@@ -55,8 +83,7 @@ export class Whole {
     const f: Frame = { from: 0, to: s.seconds, low: 40, high: 230, width: w, height: hgt }, path = (d: string, c: string) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); p.setAttribute('class', c); return p; };
     this.art.setAttribute('viewBox', `0 0 ${w} ${hgt}`); const usual = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); for (const [k, v] of Object.entries({ class: 'band', x: 0, y: y(f, 160), width: w, height: y(f, 110) - y(f, 160) })) usual.setAttribute(k, String(v));
     this.art.replaceChildren(usual, ...(this.showBaby ? [path(overviewPath(s.electrode, f), 'baby')] : []), path(overviewPath(s.belt, f), 'screen'));
-    const step = [600, 1800, 3600, 7200, 14400, 21600, 43200].find((t) => (s.seconds / t) * 76 <= w && (t > 600 || s.seconds < 3600)) ?? 86400, hours = this.root.querySelector('.hours')!; hours.replaceChildren();
-    for (let t = 0; t < s.seconds - step * 0.2; t += step) { const e = h('span', {}, t ? `${Math.floor(t / 3600) ? `${Math.floor(t / 3600)} h` : ''}${t % 3600 ? ` ${(t % 3600) / 60} min` : ''}`.trim() : '0'); hours.append(e); e.style.left = `min(${((t / s.seconds) * 100).toFixed(3)}%, calc(100% - ${e.offsetWidth}px))`; } // in percent, so that they also fit on paper; the last one stays on the page
+    hourMarks(this.root.querySelector('.hours')!, s.seconds);
   }
   /** Marks the stretch in view and the box it belongs to. */
   show(from: number, to: number, at: number, baby: boolean): void {

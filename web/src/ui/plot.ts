@@ -62,6 +62,9 @@ export function timeMarks(f: Frame, least = 90): number[] {
   return out;
 }
 
+/** 1 h 30 min. For pictures of whole births. */
+export const hours = (t: number): string => (t ? `${t >= 3600 ? `${Math.floor(t / 3600)} h` : ''}${t % 3600 ? ` ${Math.round((t % 3600) / 60)} min` : ''}`.trim() : '0');
+
 /** 1:59:10, or 9:05 in the first hour. The whole app writes time in this one way. */
 export function clock(second: number): string {
   const s = Math.max(0, Math.floor(second)), two = (n: number) => String(n).padStart(2, '0'), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;

@@ -101,6 +101,8 @@ export class Instrument {
     this.frame = { from: this.view.from, to: this.view.from + this.span, low: 36, high, width: plot, height: rows - top - (narrow ? 8 : 14) };
     put(this.art, { viewBox: `0 0 ${width} ${height}` }); this.root.classList.toggle('narrow', narrow); this.root.classList.toggle('low', !narrow && rows - top < 250);
   }
+  /** What the picture of the whole birth needs to begin exactly here. */
+  start(): { left: number; perSecond: number; y160: number; y110: number; foot: number } { return { left: this.box.left, perSecond: this.box.plot / this.span, y160: this.Y(160), y110: this.Y(110), foot: this.rowY(1) - 4 }; }
   private X = (s: number) => this.box.left + x(this.frame, s);
   private Y = (rate: number) => this.box.top + y(this.frame, rate);
   /** Middle of a track. */

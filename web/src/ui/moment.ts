@@ -6,8 +6,8 @@ import { Instrument, RIGHT } from './instrument';
 import { carried } from './kept';
 import { Player } from './player';
 import { linePath, stretches, type Frame } from './plot';
-import { boxes, meanings } from './record';
 import { allWrong, pct, type Results } from './sum';
+import { Whole } from './whole';
 
 type Guess = 'baby' | 'mother' | 'neither' | null;
 const long = (s: number) => { const m = Math.floor(s / 60); return m < 60 ? `${m} minutes` : `${Math.floor(m / 60)} ${m < 120 ? 'hour' : 'hours'} ${m % 60} minutes`; };
@@ -47,8 +47,8 @@ function twice(s: Session, i: Instant, from: number, to: number): string[] {
   return [`Could the belt have counted the baby’s slow heart twice? The mother’s pulse fits better. The screen was within 10 beats of it in ${hers} of ${met} seconds, and within 10 beats of twice the baby’s number in ${double} of ${read}. Either way, a normal number hid a slow heart.`];
 }
 
-/** Who noticed: the alarm and the software on one second, in words that hold for every case. */
-function noticed(s: Session, i: Instant): [string, ...string[]] {
+/** Who noticed: the alarm and the software on one second, in words that hold for every case. A mix-up also comes as one mark for each of its seconds. */
+function noticed(s: Session, i: Instant): { title: string; said: string[]; rows?: [number, string, string[]][] } {
   const wrong = Math.abs(i.screen - i.baby) > RIGHT, flagged = i.headline.includes('not the baby'), bursts = stretches(i.second - 60, i.second, (t) => s.alarm[t] === 1, 1), rang = bursts.reduce((n, [a, z]) => n + z - a, 0), apart = Math.abs(i.screen - i.mother);
   const software = i.verdict === 'no-mixup-found' ? (wrong ? 'The software missed it.' : 'The software found no mix-up.') : flagged ? (wrong ? 'The software noticed.' : 'The software raised a false flag.') : i.headline.startsWith('Slow') ? 'The software asked for a second look.' : 'The software could not tell.';
   const fresh = s.fresh(i.second), reason = i.alarm ? '' : !i.mother ? ' At this second her sensor gave no number, so it had nothing to compare.' : !fresh ? ` At this second her sensor gave no new number, and the last one was ${apart} beats away. So it was not ringing.` : wrong ? ` At this second they were ${apart} apart, because two sensors rarely agree to the beat. So it was not ringing.` : ` At this second they were ${apart} apart: the screen showed the baby, not the mother. So it was not ringing.`;
@@ -57,9 +57,11 @@ function noticed(s: Session, i: Instant): [string, ...string[]] {
   // Counted as it is drawn: black marks are flags, grey ones doubts.
   const [from, to] = around(s, i.second), c = s.check({ from, to, at: i.second }), drawn = s.drawn(); let rung = 0, kept = 0, unsure = 0; for (let t = from; t < to; t++) { if (s.alarm[t]) rung++; if (drawn[t] === 'likely') kept++; else if (drawn[t] === 'unclear') unsure++; }
   const checked = wrong ? `The electrode gave a number in ${c.read} of these seconds, and ${c.wrong === c.read ? 'every time' : `in ${c.wrong}`} the screen was more than 20 beats away. The recording does not say whether staff noticed, or how the baby did.` : '';
-  return [wrong ? `The mix-up lasted about ${to - from} seconds. The simulated alarm rang for ${rung} of them. The software flagged ${kept}${unsure ? ` and was unsure in ${unsure} more` : ''}.` : `The simulated alarm was ${i.alarm ? 'ringing' : 'quiet'} at this second. ${software}`,
-    ...(checked ? [checked] : []), ...twice(s, i, from, to), `Monitors can warn when their number and the mother’s pulse coincide. Makers do not publish their exact rules, so the alarm here is simulated: it rings while both sensors deliver new numbers and these are within 5 beats of each other.${reason}${!wrong && !i.alarm && rang ? ` In the minute before, it had rung for ${rang} ${rang === 1 ? 'second' : 'seconds'}${falsely ? ', although the screen was right then too' : ' in all'}.` : ''}`,
-    `The software is a small neural network that runs in your browser. It gets the belt, the mother’s pulse and the contractions, never the electrode. ${s.late} seconds after this moment it answered: ${i.headline[0].toLowerCase()}${i.headline.slice(1).replace(/[^?]$/, '$&.')} Under the chart, a tall black mark means flagged, a low grey one unsure.`];
+  const every = (is: (t: number) => string) => Array.from({ length: to - from }, (_, k) => is(from + k)), seconds = (n: number) => (n === 1 ? 'second' : 'seconds');
+  return { title: wrong ? `The mix-up lasted about ${to - from} seconds.` : `The simulated alarm was ${i.alarm ? 'ringing' : 'quiet'} at this second. ${software}`,
+    ...(wrong ? { rows: [[rung, `${seconds(rung)} in which the simulated alarm rang`, every((t) => (s.alarm[t] ? 'look' : ''))], [kept, `${seconds(kept)} flagged by the software${unsure ? `, ${unsure} more unsure` : ''}`, every((t) => (drawn[t] === 'likely' ? 'look' : drawn[t] === 'unclear' ? 'open' : ''))]] as [number, string, string[]][] } : {}),
+    said: [...(checked ? [checked] : []), ...twice(s, i, from, to), `Monitors can warn when their number and the mother’s pulse coincide. Makers do not publish their exact rules, so the alarm here is simulated: it rings while both sensors deliver new numbers and these are within 5 beats of each other.${reason}${!wrong && !i.alarm && rang ? ` In the minute before, it had rung for ${rang} ${rang === 1 ? 'second' : 'seconds'}${falsely ? ', although the screen was right then too' : ' in all'}.` : ''}`,
+    `The software is a small neural network that runs in your browser. It gets the belt, the mother’s pulse and the contractions, never the electrode. ${s.late} seconds after this moment it answered: ${i.headline[0].toLowerCase()}${i.headline.slice(1).replace(/[^?]$/, '$&.')} Under the chart, a tall black mark means flagged, a low grey one unsure.`] };
 }
 
 /** One recorded moment: a number, a question, and the baby's own electrode as the answer. */
@@ -67,7 +69,7 @@ export async function momentView(root: HTMLElement, store: Store, signal: AbortS
   const { cases } = store.library, index = Math.max(0, Math.min(cases.length - 1, Number(asked.get('case') ?? 1) - 1 || 0)), c = cases[index], clip = store.clip(c.clip);
   const recording = await store.recording(c.clip); if (signal.aborted) return;
   const session = new Session(recording, store.delay, store.library.policy);
-  store.readings(c.clip, true).then((r) => { if (!signal.aborted) { session.learn(r); plot.redraw(); after(); } }).catch((e: Error) => { trouble.textContent = e.message; });
+  store.readings(c.clip, true).then((r) => { if (!signal.aborted) { session.learn(r); plot.redraw(); after(); if (!controls.hidden) bar(); } }).catch((e: Error) => { trouble.textContent = e.message; });
 
   const caption = h('p', { class: 'caption', role: 'status' }, index ? `${c.name.replace(/^./, (x) => x.toUpperCase())}. A real birth, ${long(c.at)} in.` : `A real birth, ${long(c.at)} in. A belt on the mother’s skin listens for the baby’s heart.`), trouble = h('p', { class: 'problems', role: 'alert' });
   const plot = new Instrument(session, (s) => player.seek(s), signal), from = plot.around(c.at);
@@ -81,10 +83,24 @@ export async function momentView(root: HTMLElement, store: Store, signal: AbortS
   plot.onlayout = (left, top) => { stage.style.setProperty('--ask-x', `${left + 24}px`); stage.style.setProperty('--ask-y', `${top}px`); };
 
   let shown = 0; const wrong = (({ screen, baby }) => Math.abs(screen - baby) > RIGHT)(session.at(c.at));
+  // From the one minute to all of them: the same line, drawn further and further away.
+  const open = (second: number) => { location.hash = `#review?birth=${c.clip}&at=${second}`; }, minute: [number, number] = [from, c.at + 1]; let whole: Whole | null = null;
+  const pull = h('button', { type: 'button', class: 'solid', onclick: () => { void away(); } }, 'See the whole recording'), back = h('button', { type: 'button', class: 'plain', onclick: () => { void near(); } }, 'Back to the minute'), into = h('a', { class: 'solid', href: `#review?birth=${c.clip}` }, 'Go through this birth');
+  async function away(): Promise<void> {
+    if (!session.readings.length) return; player.pause(); const job = ++shown; plot.set({ from: plot.around(c.at), at: c.at, pen: c.at + 1, truth: true, words: 'sentence', live: false, line: 1, fall: 1, moment: null });
+    minute[0] = plot.view.from; whole ??= new Whole(session, c.at, minute, () => plot.start(), signal, open); stage.append(whole.root); stage.classList.add('away'); controls.replaceChildren(); caption.textContent = ''; whole.draw(0);
+    await run(2600, (p) => { if (job === shown) whole!.draw(p); }, signal); if (signal.aborted || job !== shown) return;
+    const blocks = session.record(), doubt = blocks.filter((b) => b.state === 'look').length;
+    caption.textContent = `That was one minute. The birth was recorded for ${Math.round(clip.seconds / 60)}. In ${doubt} of these ${blocks.length} blocks the software doubts the number on the screen.`; controls.replaceChildren(into, back); into.focus({ preventScroll: true });
+  }
+  async function near(): Promise<void> {
+    if (!whole) return; const job = ++shown; controls.replaceChildren(); caption.textContent = ''; await run(1300, (p) => { if (job === shown) whole!.draw(1 - p); }, signal); if (signal.aborted || job !== shown) return; here(); caption.textContent = told; bar(); pull.focus({ preventScroll: true });
+  }
+  const here = () => { stage.classList.remove('away'); whole?.root.remove(); }; let told = '';
   async function reveal(guess: Guess): Promise<void> {
-    player.pause(); ask.hidden = true; title.hidden = false; controls.hidden = false; if (guess || !carried.has(c.clip)) carried.set(c.clip, { at: c.at, decision: guess }); const i = session.at(c.at), agree = Math.abs(i.screen - i.baby) <= RIGHT, job = ++shown, hers = i.mother > 0 && Math.abs(i.screen - i.mother) <= 15;
+    here(); player.pause(); ask.hidden = true; title.hidden = false; controls.hidden = false; if (guess || !carried.has(c.clip)) carried.set(c.clip, { at: c.at, decision: guess }); const i = session.at(c.at), agree = Math.abs(i.screen - i.baby) <= RIGHT, job = ++shown, hers = i.mother > 0 && Math.abs(i.screen - i.mother) <= 15;
     const reply = guess === null ? '' : guess === 'mother' && !agree && !hers ? 'It was not the baby’s, but not clearly the mother’s either. ' : guess === 'neither' && hers && !agree ? 'It was not the baby’s, but it follows the mother’s pulse. ' : agree === (guess === 'baby') ? 'You were right. ' : agree ? `${guess === null ? '' : guess === 'mother' ? 'You said the mother’s. ' : 'You said neither. '}This time the screen was right. ` : 'You said the baby’s, and so did the monitor. ';
-    caption.textContent = reply + (agree ? 'The black line is the monitor. The blue line is the baby, measured by an electrode on its head.' : `${hers ? 'The belt had most likely picked up the mother instead' : 'The belt had lost the baby'}. The blue line is the baby, measured by an electrode on its head.`);
+    caption.textContent = reply + (agree ? 'The black line is the monitor. The blue line is the baby, measured by an electrode on its head.' : `${hers ? 'The belt had most likely picked up the mother instead' : 'The belt had lost the baby'}. The blue line is the baby, measured by an electrode on its head.`); told = caption.textContent!;
     plot.set({ from: plot.around(c.at), at: c.at, pen: c.at + 1, truth: true, words: 'sentence', live: false, line: 0, fall: 0, moment: null }); controls.replaceChildren(); if (innerWidth < 720) plot.root.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
     // The electrode's line runs along the screen's line first. The words let go when the lines have come apart.
     await run(1500, (p) => { if (job === shown) plot.set({ line: 1 - (1 - p) ** 1.8 }); }, signal);
@@ -96,10 +112,11 @@ export async function momentView(root: HTMLElement, store: Store, signal: AbortS
   const speed = h('select', { 'aria-label': 'Speed' }, ...[1, 4, 10].map((n) => h('option', { value: n, selected: n === 4 }, n === 1 ? 'real time' : `${n} times faster`))); speed.addEventListener('change', () => { player.speed = Number(speed.value); });
   const small = (label: string, does: () => void) => h('button', { type: 'button', class: 'plain', onclick: does }, label);
   const play = h('button', { type: 'button', class: 'solid', onclick: () => player.toggle() });
-  const moving = [play, small('Back 1 s', () => player.seek(plot.view.at - 1)), small('On 1 s', () => player.seek(plot.view.at + 1)), h('label', { class: 'speed' }, speed), small('See the reveal again', () => { void reveal(null); }), h('a', { class: 'plain', href: `#review?birth=${c.clip}` }, 'Review the whole birth')];
+  const moving = [play, small('Back 1 s', () => player.seek(plot.view.at - 1)), small('On 1 s', () => player.seek(plot.view.at + 1)), h('label', { class: 'speed' }, speed), small('See the reveal again', () => { void reveal(null); }), small('See the whole recording', () => { void away(); })];
   function bar(): void {
-    const v = plot.view; if (!v.truth) return;
-    if (v.words === 'sentence') { play.textContent = 'Play what happened next'; controls.replaceChildren(play, h('a', { class: 'outlined', href: `#review?birth=${c.clip}` }, 'Review the whole birth')); return; }
+    const v = plot.view; if (!v.truth || v.fall < 1 || stage.classList.contains('away')) return;
+    if (v.words === 'sentence') { play.textContent = 'Play what happened next'; play.className = 'outlined'; const had = controls.contains(document.activeElement); controls.replaceChildren(...(session.readings.length ? [pull] : []), play); if (had) (controls.firstElementChild as HTMLElement).focus({ preventScroll: true }); return; }
+    play.className = 'solid';
     // Once everything is on view, the mix-up is shaded, so that the marks inside it can be told from those after it.
     const mixup = wrong && !player.playing && !v.live ? around(session, c.at) : null; if (`${v.moment ?? ''}` !== `${mixup ?? ''}`) plot.set({ moment: mixup });
     play.textContent = player.playing ? 'Pause' : 'Play'; if (!moving[1].isConnected) { const had = controls.contains(document.activeElement); controls.replaceChildren(...moving); if (had) play.focus({ preventScroll: true }); }
@@ -119,9 +136,11 @@ export async function momentView(root: HTMLElement, store: Store, signal: AbortS
   const who = h('div'), birth = h('div'), tested = h('section', { class: 'part' });
   function after(): void {
     if (rest.hidden || !session.readings.length || who.childElementCount) return;
-    const [title, ...said] = noticed(session, session.at(c.at)), blocks = session.record();
-    who.append(part(title, ...said.map((t) => p(t))));
-    birth.append(part('In the second stage of labour, the two hearts should be told apart every five minutes.', p(h('a', { href: 'https://www.nice.org.uk/guidance/ng229/chapter/Recommendations', rel: 'noreferrer' }, 'British guidance'), ` asks for that, and for once an hour before. After a difficult birth, midwives and doctors go back through hours of recording to see whether it worked. The software reads it first and marks each block of five minutes. This is the whole recording, ${Math.round(clip.seconds / 60)} minutes in ${blocks.length} blocks.`), boxes(blocks, clip.seconds), meanings(blocks), p(h('a', { class: 'outlined', href: `#review?birth=${c.clip}` }, 'Go through this birth'))));
+    const { title, said, rows } = noticed(session, session.at(c.at)), blocks = session.record(), n = (state: string) => blocks.filter((b) => b.state === state).length;
+    if (rows) who.append(h('section', { class: 'part' }, h('h2', { class: 'large' }, title), h('div', { class: 'seconds' }, ...rows.map(([count, words, marks]) => h('div', {}, h('p', {}, h('b', { class: 'n' }, String(count)), ' ', h('span', {}, words)), h('div', { class: marks.length > 60 ? 'ticks many' : 'ticks', 'aria-hidden': 'true' }, ...marks.map((m) => h('i', { class: m })))))), h('details', {}, h('summary', {}, 'How this was counted'), ...said.map((t) => p(t)))));
+    else who.append(part(title, ...said.map((t) => p(t))));
+    const picture = new Whole(session, c.at, [plot.around(c.at), c.at + 1], () => null, signal, open);
+    birth.append(h('section', { class: 'part whole-part' }, h('h2', { class: 'large' }, `That was one minute. The birth was recorded for ${Math.round(clip.seconds / 60)}.`), picture.root, h('div', { class: 'after' }, h('a', { class: 'solid', href: `#review?birth=${c.clip}` }, 'Go through this birth'), p(`The software reads all of it and marks every five minutes: ${n('look')} to look at again, ${n('open')} it can’t tell, ${n('clear')} without a mix-up found. `, h('a', { href: 'https://www.nice.org.uk/guidance/ng229/chapter/Recommendations', rel: 'noreferrer' }, 'British guidance'), ' asks staff to tell the two hearts apart that often in the second stage of labour.')))); picture.draw(1);
   }
   rest.append(who,
     ...(LOOK_CLOSER[c.clip] ? [part(LOOK_CLOSER[c.clip][0], p(LOOK_CLOSER[c.clip][1]))] : []),

@@ -4,7 +4,7 @@ import { Session } from '../core/session';
 import type { Store } from '../core/store';
 import { parseTable, toTable } from '../core/table';
 import { h } from './dom';
-import { boxes, meanings } from './record';
+import { hourMarks, meanings, Sheet } from './record';
 
 /** A recording the visitor opened. It lives only in this tab. `key` names its review: the file, its length and its content. */
 export interface Opened { id: string; name: string; file: string; key: string; recording: Recording; session?: Session }
@@ -21,30 +21,30 @@ async function readFile(f: File): Promise<Recording> {
   beltSeconds(r); return r;
 }
 
-interface Entry { id: string; name: string; seconds: number; load: () => Promise<Session>; /** Takes an own recording off the list. */ drop?: () => void }
+interface Entry { id: string; name: string; seconds: number; recording: () => Promise<Recording>; load: () => Promise<Session>; /** Takes an own recording off the list. */ drop?: () => void }
 
 export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal): void {
   const { clips } = store.library, hours = Math.round(clips.reduce((n, c) => n + c.seconds, 0) / 3600);
-  const body = h('tbody'), state = h('p', { class: 'state', role: 'status' }), problems = h('ul', { class: 'problems' });
+  const body = h('tbody'), scale = h('div', { class: 'hours', 'aria-hidden': 'true' }), axis = h('th', { scope: 'col', class: 'where' }, h('span', { class: 'unseen' }, 'Every five minutes'), scale), state = h('p', { class: 'state', role: 'status' }), problems = h('ul', { class: 'problems' });
   let sums: Block[] = [], total = 0, busy = false; const key = h('div', { class: 'key' });
   /** What has been read so far, in words and as the sum of all blocks. A recording that needed a second try counts as soon as it is there. */
   function tell(spent = 0): void {
     const length = Math.round(total / 60), much = length < 120 ? `${length} ${length === 1 ? 'minute' : 'minutes'}` : `${Math.round(length / 60)} hours`;
     key.replaceChildren(...(sums.length ? [meanings(sums)] : [])); state.textContent = total ? `${much} of recording read${spent ? ` in ${spent} ${spent === 1 ? 'second' : 'seconds'}` : ''}, on this computer.` : 'No recording has been read yet.';
   }
-  let rows: { row: HTMLTableRowElement; look: number }[] = [], longest = 1;
+  let rows: { row: HTMLTableRowElement; look: number; sheet: Sheet }[] = [], longest = 1;
+  const watch = new ResizeObserver(() => { hourMarks(scale, longest); for (const r of rows) r.sheet.draw(); }); watch.observe(axis); signal.addEventListener('abort', () => watch.disconnect());
 
-  /** One line of the worklist. It fills in when the recording has been read; the row keeps its height, so nothing jumps. A recording that did not load can be tried again. Gives the seconds read. */
+  /** One birth on the sheet. Its line is there as soon as the file is, and turns black where the software doubts it when the software has read it. A recording that did not load can be tried again. Gives the seconds read. */
   function line(e: Entry): Promise<number> {
-    const cell = (cls: string, name: string, text = '') => h('td', { class: cls, 'data-name': name }, text), bar = h('td', { class: 'where' });
-    const look = cell('number', 'Look again', 'Reading'), open = cell('number', 'Can’t tell'), moments = cell('number', 'Moments');
-    const row = h('tr', {}, h('th', { scope: 'row' }, h('a', { href: `#review?birth=${encodeURIComponent(e.id)}` }, e.name), e.drop && h('button', { type: 'button', class: 'plain drop', 'aria-label': `Remove ${e.name} from the list`, onclick: e.drop }, 'Remove')), cell('number', 'Length', `${Math.round(e.seconds / 60)} min`), bar, look, open, moments);
-    const mine = { row, look: -1 }, read = (): Promise<number> => { look.textContent = 'Reading'; return e.load().then((s) => {
+    const said = h('span', { class: 'quiet' }, 'Reading'), sheet = new Sheet(e.seconds, longest, (second) => { location.hash = `#review?birth=${encodeURIComponent(e.id)}&at=${second}`; }), bar = h('td', { class: 'where' }, sheet.root);
+    const row = h('tr', {}, h('th', { scope: 'row' }, h('a', { href: `#review?birth=${encodeURIComponent(e.id)}` }, e.name), said, e.drop && h('button', { type: 'button', class: 'plain drop', 'aria-label': `Remove ${e.name} from the list`, onclick: e.drop }, 'Remove')), bar);
+    const mine = { row, look: -1, sheet }, read = (): Promise<number> => { said.textContent = 'Reading'; void e.recording().then((r) => sheet.trace(r), () => {}); return e.load().then((s) => {
       const blocks = s.record(), found = s.moments().filter((m) => m.sure).length, n = (state: string) => blocks.filter((b) => b.state === state).length;
-      bar.append(boxes(blocks, e.seconds, undefined, longest)); look.textContent = String(n('look')); open.textContent = String(n('open')); moments.textContent = String(found);
+      sheet.trace(s.recording); sheet.ink(blocks); said.replaceChildren(`${found} ${found === 1 ? 'moment' : 'moments'} to decide`, h('span', { class: 'unseen' }, `, ${Math.round(e.seconds / 60)} minutes: ${n('look')} blocks of five minutes to look at again, ${n('open')} it can’t tell`));
       mine.look = n('look') / blocks.length; if (rows.includes(mine)) sums.push(...blocks); return e.seconds;
-    }, (error: Error) => { look.textContent = 'Not read'; bar.replaceChildren(h('span', { class: 'quiet' }, `${error.message} `), h('button', { type: 'button', class: 'plain', onclick: () => { bar.replaceChildren(); void read().then((n) => { if (n && rows.includes(mine)) { total += n; if (!busy) tell(); } }); } }, 'Try again')); return 0; }); };
-    rows.push(mine); body.append(row); return read();
+    }, (error: Error) => { said.textContent = 'Not read'; const again = h('p', { class: 'quiet' }, `${error.message} `, h('button', { type: 'button', class: 'plain', onclick: () => { again.replaceWith(sheet.root); void read().then((n) => { if (n && rows.includes(mine)) { total += n; if (!busy) tell(); } }); } }, 'Try again')); bar.replaceChildren(again); return 0; }); };
+    rows.push(mine); body.append(row); sheet.draw(); return read();
   }
   /** Puts the recordings with the largest share of blocks to look at again first. Only on request, so that no row moves while someone aims at it. */
   const order = h('select', { 'aria-label': 'Order' }, h('option', { value: 'as' }, 'in their own order'), h('option', { value: 'most' }, 'most to look at first'));
@@ -53,7 +53,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
   let batch = 0;
   /** A newer list replaces an older one, even while the older one is still being read. */
   async function readAll(entries: Entry[], what: string): Promise<void> {
-    const mine = ++batch, over = () => signal.aborted || mine !== batch; body.replaceChildren(); rows = []; longest = Math.max(...entries.map((e) => e.seconds)); order.value = 'as';
+    const mine = ++batch, over = () => signal.aborted || mine !== batch; body.replaceChildren(); rows = []; longest = Math.max(...entries.map((e) => e.seconds)); order.value = 'as'; hourMarks(scale, longest);
     const started = performance.now(); let done = 0; total = 0; busy = true; sums = []; key.replaceChildren();
     state.textContent = `Reading ${what}. 0 of ${entries.length} done.`;
     await Promise.all(entries.map((e) => line(e).then((n) => { if (!over()) total += n; done++; if (!over()) state.textContent = `Reading ${what}. ${done} of ${entries.length} done.`; })));
@@ -61,7 +61,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
     busy = false; tell(Math.max(1, Math.round((performance.now() - started) / 1000)));
   }
 
-  const mine = (o: Opened): Entry => ({ drop: () => { opened.splice(opened.indexOf(o), 1); void show(true); }, id: o.id, name: o.name, seconds: o.recording.seconds, load: async () => (o.session ??= new Session(o.recording, store.delay, store.library.policy, await store.read(o.recording))) });
+  const mine = (o: Opened): Entry => ({ drop: () => { opened.splice(opened.indexOf(o), 1); void show(true); }, id: o.id, recording: () => Promise.resolve(o.recording), name: o.name, seconds: o.recording.seconds, load: async () => (o.session ??= new Session(o.recording, store.delay, store.library.policy, await store.read(o.recording))) });
   const input = h('input', { type: 'file', id: 'files', class: 'unseen', accept: '.fhrm,.csv,.txt', multiple: true });
   /** Every file gets a number of its own before it is read, so two quick drops can never share one. */
   async function take(files: File[]): Promise<void> {
@@ -82,7 +82,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
     about.textContent = list.own ? `These are your recordings. They are read by a sixth network, which learned from all ${store.library.births} public recordings.` : `These are ${clips.length} recordings from the 50 births of the test: every one in which the electrode shows the monitor wrong for 20 seconds in a row, and right for 20 seconds in a row. Each is read by a network that never met that birth.`;
     other.hidden = !opened.length; other.textContent = list.own ? `Show the ${clips.length} public births` : opened.length === 1 ? 'Show your recording' : `Show your ${opened.length} recordings`;
     if (list.own) await readAll(opened.map(mine), opened.length === 1 ? 'your recording' : `your ${opened.length} recordings`);
-    else await readAll(clips.map((c, i) => ({ id: c.id, name: `Birth ${i + 1}`, seconds: c.seconds, load: async () => new Session(await store.recording(c.id), store.delay, store.library.policy, await store.readings(c.id)) })), `${clips.length} births, ${hours} hours`);
+    else await readAll(clips.map((c, i) => ({ id: c.id, name: `Birth ${i + 1}`, seconds: c.seconds, recording: () => store.recording(c.id), load: async () => new Session(await store.recording(c.id), store.delay, store.library.policy, await store.readings(c.id)) })), `${clips.length} births, ${hours} hours`);
   }
   const about = h('p'), other = h('button', { type: 'button', class: 'plain', onclick: () => { void show(!list.own); } }), waiting = h('p', { class: 'waiting', hidden: !list.waiting }, `To go on with the review of “${list.waiting}”, open the file again. Your decisions are kept in this tab.`); list.waiting = '';
   input.addEventListener('change', () => { void take([...(input.files ?? [])]); input.value = ''; });
@@ -93,13 +93,13 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
     } catch (e) { problems.replaceChildren(h('li', {}, e instanceof Error ? e.message : 'The example could not be loaded.')); }
   };
   const table = h('table', { class: 'births' }, h('caption', { class: 'unseen' }, 'Recordings, and what the software found in each'),
-    h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Recording'), h('th', { scope: 'col', class: 'number' }, 'Length'), h('th', { scope: 'col', class: 'where' }, 'Every five minutes'), h('th', { scope: 'col', class: 'number' }, 'Look again'), h('th', { scope: 'col', class: 'number' }, 'Can’t tell'), h('th', { scope: 'col', class: 'number' }, 'Moments'))), body);
+    h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, h('span', { class: 'unseen' }, 'Recording')), axis)), body);
 
   root.replaceChildren(h('div', { class: 'archive part' },
-    h('header', {}, h('h1', {}, 'Every five minutes of a birth: ', h('br'), 'whose heart was that?'),
-      h('p', { class: 'lede' }, 'After a difficult birth, midwives and doctors go back through hours of recording. The software reads it first, marks every five minutes, and lists the moments in which it doubts the number on the monitor. You decide each one.')),
+    h('header', {}, h('h1', {}, 'Where the line is black, the software doubts whose heart it was.'),
+      h('p', { class: 'lede' }, 'Every mark is five minutes long. Striped means it can’t tell. After a difficult birth, midwives and doctors go back through hours like these. The software reads them first, and you decide each moment.')),
     h('div', { class: 'tools' }, input, h('label', { for: 'files', class: 'outlined' }, 'Open your recordings'), h('p', {}, 'Several at once, .fhrm or .csv. They stay on this computer.')),
-    waiting, h('div', { role: 'alert' }, problems), state, key, h('div', { class: 'lists' }, h('label', { class: 'order' }, 'Recordings ', order), other), table,
+    waiting, h('div', { role: 'alert' }, problems), h('div', { class: 'lists' }, state, h('label', { class: 'order' }, 'Recordings ', order), other), table, key,
     h('div', { class: 'notes' },
       about,
       h('details', {}, h('summary', {}, 'Which files work'),

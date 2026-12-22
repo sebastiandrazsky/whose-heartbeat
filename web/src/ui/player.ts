@@ -29,7 +29,7 @@ export class Player {
     this.plot.set({ at: Math.max(v.from, Math.min(this.plot.end - 1, second)), pen: this.plot.end, live: false, words: 'column', line: 1, fall: 1 }); this.change();
   }
   private key(e: KeyboardEvent): void {
-    if (e.metaKey || e.ctrlKey || e.altKey || !this.plot.view.truth || !this.plot.root.isConnected) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || !this.plot.view.truth || !this.plot.root.isConnected || this.plot.root.closest('.away')) return;
     const t = e.target as HTMLElement, field = t.matches('input:not([type=range]),select,textarea');
     if (e.key === ' ' && !field && !t.matches('button,a,summary')) { e.preventDefault(); if (!e.repeat) this.toggle(); }
     else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !field && !t.matches('input')) { e.preventDefault(); this.seek(this.plot.view.at + (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 10 : 1)); }
