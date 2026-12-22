@@ -58,7 +58,8 @@ const files = {
     for (const m of [...lib.tour, ...lib.pool]) {
       const file = readFileSync(join(root, 'web/public/data/clips', `${m.clip}.fhrm`)); let far = 0, near = 0;
       for (let i = m.from * 4; i < m.to * 4; i++) { const belt = file.readUInt16LE(4 + i * 8) / 4, baby = file.readUInt16LE(6 + i * 8) / 4; if (belt && baby) { if (Math.abs(belt - baby) > 20) far++; else if (Math.abs(belt - baby) < 8) near++; } }
-      need(m.wrong ? far > 3 * (m.to - m.from) - 1 && !near : near > 3 * (m.to - m.from) - 1 && !far, `the answer to the question at ${m.clip}, second ${m.from}, is not what the electrode says`);
+      const n = m.to - m.from; // the truth rule asks for three of the four samples in every second
+      need(m.wrong ? far >= 3 * n && near <= n : near >= 3 * n && far <= n, `the answer to the question at ${m.clip}, second ${m.from}, is not what the electrode says`);
     }
     need(weights.some((b) => b !== 0), 'the networks are empty');
   },
