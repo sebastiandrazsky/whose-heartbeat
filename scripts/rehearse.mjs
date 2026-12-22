@@ -46,7 +46,7 @@ async function journey(chromium, dist, breakIt) {
         // The server goes away before the next recording is loaded.
         await server.stop(); await press('Yes, the baby'); await page.locator('.after').waitFor(); await press('Next recording');
         seen.while_down = await text('[role=alert]'); need(/Could not load/.test(seen.while_down), 'a lost server is not explained');
-        server = await serve(dist); await page.getByRole('link', { name: 'Results' }).click(); await page.locator('.pair').waitFor(); await page.getByRole('link', { name: 'Your turn' }).click();
+        server = await serve(dist); await page.getByRole('link', { name: 'Does it work?' }).click(); await page.locator('.pair').waitFor(); await page.getByRole('link', { name: 'Your turn' }).click();
         await page.getByRole('button', { name: 'Yes, the baby' }).waitFor(); seen.recovered = true; breakIt = false; i = -1; seen.tour = []; continue;
       }
       await press('Yes, the baby'); await page.locator('.after').waitFor();
@@ -60,10 +60,10 @@ async function journey(chromium, dist, breakIt) {
     seen.replay = await text('.review h2'); await press('Play'); await press('Unplug the mother’s sensor');
     await page.getByRole('combobox', { name: 'Speed' }).selectOption('30'); await page.locator('.says').filter({ hasText: /No pulse from the mother|Likely not the baby|Slow rate/ }).waitFor();
     seen.unplugged = await text('.says');
-    await page.getByRole('link', { name: 'Results' }).click(); await page.locator('.pair').waitFor(); seen.results = await text('h1');
+    await page.getByRole('link', { name: 'Does it work?' }).click(); await page.locator('.pair').waitFor(); seen.results = await text('h1');
     need(!errors.length, `errors on the page: ${errors}`); need(!outside.length, `asked another server: ${outside}`);
     return { ok: true, seconds: seconds(t), ...seen };
-  } catch (e) { return { ok: false, seconds: seconds(t), why: e.message.split('\n')[0], ...seen }; } finally { await browser.close(); await server.stop(); }
+  } catch (e) { return { ok: false, seconds: seconds(t), why: e.message.replace(/\x1b\[[0-9;]*m/g, '').split('\n').filter(Boolean).slice(0, 3).join(' '), ...seen }; } finally { await browser.close(); await server.stop(); }
 }
 
 const began = Date.now(), copy = join(mkdtempSync(join(tmpdir(), 'rehearsal-')), 'whose-heartbeat');
