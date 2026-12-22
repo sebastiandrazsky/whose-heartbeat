@@ -17,6 +17,8 @@ const LIMIT = { shortest: 150, longest: 180 };
 
 const json = (root, path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
 const at = (object, path) => path.split('/').reduce((o, k) => (o === undefined ? undefined : o[k]), object);
+/** "1-a" is the rest up to all, "a+b" a sum, anything else a path into the results. */
+const worth = (o, p) => (p.includes('+') ? p.split('+').reduce((n, q) => n + worth(o, q), 0) : p.startsWith('1-') ? 1 - worth(o, p.slice(2)) : at(o, p));
 const need = (ok, why) => { if (!ok) throw new Error(why); };
 
 function run(command, argv, cwd) {
@@ -67,14 +69,14 @@ const files = {
     need(claims.length >= 8, 'claims.json lists too few numbers');
     for (const c of claims) {
       // The whole sentence is filled again from the results and must stand in the text like that.
-      const values = c.from.map((p) => { const v = at(results, p); need(typeof v === 'number', `${p} does not exist in the results`); return v; }); let k = 0;
+      const values = c.from.map((p) => { const v = worth(results, p); need(typeof v === 'number', `${p} does not exist in the results`); return v; }); let k = 0;
       const text = c.as.replace(/\{%\}|\{\.%\}|\{n\}/g, (m) => { const v = values[k++]; return m === '{%}' ? String(Math.round(v * 100)) : m === '{n}' ? String(Math.round(v)) : (v * 100).toFixed(1); });
       need(k === values.length, `the claim "${c.as}" has ${values.length} numbers and ${k} places for them`);
       for (const f of c.in) need(readFileSync(join(root, f), 'utf8').includes(text), `${f} does not say "${text}"`);
       covered.add(text);
     }
-    // A percentage in the README that no claim covers could be anything.
-    const loose = [...readFileSync(join(root, 'README.md'), 'utf8').matchAll(/\d+(?:\.\d+)?%/g)].map((m) => m[0]).filter((p) => ![...covered].some((t) => t.includes(p)));
+    // A percentage in the README that no claim covers could be anything. A sentence that links its paper is covered by the paper.
+    const loose = [...readFileSync(join(root, 'README.md'), 'utf8').split(/(?<=\.\)?) /).filter((t) => !t.includes('https://doi.org/')).join(' ').matchAll(/\d+(?:\.\d+)?%/g)].map((m) => m[0]).filter((p) => ![...covered].some((t) => t.includes(p)));
     need(!loose.length, `README.md has percentages without evidence: ${loose.join(', ')}`);
   },
   'the texts name the prior work and the limits': (root) => {

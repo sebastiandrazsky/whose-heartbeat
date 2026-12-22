@@ -4,7 +4,7 @@ Written before any locked birth was scored. After the commit called "Lock", no c
 
 ## Question
 
-When the screen shows a heart rate that is not the baby's, who notices: a check like the one in today's monitors, or the model?
+When the screen shows a heart rate that is not the baby's, who notices: a simple comparison of the two hearts, as monitors describe it, or the model?
 
 ## Truth
 
@@ -37,7 +37,7 @@ The same network without its long memory was also scored on the design births. I
 
 ## Compared methods
 
-1. Simulated monitor alarm: the baby's and the mother's number within 5 beats of each other. Makers do not publish their exact rules, so this is an approximation. It reacts at once. On the design births, waiting longer, other time shifts and double rates did not help it.
+1. Simulated monitor alarm: the baby's and the mother's number within 5 beats of each other. Makers do not publish their exact rules, so this is an approximation. It reacts at once. On the design births, other time shifts and double rates did not help it. Waiting longer did later, see *Stronger opponents* below.
 2. The same alarm plus a reminder whenever the mother's sensor has been silent for a minute. Simple, no AI, and a serious competitor.
 3. This model, with both thresholds taken from the design births.
 
@@ -63,7 +63,7 @@ The Lille team published a network for the same question. It reads a finished re
 
 ## Log
 
-Every scoring run is written to `results/scoring_log.txt`.
+The one scoring run is written to `results/scoring_log.txt`. Later runs with `--check` compute everything again and compare it with the saved result.
 
 ## What changed before the lock
 

@@ -1,6 +1,6 @@
 # 1. Use the electrode as the judge
 
-The Lille team published belt recordings and electrode recordings from the same births as separate files. The contraction curve in both is identical, so the pairs can be found again without any personal data (`pipeline/heartbeat/pair.py`).
+The Lille team published belt recordings and electrode recordings from the same births as separate files. The contraction curve in both is identical, so the pairs can be found again without any personal data (`pipeline/heartbeat/pair.py`, run it with `uv run python -m heartbeat.pair`).
 
 That gives a physical answer to "was the screen showing the baby?", second by second, for 75 births. The hospital experts' labels are used for training on the other births. They are not used to score the model.
 

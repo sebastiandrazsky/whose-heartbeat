@@ -11,11 +11,12 @@
   ]
  },
  {
-  "as": "The test covers {n} births the software had never seen, scored once. The electrode on the baby's head decides every second in which it gave a number. In {n} births the screen was wrong at some point, {n} minutes in total.",
+  "as": "The test covers {n} births the software had never seen, scored once. Belt and electrode both gave a number for 759 minutes. In {n} of them the two were close enough or far enough apart to say who was right: {n} minutes in which the screen was wrong, spread over {n} births.",
   "from": [
    "test/births",
-   "test/births_with_a_mixup",
-   "test/same_false_flags/0/wrong_minutes"
+   "test/all/rates/This model/minutes/wrong+test/all/rates/This model/minutes/right",
+   "test/same_false_flags/0/wrong_minutes",
+   "test/births_with_a_mixup"
   ],
   "in": [
    "README.md"
@@ -57,7 +58,19 @@
   ]
  },
  {
-  "as": "| Settings fixed in advance, her sensor working | {%}% | **{%}%** | {.%}% and {.%}% |",
+  "as": "| Settings of the demo, fixed in advance on other births | {%}% | **{%}%** | {.%}% and {.%}% |",
+  "from": [
+   "test/all/rates/Simulated monitor alarm/caught",
+   "test/all/rates/This model/caught",
+   "test/all/rates/Simulated monitor alarm/false_flag",
+   "test/all/rates/This model/false_flag"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "| The same, while the mother's sensor was working | {%}% | **{%}%** | {.%}% and {.%}% |",
   "from": [
    "test/sensor on/rates/Simulated monitor alarm/caught",
    "test/sensor on/rates/This model/caught",
@@ -93,21 +106,46 @@
   ]
  },
  {
-  "as": "**The most dangerous seconds are those in which the screen showed 110 or more while the baby was under 100. The software let {%}% of them pass.** The simulated alarm let {%}% pass, and {%}% with an extra reminder to put the mother's sensor back on.",
+  "as": "In the first row the two are {%} to {%} points apart when the births are drawn again. The software noticed more in {n} births, the alarm in {n}, and in {n} they were equal. To compare at equal false flags, the software's threshold was set on these births. The settings of the demo were fixed before, on the design births. With them the software caught {n} of {n} mix-ups of 15 seconds or more, the alarm {n}.",
   "from": [
-   "test/all/rates/This model/danger_missed",
-   "test/all/rates/Simulated monitor alarm/danger_missed",
-   "test/all/rates/Simulated alarm plus 'her sensor is off' reminder/danger_missed"
+   "test/same_false_flags_interval_95/difference/0",
+   "test/same_false_flags_interval_95/difference/1",
+   "test/same_false_flags_interval_95/births_where_more_was_caught_by/model",
+   "test/same_false_flags_interval_95/births_where_more_was_caught_by/alarm",
+   "test/same_false_flags_interval_95/births_where_more_was_caught_by/equal",
+   "test/events/This model/caught",
+   "test/events/This model/events",
+   "test/events/Simulated monitor alarm/caught"
   ],
   "in": [
    "README.md"
   ]
  },
  {
-  "as": "With the settings of the demo the software flags {%}% of the correct seconds and answers \"can't tell\" in another {%}%, mostly while the mother's sensor is silent. When a baby's heart really was under 110 and the screen said so, it suspected the mother in {%}% of the seconds, as often as the alarm ({%}%). So under 110 it asks \"baby or mother?\" and never says \"not the baby\".",
+  "as": "**The most dangerous seconds look normal: 110 or more on the screen, the baby under 100. The software questioned {%}% of them.** It flagged the number or answered \"can't tell\". The simulated alarm questioned {%}%, and {%}% with an extra reminder to put the mother's sensor back on.",
   "from": [
-   "test/all/rates/This model/false_flag",
-   "test/all/rates/This model/right_doubted",
+   "1-test/all/rates/This model/danger_missed",
+   "1-test/all/rates/Simulated monitor alarm/danger_missed",
+   "1-test/all/rates/Simulated alarm plus 'her sensor is off' reminder/danger_missed"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "**The price is a second look.** Of the correct seconds the software questioned {%}%, mostly while the mother's sensor was silent. The alarm questioned {%}%, with the reminder {%}%.",
+  "from": [
+   "test/all/rates/This model/false_flag+test/all/rates/This model/right_doubted",
+   "test/all/rates/Simulated monitor alarm/false_flag+test/all/rates/Simulated monitor alarm/right_doubted",
+   "test/all/rates/Simulated alarm plus 'her sensor is off' reminder/false_flag+test/all/rates/Simulated alarm plus 'her sensor is off' reminder/right_doubted"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "**Slow hearts.** When a baby's heart really was under 110 and the screen said so, the software suspected the mother in {%}% of the seconds, as often as the alarm ({%}%). So under 110 it asks whose number it is and never says \"not the baby\".",
+  "from": [
    "test/all/rates/This model/slow_baby_flagged",
    "test/all/rates/Simulated monitor alarm/slow_baby_flagged"
   ],
@@ -116,20 +154,24 @@
   ]
  },
  {
-  "as": "**The five-minute record**, measured on the {n} design births: {n} blocks were marked *look again*, and {n} of them held a mix-up of 15 seconds or more. {n} were marked *no mix-up found*, and {n} of them held one.",
+  "as": "**The five-minute record**, measured on the {n} design births: {n} blocks were marked *look again*, and {n} of them held a mix-up of 15 seconds or more. {n} were marked *no mix-up found*, and {n} of them held one. The alarm with the reminder: {n} of {n}, and {n} of {n}.",
   "from": [
    "experiments/births",
    "experiments/five_minute_record/model/look again/blocks",
    "experiments/five_minute_record/model/look again/with_a_mixup",
    "experiments/five_minute_record/model/told apart/blocks",
-   "experiments/five_minute_record/model/told apart/with_a_mixup"
+   "experiments/five_minute_record/model/told apart/with_a_mixup",
+   "experiments/five_minute_record/alarm/look again/with_a_mixup",
+   "experiments/five_minute_record/alarm/look again/blocks",
+   "experiments/five_minute_record/alarm/told apart/with_a_mixup",
+   "experiments/five_minute_record/alarm/told apart/blocks"
   ],
   "in": [
    "README.md"
   ]
  },
  {
-  "as": "**Stronger opponents**, tested on the {n} design births: with the software's waiting time and the best of 72 settings the alarm reached {%}%, boosted trees on the same inputs {%}%, the network {%}% ([`results/opponents.json`](results/opponents.json)). When the mother's pulse arrives {n} seconds late, the alarm drops from {%}% to {%}% and the network from {%}% to {%}% ([`results/experiments.json`](results/experiments.json)).",
+  "as": "**Stronger opponents**, tested on the {n} design births: with the software's waiting time and the best of 72 settings the alarm reached {%}%, boosted trees on the same inputs {%}% and the network {%}%, too close to call on so few births ([`results/opponents.json`](results/opponents.json)). When the mother's pulse arrives {n} seconds late, the alarm drops from {%}% to {%}% and the network from {%}% to {%}% ([`results/experiments.json`](results/experiments.json)).",
   "from": [
    "opponents/births",
    "opponents/same_false_flags/0/caught/Patient rule",

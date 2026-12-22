@@ -102,3 +102,23 @@ def find_pairs(belt_files: list[Path], electrode_files: list[Path], min_votes: i
 
 def as_rows(pairs: list[Pair]) -> list[dict]:
     return [asdict(p) for p in pairs]
+
+
+def main() -> None:
+    """Find every match again from the raw files and compare it with the list the test uses."""
+    import json
+
+    root = Path(__file__).resolve().parents[1]
+    births = json.loads((root / "splits.json").read_text())["births"]
+    stored = {(belt, name, offset) for b in births for belt, parts in b["electrode"].items() for name, offset in parts}
+    # The authors keep the answers of their Test folders to themselves, so those folders stay closed here too.
+    files = sorted(f for f in (root / "data").rglob("*.fhrm") if f.name.startswith(("DopMHRTrain", "DopMHRVal", "ScalpTrain", "ScalpVal")))
+    found = {(p.belt, p.electrode, p.offset): p for p in find_pairs([f for f in files if f.name.startswith("Dop")], [f for f in files if f.name.startswith("Scalp")])}
+    same = [found[k] for k in stored if k in found]
+    print(f"{len(same)} of the {len(stored)} stored matches found again from the contraction curves, between {len({p.belt for p in same})} belt and {len({p.electrode for p in same})} electrode recordings.")
+    print(f"Within each match {100 * min(p.toco_identical for p in same):g}% of the contraction curve is identical. {len(found) - len(same)} more matches are not used: copies, or less than three minutes with both heart rates.")
+    raise SystemExit(len(same) != len(stored))
+
+
+if __name__ == "__main__":
+    main()
