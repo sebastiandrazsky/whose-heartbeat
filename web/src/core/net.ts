@@ -28,6 +28,9 @@ export class MixupNet {
     this.history = manifest.dilations.map((d) => new Float32Array((2 * d + 1) * manifest.width));
   }
 
+  /** Seconds of past that can influence an answer. */
+  get memory(): number { return this.manifest.dilations.reduce((a, d) => a + 2 * d, 0); }
+
   reset(): void { this.step = 0; for (const h of this.history) h.fill(0); }
 
   /** Takes one second of features and returns the probability that the reading `delay` seconds ago was not the baby. */

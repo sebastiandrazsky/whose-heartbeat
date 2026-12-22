@@ -14,7 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FS = ROOT / "data" / "fhrma" / "FSdataset"
 SPLITS = ROOT / "splits.json"
 
-ELECTRODE_LAG = 2  # samples; the belt number reaches the monitor slightly after the electrode number
+ELECTRODE_LAG = -1  # samples; the electrode's number reaches the monitor a quarter of a second after the belt's
+SCRAP = 5 * HZ  # samples; shorter pieces of electrode signal are too often the electrode's own fault
+JUMP = 20  # beats a minute between two samples; no heart does that, so a new piece starts there
 WRONG_BPM = 20  # belt more than this far from the electrode: the screen is wrong
 RIGHT_BPM = 8  # belt closer than this: the screen is right; in between is left unscored
 
@@ -59,6 +61,13 @@ def aligned_electrode(n: int, links: list) -> np.ndarray:
     return out
 
 
+def steady(electrode: np.ndarray) -> np.ndarray:
+    """The electrode without short scraps. Only these samples may decide whether the screen was right."""
+    e = electrode.ravel()
+    piece = np.cumsum(np.r_[True, (np.abs(np.diff(e)) > JUMP) | ((e[1:] > 0) != (e[:-1] > 0))]) - 1
+    return np.where(np.bincount(piece)[piece] >= SCRAP, e, 0).reshape(electrode.shape).astype(np.float32)
+
+
 def truth_from_electrode(belt: np.ndarray, electrode: np.ndarray) -> np.ndarray:
     both = (belt > 0) & (electrode > 0)
     gap = np.abs(belt - electrode)
@@ -96,7 +105,7 @@ def load(roles: tuple[str, ...]) -> list[Second]:
                     mother=mother,
                     toco=r.toco[:n].reshape(s, HZ).mean(1).astype(np.float32),
                     electrode=electrode,
-                    truth=truth_from_electrode(belt, electrode),
+                    truth=truth_from_electrode(belt, steady(electrode)),
                     expert=_majority(np.where(belt > 0, expert, -1)),
                 )
             )

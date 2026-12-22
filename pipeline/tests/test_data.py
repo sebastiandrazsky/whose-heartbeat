@@ -3,7 +3,7 @@ import json
 import numpy as np
 import pytest
 
-from heartbeat.dataset import SPLITS, FS, load, truth_from_electrode
+from heartbeat.dataset import FS, SPLITS, belt_path, load, steady, truth_from_electrode
 from heartbeat.reader import drop_holds, label_vector, read, runs
 
 needs_data = pytest.mark.skipif(not FS.exists(), reason="run `python -m heartbeat.fetch` first")
@@ -55,10 +55,49 @@ def test_mothers_steady_reading_is_kept():
         assert np.array_equal(o.mother.ravel(), raw[: o.mother.size].astype(np.float32))
 
 
+def windows(belt: np.ndarray, step: int, size: int = 120) -> np.ndarray:
+    """A number for every 30 s of raw belt signal with enough happening in it, starting every `step` samples.
+
+    The number does not depend on where in the file the stretch is: a rolling hash modulo 2**64.
+    """
+    v = np.round(belt * 4).astype(np.uint64)
+    base = 0x9E3779B97F4A7C15 | 1
+    up = np.cumprod(np.r_[np.uint64(1), np.full(len(v), base, np.uint64)])
+    down = np.cumprod(np.r_[np.uint64(1), np.full(len(v), pow(base, -1, 2**64), np.uint64)])
+    sums = lambda x: np.r_[x.dtype.type(0), np.cumsum(x)]
+    total, seen, moves = sums(v * up[:-1]), sums((v > 0).astype(np.int64)), sums((np.diff(v, prepend=v[:1]) != 0).astype(np.int64))
+    i = np.arange(0, len(v) - size + 1, step)
+    lively = (seen[i + size] - seen[i] > 0.8 * size) & (moves[i + size] - moves[i] > 25)
+    return ((total[i + size] - total[i]) * down[i])[lively]
+
+
 @needs_data
-def test_no_recording_is_counted_twice():
-    seen = set()
-    for o in load(("dev", "test")):
-        key = o.belt[: 600].tobytes() + o.mother[: 600].tobytes()
-        assert key not in seen, o.name
-        seen.add(key)
+def test_no_stretch_of_signal_is_counted_twice_or_crosses_from_training_into_a_test():
+    """Compares belt signal at every time shift, because one copy in the public set starts later or has no mother's pulse."""
+    owner: dict[int, tuple[str, str, str]] = {}
+    files = [(b["id"], b["role"], name) for b in splits()["births"] for name in b["belt"]]
+    raw = {name: read(belt_path(name)).belt for _, _, name in files}
+    for birth, role, name in files:
+        for key in windows(raw[name], 120).tolist():
+            owner.setdefault(key, (birth, role, name))
+    keys = np.array(sorted(owner), np.uint64)
+    for birth, role, name in files:
+        found = windows(raw[name], 1)
+        for key in set(found[np.isin(found, keys)].tolist()):
+            other = owner[key]
+            if other[2] != name:
+                assert other[0] == birth and role == "train", f"{name} ({birth}, {role}) repeats {other}"
+
+
+def test_the_search_finds_a_shifted_copy():
+    rng = np.random.default_rng(0)
+    one = 140 + np.cumsum(rng.normal(0, 0.4, 2000)).round(2)
+    other = np.r_[rng.normal(150, 5, 333), one[500:1500], rng.normal(150, 5, 77)]
+    assert np.isin(windows(one, 120), windows(other, 1)).sum() >= 6
+    assert not np.isin(windows(one, 120), windows(rng.normal(150, 5, 2000), 1)).any()
+
+
+def test_short_scraps_of_electrode_do_not_decide():
+    e = np.concatenate([np.full(40, 140.0), np.full(12, 60.0), np.zeros(8), np.full(12, 150.0), np.zeros(8)]).reshape(-1, 4)
+    out = steady(e).ravel()
+    assert (out[:40] == 140).all() and (out[40:] == 0).all()

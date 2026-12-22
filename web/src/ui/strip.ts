@@ -2,7 +2,7 @@ import { HZ, type Recording } from '../core/recording';
 import type { Verdict } from '../core/verdict';
 
 /** Draws the paper strip a birth monitor prints: heart rates above, contractions below. */
-export const INK = { screen: '#10212b', baby: '#1746d1', mother: '#c81e5b', grid: '#f6d3d8', gridStrong: '#eba9b3', paper: '#ffffff', toco: '#7b8a92', flag: '#ffb000', doubt: '#c9d3d6' };
+export const INK = { screen: '#10212b', baby: '#1746d1', mother: '#c81e5b', grid: '#f6d3d8', gridStrong: '#eba9b3', paper: '#ffffff', toco: '#7b8a92', flag: '#b36b00', doubt: '#6f838b' };
 const LOW = 50, HIGH = 200, TOCO_SHARE = 0.17;
 
 export interface StripView {
@@ -13,6 +13,7 @@ export interface StripView {
   /** 0 to 1: how much of the electrode line has been printed. */ babyProgress?: number;
   showMother?: boolean;
   verdicts?: (Verdict | null)[];
+  /** The second the current answer is about. */ judged?: number;
   labels?: boolean;
 }
 
@@ -79,7 +80,12 @@ export class Strip {
       const state = list[s];
       if (state !== 'not-the-baby' && state !== 'cannot-tell') continue;
       ctx.fillStyle = state === 'not-the-baby' ? 'rgba(255,176,0,.5)' : 'rgba(150,168,174,.3)';
-      ctx.fillRect(this.x(v, b, s), b.y, w + 0.6, b.h);
+      const x = this.x(v, b, s); ctx.fillRect(x, b.y, w + 0.6, b.h);
+      ctx.fillStyle = state === 'not-the-baby' ? INK.flag : INK.doubt; ctx.fillRect(x, b.y - 8, w + 0.6, 7);
+    }
+    if (v.judged !== undefined && v.judged >= v.from) {
+      const x = Math.round(this.x(v, b, v.judged + 0.5)) + 0.5;
+      ctx.strokeStyle = INK.doubt; ctx.lineWidth = 1.5; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(x, b.y); ctx.lineTo(x, b.y + b.h); ctx.stroke(); ctx.setLineDash([]);
     }
   }
 

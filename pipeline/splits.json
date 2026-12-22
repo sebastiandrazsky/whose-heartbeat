@@ -6,7 +6,11 @@
 "DopMHRTrain0580.fhrm",
 "DopMHRTrain0583.fhrm",
 "DopMHRTrain0584.fhrm",
-"DopMHRTrain0591.fhrm"
+"DopMHRTrain0587.fhrm",
+"DopMHRTrain0588.fhrm",
+"DopMHRTrain0589.fhrm",
+"DopMHRTrain0591.fhrm",
+"DopMHRVal0139.fhrm"
 ],
 "births": [
 {
@@ -1841,21 +1845,13 @@
 "role": "dev",
 "fold": 2,
 "belt": [
-"DopMHRTrain0173.fhrm",
-"DopMHRTrain0587.fhrm",
-"DopMHRTrain0588.fhrm"
+"DopMHRTrain0173.fhrm"
 ],
 "electrode": {
 "DopMHRTrain0173.fhrm": [
 [
 "ScalpTrain0071.fhrm",
 5438
-]
-],
-"DopMHRTrain0587.fhrm": [
-[
-"ScalpTrain0071.fhrm",
-1056
 ]
 ]
 }
@@ -1881,20 +1877,13 @@
 "role": "test",
 "fold": 4,
 "belt": [
-"DopMHRTrain0175.fhrm",
-"DopMHRTrain0589.fhrm"
+"DopMHRTrain0175.fhrm"
 ],
 "electrode": {
 "DopMHRTrain0175.fhrm": [
 [
 "ScalpTrain0074.fhrm",
 3069
-]
-],
-"DopMHRTrain0589.fhrm": [
-[
-"ScalpTrain0074.fhrm",
-2579
 ]
 ]
 }
@@ -6011,8 +6000,7 @@
 "role": "test",
 "fold": 0,
 "belt": [
-"DopMHRVal0032.fhrm",
-"DopMHRVal0139.fhrm"
+"DopMHRVal0032.fhrm"
 ],
 "electrode": {
 "DopMHRVal0032.fhrm": [
@@ -6027,12 +6015,6 @@
 [
 "ScalpVal0005.fhrm",
 46769
-]
-],
-"DopMHRVal0139.fhrm": [
-[
-"ScalpVal0004.fhrm",
-1466
 ]
 ]
 }

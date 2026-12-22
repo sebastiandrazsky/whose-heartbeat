@@ -7,7 +7,10 @@ tour and the replay list are picked by hand in tour.json and the page says so.
 
 from __future__ import annotations
 
+import argparse
+import filecmp
 import json
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -61,12 +64,16 @@ def merged_file(o: Second, links: list) -> bytes:
     return bytes(raw[:4]) + body.tobytes()
 
 
-def main() -> None:
+def build(out: Path) -> str:
     births = {b["id"]: b for b in json.loads(SPLITS.read_text())["births"]}
     rows = [o for o in load(("test",)) if o.electrode.any()]
     moments, picks = pool(rows), json.loads((ROOT / "tour.json").read_text())
+    truth = {o.name.removesuffix(".fhrm"): o.truth for o in rows}
+    for m in picks["tour"]:
+        if m["clip"] in truth and not (truth[m["clip"]][m["from"] : m["to"]] == int(m["wrong"])).all():
+            raise SystemExit(f"tour.json: the electrode does not confirm {m}")
     wanted = {m["clip"] for m in [*moments, *picks["tour"]]} | set(picks["ward"])
-    clips = OUT / "clips"
+    clips = out / "clips"
     clips.mkdir(parents=True, exist_ok=True)
     for old in clips.glob("*.fhrm"):
         old.unlink()
@@ -82,11 +89,30 @@ def main() -> None:
     if missing:
         raise SystemExit(f"tour.json names recordings that are not locked test births: {sorted(missing)}")
     policy = json.loads((ROOT / "policy.json").read_text())
-    (OUT / "library.json").write_text(json.dumps({"policy": policy, "clips": entries, "tour": picks["tour"], "ward": picks["ward"], "pool": moments}, indent=1))
+    (out / "library.json").write_text(json.dumps({"policy": policy, "clips": entries, "tour": picks["tour"], "ward": picks["ward"], "pool": moments}, indent=1))
     manifest, weights = pack([*(saved(f"test{f}s0")[0] for f in range(FOLDS)), saved("alls0")[0]])
-    (OUT / "model.json").write_text(json.dumps(manifest))
-    (OUT / "model.bin").write_bytes(weights)
-    print(f"{len(entries)} recordings, {len(moments)} random moments ({sum(m['wrong'] for m in moments)} mix-ups), {len(weights) // 1024} KB of weights")
+    (out / "model.json").write_text(json.dumps(manifest))
+    (out / "model.bin").write_bytes(weights)
+    (out / "results.json").write_bytes((ROOT.parent / "results" / "test.json").read_bytes())
+    return f"{len(entries)} recordings, {len(moments)} random moments ({sum(m['wrong'] for m in moments)} mix-ups), {len(weights) // 1024} KB of weights"
+
+
+def main() -> None:
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument("--check", action="store_true", help="build it again elsewhere and compare every byte with what the demo ships")
+    if not a.parse_args().check:
+        print(build(OUT))
+        return
+    with tempfile.TemporaryDirectory() as folder:
+        fresh = Path(folder)
+        note = build(fresh)
+        names = lambda base: sorted(str(f.relative_to(base)) for f in base.rglob("*") if f.is_file())
+        if names(fresh) != names(OUT):
+            raise SystemExit("The demo ships other files than the builder makes.")
+        _, differ, failed = filecmp.cmpfiles(fresh, OUT, names(fresh), shallow=False)
+        if differ or failed:
+            raise SystemExit(f"The demo differs from the tested networks and recordings: {differ + failed}")
+        print(f"identical to a fresh build: {note}")
 
 
 if __name__ == "__main__":

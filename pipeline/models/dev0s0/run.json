@@ -1,6 +1,7 @@
 {
  "held": "dev:0",
  "seed": 0,
+ "short_memory": false,
  "recipe": {
   "steps": 1000,
   "batch": 96,

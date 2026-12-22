@@ -2,8 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { coincidence } from '../src/core/alarm';
 import { evidence } from '../src/core/evidence';
 import { suspects, toCsv } from '../src/core/moments';
-import { dropHolds, HZ, parseFhrm, unplugMother, type Recording } from '../src/core/recording';
-import { decide, message, type Policy, type Verdict } from '../src/core/verdict';
+import { beltSeconds, dropHolds, HZ, parseFhrm, unplugMother, type Recording } from '../src/core/recording';
+import { claim, decide, message, type Policy, type Verdict } from '../src/core/verdict';
 
 const policy: Policy = { flag: 0.5, doubt: 0.1, motherSilent: 60 };
 
@@ -33,6 +33,11 @@ describe('reading files', () => {
     expect(r.belt[4]).toBe(144); expect(r.belt[20]).toBe(0); expect(r.mother[20]).toBe(88);
     expect(Array.from(dropHolds(Float32Array.from([1, 1, 1, 2])))).toEqual([1, 1, 1, 2]);
   });
+  test('refuses files in which there is nothing to check', () => {
+    expect(() => beltSeconds(made(() => 0, () => 90))).toThrow('no belt signal');
+    expect(() => beltSeconds(made((s) => (s % 22) + 1, () => 90))).toThrow('not heart rates');
+    expect(beltSeconds(made((s) => (s < 100 ? 0 : 140), () => 90))).toBe(300);
+  });
   test('unplugging touches only her sensor and only the chosen time', () => {
     const r = made(() => 140, () => 90), u = unplugMother(r, 100, 200);
     expect(u.mother[99 * HZ]).toBeGreaterThan(0); expect(u.mother[150 * HZ]).toBe(0); expect(u.mother[201 * HZ]).toBeGreaterThan(0);
@@ -58,9 +63,16 @@ describe('what the screen may say', () => {
       expect(text).not.toMatch(/is fine|is ok|all good|normal|healthy|is the baby\b/i);
     }
   });
-  test('a slow rate is never dismissed as “not the baby”', () => {
-    for (const rate of [40, 80, 109]) expect(message('not-the-baby', rate, 0, policy).title).toBe('Slow rate. Baby or mother?');
+  test('under 110 every answer asks for help and none says “not the baby”', () => {
+    for (const v of ['not-the-baby', 'cannot-tell', 'no-mixup-found'] as const) for (const rate of [40, 80, 109]) for (const age of [0, 61, Infinity]) {
+      const m = message(v, rate, age, policy);
+      expect(m.title).toMatch(/^Slow rate\./); expect(m.detail).toMatch(/get help/i); expect(`${m.title} ${m.detail}`).not.toContain('not the baby');
+    }
     expect(message('not-the-baby', 110, 0, policy).title).toBe('Likely not the baby');
+  });
+  test('a question commits to nothing', () => {
+    expect(claim('not-the-baby', 90)).toBe('unsure'); expect(claim('not-the-baby', 140)).toBe('other');
+    expect(claim('cannot-tell', 140)).toBe('unsure'); expect(claim('no-mixup-found', 90)).toBe('baby'); expect(claim('no-signal', 0)).toBe('unsure');
   });
   test('nothing is confirmed when her sensor has been silent for a minute', () => {
     expect(decide(0.01, true, 61, policy)).toBe('cannot-tell'); expect(decide(0.01, true, 60, policy)).toBe('no-mixup-found');
@@ -74,7 +86,7 @@ describe('moments to look at again', () => {
   test('joins short gaps, drops short stretches, keeps the slow-rate wording', () => {
     const list = Array.from({ length: 300 }, (_, s) => reading((s >= 50 && s < 60) || (s >= 65 && s < 75) || (s >= 120 && s < 130) || (s >= 200 && s < 220) ? 'not-the-baby' : 'no-mixup-found'));
     const found = suspects(list, (s) => (s < 150 ? 140 : 85));
-    expect(found).toEqual([{ from: 50, to: 75, screen: 140, note: 'Likely not the baby' }, { from: 200, to: 220, screen: 85, note: 'Slow rate. Baby or mother?' }]);
+    expect(found).toEqual([{ from: 50, to: 75, at: 65, screen: 140, note: 'Likely not the baby' }, { from: 200, to: 220, at: 210, screen: 85, note: 'Slow rate. Baby or mother?' }]);
     expect(toCsv('=evil,name', found).split('\n')[1]).toBe('"\'=evil,name",50,75,140,Likely not the baby');
   });
 });

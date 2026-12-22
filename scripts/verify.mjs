@@ -32,7 +32,10 @@ function run(command, argv, cwd) {
 const files = {
   'evidence files are present': (root) => {
     for (const f of ['results/test.json', 'results/dev.json', 'results/scoring_log.txt', 'pipeline/policy.json', 'pipeline/splits.json', 'docs/PROTOCOL.md', 'claims.json', 'LICENSE', 'README.md']) need(existsSync(join(root, f)), `${f} is missing`);
-    need(json(root, 'results/test.json').births === 50, 'the locked test must cover all 50 births');
+    const test = json(root, 'results/test.json'); need(test.births === 50, 'the locked test must cover all 50 births');
+    const runs = readFileSync(join(root, 'results/scoring_log.txt'), 'utf8').split('\n').filter((l) => / test /.test(l));
+    need(runs.length === 1, `the locked births were scored ${runs.length} times instead of once`);
+    need(runs[0].startsWith(test.scored_at), 'the saved result is not from the logged scoring run');
   },
   'the demo ships the thresholds and results that were tested': (root) => {
     const policy = json(root, 'pipeline/policy.json'), tested = json(root, 'results/test.json');
@@ -49,21 +52,34 @@ const files = {
       need(existsSync(join(root, 'web/public/data/clips', c.file)), `${c.file} is missing`);
       need(readFileSync(join(root, 'web/public/data/clips', c.file)).readUInt32LE(0) === 0, `${c.file} still holds its recording time`);
     }
-    const locked = new Set(json(root, 'pipeline/splits.json').births.filter((b) => b.role === 'test').map((b) => b.id));
+    const locked = new Map(json(root, 'pipeline/splits.json').births.filter((b) => b.role === 'test').map((b) => [b.id, b.fold]));
     need(lib.clips.every((c) => locked.has(c.birth)), 'the demo contains a birth that was used to design the model');
+    need(lib.clips.every((c) => locked.get(c.birth) === c.model), 'a recording in the demo is judged by a network that was trained on it');
+    for (const m of [...lib.tour, ...lib.pool]) {
+      const file = readFileSync(join(root, 'web/public/data/clips', `${m.clip}.fhrm`)); let far = 0, near = 0;
+      for (let i = m.from * 4; i < m.to * 4; i++) { const belt = file.readUInt16LE(4 + i * 8) / 4, baby = file.readUInt16LE(6 + i * 8) / 4; if (belt && baby) { if (Math.abs(belt - baby) > 20) far++; else if (Math.abs(belt - baby) < 8) near++; } }
+      need(m.wrong ? far > 3 * (m.to - m.from) - 1 && !near : near > 3 * (m.to - m.from) - 1 && !far, `the answer to the question at ${m.clip}, second ${m.from}, is not what the electrode says`);
+    }
+    need(weights.some((b) => b !== 0), 'the networks are empty');
   },
   'every number in the texts matches the results': (root) => {
-    const results = { test: json(root, 'results/test.json'), dev: json(root, 'results/dev.json') }, claims = json(root, 'claims.json');
+    const results = { test: json(root, 'results/test.json'), dev: json(root, 'results/dev.json') }, claims = json(root, 'claims.json'), covered = new Set();
     need(claims.length >= 8, 'claims.json lists too few numbers');
     for (const c of claims) {
       const value = at(results, c.from); need(typeof value === 'number', `${c.from} does not exist in the results`);
       const text = c.as.replace('{%}', String(Math.round(value * 100))).replace('{.%}', (value * 100).toFixed(1)).replace('{n}', String(Math.round(value)));
       for (const f of c.in) need(readFileSync(join(root, f), 'utf8').includes(text), `${f} does not say "${text}" (${c.from})`);
+      covered.add(text);
     }
+    // A percentage in the README that no claim covers could be anything.
+    const loose = [...readFileSync(join(root, 'README.md'), 'utf8').matchAll(/\d+(?:\.\d+)?%/g)].map((m) => m[0]).filter((p) => ![...covered].some((t) => t.includes(p)));
+    need(!loose.length, `README.md has percentages without evidence: ${loose.join(', ')}`);
   },
   'the texts name the prior work and the limits': (root) => {
     const readme = readFileSync(join(root, 'README.md'), 'utf8');
     for (const word of ['Boudet', '10.3390/bios12090691', 'not a medical device', 'one hospital', 'Claude', 'No extra hardware']) need(readme.toLowerCase().includes(word.toLowerCase()), `README.md does not mention "${word}"`);
+    const open = readme.match(/LINK_[A-Z]+|[A-Z]+_BLOCK|\d?XX\b/); need(!open, `README.md still has the placeholder ${open?.[0]}`);
+    for (const [, path] of readme.matchAll(/\]\((?!https?:|#)([^)]+)\)/g)) need(existsSync(join(root, path)), `README.md points to ${path}, which does not exist`);
   },
 };
 
@@ -95,6 +111,7 @@ const commands = [
   ['only public files are committed', repository],
   ['data and training tests', async () => { const o = await run('uv', ['run', '--frozen', 'pytest', '-q', '-rs'], pipeline); need(!/skipped/.test(o), 'some tests were skipped. Run `uv run python -m heartbeat.fetch` first'); return o.trim().split('\n').at(-1); }],
   ['locked test, scored again from the shipped networks', async () => (await run('uv', ['run', '--frozen', 'python', '-m', 'heartbeat.evaluate', '--role', 'test', '--check'], pipeline)).trim().split('\n').at(-1)],
+  ['the demo is identical to a fresh build from the tested networks', async () => (await run('uv', ['run', '--frozen', 'python', '-m', 'heartbeat.library', '--check'], pipeline)).trim().split('\n').at(-1)],
   ['browser unit and parity tests', async () => { const o = await run('npx', ['vitest', 'run'], web); need(!/skipped|todo/.test(o), 'some tests were skipped'); return /Tests\s+(.*)/.exec(o)?.[1]; }],
   ['production build', async () => { await run('npm', ['run', 'build'], web); return `${readdirSync(join(web, 'dist')).length} entries`; }],
   ['whole journey in a real browser, no other server, no device', async () => { const o = await run('npx', ['playwright', 'test'], web); need(!/skipped|did not run|flaky/.test(o), 'some journeys were skipped'); return /\d+ passed.*/.exec(o)?.[0]; }],
@@ -108,10 +125,20 @@ async function selfTest() {
     'every number in the texts matches the results': (r) => { const t = json(r, 'results/test.json'); t.same_false_flags[0].model_caught = 0.991; writeFileSync(join(r, 'results/test.json'), JSON.stringify(t)); },
     'the texts name the prior work and the limits': (r) => writeFileSync(join(r, 'README.md'), 'This saves every baby.'),
   };
+  const edit = (r, f, change) => { const o = json(r, f); change(o); writeFileSync(join(r, f), JSON.stringify(o)); }, lib = 'web/public/data/library.json';
+  const more = [
+    ['evidence files are present', (r) => { const f = join(r, 'results/scoring_log.txt'), t = readFileSync(f, 'utf8'); writeFileSync(f, t + t); }],
+    ['the demo ships complete networks and recordings', (r) => edit(r, lib, (l) => { l.clips[0].model = (l.clips[0].model + 1) % 5; })],
+    ['the demo ships complete networks and recordings', (r) => edit(r, lib, (l) => { l.pool[0].wrong = !l.pool[0].wrong; })],
+    ['the demo ships complete networks and recordings', (r) => { const f = join(r, 'web/public/data/model.bin'); writeFileSync(f, Buffer.alloc(readFileSync(f).length)); }],
+    ['every number in the texts matches the results', (r) => writeFileSync(join(r, 'README.md'), `${readFileSync(join(r, 'README.md'), 'utf8')}\nIt finds 99.9% of all mix-ups.`)],
+    ['the texts name the prior work and the limits', (r) => writeFileSync(join(r, 'README.md'), `${readFileSync(join(r, 'README.md'), 'utf8')}\nLINK_DEMO`)],
+    ['the texts name the prior work and the limits', (r) => rmSync(join(r, 'docs/images'), { recursive: true })],
+  ];
   let missed = 0;
-  for (const [name, breakIt] of Object.entries(broken)) {
+  for (const [name, breakIt] of [...Object.entries(broken), ...more]) {
     const copy = mkdtempSync(join(tmpdir(), 'verify-'));
-    for (const f of ['results', 'docs', 'claims.json', 'LICENSE', 'README.md', 'pipeline/policy.json', 'pipeline/splits.json', 'web/public/data']) cpSync(join(ROOT, f), join(copy, f), { recursive: true });
+    for (const f of ['results', 'docs', 'claims.json', 'LICENSE', 'README.md', 'pipeline/policy.json', 'pipeline/splits.json', 'pipeline/pyproject.toml', 'web/public/data']) cpSync(join(ROOT, f), join(copy, f), { recursive: true });
     files[name](copy); breakIt(copy);
     try { files[name](copy); missed++; console.log(`NOT CAUGHT  ${name}`); } catch (e) { console.log(`caught      ${name}: ${e.message}`); }
     rmSync(copy, { recursive: true });

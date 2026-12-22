@@ -14,7 +14,8 @@ DELAY = 15
 WIDTH = 64
 GROUPS = 8
 DILATIONS = (1, 2, 4, 8, 16, 32, 64, 128, 1, 8, 64)
-MOTHER_LAGS = (5, 12)  # her number arrives later than the baby's: 5 s from the belt, 12 s from the finger clip
+MOTHER_LAGS = (0, 5)  # seconds her number may come later; in these files it nearly always comes at the same moment
+SHORT = (1,) * len(DILATIONS)  # the same size without the long memory, to find out what the memory is worth
 RATIOS = (1.0, 2.0, 0.5)  # monitors also lock onto double and half rates
 CHANNELS = 37
 
@@ -75,16 +76,17 @@ def features(belt: torch.Tensor, mother: torch.Tensor, toco: torch.Tensor) -> to
 class MixupNet(nn.Module):
     """A small causal convolution network. It reads about ten minutes of history."""
 
-    def __init__(self, width: int = WIDTH) -> None:
+    def __init__(self, width: int = WIDTH, dilations: tuple[int, ...] = DILATIONS) -> None:
         super().__init__()
+        self.dilations = dilations
         self.i = nn.Conv1d(CHANNELS, width, 1)
-        self.a = nn.ModuleList(nn.Conv1d(width, width, 3, dilation=d, groups=GROUPS) for d in DILATIONS)
-        self.b = nn.ModuleList(nn.Conv1d(width, width, 1) for _ in DILATIONS)
+        self.a = nn.ModuleList(nn.Conv1d(width, width, 3, dilation=d, groups=GROUPS) for d in dilations)
+        self.b = nn.ModuleList(nn.Conv1d(width, width, 1) for _ in dilations)
         self.o = nn.Conv1d(width, 1, 1)
         self.dp = nn.Dropout(0.15)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         x = self.i(x.transpose(1, 2))
-        for d, a, b in zip(DILATIONS, self.a, self.b):
+        for d, a, b in zip(self.dilations, self.a, self.b):
             x = x + self.dp(b(F.silu(a(F.pad(x, (2 * d, 0)))))) * 0.5
         return self.o(F.silu(x))[:, 0]

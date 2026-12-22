@@ -32,6 +32,19 @@ export function parseFhrm(buffer: ArrayBuffer): Recording {
   return r;
 }
 
+/** Seconds in which the belt gave a number. Throws when there is nothing the model could check. */
+export function beltSeconds(r: Recording): number {
+  let seconds = 0, n = 0, odd = 0;
+  for (let s = 0; s < r.seconds; s++) {
+    let any = false;
+    for (let i = s * HZ; i < s * HZ + HZ; i++) if (r.belt[i] > 0) { any = true; n++; if (r.belt[i] < 30 || r.belt[i] > 240) odd++; }
+    if (any) seconds++;
+  }
+  if (!seconds) throw new Error('This file has no belt signal, so there is nothing to check.');
+  if (odd * 2 > n) throw new Error('Most rates in this file are not heart rates. It may be a different kind of file.');
+  return seconds;
+}
+
 /** Seconds needed to know that a value is frozen. */
 export const HOLD_SECONDS = 3;
 

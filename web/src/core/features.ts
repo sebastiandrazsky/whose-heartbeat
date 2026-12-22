@@ -2,7 +2,7 @@ import { HZ } from './recording';
 
 /** Streaming twin of `features()` in pipeline/heartbeat/model.py. One call per second, past values only. */
 export const CHANNELS = 37;
-const LAGS = [5, 12], RATIOS = [1, 2, 0.5];
+const LAGS = [0, 5], RATIOS = [1, 2, 0.5];
 
 /** Mean of the valid values among the last `size` seconds. */
 class PastMean {
@@ -33,6 +33,12 @@ export class FeatureStream {
 
   /** Seconds since the mother's sensor last gave a number. */
   get motherAge(): number { return this.lastMotherAt < 0 ? Infinity : this.second - 1 - this.lastMotherAt; }
+
+  /** Longest window above, in seconds. After that many seconds a stream started late equals one started at zero. */
+  static readonly MEMORY = 300 + 13;
+
+  /** Starts in the middle of a recording. Only the mother's last number reaches back further than MEMORY. */
+  resume(second: number, lastMotherAt: number, lastMother: number): void { this.second = second; this.lastMotherAt = lastMotherAt; this.lastMother = lastMother; }
 
   push(belt: ArrayLike<number>, mother: ArrayLike<number>, toco: number, out = new Float32Array(CHANNELS)): Float32Array {
     let fb = 0, fn = 0, mb = 0, mn = 0;

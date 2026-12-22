@@ -22,21 +22,25 @@ export function decide(p: number, beltPresent: boolean, motherAge: number, polic
 
 export interface Message { title: string; detail: string }
 
-/** What to do follows NICE NG229, 1.4.6 to 1.4.8: find out whose heart it is, and call for help if doubt remains. */
+/**
+ * What to do follows NICE NG229, 1.4.6 to 1.4.8: find out whose heart it is, and call for help if doubt remains.
+ * Under 110 every answer asks for help, whatever the network thinks. A wrong "it is only the mother" would cost the most there.
+ */
 export function message(v: Verdict, screenRate: number, motherAge: number, policy: Policy): Message {
-  const slow = screenRate > 0 && screenRate < SLOW;
-  switch (v) {
-    case 'not-the-baby':
-      return slow
-        ? { title: 'Slow rate. Baby or mother?', detail: 'This may be the mother, or a baby in trouble. Get help and check now.' }
-        : { title: 'Likely not the baby', detail: 'The baby’s heart rate is unknown. Check now.' };
-    case 'cannot-tell':
-      return motherAge > policy.motherSilent
-        ? { title: 'Can’t tell', detail: 'No pulse from the mother. Put her finger clip on.' }
-        : { title: 'Can’t tell', detail: 'The reading does not fit. Check the mother’s pulse.' };
-    case 'no-mixup-found':
-      return { title: 'No mix-up found', detail: 'This does not say the baby is well.' };
-    case 'no-signal':
-      return { title: 'No reading', detail: 'The belt sensor shows no heart rate.' };
+  const noClip = motherAge > policy.motherSilent;
+  if (v === 'no-signal') return { title: 'No reading', detail: 'The belt sensor shows no heart rate.' };
+  if (screenRate > 0 && screenRate < SLOW) {
+    return v === 'no-mixup-found'
+      ? { title: 'Slow rate. No mix-up found.', detail: 'Treat it as the baby’s heart and get help.' }
+      : { title: 'Slow rate. Baby or mother?', detail: `This may be the mother, or a baby in trouble. Get help and check now.${noClip ? ' Put the mother’s finger clip on.' : ''}` };
   }
+  if (v === 'not-the-baby') return { title: 'Likely not the baby', detail: 'The baby’s heart rate is unknown. Check now.' };
+  if (v === 'no-mixup-found') return { title: 'No mix-up found', detail: 'This does not say the baby is well.' };
+  return { title: 'Can’t tell', detail: noClip ? 'No pulse from the mother. Put her finger clip on.' : 'The reading does not fit. Check the mother’s pulse.' };
+}
+
+/** What an answer commits to. A question such as "baby or mother?" commits to nothing and earns nothing in the quiz. */
+export function claim(v: Verdict, screenRate: number): 'baby' | 'other' | 'unsure' {
+  if (v === 'no-mixup-found') return 'baby';
+  return v === 'not-the-baby' && screenRate >= SLOW ? 'other' : 'unsure';
 }

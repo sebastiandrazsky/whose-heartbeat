@@ -2,7 +2,7 @@ import type { Reading } from './run';
 import { SLOW, type Verdict } from './verdict';
 
 /** A stretch someone should look at again after the birth. Seconds count from the start of the recording. */
-export interface Suspect { from: number; to: number; /** Median number on the screen. */ screen: number; note: string }
+export interface Suspect { from: number; to: number; /** A flagged second in the middle of it. */ at: number; /** Median number on the screen. */ screen: number; note: string }
 
 const SHORTEST = 15, GAP = 10;
 
@@ -13,7 +13,7 @@ export function suspects(readings: Reading[], screenAt: (second: number) => numb
   const close = () => {
     if (from >= 0 && hits.length >= SHORTEST) {
       const values = hits.map(screenAt).filter((v) => v > 0).sort((a, b) => a - b), screen = Math.round(values[values.length >> 1] ?? 0);
-      out.push({ from, to: last + 1, screen, note: screen < SLOW ? 'Slow rate. Baby or mother?' : 'Likely not the baby' });
+      out.push({ from, to: last + 1, at: hits[hits.length >> 1], screen, note: screen < SLOW ? 'Slow rate. Baby or mother?' : 'Likely not the baby' });
     }
     from = -1; hits = [];
   };

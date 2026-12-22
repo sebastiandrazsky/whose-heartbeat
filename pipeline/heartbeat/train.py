@@ -17,7 +17,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from .dataset import Second, load
-from .model import DELAY, MixupNet, features
+from .model import DELAY, DILATIONS, SHORT, MixupNet, features
 
 MODELS = Path(__file__).resolve().parents[1] / "models"
 WARMUP = 120  # seconds of history before a second can be scored in training
@@ -93,8 +93,8 @@ class Batches:
         b, length = y.shape
         at = self._i(WARMUP // 2, length, b, 1)
         lasts = torch.exp(self._u(b, 1) * 4.4 + 2.3)
-        lag = torch.where(self._u(b, 1) < 0.5, 5, 12)
-        source = torch.gather(mother, 1, (t + lag).clamp(max=length - 1)[..., None].expand(-1, -1, 4))
+        lag = self._i(-2, 3, b, 1)
+        source = torch.gather(mother, 1, (t + lag).clamp(0, length - 1)[..., None].expand(-1, -1, 4))
         pick = self._u(b, 1, 1)
         ratio = torch.where(pick < 0.72, 1.0, torch.where(pick < 0.86, 2.0, 0.5))
         own = self._u(b, 1, 1) < 0.15
@@ -128,10 +128,10 @@ class Batches:
         return torch.where(off, 0.0, mother)
 
 
-def train(rows: list[Second], recipe: Recipe, seed: int, log=print) -> MixupNet:
+def train(rows: list[Second], recipe: Recipe, seed: int, dilations: tuple[int, ...] = DILATIONS, log=print) -> MixupNet:
     torch.manual_seed(seed)
     dev = device()
-    batches, net = Batches(rows, recipe, dev, seed), MixupNet().to(dev)
+    batches, net = Batches(rows, recipe, dev, seed), MixupNet(dilations=dilations).to(dev)
     opt = torch.optim.AdamW(net.parameters(), recipe.rate, weight_decay=recipe.decay)
     began, smooth = time.time(), 0.7
     for i in range(recipe.steps):
@@ -152,9 +152,10 @@ def train(rows: list[Second], recipe: Recipe, seed: int, log=print) -> MixupNet:
 
 
 def saved(folder: str) -> tuple[MixupNet, dict]:
-    net = MixupNet()
+    run = json.loads((MODELS / folder / "run.json").read_text())
+    net = MixupNet(dilations=SHORT if run["short_memory"] else DILATIONS)
     net.load_state_dict(torch.load(MODELS / folder / "model.pt", weights_only=True, map_location="cpu"))
-    return net.eval(), json.loads((MODELS / folder / "run.json").read_text())
+    return net.eval(), run
 
 
 @torch.no_grad()
@@ -173,6 +174,7 @@ def main() -> None:
     a.add_argument("--hold", required=True, help="role:fold to leave out, for example dev:0 or test:3, or 'none' for the network used on your own files")
     a.add_argument("--seed", type=int, default=0)
     a.add_argument("--steps", type=int, default=Recipe.steps)
+    a.add_argument("--short-memory", action="store_true", help="the same network without its ten-minute memory, for comparison")
     args = a.parse_args()
     role, fold = ("all", "") if args.hold == "none" else args.hold.split(":")
     if role not in ("dev", "test", "all"):
@@ -185,11 +187,11 @@ def main() -> None:
     if fold and not held:
         raise SystemExit(f"there is no fold {args.hold}")
     recipe = Recipe(steps=args.steps)
-    net = train(kept, recipe, args.seed)
-    out = MODELS / f"{role}{fold}s{args.seed}"
+    net = train(kept, recipe, args.seed, SHORT if args.short_memory else DILATIONS)
+    out = MODELS / f"{role}{fold}s{args.seed}{'short' if args.short_memory else ''}"
     out.mkdir(parents=True, exist_ok=True)
     torch.save({k: v.cpu() for k, v in net.state_dict().items()}, out / "model.pt")
-    (out / "run.json").write_text(json.dumps({"held": args.hold, "seed": args.seed, "recipe": asdict(recipe), "births_held": sorted(births), "births_trained": len({o.birth for o in kept})}, indent=1))
+    (out / "run.json").write_text(json.dumps({"held": args.hold, "seed": args.seed, "short_memory": args.short_memory, "recipe": asdict(recipe), "births_held": sorted(births), "births_trained": len({o.birth for o in kept})}, indent=1))
     print("saved", out)
 
 

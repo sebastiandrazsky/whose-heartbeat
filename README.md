@@ -12,7 +12,7 @@ During labour a belt sensor listens for the baby's heart through the mother's sk
 
 Doctors in Canada reviewed 34 closed legal cases of babies harmed by lack of oxygen at birth. In 13 of them this mix-up had delayed the birth, by 44 minutes on average. The records showed no sign that staff had noticed it ([Oppenheimer et al., 2025](https://doi.org/10.1016/j.jogc.2025.103128)).
 
-In the pushing stage, British guidelines ask staff to tell the two heartbeats apart [at least every five minutes](https://www.nice.org.uk/guidance/ng229/chapter/Recommendations). Monitors also have an alarm for this. It rings when the two numbers match, so it needs the mother's sensor and stays silent when that sensor is off.
+In the pushing stage, British guidelines ask staff to tell the two heartbeats apart [at least every five minutes](https://www.nice.org.uk/guidance/ng229/chapter/Recommendations). Monitors also have an alarm for this. It compares the two numbers, so it needs the mother's sensor and stays silent when that sensor is off.
 
 ## What it does
 
@@ -24,7 +24,7 @@ A small neural network reads the belt signal, the mother's pulse and the contrac
 | Can't tell | The reading can't be trusted, or the mother's sensor is silent. |
 | No mix-up found | Nothing suspicious. This does not say the baby is well. |
 
-It never says the baby is fine. If the number is below 110 it says "Slow rate. Baby or mother?", because a slow reading can also be a baby in trouble. The reasons are in [this decision note](docs/decisions/0002-never-say-the-baby-is-fine.md).
+It never says the baby is fine. When the number is below 110, every answer asks for help, because a slow reading can be the mother or a baby in trouble. The reasons are in [this decision note](docs/decisions/0002-never-say-the-baby-is-fine.md).
 
 In the demo you can:
 
@@ -51,9 +51,9 @@ flowchart LR
   E[Electrode on the baby] -. only to check .-> V
 ```
 
-Nobody publishes recordings with a ready-made answer to "is this the baby?". So the first step was to make one. The public belt recordings and electrode recordings of the same births are separate files, but both contain the same contraction curve. Matching those curves gave 101 pairs from 75 births, and with them a physical answer for every second.
+Nobody publishes recordings with a ready-made answer to "is this the baby?". So the first step was to make one. The public belt recordings and electrode recordings of the same births are separate files, but both contain the same contraction curve. Matching those curves linked 75 belt recordings to 89 electrode recordings from the same 75 births, and with them a measured answer for every second in which both sensors gave a number.
 
-The network is a causal convolution network written for this project in PyTorch. It learned from about 700 births. Two kinds of artificial examples helped most: real stretches of a mother's pulse spliced into her baby's recording, and slow-downs added to correctly shown babies. The second kind taught it not to mistake a slowing baby for the mother.
+The network is a causal convolution network written for this project in PyTorch. It learned from about 700 births. Two kinds of artificial examples are mixed into its training: real stretches of a mother's pulse spliced into her baby's recording, and smooth slow-downs added to correctly shown babies. The second kind is there so that it does not mistake a slowing baby for the mother.
 
 It was trained on a laptop. In the browser it runs as plain TypeScript with no server, and a test checks that both versions give the same answer.
 
@@ -85,7 +85,8 @@ uv run python -m heartbeat.evaluate --role test --check
 - It was tested on recordings, not beside a bed. No clinician has reviewed it. This is a research demo and not a medical device.
 - Only births where staff also attached the electrode can be checked. Those births are often the difficult ones, so mix-ups are more common here than in most births.
 - Using it live would need the hospital's own engineers to connect it to the monitor's data output. The demo replays recordings and does not claim more.
-- The electrode can pick up the mother too if the baby has no heartbeat, so it is a very good judge but not a perfect one.
+- The electrode is a very good judge but not a perfect one. It can slip, and if the baby has no heartbeat it can pick up the mother. On the design births, experts disagreed with it in about one of ten wrong seconds.
+- The alarm it is compared with is simulated from the recorded numbers. Makers do not publish their exact rules.
 - It can still miss a mix-up, and it can doubt a correct reading. The numbers above say how often.
 
 ## Prior work and sources

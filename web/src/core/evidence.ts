@@ -1,4 +1,3 @@
-import { MOTHER_LAGS } from './alarm';
 import { HZ, type Recording } from './recording';
 
 /**
@@ -14,9 +13,8 @@ export function evidence(r: Recording, t: number): string | null {
   const screen = mean(r.belt, t - 4, t + 1);
   if (!screen) return null;
   let best = { off: Infinity, hers: 0 };
-  for (const lag of MOTHER_LAGS) {
-    const hers = mean(r.mother, t - 4 + lag, t + 1 + lag);
-    if (!hers) continue;
+  const hers = mean(r.mother, t - 4, t + 1);
+  if (hers) {
     for (const ratio of [1, 2]) if (Math.abs(screen - ratio * hers) < Math.abs(best.off)) best = { off: screen - ratio * hers, hers: Math.round(hers) * (ratio === 2 ? -1 : 1) };
   }
   if (Math.abs(best.off) <= 6) return best.hers > 0 ? `The mother’s pulse was ${best.hers}, almost the same.` : `The mother’s pulse was ${-best.hers}. The screen showed about double.`;

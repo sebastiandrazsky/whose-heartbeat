@@ -1,14 +1,14 @@
 # How the model is tested
 
-Written before any locked birth was scored.
+Written before any locked birth was scored. The last section lists what changed on the way, and why.
 
 ## Question
 
-When the screen shows a heart rate, how often is it not the baby's, and who notices: today's alarm, or the model?
+When the screen shows a heart rate that is not the baby's, who notices: a check like the one in today's monitors, or the model?
 
 ## Truth
 
-The electrode on the baby's head. More than 20 beats a minute apart in three of four samples of a second: the screen was wrong. Less than 8 apart: it was right. Other seconds are not scored. Expert labels are never used for scoring.
+The electrode on the baby's head. More than 20 beats a minute away from the belt in three of four samples of a second: the screen was wrong. Less than 8 away: it was right. Other seconds are not scored, and neither are seconds without an electrode reading. Pieces of electrode signal shorter than 5 seconds do not count, because they are often the electrode's own fault. Expert labels are never used for scoring.
 
 ## Births
 
@@ -17,7 +17,7 @@ The electrode on the baby's head. More than 20 beats a minute apart in three of 
 - 25 design births. Used to choose the network, its training and both thresholds.
 - 50 locked births. Scored once, after everything below is frozen.
 
-648 more recordings without a matching electrode only help with training. Four design recordings and two training recordings appear twice in the public set under different names. The copies are left out.
+The recordings of the other births have no matching electrode and only help with training. The public set contains some recordings twice, whole or in part, under other names. Ten such copies are left out. A test compares the belt signal of all recordings at every time shift and fails if a design or locked birth holds a stretch twice, or if any stretch appears in two different births.
 
 An early exploratory test with a different, simpler model looked at all pairs before the split existed. No choice was taken from it.
 
@@ -27,14 +27,33 @@ Five groups of ten births. For each group a new network is trained on everything
 
 ## Compared methods
 
-1. The alarm in today's monitors: baby's and mother's numbers within 5 beats. Both known sensor delays (5 s and 12 s) are tried, which helps this method.
+1. Simulated monitor alarm: the baby's and the mother's number within 5 beats of each other. Makers do not publish their exact rules, so this is an approximation. It reacts at once. On the design births, waiting longer, other time shifts and double rates did not help it.
 2. The same alarm plus a reminder whenever the mother's sensor has been silent for a minute. Simple, no AI, and a serious competitor.
 3. This model, with both thresholds taken from the design births.
 
 ## Numbers reported
 
-Main result: share of wrong seconds each method flags when both flag the same share of correct seconds.
+Main result: the share of wrong seconds noticed by the model and by the alarm when both flag the same share of correct seconds. For this one comparison the model's threshold is set on the scored births themselves, so that its false flags match the alarm's. A second row does the same at 5%, where the alarm gets the tolerance that suits it best.
 
-Also: wrong seconds nobody questioned, the same while the baby was under 100, correct seconds wrongly doubted, slow but correct readings wrongly doubted, mix-ups of 15 s or longer, delay, and all of it split by whether the mother's sensor was working. Ranges come from resampling births 1,000 times.
+All seconds are pooled, so births with long mix-ups weigh more. These are therefore reported next to it, whatever they show:
+
+- a range from drawing the births again 1,000 times
+- the same comparison without the birth that has the longest mix-ups
+- births where the screen was mostly right and births where it was mostly wrong, with false flags in each
+- the middle birth
+- seconds in which the mother's sensor gave a number, where the alarm can work
+
+With the fixed thresholds from the design births: wrong seconds that nobody questioned, the same while the screen showed 110 or more and the baby was under 100, correct seconds wrongly doubted, slow but correct readings taken for the mother, and all of it split by whether the mother's sensor was working.
+
+Mix-ups of 15 seconds or more: how many were flagged for five seconds in a row before they ended. Undecided gaps of up to 10 seconds belong to a mix-up. Delay is only measured for mix-ups that began after 30 seconds without one.
 
 Every scoring run is written to `results/scoring_log.txt`.
+
+## What changed before the lock
+
+Three reviewers who had not written the code were asked to break it. None of them scored a locked birth. Their findings led to these corrections:
+
+- The alarm compared the mother's number from 5 and 12 seconds later. In these files both numbers belong to the same moment. The alarm, the network's inputs and the artificial training examples now use that.
+- The electrode was shifted by half a second in one direction. It needed a quarter of a second in the other.
+- Four more copies were found, all without the mother's pulse, so the alarm could not have worked in them.
+- The first version of the main result had no range, and hid that a few births decide much of it.

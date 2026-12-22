@@ -32,7 +32,7 @@ export class Store {
   }
   recording(id: string): Promise<Recording> {
     let r = this.recordings.get(id);
-    if (!r) { r = get(`data/clips/${this.clip(id).file}`).then((x) => x.arrayBuffer()).then(parseFhrm); this.recordings.set(id, r); }
+    if (!r) { r = get(`data/clips/${this.clip(id).file}`).then((x) => x.arrayBuffer()).then(parseFhrm); this.recordings.set(id, r); r.catch(() => this.recordings.delete(id)); }
     return r;
   }
   net(index: number): MixupNet { return new MixupNet(this.manifest, this.weights, index); }
