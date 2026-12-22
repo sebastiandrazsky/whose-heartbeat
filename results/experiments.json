@@ -102,5 +102,30 @@
    "right": 219,
    "share_right": 0.33081570996978854
   }
+ },
+ "where_the_gain_is": {
+  "false_flag": 0.03456892961266139,
+  "wrong_seconds": {
+   "the screen is within 10 beats of her": {
+    "share_of_wrong": 0.18102872411489646,
+    "alarm_caught": 0.8044280442804428,
+    "model_caught": 0.7878228782287823
+   },
+   "she has a number, the screen is further away": {
+    "share_of_wrong": 0.1319305277221109,
+    "alarm_caught": 0.0,
+    "model_caught": 0.5569620253164557
+   },
+   "no number from her": {
+    "share_of_wrong": 0.6870407481629927,
+    "alarm_caught": 0.0,
+    "model_caught": 0.3879436071949441
+   }
+  },
+  "at_one_percent_false_flags": 0.2725450901803607,
+  "manual_rule": {
+   "caught": 0.0,
+   "false_flag": 0.0
+  }
  }
 }

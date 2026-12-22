@@ -6,6 +6,8 @@
 
 3. The record of a birth: every five minutes, were the two hearts told apart? The same record is also made from the alarm rule.
 4. How often a flag is right, with and without a recent number from the mother's sensor. The site only says "likely" with one.
+5. Where the gain over the alarm comes from: the wrong seconds, split by what the mother's sensor said in them.
+6. The rule in the manual of one monitor (Sonicaid FM800, section 5.8): both numbers within 3 beats for more than three minutes.
 
     python -m heartbeat.experiments        writes results/experiments.json
 """
@@ -98,12 +100,35 @@ def record(rows: list[Second], nets: dict, policy: dict) -> tuple[dict, dict]:
     return tables, {k: {**v, "share_right": v["right"] / v["flagged"]} for k, v in flags.items()}
 
 
+def parts(rows: list[Second], nets: dict) -> dict:
+    wrong, alarm, p, near, hers, manual = ([] for _ in range(6))
+    for o in rows:
+        k, both = o.truth >= 0, (o.belt > 0) & (o.mother > 0)
+        close = both & (np.abs(o.belt - o.mother) <= 3)
+        apart = (both & ~close).any(1)
+        run = np.zeros(len(k))  # seconds since the two numbers were last apart. Gaps do not end a run, which favours the rule.
+        for t in range(1, len(k)):
+            run[t] = 0 if apart[t] else run[t - 1] + close[t].any()
+        for box, v in ((wrong, o.truth == 1), (alarm, coincidence(o).astype(bool)), (p, predict(nets[o.fold], o)), (near, (both & (np.abs(o.belt - o.mother) <= 10)).sum(1) >= 2), (hers, (o.mother > 0).any(1)), (manual, run > 180)):
+            box.append(v[k])
+    w, a, q, n, h, m = map(np.concatenate, (wrong, alarm, p, near, hers, manual))
+    false = float(a[~w].mean())
+    flag = q > np.quantile(q[~w], 1 - false)
+    split = {"the screen is within 10 beats of her": w & n, "she has a number, the screen is further away": w & h & ~n, "no number from her": w & ~h}
+    return {
+        "false_flag": false,
+        "wrong_seconds": {name: {"share_of_wrong": v.sum() / w.sum(), "alarm_caught": a[v].mean(), "model_caught": flag[v].mean()} for name, v in split.items()},
+        "at_one_percent_false_flags": (q[w] > np.quantile(q[~w], 0.99)).mean(),
+        "manual_rule": {"caught": m[w].mean(), "false_flag": m[~w].mean()},
+    }
+
+
 def main() -> None:
     rows, policy = load(("dev",)), json.loads((ROOT / "policy.json").read_text())
     nets = {f: saved(f"dev{f}s0")[0] for f in range(FOLDS)}
     blocks, flags = record(rows, nets, policy)
     print(blocks, plain(flags))
-    out = {"role": "dev", "births": len({o.birth for o in rows}), "late_finger_clip": late_clip(rows, nets, policy), "swap": swaps(rows, nets, policy), "five_minute_record": blocks, "a_flag_is_right": flags}
+    out = {"role": "dev", "births": len({o.birth for o in rows}), "late_finger_clip": late_clip(rows, nets, policy), "swap": swaps(rows, nets, policy), "five_minute_record": blocks, "a_flag_is_right": flags, "where_the_gain_is": parts(rows, nets)}
     print(plain(out["swap"]))
     (RESULTS / "experiments.json").write_text(json.dumps(plain(out), indent=1) + "\n")
 

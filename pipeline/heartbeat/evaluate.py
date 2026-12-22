@@ -41,7 +41,7 @@ METHODS = ("Simulated monitor alarm", "Simulated alarm plus 'her sensor is off' 
 def coincidence(o: Second, tolerance: float = ALARM_BPM) -> np.ndarray:
     """A stand-in for the check in today's monitors: both numbers within a few beats in three of four samples.
 
-    Makers do not publish their exact rule. This one reacts at once. Waiting longer lowered its catches on the design births.
+    Makers use different rules, and those found in manuals wait for one to three minutes. This one reacts at once. Waiting longer lowered its catches on the design births.
     """
     return ((np.abs(o.belt - o.mother) <= tolerance) & (o.belt > 0) & (o.mother > 0)).sum(1) >= 3
 

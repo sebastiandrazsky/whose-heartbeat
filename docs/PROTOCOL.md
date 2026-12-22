@@ -39,7 +39,7 @@ The same network without its long memory was also scored on the design births. I
 
 ## Compared methods
 
-1. Simulated monitor alarm: the baby's and the mother's number within 5 beats of each other, in three of the four samples of a second. Both sensors must deliver a new number for that. The app keeps showing her last number for up to 6 seconds, and the alarm does not use it. Makers do not publish their exact rules, so this is an approximation. It reacts at once. On the design births, other time shifts and double rates did not help it. Waiting longer did later, see *Stronger opponents* below.
+1. Simulated monitor alarm: the baby's and the mother's number within 5 beats of each other, in three of the four samples of a second. Both sensors must deliver a new number for that. The app keeps showing her last number for up to 6 seconds, and the alarm does not use it. This is an approximation. It reacts at once. (Corrected on 22 December: this text used to say that makers do not publish their rules. Some manuals do. The Sonicaid FM800 warns when two rates stay within 3 beats for more than three minutes. The GE Corometrics 250cx compares the timing of single beats for about a minute, which these files do not contain. The first of these rules was added to `results/experiments.json` for the design births, where it never rang.) On the design births, other time shifts and double rates did not help it. Waiting longer did later, see *Stronger opponents* below.
 2. The same alarm plus a reminder whenever the mother's sensor has been silent for a minute. Simple, no AI, and a serious competitor.
 3. This model, with both thresholds taken from the design births.
 
