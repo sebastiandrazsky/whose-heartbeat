@@ -1,0 +1,7091 @@
+{
+"note": "Births grouped by identical contraction curves. dev births were used to design the model. test births stay locked until the recipe is frozen.",
+"excluded_duplicates": [
+"DopMHRTrain0576.fhrm",
+"DopMHRTrain0577.fhrm",
+"DopMHRTrain0580.fhrm",
+"DopMHRTrain0583.fhrm",
+"DopMHRTrain0584.fhrm",
+"DopMHRTrain0591.fhrm"
+],
+"births": [
+{
+"id": "b000",
+"role": "dev",
+"fold": 0,
+"belt": [
+"DopMHRTrain0001.fhrm"
+],
+"electrode": {
+"DopMHRTrain0001.fhrm": [
+[
+"ScalpTrain0001.fhrm",
+36314
+]
+]
+}
+},
+{
+"id": "b001",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0002.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b002",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0003.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b003",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0004.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b004",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0005.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b005",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0006.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b006",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0007.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b007",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0008.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b008",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0009.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b009",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0010.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b010",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0011.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b011",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0012.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b012",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0013.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b013",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0014.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b014",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0015.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b015",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0016.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b016",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0017.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b017",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0018.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b018",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0019.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b019",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0020.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b020",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0021.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b021",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0022.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b022",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0023.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b023",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0024.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b024",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0025.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b025",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0026.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b026",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0027.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b027",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0028.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b028",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0029.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b029",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0030.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b030",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0031.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b031",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0032.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b032",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0033.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b033",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0034.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b034",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0035.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b035",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0036.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b036",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0037.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b037",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0038.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b038",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0039.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b039",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0040.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b040",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0041.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b041",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0042.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b042",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0043.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b043",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0044.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b044",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0045.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b045",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0046.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b046",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0047.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b047",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0048.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b048",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0049.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b049",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0050.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b050",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0051.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b051",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0052.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b052",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0053.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b053",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0054.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b054",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0055.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b055",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0056.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b056",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0057.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b057",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0058.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b058",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0059.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b059",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0060.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b060",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0061.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b061",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0062.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b062",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0063.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b063",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0064.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b064",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0065.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b065",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0066.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b066",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0067.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b067",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0068.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b068",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0069.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b069",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0070.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b070",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0071.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b071",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0072.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b072",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0073.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b073",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0074.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b074",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0075.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b075",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0076.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b076",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0077.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b077",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0078.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b078",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0079.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b079",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0080.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b080",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0081.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b081",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0082.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b082",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0083.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b083",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0084.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b084",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0085.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b085",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0086.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b086",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0087.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b087",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0088.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b088",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0089.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b089",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0090.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b090",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0091.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b091",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0092.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b092",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0093.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b093",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0094.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b094",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0095.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b095",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0096.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b096",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0097.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b097",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0098.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b098",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0099.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b099",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0100.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b100",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0101.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b101",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0102.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b102",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0103.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b103",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0104.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b104",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0105.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b105",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0106.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b106",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0107.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b107",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0108.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b108",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0109.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b109",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0110.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b110",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0111.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b111",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0112.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b112",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0113.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b113",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0114.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b114",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0115.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b115",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0116.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b116",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0117.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b117",
+"role": "test",
+"fold": 3,
+"belt": [
+"DopMHRTrain0118.fhrm"
+],
+"electrode": {
+"DopMHRTrain0118.fhrm": [
+[
+"ScalpTrain0003.fhrm",
+24005
+]
+]
+}
+},
+{
+"id": "b118",
+"role": "test",
+"fold": 0,
+"belt": [
+"DopMHRTrain0119.fhrm"
+],
+"electrode": {
+"DopMHRTrain0119.fhrm": [
+[
+"ScalpTrain0004.fhrm",
+5070
+]
+]
+}
+},
+{
+"id": "b119",
+"role": "dev",
+"fold": 2,
+"belt": [
+"DopMHRTrain0120.fhrm"
+],
+"electrode": {
+"DopMHRTrain0120.fhrm": [
+[
+"ScalpTrain0005.fhrm",
+8551
+]
+]
+}
+},
+{
+"id": "b120",
+"role": "test",
+"fold": 3,
+"belt": [
+"DopMHRTrain0121.fhrm"
+],
+"electrode": {
+"DopMHRTrain0121.fhrm": [
+[
+"ScalpTrain0006.fhrm",
+11
+]
+]
+}
+},
+{
+"id": "b121",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0122.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b122",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0123.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b123",
+"role": "dev",
+"fold": 0,
+"belt": [
+"DopMHRTrain0124.fhrm"
+],
+"electrode": {
+"DopMHRTrain0124.fhrm": [
+[
+"ScalpTrain0007.fhrm",
+11
+],
+[
+"ScalpTrain0008.fhrm",
+14012
+]
+]
+}
+},
+{
+"id": "b124",
+"role": "test",
+"fold": 1,
+"belt": [
+"DopMHRTrain0125.fhrm"
+],
+"electrode": {
+"DopMHRTrain0125.fhrm": [
+[
+"ScalpTrain0009.fhrm",
+22448
+]
+]
+}
+},
+{
+"id": "b125",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0126.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b126",
+"role": "test",
+"fold": 1,
+"belt": [
+"DopMHRTrain0127.fhrm"
+],
+"electrode": {
+"DopMHRTrain0127.fhrm": [
+[
+"ScalpTrain0010.fhrm",
+9203
+]
+]
+}
+},
+{
+"id": "b127",
+"role": "dev",
+"fold": 1,
+"belt": [
+"DopMHRTrain0128.fhrm"
+],
+"electrode": {
+"DopMHRTrain0128.fhrm": [
+[
+"ScalpTrain0011.fhrm",
+6223
+]
+]
+}
+},
+{
+"id": "b128",
+"role": "test",
+"fold": 2,
+"belt": [
+"DopMHRTrain0129.fhrm"
+],
+"electrode": {
+"DopMHRTrain0129.fhrm": [
+[
+"ScalpTrain0012.fhrm",
+7905
+],
+[
+"ScalpTrain0013.fhrm",
+30973
+]
+]
+}
+},
+{
+"id": "b129",
+"role": "test",
+"fold": 1,
+"belt": [
+"DopMHRTrain0130.fhrm"
+],
+"electrode": {
+"DopMHRTrain0130.fhrm": [
+[
+"ScalpTrain0014.fhrm",
+571
+]
+]
+}
+},
+{
+"id": "b130",
+"role": "dev",
+"fold": 1,
+"belt": [
+"DopMHRTrain0131.fhrm"
+],
+"electrode": {
+"DopMHRTrain0131.fhrm": [
+[
+"ScalpTrain0015.fhrm",
+8674
+]
+]
+}
+},
+{
+"id": "b131",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0132.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b132",
+"role": "test",
+"fold": 3,
+"belt": [
+"DopMHRTrain0133.fhrm"
+],
+"electrode": {
+"DopMHRTrain0133.fhrm": [
+[
+"ScalpTrain0016.fhrm",
+9347
+],
+[
+"ScalpTrain0017.fhrm",
+26355
+]
+]
+}
+},
+{
+"id": "b133",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0134.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b134",
+"role": "test",
+"fold": 4,
+"belt": [
+"DopMHRTrain0135.fhrm"
+],
+"electrode": {
+"DopMHRTrain0135.fhrm": [
+[
+"ScalpTrain0022.fhrm",
+9616
+]
+]
+}
+},
+{
+"id": "b135",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0136.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b136",
+"role": "test",
+"fold": 0,
+"belt": [
+"DopMHRTrain0137.fhrm"
+],
+"electrode": {
+"DopMHRTrain0137.fhrm": [
+[
+"ScalpTrain0024.fhrm",
+-4835
+],
+[
+"ScalpTrain0025.fhrm",
+4741
+]
+]
+}
+},
+{
+"id": "b137",
+"role": "test",
+"fold": 2,
+"belt": [
+"DopMHRTrain0138.fhrm"
+],
+"electrode": {
+"DopMHRTrain0138.fhrm": [
+[
+"ScalpTrain0026.fhrm",
+-7090
+]
+]
+}
+},
+{
+"id": "b138",
+"role": "test",
+"fold": 1,
+"belt": [
+"DopMHRTrain0139.fhrm"
+],
+"electrode": {
+"DopMHRTrain0139.fhrm": [
+[
+"ScalpTrain0028.fhrm",
+-2242
+]
+]
+}
+},
+{
+"id": "b139",
+"role": "test",
+"fold": 2,
+"belt": [
+"DopMHRTrain0140.fhrm"
+],
+"electrode": {
+"DopMHRTrain0140.fhrm": [
+[
+"ScalpTrain0029.fhrm",
+5238
+],
+[
+"ScalpTrain0030.fhrm",
+14087
+]
+]
+}
+},
+{
+"id": "b140",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0141.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b141",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0142.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b142",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0143.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b143",
+"role": "test",
+"fold": 2,
+"belt": [
+"DopMHRTrain0144.fhrm"
+],
+"electrode": {
+"DopMHRTrain0144.fhrm": [
+[
+"ScalpTrain0035.fhrm",
+5153
+]
+]
+}
+},
+{
+"id": "b144",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0145.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b145",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0146.fhrm",
+"DopMHRTrain0581.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b146",
+"role": "test",
+"fold": 3,
+"belt": [
+"DopMHRTrain0147.fhrm"
+],
+"electrode": {
+"DopMHRTrain0147.fhrm": [
+[
+"ScalpTrain0037.fhrm",
+18500
+],
+[
+"ScalpTrain0038.fhrm",
+26763
+]
+]
+}
+},
+{
+"id": "b147",
+"role": "test",
+"fold": 2,
+"belt": [
+"DopMHRTrain0148.fhrm"
+],
+"electrode": {
+"DopMHRTrain0148.fhrm": [
+[
+"ScalpTrain0039.fhrm",
+53758
+]
+]
+}
+},
+{
+"id": "b148",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0149.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b149",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0150.fhrm",
+"DopMHRTrain0582.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b150",
+"role": "dev",
+"fold": 2,
+"belt": [
+"DopMHRTrain0151.fhrm"
+],
+"electrode": {
+"DopMHRTrain0151.fhrm": [
+[
+"ScalpTrain0042.fhrm",
+-2806
+]
+]
+}
+},
+{
+"id": "b151",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0152.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b152",
+"role": "test",
+"fold": 4,
+"belt": [
+"DopMHRTrain0153.fhrm"
+],
+"electrode": {
+"DopMHRTrain0153.fhrm": [
+[
+"ScalpTrain0043.fhrm",
+5355
+]
+]
+}
+},
+{
+"id": "b153",
+"role": "test",
+"fold": 0,
+"belt": [
+"DopMHRTrain0154.fhrm"
+],
+"electrode": {
+"DopMHRTrain0154.fhrm": [
+[
+"ScalpTrain0044.fhrm",
+36808
+],
+[
+"ScalpTrain0045.fhrm",
+45455
+]
+]
+}
+},
+{
+"id": "b154",
+"role": "dev",
+"fold": 2,
+"belt": [
+"DopMHRTrain0155.fhrm"
+],
+"electrode": {
+"DopMHRTrain0155.fhrm": [
+[
+"ScalpTrain0046.fhrm",
+2051
+],
+[
+"ScalpTrain0047.fhrm",
+9424
+]
+]
+}
+},
+{
+"id": "b155",
+"role": "test",
+"fold": 3,
+"belt": [
+"DopMHRTrain0156.fhrm"
+],
+"electrode": {
+"DopMHRTrain0156.fhrm": [
+[
+"ScalpTrain0048.fhrm",
+10442
+]
+]
+}
+},
+{
+"id": "b156",
+"role": "test",
+"fold": 3,
+"belt": [
+"DopMHRTrain0157.fhrm"
+],
+"electrode": {
+"DopMHRTrain0157.fhrm": [
+[
+"ScalpTrain0049.fhrm",
+25771
+]
+]
+}
+},
+{
+"id": "b157",
+"role": "test",
+"fold": 4,
+"belt": [
+"DopMHRTrain0158.fhrm"
+],
+"electrode": {
+"DopMHRTrain0158.fhrm": [
+[
+"ScalpTrain0050.fhrm",
+9944
+]
+]
+}
+},
+{
+"id": "b158",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0159.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b159",
+"role": "test",
+"fold": 3,
+"belt": [
+"DopMHRTrain0160.fhrm"
+],
+"electrode": {
+"DopMHRTrain0160.fhrm": [
+[
+"ScalpTrain0057.fhrm",
+-4014
+]
+]
+}
+},
+{
+"id": "b160",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0161.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b161",
+"role": "test",
+"fold": 2,
+"belt": [
+"DopMHRTrain0162.fhrm"
+],
+"electrode": {
+"DopMHRTrain0162.fhrm": [
+[
+"ScalpTrain0058.fhrm",
+42515
+]
+]
+}
+},
+{
+"id": "b162",
+"role": "dev",
+"fold": 1,
+"belt": [
+"DopMHRTrain0163.fhrm"
+],
+"electrode": {
+"DopMHRTrain0163.fhrm": [
+[
+"ScalpTrain0059.fhrm",
+11560
+]
+]
+}
+},
+{
+"id": "b163",
+"role": "test",
+"fold": 2,
+"belt": [
+"DopMHRTrain0164.fhrm"
+],
+"electrode": {
+"DopMHRTrain0164.fhrm": [
+[
+"ScalpTrain0060.fhrm",
+12178
+]
+]
+}
+},
+{
+"id": "b164",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0165.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b165",
+"role": "dev",
+"fold": 2,
+"belt": [
+"DopMHRTrain0166.fhrm"
+],
+"electrode": {
+"DopMHRTrain0166.fhrm": [
+[
+"ScalpTrain0063.fhrm",
+17355
+]
+]
+}
+},
+{
+"id": "b166",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0167.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b167",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0168.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b168",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0169.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b169",
+"role": "test",
+"fold": 1,
+"belt": [
+"DopMHRTrain0170.fhrm"
+],
+"electrode": {
+"DopMHRTrain0170.fhrm": [
+[
+"ScalpTrain0069.fhrm",
+-1315
+]
+]
+}
+},
+{
+"id": "b170",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0171.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b171",
+"role": "dev",
+"fold": 1,
+"belt": [
+"DopMHRTrain0172.fhrm"
+],
+"electrode": {
+"DopMHRTrain0172.fhrm": [
+[
+"ScalpTrain0070.fhrm",
+-809
+]
+]
+}
+},
+{
+"id": "b172",
+"role": "dev",
+"fold": 2,
+"belt": [
+"DopMHRTrain0173.fhrm",
+"DopMHRTrain0587.fhrm",
+"DopMHRTrain0588.fhrm"
+],
+"electrode": {
+"DopMHRTrain0173.fhrm": [
+[
+"ScalpTrain0071.fhrm",
+5438
+]
+],
+"DopMHRTrain0587.fhrm": [
+[
+"ScalpTrain0071.fhrm",
+1056
+]
+]
+}
+},
+{
+"id": "b173",
+"role": "test",
+"fold": 4,
+"belt": [
+"DopMHRTrain0174.fhrm"
+],
+"electrode": {
+"DopMHRTrain0174.fhrm": [
+[
+"ScalpTrain0073.fhrm",
+2670
+]
+]
+}
+},
+{
+"id": "b174",
+"role": "test",
+"fold": 4,
+"belt": [
+"DopMHRTrain0175.fhrm",
+"DopMHRTrain0589.fhrm"
+],
+"electrode": {
+"DopMHRTrain0175.fhrm": [
+[
+"ScalpTrain0074.fhrm",
+3069
+]
+],
+"DopMHRTrain0589.fhrm": [
+[
+"ScalpTrain0074.fhrm",
+2579
+]
+]
+}
+},
+{
+"id": "b175",
+"role": "dev",
+"fold": 1,
+"belt": [
+"DopMHRTrain0176.fhrm"
+],
+"electrode": {
+"DopMHRTrain0176.fhrm": [
+[
+"ScalpTrain0075.fhrm",
+13495
+],
+[
+"ScalpTrain0076.fhrm",
+25559
+],
+[
+"ScalpTrain0077.fhrm",
+33531
+]
+]
+}
+},
+{
+"id": "b176",
+"role": "dev",
+"fold": 0,
+"belt": [
+"DopMHRTrain0177.fhrm"
+],
+"electrode": {
+"DopMHRTrain0177.fhrm": [
+[
+"ScalpTrain0078.fhrm",
+11266
+]
+]
+}
+},
+{
+"id": "b177",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0178.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b178",
+"role": "test",
+"fold": 4,
+"belt": [
+"DopMHRTrain0179.fhrm"
+],
+"electrode": {
+"DopMHRTrain0179.fhrm": [
+[
+"ScalpTrain0079.fhrm",
+-543
+]
+]
+}
+},
+{
+"id": "b179",
+"role": "dev",
+"fold": 0,
+"belt": [
+"DopMHRTrain0180.fhrm"
+],
+"electrode": {
+"DopMHRTrain0180.fhrm": [
+[
+"ScalpTrain0080.fhrm",
+2689
+]
+]
+}
+},
+{
+"id": "b180",
+"role": "dev",
+"fold": 0,
+"belt": [
+"DopMHRTrain0181.fhrm"
+],
+"electrode": {
+"DopMHRTrain0181.fhrm": [
+[
+"ScalpTrain0081.fhrm",
+7638
+]
+]
+}
+},
+{
+"id": "b181",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0182.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b182",
+"role": "test",
+"fold": 4,
+"belt": [
+"DopMHRTrain0183.fhrm"
+],
+"electrode": {
+"DopMHRTrain0183.fhrm": [
+[
+"ScalpTrain0082.fhrm",
+5076
+]
+]
+}
+},
+{
+"id": "b183",
+"role": "dev",
+"fold": 1,
+"belt": [
+"DopMHRTrain0184.fhrm"
+],
+"electrode": {
+"DopMHRTrain0184.fhrm": [
+[
+"ScalpTrain0083.fhrm",
+8993
+]
+]
+}
+},
+{
+"id": "b184",
+"role": "test",
+"fold": 3,
+"belt": [
+"DopMHRTrain0185.fhrm"
+],
+"electrode": {
+"DopMHRTrain0185.fhrm": [
+[
+"ScalpTrain0084.fhrm",
+-6624
+]
+]
+}
+},
+{
+"id": "b185",
+"role": "dev",
+"fold": 0,
+"belt": [
+"DopMHRTrain0186.fhrm"
+],
+"electrode": {
+"DopMHRTrain0186.fhrm": [
+[
+"ScalpTrain0085.fhrm",
+14812
+]
+]
+}
+},
+{
+"id": "b186",
+"role": "test",
+"fold": 0,
+"belt": [
+"DopMHRTrain0187.fhrm"
+],
+"electrode": {
+"DopMHRTrain0187.fhrm": [
+[
+"ScalpTrain0086.fhrm",
+-3524
+]
+]
+}
+},
+{
+"id": "b187",
+"role": "dev",
+"fold": 2,
+"belt": [
+"DopMHRTrain0188.fhrm"
+],
+"electrode": {
+"DopMHRTrain0188.fhrm": [
+[
+"ScalpTrain0087.fhrm",
+6725
+]
+]
+}
+},
+{
+"id": "b188",
+"role": "test",
+"fold": 0,
+"belt": [
+"DopMHRTrain0189.fhrm"
+],
+"electrode": {
+"DopMHRTrain0189.fhrm": [
+[
+"ScalpTrain0088.fhrm",
+3928
+]
+]
+}
+},
+{
+"id": "b189",
+"role": "test",
+"fold": 0,
+"belt": [
+"DopMHRTrain0190.fhrm"
+],
+"electrode": {
+"DopMHRTrain0190.fhrm": [
+[
+"ScalpTrain0092.fhrm",
+3057
+]
+]
+}
+},
+{
+"id": "b190",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0191.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b191",
+"role": "test",
+"fold": 3,
+"belt": [
+"DopMHRTrain0192.fhrm"
+],
+"electrode": {
+"DopMHRTrain0192.fhrm": [
+[
+"ScalpTrain0093.fhrm",
+9615
+]
+]
+}
+},
+{
+"id": "b192",
+"role": "test",
+"fold": 2,
+"belt": [
+"DopMHRTrain0193.fhrm"
+],
+"electrode": {
+"DopMHRTrain0193.fhrm": [
+[
+"ScalpTrain0094.fhrm",
+3987
+]
+]
+}
+},
+{
+"id": "b193",
+"role": "dev",
+"fold": 1,
+"belt": [
+"DopMHRTrain0194.fhrm"
+],
+"electrode": {
+"DopMHRTrain0194.fhrm": [
+[
+"ScalpTrain0095.fhrm",
+6033
+]
+]
+}
+},
+{
+"id": "b194",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0195.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b195",
+"role": "dev",
+"fold": 0,
+"belt": [
+"DopMHRTrain0196.fhrm"
+],
+"electrode": {
+"DopMHRTrain0196.fhrm": [
+[
+"ScalpTrain0096.fhrm",
+3069
+]
+]
+}
+},
+{
+"id": "b196",
+"role": "dev",
+"fold": 2,
+"belt": [
+"DopMHRTrain0197.fhrm"
+],
+"electrode": {
+"DopMHRTrain0197.fhrm": [
+[
+"ScalpTrain0097.fhrm",
+6944
+]
+]
+}
+},
+{
+"id": "b197",
+"role": "test",
+"fold": 0,
+"belt": [
+"DopMHRTrain0198.fhrm"
+],
+"electrode": {
+"DopMHRTrain0198.fhrm": [
+[
+"ScalpTrain0098.fhrm",
+-7341
+]
+]
+}
+},
+{
+"id": "b198",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0199.fhrm",
+"DopMHRTrain0590.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b199",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0200.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b200",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0201.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b201",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0202.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b202",
+"role": "dev",
+"fold": 0,
+"belt": [
+"DopMHRTrain0203.fhrm"
+],
+"electrode": {
+"DopMHRTrain0203.fhrm": [
+[
+"ScalpTrain0102.fhrm",
+855
+]
+]
+}
+},
+{
+"id": "b203",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0204.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b204",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0205.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b205",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0206.fhrm",
+"DopMHRVal0142.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b206",
+"role": "test",
+"fold": 3,
+"belt": [
+"DopMHRTrain0207.fhrm"
+],
+"electrode": {
+"DopMHRTrain0207.fhrm": [
+[
+"ScalpTrain0105.fhrm",
+9858
+]
+]
+}
+},
+{
+"id": "b207",
+"role": "test",
+"fold": 0,
+"belt": [
+"DopMHRTrain0208.fhrm"
+],
+"electrode": {
+"DopMHRTrain0208.fhrm": [
+[
+"ScalpTrain0106.fhrm",
+6173
+]
+]
+}
+},
+{
+"id": "b208",
+"role": "test",
+"fold": 1,
+"belt": [
+"DopMHRTrain0209.fhrm"
+],
+"electrode": {
+"DopMHRTrain0209.fhrm": [
+[
+"ScalpTrain0107.fhrm",
+5305
+]
+]
+}
+},
+{
+"id": "b209",
+"role": "test",
+"fold": 4,
+"belt": [
+"DopMHRTrain0210.fhrm"
+],
+"electrode": {
+"DopMHRTrain0210.fhrm": [
+[
+"ScalpTrain0108.fhrm",
+5484
+]
+]
+}
+},
+{
+"id": "b210",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0211.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b211",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0212.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b212",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0213.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b213",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0214.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b214",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0215.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b215",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0216.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b216",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0217.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b217",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0218.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b218",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0219.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b219",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0220.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b220",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0221.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b221",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0222.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b222",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0223.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b223",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0224.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b224",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0225.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b225",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0226.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b226",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0227.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b227",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0228.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b228",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0229.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b229",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0230.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b230",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0231.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b231",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0232.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b232",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0233.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b233",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0234.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b234",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0235.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b235",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0236.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b236",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0237.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b237",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0238.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b238",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0239.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b239",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0240.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b240",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0241.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b241",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0242.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b242",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0243.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b243",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0244.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b244",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0245.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b245",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0246.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b246",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0247.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b247",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0248.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b248",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0249.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b249",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0250.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b250",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0251.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b251",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0252.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b252",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0253.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b253",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0254.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b254",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0255.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b255",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0256.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b256",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0257.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b257",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0258.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b258",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0259.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b259",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0260.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b260",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0261.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b261",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0262.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b262",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0263.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b263",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0264.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b264",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0265.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b265",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0266.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b266",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0267.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b267",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0268.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b268",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0269.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b269",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0270.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b270",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0271.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b271",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0272.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b272",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0273.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b273",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0274.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b274",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0275.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b275",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0276.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b276",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0277.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b277",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0278.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b278",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0279.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b279",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0280.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b280",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0281.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b281",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0282.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b282",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0283.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b283",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0284.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b284",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0285.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b285",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0286.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b286",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0287.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b287",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0288.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b288",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0289.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b289",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0290.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b290",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0291.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b291",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0292.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b292",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0293.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b293",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0294.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b294",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0295.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b295",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0296.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b296",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0297.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b297",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0298.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b298",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0299.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b299",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0300.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b300",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0301.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b301",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0302.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b302",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0303.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b303",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0304.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b304",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0305.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b305",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0306.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b306",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0307.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b307",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0308.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b308",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0309.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b309",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0310.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b310",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0311.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b311",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0312.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b312",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0313.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b313",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0314.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b314",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0315.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b315",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0316.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b316",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0317.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b317",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0318.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b318",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0319.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b319",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0320.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b320",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0321.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b321",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0322.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b322",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0323.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b323",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0324.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b324",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0325.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b325",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0326.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b326",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0327.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b327",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0328.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b328",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0329.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b329",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0330.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b330",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0331.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b331",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0332.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b332",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0333.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b333",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0334.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b334",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0335.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b335",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0336.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b336",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0337.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b337",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0338.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b338",
+"role": "test",
+"fold": 0,
+"belt": [
+"DopMHRTrain0339.fhrm"
+],
+"electrode": {
+"DopMHRTrain0339.fhrm": [
+[
+"ScalpTrain0127.fhrm",
+1640
+]
+]
+}
+},
+{
+"id": "b339",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0340.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b340",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0341.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b341",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0342.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b342",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0343.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b343",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0344.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b344",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0345.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b345",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0346.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b346",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0347.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b347",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0348.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b348",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0349.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b349",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0350.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b350",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0351.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b351",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0352.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b352",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0353.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b353",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0354.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b354",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0355.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b355",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0356.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b356",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0357.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b357",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0358.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b358",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0359.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b359",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0360.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b360",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0361.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b361",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0362.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b362",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0363.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b363",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0364.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b364",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0365.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b365",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0366.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b366",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0367.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b367",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0368.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b368",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0369.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b369",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0370.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b370",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0371.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b371",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0372.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b372",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0373.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b373",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0374.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b374",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0375.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b375",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0376.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b376",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0377.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b377",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0378.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b378",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0379.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b379",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0380.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b380",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0381.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b381",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0382.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b382",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0383.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b383",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0384.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b384",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0385.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b385",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0386.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b386",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0387.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b387",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0388.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b388",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0389.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b389",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0390.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b390",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0391.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b391",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0392.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b392",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0393.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b393",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0394.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b394",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0395.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b395",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0396.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b396",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0397.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b397",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0398.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b398",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0399.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b399",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0400.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b400",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0401.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b401",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0402.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b402",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0403.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b403",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0404.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b404",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0405.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b405",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0406.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b406",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0407.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b407",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0408.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b408",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0409.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b409",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0410.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b410",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0411.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b411",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0412.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b412",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0413.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b413",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0414.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b414",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0415.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b415",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0416.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b416",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0417.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b417",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0418.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b418",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0419.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b419",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0420.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b420",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0421.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b421",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0422.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b422",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0423.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b423",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0424.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b424",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0425.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b425",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0426.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b426",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0427.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b427",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0428.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b428",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0429.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b429",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0430.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b430",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0431.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b431",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0432.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b432",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0433.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b433",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0434.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b434",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0435.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b435",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0436.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b436",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0437.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b437",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0438.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b438",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0439.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b439",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0440.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b440",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0441.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b441",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0442.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b442",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0443.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b443",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0444.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b444",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0445.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b445",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0446.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b446",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0447.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b447",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0448.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b448",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0449.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b449",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0450.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b450",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0451.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b451",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0452.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b452",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0453.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b453",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0454.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b454",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0455.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b455",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0456.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b456",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0457.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b457",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0458.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b458",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0459.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b459",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0460.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b460",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0461.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b461",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0462.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b462",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0463.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b463",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0464.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b464",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0465.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b465",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0466.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b466",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0467.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b467",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0468.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b468",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0469.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b469",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0470.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b470",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0471.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b471",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0472.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b472",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0473.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b473",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0474.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b474",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0475.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b475",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0476.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b476",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0477.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b477",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0478.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b478",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0479.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b479",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0480.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b480",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0481.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b481",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0482.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b482",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0483.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b483",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0484.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b484",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0485.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b485",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0486.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b486",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0487.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b487",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0488.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b488",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0489.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b489",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0490.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b490",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0491.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b491",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0492.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b492",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0493.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b493",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0494.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b494",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0495.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b495",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0496.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b496",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0497.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b497",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0498.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b498",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0499.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b499",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0500.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b500",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0501.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b501",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0502.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b502",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0503.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b503",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0504.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b504",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0505.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b505",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0506.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b506",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0507.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b507",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0508.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b508",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0509.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b509",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0510.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b510",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0511.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b511",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0512.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b512",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0513.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b513",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0514.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b514",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0515.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b515",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0516.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b516",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0517.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b517",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0518.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b518",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0519.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b519",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0520.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b520",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0521.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b521",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0522.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b522",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0523.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b523",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0524.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b524",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0525.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b525",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0526.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b526",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0527.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b527",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0528.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b528",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0529.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b529",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0530.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b530",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0531.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b531",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0532.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b532",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0533.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b533",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0534.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b534",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0535.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b535",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0536.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b536",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0537.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b537",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0538.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b538",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0539.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b539",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0540.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b540",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0541.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b541",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0542.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b542",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0543.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b543",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0544.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b544",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0545.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b545",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0546.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b546",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0547.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b547",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0548.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b548",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0549.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b549",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0550.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b550",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0551.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b551",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0552.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b552",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0553.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b553",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0554.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b554",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0555.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b555",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0556.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b556",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0557.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b557",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0558.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b558",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0559.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b559",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0560.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b560",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0561.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b561",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0562.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b562",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0563.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b563",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0564.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b564",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0565.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b565",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0566.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b566",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0567.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b567",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0568.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b568",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0569.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b569",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0570.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b570",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0571.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b571",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0572.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b572",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0573.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b573",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0574.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b574",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0575.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b575",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0578.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b576",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0579.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b577",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0585.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b578",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRTrain0586.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b579",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0001.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b580",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0002.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b581",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0003.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b582",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0004.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b583",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0005.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b584",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0006.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b585",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0007.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b586",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0008.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b587",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0009.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b588",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0010.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b589",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0011.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b590",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0012.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b591",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0013.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b592",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0014.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b593",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0015.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b594",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0016.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b595",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0017.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b596",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0018.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b597",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0019.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b598",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0020.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b599",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0021.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b600",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0022.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b601",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0023.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b602",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0024.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b603",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0025.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b604",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0026.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b605",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0027.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b606",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0028.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b607",
+"role": "test",
+"fold": 1,
+"belt": [
+"DopMHRVal0029.fhrm"
+],
+"electrode": {
+"DopMHRVal0029.fhrm": [
+[
+"ScalpVal0002.fhrm",
+5243
+]
+]
+}
+},
+{
+"id": "b608",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0030.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b609",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0031.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b610",
+"role": "test",
+"fold": 0,
+"belt": [
+"DopMHRVal0032.fhrm",
+"DopMHRVal0139.fhrm"
+],
+"electrode": {
+"DopMHRVal0032.fhrm": [
+[
+"ScalpVal0003.fhrm",
+7914
+],
+[
+"ScalpVal0004.fhrm",
+31039
+],
+[
+"ScalpVal0005.fhrm",
+46769
+]
+],
+"DopMHRVal0139.fhrm": [
+[
+"ScalpVal0004.fhrm",
+1466
+]
+]
+}
+},
+{
+"id": "b611",
+"role": "test",
+"fold": 1,
+"belt": [
+"DopMHRVal0033.fhrm"
+],
+"electrode": {
+"DopMHRVal0033.fhrm": [
+[
+"ScalpVal0006.fhrm",
+-9625
+],
+[
+"ScalpVal0007.fhrm",
+7324
+]
+]
+}
+},
+{
+"id": "b612",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0034.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b613",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0035.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b614",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0036.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b615",
+"role": "test",
+"fold": 4,
+"belt": [
+"DopMHRVal0037.fhrm"
+],
+"electrode": {
+"DopMHRVal0037.fhrm": [
+[
+"ScalpVal0010.fhrm",
+7022
+]
+]
+}
+},
+{
+"id": "b616",
+"role": "dev",
+"fold": 2,
+"belt": [
+"DopMHRVal0038.fhrm"
+],
+"electrode": {
+"DopMHRVal0038.fhrm": [
+[
+"ScalpVal0011.fhrm",
+10652
+]
+]
+}
+},
+{
+"id": "b617",
+"role": "test",
+"fold": 1,
+"belt": [
+"DopMHRVal0039.fhrm"
+],
+"electrode": {
+"DopMHRVal0039.fhrm": [
+[
+"ScalpVal0012.fhrm",
+4756
+]
+]
+}
+},
+{
+"id": "b618",
+"role": "dev",
+"fold": 1,
+"belt": [
+"DopMHRVal0040.fhrm"
+],
+"electrode": {
+"DopMHRVal0040.fhrm": [
+[
+"ScalpVal0013.fhrm",
+5842
+],
+[
+"ScalpVal0014.fhrm",
+20122
+]
+]
+}
+},
+{
+"id": "b619",
+"role": "test",
+"fold": 1,
+"belt": [
+"DopMHRVal0041.fhrm"
+],
+"electrode": {
+"DopMHRVal0041.fhrm": [
+[
+"ScalpVal0015.fhrm",
+3870
+]
+]
+}
+},
+{
+"id": "b620",
+"role": "dev",
+"fold": 0,
+"belt": [
+"DopMHRVal0042.fhrm"
+],
+"electrode": {
+"DopMHRVal0042.fhrm": [
+[
+"ScalpVal0016.fhrm",
+9244
+]
+]
+}
+},
+{
+"id": "b621",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0043.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b622",
+"role": "test",
+"fold": 4,
+"belt": [
+"DopMHRVal0044.fhrm"
+],
+"electrode": {
+"DopMHRVal0044.fhrm": [
+[
+"ScalpVal0021.fhrm",
+-3394
+]
+]
+}
+},
+{
+"id": "b623",
+"role": "test",
+"fold": 2,
+"belt": [
+"DopMHRVal0045.fhrm"
+],
+"electrode": {
+"DopMHRVal0045.fhrm": [
+[
+"ScalpVal0022.fhrm",
+2609
+]
+]
+}
+},
+{
+"id": "b624",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0046.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b625",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0047.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b626",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0048.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b627",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0049.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b628",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0050.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b629",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0051.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b630",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0052.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b631",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0053.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b632",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0054.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b633",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0055.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b634",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0056.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b635",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0057.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b636",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0058.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b637",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0059.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b638",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0060.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b639",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0061.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b640",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0062.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b641",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0063.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b642",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0064.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b643",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0065.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b644",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0066.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b645",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0067.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b646",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0068.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b647",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0069.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b648",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0070.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b649",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0071.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b650",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0072.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b651",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0073.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b652",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0074.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b653",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0075.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b654",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0076.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b655",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0077.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b656",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0078.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b657",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0079.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b658",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0080.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b659",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0081.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b660",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0082.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b661",
+"role": "test",
+"fold": 2,
+"belt": [
+"DopMHRVal0083.fhrm"
+],
+"electrode": {
+"DopMHRVal0083.fhrm": [
+[
+"ScalpVal0035.fhrm",
+25317
+]
+]
+}
+},
+{
+"id": "b662",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0084.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b663",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0085.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b664",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0086.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b665",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0087.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b666",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0088.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b667",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0089.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b668",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0090.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b669",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0091.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b670",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0092.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b671",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0093.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b672",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0094.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b673",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0095.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b674",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0096.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b675",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0097.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b676",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0098.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b677",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0099.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b678",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0100.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b679",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0101.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b680",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0102.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b681",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0103.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b682",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0104.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b683",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0105.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b684",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0106.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b685",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0107.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b686",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0108.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b687",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0109.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b688",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0110.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b689",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0111.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b690",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0112.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b691",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0113.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b692",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0114.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b693",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0115.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b694",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0116.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b695",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0117.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b696",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0118.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b697",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0119.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b698",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0120.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b699",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0121.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b700",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0122.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b701",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0123.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b702",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0124.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b703",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0125.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b704",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0126.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b705",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0127.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b706",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0128.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b707",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0129.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b708",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0130.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b709",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0131.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b710",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0132.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b711",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0133.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b712",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0134.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b713",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0135.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b714",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0136.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b715",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0137.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b716",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0138.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b717",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0140.fhrm"
+],
+"electrode": {}
+},
+{
+"id": "b718",
+"role": "train",
+"fold": -1,
+"belt": [
+"DopMHRVal0141.fhrm"
+],
+"electrode": {}
+}
+]
+}

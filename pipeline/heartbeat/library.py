@@ -1,0 +1,101 @@
+"""Build the demo data in web/public/data from the locked test births.
+
+The random game uses a rule, not a choice: from every test birth, up to three mix-ups that last at
+least 20 s and as many stretches where the screen was right, drawn with a fixed seed. The short guided
+tour and the replay list are picked by hand in tour.json and the page says so.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from .dataset import SPLITS, Second, aligned_electrode, belt_path, load
+from .export import WEB, pack
+from .model import MixupNet
+from .reader import HZ, runs
+from .train import RUNS
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = WEB / "public" / "data"
+FOLDS = 5
+STRETCH = 40  # longest stretch asked about, in seconds
+SHORTEST = 20
+PER_BIRTH = 3
+HISTORY = 120  # a moment needs some strip before it
+
+
+def stretches(o: Second, value: int) -> list[tuple[int, int]]:
+    out = []
+    for a, b in runs(o.truth == value):
+        if b - a >= SHORTEST and a >= HISTORY and b + 20 < len(o.toco):
+            out.append((int(a), int(min(b, a + STRETCH))))
+    return out
+
+
+def pool(rows: list[Second]) -> list[dict]:
+    rng = np.random.default_rng(2026)
+    out = []
+    for birth in sorted({o.birth for o in rows}):
+        mine = [o for o in rows if o.birth == birth]
+        wrong = [(o.name, *s) for o in mine for s in stretches(o, 1)]
+        right = [(o.name, *s) for o in mine for s in stretches(o, 0)]
+        n = min(PER_BIRTH, len(wrong), len(right))
+        for kind, options in ((True, wrong), (False, right)):
+            for i in rng.permutation(len(options))[:n]:
+                name, a, b = options[i]
+                out.append({"clip": name.removesuffix(".fhrm"), "from": a, "to": b, "wrong": kind})
+    return out
+
+
+def merged_file(o: Second, links: list) -> bytes:
+    """The public belt file with the matching public electrode curve written into its empty electrode field."""
+    raw = bytearray(belt_path(o.name).read_bytes())
+    n = (len(raw) - 4) // 8
+    raw = raw[: 4 + n * 8]
+    raw[:4] = bytes(4)  # recording time is not needed and not published
+    body = np.frombuffer(raw, np.uint8, offset=4).reshape(n, 8).copy()
+    electrode = (aligned_electrode(n, links) * 4).round().astype("<u2")
+    body[:, 2:4] = electrode.view(np.uint8).reshape(n, 2)
+    return bytes(raw[:4]) + body.tobytes()
+
+
+def network(folder: str) -> MixupNet:
+    net = MixupNet()
+    net.load_state_dict(torch.load(RUNS / folder / "model.pt", weights_only=True, map_location="cpu"))
+    return net.eval()
+
+
+def main() -> None:
+    births = {b["id"]: b for b in json.loads(SPLITS.read_text())["births"]}
+    rows = [o for o in load(("test",)) if o.electrode.any()]
+    moments, picks = pool(rows), json.loads((ROOT / "tour.json").read_text())
+    wanted = {m["clip"] for m in [*moments, *picks["tour"]]} | set(picks["ward"])
+    clips = OUT / "clips"
+    clips.mkdir(parents=True, exist_ok=True)
+    for old in clips.glob("*.fhrm"):
+        old.unlink()
+    entries = []
+    for o in rows:
+        clip = o.name.removesuffix(".fhrm")
+        if clip not in wanted:
+            continue
+        links = births[o.birth]["electrode"][o.name]
+        (clips / o.name).write_bytes(merged_file(o, links))
+        entries.append({"id": clip, "file": o.name, "model": o.fold, "birth": o.birth, "source": {"belt": o.name, "electrode": ", ".join(e[0] for e in links)}, "seconds": len(o.belt.ravel()) // HZ})
+    missing = wanted - {e["id"] for e in entries}
+    if missing:
+        raise SystemExit(f"tour.json names recordings that are not locked test births: {sorted(missing)}")
+    policy = json.loads((ROOT / "policy.json").read_text())
+    (OUT / "library.json").write_text(json.dumps({"policy": policy, "clips": entries, "tour": picks["tour"], "ward": picks["ward"], "pool": moments}, indent=1))
+    manifest, weights = pack([*(network(f"test{f}s0") for f in range(FOLDS)), network("alls0")])
+    (OUT / "model.json").write_text(json.dumps(manifest))
+    (OUT / "model.bin").write_bytes(weights)
+    print(f"{len(entries)} recordings, {len(moments)} random moments ({sum(m['wrong'] for m in moments)} mix-ups), {len(weights) // 1024} KB of weights")
+
+
+if __name__ == "__main__":
+    main()

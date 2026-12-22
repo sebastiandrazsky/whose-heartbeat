@@ -1,0 +1,40 @@
+import { MixupNet, type ModelManifest } from './net';
+import { parseFhrm, type Recording } from './recording';
+import type { Policy } from './verdict';
+
+export interface Clip { id: string; file: string; /** The model that never saw this birth. */ model: number; birth: string; source: { belt: string; electrode: string }; seconds: number; pushingFrom: number | null }
+export interface Moment { clip: string; from: number; to: number; wrong: boolean }
+export interface Library { clips: Clip[]; tour: Moment[]; pool: Moment[]; ward: string[]; policy: Policy }
+
+async function get(path: string): Promise<Response> {
+  const r = await fetch(path);
+  if (!r.ok) throw new Error(`Could not load ${path} (${r.status}). Reload the page to try again.`);
+  return r;
+}
+
+export class Store {
+  private readonly recordings = new Map<string, Promise<Recording>>();
+  private constructor(readonly library: Library, private readonly manifest: ModelManifest, private readonly weights: ArrayBuffer) {}
+
+  static async open(): Promise<Store> {
+    const [library, manifest, weights] = await Promise.all([
+      get('data/library.json').then((r) => r.json() as Promise<Library>),
+      get('data/model.json').then((r) => r.json() as Promise<ModelManifest>),
+      get('data/model.bin').then((r) => r.arrayBuffer()),
+    ]);
+    return new Store(library, manifest, weights);
+  }
+
+  clip(id: string): Clip {
+    const c = this.library.clips.find((x) => x.id === id);
+    if (!c) throw new Error(`There is no recording ${id}.`);
+    return c;
+  }
+  recording(id: string): Promise<Recording> {
+    let r = this.recordings.get(id);
+    if (!r) { r = get(`data/clips/${this.clip(id).file}`).then((x) => x.arrayBuffer()).then(parseFhrm); this.recordings.set(id, r); }
+    return r;
+  }
+  net(index: number): MixupNet { return new MixupNet(this.manifest, this.weights, index); }
+  get models(): number { return this.manifest.count; }
+}

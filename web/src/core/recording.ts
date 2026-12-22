@@ -1,0 +1,55 @@
+/** One monitor recording at the monitor's own 4 samples a second. Zero means the monitor showed nothing. */
+export const HZ = 4;
+
+export interface Recording {
+  /** The number shown as the baby's heart rate, from the belt sensor. */ belt: Float32Array;
+  /** The electrode on the baby's head. Only used to check answers, never given to the model. */ electrode: Float32Array;
+  /** The mother's own pulse, when her sensor is on. */ mother: Float32Array;
+  /** Contraction pressure. */ toco: Float32Array;
+  seconds: number;
+}
+
+const HEADER = 4;
+const SAMPLE = 8;
+
+/** Reads the public FHRMA `.fhrm` layout: a 4 byte header, then belt*4, electrode*4, mother*4 (uint16), toco*2 and a flag byte. */
+export function parseFhrm(buffer: ArrayBuffer): Recording {
+  const body = buffer.byteLength - HEADER;
+  if (body < SAMPLE * HZ) throw new Error('This file is too short to be a recording.');
+  if (body % SAMPLE !== 0) throw new Error('This file does not have the .fhrm layout.');
+  const n = Math.floor(body / SAMPLE / HZ) * HZ;
+  const view = new DataView(buffer, HEADER);
+  const r: Recording = { belt: new Float32Array(n), electrode: new Float32Array(n), mother: new Float32Array(n), toco: new Float32Array(n), seconds: n / HZ };
+  for (let i = 0; i < n; i++) {
+    const o = i * SAMPLE;
+    r.belt[i] = view.getUint16(o, true) / 4;
+    r.electrode[i] = view.getUint16(o + 2, true) / 4;
+    r.mother[i] = view.getUint16(o + 4, true) / 4;
+    r.toco[i] = view.getUint8(o + 6) / 2;
+    if (r.belt[i] > 300 || r.electrode[i] > 300 || r.mother[i] > 300) throw new Error('Heart rates above 300 found. This is not a readable .fhrm file.');
+  }
+  r.belt = dropHolds(r.belt); r.electrode = dropHolds(r.electrode);
+  return r;
+}
+
+/** Seconds needed to know that a value is frozen. */
+export const HOLD_SECONDS = 3;
+
+/** Monitors repeat the last value when the belt loses the signal. Three seconds of identical values count as no signal. */
+export function dropHolds(rate: Float32Array): Float32Array {
+  const out = rate.slice(), need = HOLD_SECONDS * HZ;
+  for (let i = 1; i < rate.length;) {
+    if (rate[i] === 0 || rate[i] !== rate[i - 1]) { i++; continue; }
+    let j = i; while (j < rate.length && rate[j] === rate[j - 1]) j++;
+    if (j - i >= need) out.fill(0, i, j);
+    i = j;
+  }
+  return out;
+}
+
+/** Same recording with the mother's sensor unplugged from second `from` to second `to`. */
+export function unplugMother(r: Recording, from = 0, to = r.seconds): Recording {
+  const mother = r.mother.slice();
+  mother.fill(0, Math.max(0, Math.floor(from * HZ)), Math.min(mother.length, Math.ceil(to * HZ)));
+  return { ...r, mother };
+}

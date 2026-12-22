@@ -1,0 +1,68 @@
+import { HOLD_SECONDS, HZ, unplugMother, type Recording } from '../core/recording';
+import type { MixupNet } from '../core/net';
+import { checkAll, type Reading } from '../core/run';
+import { message, type Policy, type Verdict } from '../core/verdict';
+import { h } from './dom';
+import { Heartbeat } from './sound';
+import { Strip } from './strip';
+
+const WINDOW = 300;
+export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+/** Plays a recording as the bedside monitor would show it, with the model reading along. */
+export function replay(root: HTMLElement, original: Recording, net: MixupNet, policy: Policy, signal: AbortSignal, options: { start?: number; hasElectrode: boolean }): void {
+  // The answer needs 15 s of context plus the time it takes to notice that a value is frozen.
+  const delay = net.manifest.delay + HOLD_SECONDS;
+  let recording = original, readings: Reading[] = checkAll(net, policy, recording);
+  let now = Math.min(options.start ?? WINDOW / 2, original.seconds - 1), playing = false, speed = 10, before = 0, unplugged = false, electrode = false;
+  const sound = new Heartbeat(); sound.muted = true; signal.addEventListener('abort', () => sound.stop());
+
+  const rate = h('div', { class: 'rate' });
+  const says = h('div', { class: 'says', role: 'status' });
+  const canvas = h('canvas', { role: 'img', 'aria-label': 'Paper strip of the last five minutes: screen heart rate, mother’s pulse and contractions.' });
+  const time = h('span', { class: 'time' });
+  const scrub = h('input', { type: 'range', min: 0, max: original.seconds - 1, step: 1, 'aria-label': 'Position in the recording' });
+  const play = h('button', { type: 'button', onclick: () => toggle(!playing) }, 'Play');
+  const plug = h('button', { type: 'button', class: 'quiet', 'aria-pressed': 'false', onclick: () => {
+    unplugged = !unplugged; recording = unplugged ? unplugMother(original, now) : original;
+    readings = checkAll(net, policy, recording); plug.setAttribute('aria-pressed', String(unplugged));
+    plug.textContent = unplugged ? 'Plug her sensor back in' : 'Unplug the mother’s sensor'; paint();
+  } }, 'Unplug the mother’s sensor');
+  const truth = h('button', { type: 'button', class: 'quiet', 'aria-pressed': 'false', onclick: () => { electrode = !electrode; truth.setAttribute('aria-pressed', String(electrode)); paint(); } }, 'Show the electrode on the baby');
+  const mute = h('button', { type: 'button', class: 'quiet', 'aria-pressed': 'false', onclick: () => { sound.muted = !sound.muted; mute.setAttribute('aria-pressed', String(!sound.muted)); if (!sound.muted && playing) sound.start(); } }, 'Heartbeat sound');
+  const pace = h('select', { 'aria-label': 'Speed', onchange: (e: Event) => { speed = Number((e.target as HTMLSelectElement).value); } },
+    ...[1, 5, 10, 30].map((s) => { const o = h('option', { value: s }, s === 1 ? 'Real time' : `${s} times faster`); o.selected = s === speed; return o; }));
+  scrub.addEventListener('input', () => { now = Number(scrub.value); paint(); });
+
+  root.replaceChildren(
+    h('div', { class: 'live' }, h('div', {}, rate, h('span', { class: 'unit' }, 'on the screen')), says),
+    h('div', { class: 'sheet' }, canvas),
+    h('div', {}, scrub, h('div', { class: 'row' }, play, pace, plug, options.hasElectrode && truth, mute, time)));
+  const strip = new Strip(canvas);
+  sound.rate = () => screenRate(); sound.pitch = 1.25;
+
+  function screenRate(): number { for (let i = Math.min(original.belt.length, Math.floor(now * HZ) + 1) - 1, stop = i - 3 * HZ; i > stop && i >= 0; i--) if (original.belt[i] > 0) return Math.round(original.belt[i]); return 0; }
+
+  let lastKey = '';
+  function paint(): void {
+    const from = Math.max(0, Math.min(now - WINDOW * 0.94, original.seconds - WINDOW)), t = Math.floor(now) - delay, r = readings[t];
+    const bpm = screenRate(), verdict: Verdict = r?.verdict ?? 'no-signal', m = message(verdict, bpm, r?.motherAge ?? Infinity, policy);
+    rate.textContent = bpm ? String(bpm) : '– –';
+    const key = `${verdict}|${m.title}|${m.detail}`;
+    if (key !== lastKey) { lastKey = key; says.className = `says ${verdict}`; says.replaceChildren(h('strong', {}, t < 0 ? 'Listening' : m.title), h('span', {}, t < 0 ? `The first answer comes after ${delay} seconds.` : m.detail)); }
+    scrub.value = String(Math.floor(now)); time.textContent = `${clock(now)} of ${clock(original.seconds)}`;
+    strip.draw({ recording, from, to: from + WINDOW, now, showMother: true, showBaby: electrode, verdicts: readings.slice(0, Math.max(0, t + 1)).map((x) => x.verdict), labels: true });
+  }
+  function toggle(on: boolean): void {
+    if (on && now >= original.seconds - 1) now = 0;
+    playing = on; play.textContent = on ? 'Pause' : 'Play'; before = 0;
+    if (on) { if (!sound.muted) sound.start(); requestAnimationFrame(tick); } else sound.stop();
+  }
+  function tick(t: number): void {
+    if (signal.aborted || !playing) return;
+    if (before) now = Math.min(original.seconds - 1, now + (Math.min(200, t - before) / 1000) * speed);
+    before = t; paint();
+    if (now >= original.seconds - 1) toggle(false); else requestAnimationFrame(tick);
+  }
+  paint();
+}
