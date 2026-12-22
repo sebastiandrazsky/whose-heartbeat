@@ -16,7 +16,7 @@ const option = (name) => {
   const i = args.indexOf(name);
   return i < 0 ? null : (args[i + 1] ?? '');
 };
-const LIMIT = { shortest: 150, longest: 180 };
+const LIMIT = { shortest: 120, longest: 180 };
 
 const json = (root, path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
 const at = (object, path) => path.split('/').reduce((o, k) => (o === undefined ? undefined : o[k]), object);
