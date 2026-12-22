@@ -1,0 +1,27 @@
+{
+ "held": "dev:1",
+ "seed": 2,
+ "short_memory": false,
+ "fingerprint": "d3456ea0a60b91e4",
+ "recipe": {
+  "steps": 1000,
+  "batch": 96,
+  "length": 720,
+  "rate": 0.003,
+  "decay": 0.02,
+  "splice": 0.5,
+  "slowdown": 0.35,
+  "slow_weight": 4.0
+ },
+ "births_held": [
+  "b127",
+  "b130",
+  "b162",
+  "b171",
+  "b175",
+  "b183",
+  "b193",
+  "b618"
+ ],
+ "births_trained": 661
+}
