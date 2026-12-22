@@ -51,6 +51,12 @@ With the fixed thresholds from the design births: wrong seconds that nobody ques
 
 Mix-ups of 15 seconds or more: how many were flagged for five seconds in a row before they ended. Undecided gaps of up to 10 seconds belong to a mix-up. Delay is only measured for mix-ups that began after 30 seconds without one.
 
+## The published network, for reference
+
+The Lille team published a network for the same question. It reads a finished recording from both ends, and it was trained on the recordings used here. It can therefore not be tested fairly on them, and it is not one of the compared methods. On the design births it noticed 90% of the wrong seconds at the alarm's share of false flags, where this model noticed 48% and the alarm 15%. How much of that comes from having seen these births, and how much from reading the future, cannot be told from these files.
+
+## Log
+
 Every scoring run is written to `results/scoring_log.txt`.
 
 ## What changed before the lock

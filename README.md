@@ -91,7 +91,7 @@ uv run python -m heartbeat.evaluate --role test --check
 
 ## Prior work and sources
 
-- Recordings, expert labels and the idea of detecting this with deep learning: Samuel Boudet and colleagues, Lille Catholic Hospitals ([paper, 2022](https://doi.org/10.3390/bios12090691), [data and code](https://github.com/utsb-fmm/FHRMA), GPL-3.0). Their network reads a finished recording in both directions. This one reads forward only, so it could run live. No code of theirs is used here.
+- Recordings, expert labels and the idea of detecting this with deep learning: Samuel Boudet and colleagues, Lille Catholic Hospitals ([paper, 2022](https://doi.org/10.3390/bios12090691), [data and code](https://github.com/utsb-fmm/FHRMA), GPL-3.0). Their network reads a finished recording from both ends and was trained on the recordings used here. It notices far more on them ([details](docs/PROTOCOL.md#the-published-network-for-reference)), but that is no fair test of it. If you only want to review old recordings, look at theirs first. This one reads forward only, so it could run live, and it was tested on births it had not seen. No code of theirs is used here.
 - What staff should do when in doubt: [NICE guideline NG229](https://www.nice.org.uk/guidance/ng229/chapter/Recommendations), sections 1.4.5 to 1.4.8 and 1.4.35.
 - Built during ForgeHacks December 2026 by Sebastian Drazsky with Claude Code as a coding assistant. The assistant wrote most of the code. Libraries: PyTorch, NumPy, SciPy, Vite and Playwright. Font: Atkinson Hyperlegible Next.
 

@@ -7,7 +7,7 @@
 5. Confirm nothing when the mother's sensor has been silent for a minute.
 6. Use nothing recorded later than 18 seconds after the second in question. The electrode is never an input.
 7. Run completely in the browser. Send nothing to any other server.
-8. In the demo, only use networks that were trained without the birth being shown.
+8. In the quiz and the replay, only use networks that were trained without the birth being shown. Your own files are read by a network trained on all births.
 9. Show the measured error rates next to the claims.
 
 Each point has a test in `web/test`, `web/e2e`, `pipeline/tests` or `scripts/verify.mjs`.
