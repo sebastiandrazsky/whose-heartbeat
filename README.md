@@ -8,6 +8,8 @@ A birth monitor can show the mother's pulse as the baby's. Whose Heartbeat? goes
 
 On 50 births it had never seen, the software noticed **58% of the wrong seconds**. A simulated monitor alarm with the same share of false flags noticed 31%.
 
+Why not simply compare the two numbers? In 50% of the wrong seconds the mother's sensor gave no number, so there was nothing to compare the screen with. After more than a minute without one, the alarm noticed 0% and the software 44%, while it also flagged 12% of the correct seconds.
+
 ## The problem
 
 During labour a belt sensor listens for the baby's heart through the mother's skin. It can slip onto the mother's own pulse. The number on the screen still looks healthy, and the baby's own heart is nowhere on it. An electrode on the baby's head would settle it, but it can only be attached once the waters have broken and it can pass on an infection, so [births start with the belt](https://doi.org/10.1016/j.ijgo.2015.06.020).

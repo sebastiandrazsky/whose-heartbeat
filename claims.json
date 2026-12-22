@@ -11,6 +11,18 @@
   ]
  },
  {
+  "as": "In {%}% of the wrong seconds the mother's sensor gave no number, so there was nothing to compare the screen with. After more than a minute without one, the alarm noticed {%}% and the software {%}%, while it also flagged {%}% of the correct seconds.",
+  "from": [
+   "test/by_birth/her_sensor_gave_no_number",
+   "test/sensor off/rates/Simulated monitor alarm/caught",
+   "test/sensor off/rates/This model/caught",
+   "test/sensor off/rates/This model/false_flag"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
   "as": "The test covers {n} births the software had never seen, scored once. Each was read by one of five networks that had been trained without it, though with the other 40 test births. For {n} minutes belt and electrode were close enough or far enough apart to say who was right. In {n} of these minutes the screen was wrong, spread over {n} births.",
   "from": [
    "test/births",
