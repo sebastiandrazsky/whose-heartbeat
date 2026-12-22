@@ -1626,6 +1626,9 @@ td.quiet {
   margin-top: 22px;
 }
 .archive .tools p {
+  flex: 0 0 100%;
+  max-width: none;
+  padding-right: max(0px, 100% - 48em); /* a line of its own, but not a long one */
   margin: 0;
   color: var(--soft);
 }

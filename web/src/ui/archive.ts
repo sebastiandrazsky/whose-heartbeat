@@ -378,7 +378,11 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
         input,
         h('label', { for: 'files', class: 'outlined' }, 'Open your recordings'),
         h('a', { class: 'plain', href: FINISHED }, 'See a finished record'),
-        h('p', {}, 'Several at once, .fhrm or .csv. They stay on this computer.'),
+        h(
+          'p',
+          {},
+          'Several at once, .fhrm or .csv. They stay on this computer. They have to hold the mother’s pulse as a continuous signal, from a finger clip or the belt. Without it, the software mostly says “can’t tell”.',
+        ),
       ),
       waiting,
       h('div', { role: 'alert' }, problems),
