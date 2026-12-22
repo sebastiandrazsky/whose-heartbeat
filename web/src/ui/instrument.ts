@@ -230,6 +230,8 @@ export class Instrument {
     this.root.classList.toggle('told', told); this.rows.alarm.classList.toggle('on', i.alarm); this.rows.software.classList.toggle('on', !v.asking && about.headline.includes('not the baby'));
     const x0 = beside ? cx + 24 : narrow ? 16 : left + plot + 22, x1 = beside ? this.X(v.at + this.session.late + 1) + 12 : x0;
     move(this.rows.alarm, x0, this.rowY(0) - (narrow ? 34 : 10)); move(this.rows.software, x1, this.rowY(1) - (narrow ? 34 : 10));
+    // A long answer keeps its words and gives up the second it belongs to.
+    if (note.textContent && x1 + this.rows.software.offsetWidth > this.box.width - 8) text(note, '');
   }
 
   /** The same second in words, for a screen reader. */

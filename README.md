@@ -10,7 +10,7 @@ On 50 births it had never seen, the software noticed **58% of the wrong seconds*
 
 ## The problem
 
-During labour a belt sensor listens for the baby's heart through the mother's skin. It can slip onto the mother's own pulse. The number on the screen still looks healthy, and nobody is watching the baby.
+During labour a belt sensor listens for the baby's heart through the mother's skin. It can slip onto the mother's own pulse. The number on the screen still looks healthy, and nobody is watching the baby. An electrode on the baby's head would settle it, but it can only be attached once the waters have broken and it can pass on an infection, so [births start with the belt](https://doi.org/10.1016/j.ijgo.2015.06.020).
 
 Doctors in Canada reviewed 34 closed legal cases of babies harmed by lack of oxygen at birth. In 13 of them this mix-up had delayed the birth, by 44 minutes on average. The records showed no sign that staff had noticed ([Oppenheimer et al., 2025](https://doi.org/10.1016/j.jogc.2025.103128)).
 
@@ -22,8 +22,8 @@ It is made for the people who go back through a birth: midwives and doctors in a
 
 - **It reads the whole birth first.** 22 hours of recording take a few seconds, inside the browser. Your own files never leave your computer.
 - **It keeps the five-minute record.** Each block gets one of three marks: *look again*, *can't tell*, or *no mix-up found*, with the reason.
-- **It brings you to every doubtful moment.** You see the screen, the mother's pulse and the software's answer on the same second, and you decide.
-- **It lets the electrode answer after you.** Where one was attached, it shows whether the screen was right. It also shows what the software did not list.
+- **It brings you to every doubtful moment.** You see the screen, the mother's pulse and the alarm on the same second, and you decide.
+- **Only then do the software and the electrode answer.** The software gives its reason. Where an electrode was attached, it shows whether the screen was right, and what the software did not list.
 - **It hands you a record.** One row per moment, with your decision and your remarks, to print or save as a table.
 
 It works with the numbers the monitor already stores: the belt, the mother's pulse and the contractions.
@@ -38,7 +38,7 @@ Judging? [This three-minute tour](docs/JUDGING.md) says where to click and which
 | Possibly not the baby | The same, while the mother's sensor is silent. |
 | Can't tell | The reading can't be trusted at this second. |
 | No mix-up found | The software found no mix-up. It says nothing about the baby's health. |
-| Slow. Baby or mother? | A slow number may be a baby in trouble. Under 110 the software asks, and never says "not the baby". |
+| Slow heart. Baby or mother? | A slow number may be a baby in trouble. Under 110 the software asks, and never says "not the baby". |
 
 [Why no answer ever says that the baby is fine](docs/decisions/0002-never-say-the-baby-is-fine.md).
 
@@ -47,7 +47,7 @@ Judging? [This three-minute tour](docs/JUDGING.md) says where to click and which
 <!-- numbers from results/test.json -->
 The test covers 50 births the software had never seen, scored once. The electrode on the baby's head decides every second in which it gave a number. In 45 births the screen was wrong at some point, 83 minutes in total.
 
-| Share of wrong seconds noticed | Simulated monitor alarm | Whose Heartbeat? | Right seconds flagged by mistake |
+| Share of wrong seconds noticed | Simulated monitor alarm | Whose Heartbeat? | Correct seconds flagged by mistake |
 |---|---|---|---|
 | All 50 births | 31% | **58%** | 3.3% for both |
 | Range when the births are drawn again at random | 19 to 43% | 42 to 73% | |
@@ -56,13 +56,13 @@ The test covers 50 births the software had never seen, scored once. The electrod
 | The middle of the 28 births with half a minute or more of wrong numbers | 21% | **55%** | 3.3% for both |
 | Without the birth that was wrong the longest | 29% | **56%** | 3.1% and 3.1% |
 
-**When the screen looked healthy and the baby was under 100, the alarm stayed silent in 82% of the seconds. The software let 8% pass.** With an extra reminder to put the mother's sensor back on, the alarm still let 58% pass.
+**The most dangerous seconds are those in which the screen showed 110 or more while the baby was under 100. The software let 8% of them pass.** The simulated alarm let 82% pass, and 58% with an extra reminder to put the mother's sensor back on.
 
-With the settings of the demo the software flags 6% of the right seconds and answers "can't tell" in another 28%, mostly while the mother's sensor is silent. When a baby's heart really is slow, it takes the baby for the mother in 11% of the seconds, as often as the alarm does (11%). The page then asks "baby or mother?" instead of answering.
+With the settings of the demo the software flags 6% of the correct seconds and answers "can't tell" in another 28%, mostly while the mother's sensor is silent. When a baby's heart really was under 110 and the screen said so, it suspected the mother in 11% of the seconds, as often as the alarm (11%). So under 110 it asks "baby or mother?" and never says "not the baby".
 
 **The five-minute record**, measured on the 25 design births: 35 blocks were marked *look again*, and 24 of them held a mix-up of 15 seconds or more. 59 were marked *no mix-up found*, and 3 of them held one.
 
-**Stronger opponents**, tested on the 25 design births: with the software's waiting time and the best of 72 settings the alarm reached 26%, boosted trees on the same inputs 42%, the network 48% ([`results/opponents.json`](results/opponents.json)). When the mother's pulse arrives 12 seconds late, the alarm drops from 15% to 8% and the network from 48% to 36% ([`results/experiments.json`](results/experiments.json)).
+**Stronger opponents**, tested on the 25 design births: with the software's waiting time and the best of 72 settings the alarm reached 26%, boosted trees on the same inputs 42%, the network 48% ([`results/opponents.json`](results/opponents.json)). When the mother's pulse arrives 12 seconds late, the alarm drops from 15% to 8% and the network from 48% to 36% ([`results/experiments.json`](results/experiments.json)). The [network that the Lille team published in 2022](docs/PROTOCOL.md#the-published-network-for-reference) noticed 90% of the wrong seconds on these births. It had learned from them and reads a finished recording from both ends.
 <!-- numbers from results/test.json -->
 
 All numbers: [`results/test.json`](results/test.json). The method was [written down before the locked births were scored](docs/PROTOCOL.md).

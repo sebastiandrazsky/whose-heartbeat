@@ -93,10 +93,10 @@
   ]
  },
  {
-  "as": "**When the screen looked healthy and the baby was under 100, the alarm stayed silent in {%}% of the seconds. The software let {%}% pass.** With an extra reminder to put the mother's sensor back on, the alarm still let {%}% pass.",
+  "as": "**The most dangerous seconds are those in which the screen showed 110 or more while the baby was under 100. The software let {%}% of them pass.** The simulated alarm let {%}% pass, and {%}% with an extra reminder to put the mother's sensor back on.",
   "from": [
-   "test/all/rates/Simulated monitor alarm/danger_missed",
    "test/all/rates/This model/danger_missed",
+   "test/all/rates/Simulated monitor alarm/danger_missed",
    "test/all/rates/Simulated alarm plus 'her sensor is off' reminder/danger_missed"
   ],
   "in": [
@@ -104,7 +104,7 @@
   ]
  },
  {
-  "as": "With the settings of the demo the software flags {%}% of the right seconds and answers \"can't tell\" in another {%}%, mostly while the mother's sensor is silent. When a baby's heart really is slow, it takes the baby for the mother in {%}% of the seconds, as often as the alarm does ({%}%). The page then asks \"baby or mother?\" instead of answering.",
+  "as": "With the settings of the demo the software flags {%}% of the correct seconds and answers \"can't tell\" in another {%}%, mostly while the mother's sensor is silent. When a baby's heart really was under 110 and the screen said so, it suspected the mother in {%}% of the seconds, as often as the alarm ({%}%). So under 110 it asks \"baby or mother?\" and never says \"not the baby\".",
   "from": [
    "test/all/rates/This model/false_flag",
    "test/all/rates/This model/right_doubted",
