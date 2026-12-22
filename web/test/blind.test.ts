@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { MixupNet, type ModelManifest } from '../src/core/net';
-import { HZ, parseFhrm, unplugMother, type Recording } from '../src/core/recording';
+import { HZ, parseFhrm, type Recording } from '../src/core/recording';
+import { Session } from '../src/core/session';
 import { checkAll, type Reading } from '../src/core/run';
 import type { Library } from '../src/core/store';
 
@@ -29,6 +30,9 @@ function changed(fields: ('belt' | 'electrode' | 'mother' | 'toco')[], from = 0)
   }
   return parseFhrm(copy);
 }
+
+/** The same recording with the mother's sensor taken off at second 900. */
+const silent = (r: Recording): Recording => ({ ...r, mother: r.mother.map((v, i) => (i < 900 * HZ ? v : 0)) });
 
 describe('what the model cannot know', () => {
   const original = parseFhrm(file), N = original.seconds;
@@ -62,10 +66,15 @@ describe('what the model cannot know', () => {
   }, 60_000);
 
   test('taking her sensor off changes nothing that was already said, and no electrode fills the gap', () => {
-    const off = unplugMother(original, 900), answers = read(off);
+    const off = silent(original), answers = read(off);
     expect(said(answers, 0, 900 - LATE)).toEqual(said(full, 0, 900 - LATE));
-    expect(said(read(unplugMother(changed(['electrode']), 900)), 0, N)).toEqual(said(answers, 0, N));
+    expect(said(read(silent(changed(['electrode']))), 0, N)).toEqual(said(answers, 0, N));
     const later = answers.slice(900 + policy.motherSilent + 1);
     expect(later.some((x) => x.verdict === 'no-mixup-found')).toBe(false);
+  }, 60_000);
+
+  test('the shown number, too, is the one a monitor could have shown at that second', () => {
+    const all = new Session(original, manifest.delay, policy);
+    for (let s = 5; s < N; s += 3) expect(new Session(parseFhrm(file.slice(0, 4 + (s + 1) * HZ * 8)), manifest.delay, policy).screenAt(s)).toBe(all.screenAt(s));
   }, 60_000);
 });

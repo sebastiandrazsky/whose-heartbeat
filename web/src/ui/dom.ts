@@ -7,6 +7,7 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props = 
     if (v === null || v === undefined || v === false) continue;
     if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v as EventListener);
     else if (k === 'class') e.className = String(v);
+    else if (k === 'style') e.style.cssText = String(v); // set as an attribute, the page's own security policy would refuse it
     else e.setAttribute(k, v === true ? '' : String(v));
   }
   e.append(...children.filter((c): c is Node | string => !!c));

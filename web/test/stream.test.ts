@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { MixupNet } from '../src/core/net';
 import { dropHolds, HZ, type Recording } from '../src/core/recording';
-import { checkAll, readAlong, type Reading } from '../src/core/run';
+import { checkAll, type Reading } from '../src/core/run';
 import type { Policy } from '../src/core/verdict';
 
 const at = (f: string) => new URL(`./fixtures/${f}`, import.meta.url);
@@ -36,13 +36,5 @@ describe('reading along', () => {
   test('starting in the middle gives the same answers as listening from the beginning', () => {
     const late = checkAll(net(), policy, whole, 1700, 1760);
     for (let t = 1700; t < 1760; t++) same(late[t], full[t]);
-  }, 60_000);
-
-  test('reading in slices gives the same answers, and stops when told to', async () => {
-    const out: Reading[] = [], live = new AbortController();
-    expect(await readAlong(net(), policy, whole, out, live.signal, { until: 400 })).toBe(true);
-    expect(out.length).toBe(400); for (let t = 0; t < 400; t += 7) same(out[t], full[t]);
-    const cut: Reading[] = [], job = readAlong(net(), policy, whole, cut, live.signal); live.abort();
-    expect(await job).toBe(false); expect(cut.length).toBeLessThan(200);
   }, 60_000);
 });

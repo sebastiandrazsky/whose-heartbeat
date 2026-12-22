@@ -4,6 +4,40 @@
   "doubt": 0.036,
   "motherSilent": 60
  },
+ "births": 719,
+ "chosen": "Picked after the locked test, one for each thing worth seeing: a mix-up, a silent sensor on the mother, a baby that really slows, a miss and a false flag. They illustrate. The counts on the evidence page cover all 50 births.",
+ "cases": [
+  {
+   "clip": "DopMHRTrain0157",
+   "at": 7160,
+   "name": "The screen looks healthy",
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0147",
+   "at": 8905,
+   "name": "The mother’s sensor is silent",
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0129",
+   "at": 2396,
+   "name": "The number drops",
+   "wrong": false
+  },
+  {
+   "clip": "DopMHRTrain0193",
+   "at": 1803,
+   "name": "The screen climbs",
+   "wrong": true
+  },
+  {
+   "clip": "DopMHRTrain0154",
+   "at": 12026,
+   "name": "The software has doubts",
+   "wrong": false
+  }
+ ],
  "clips": [
   {
    "id": "DopMHRTrain0125",
@@ -94,39 +128,6 @@
    "seconds": 3955
   },
   {
-   "id": "DopMHRTrain0162",
-   "file": "DopMHRTrain0162.fhrm",
-   "model": 2,
-   "birth": "b161",
-   "source": {
-    "belt": "DopMHRTrain0162.fhrm",
-    "electrode": "ScalpTrain0058.fhrm"
-   },
-   "seconds": 13299
-  },
-  {
-   "id": "DopMHRTrain0170",
-   "file": "DopMHRTrain0170.fhrm",
-   "model": 1,
-   "birth": "b169",
-   "source": {
-    "belt": "DopMHRTrain0170.fhrm",
-    "electrode": "ScalpTrain0069.fhrm"
-   },
-   "seconds": 1485
-  },
-  {
-   "id": "DopMHRTrain0185",
-   "file": "DopMHRTrain0185.fhrm",
-   "model": 3,
-   "birth": "b184",
-   "source": {
-    "belt": "DopMHRTrain0185.fhrm",
-    "electrode": "ScalpTrain0084.fhrm"
-   },
-   "seconds": 1435
-  },
-  {
    "id": "DopMHRTrain0193",
    "file": "DopMHRTrain0193.fhrm",
    "model": 2,
@@ -158,320 +159,6 @@
     "electrode": "ScalpVal0003.fhrm, ScalpVal0004.fhrm, ScalpVal0005.fhrm"
    },
    "seconds": 14199
-  }
- ],
- "tour": [
-  {
-   "clip": "DopMHRTrain0170",
-   "from": 638,
-   "to": 650,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRTrain0162",
-   "from": 10783,
-   "to": 10823,
-   "wrong": false
-  },
-  {
-   "clip": "DopMHRTrain0129",
-   "from": 8208,
-   "to": 8242,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRTrain0185",
-   "from": 708,
-   "to": 748,
-   "wrong": false
-  },
-  {
-   "clip": "DopMHRTrain0158",
-   "from": 3514,
-   "to": 3554,
-   "wrong": true
-  }
- ],
- "ward": [
-  {
-   "clip": "DopMHRTrain0147",
-   "at": 6715
-  },
-  {
-   "clip": "DopMHRTrain0158",
-   "at": 3180
-  },
-  {
-   "clip": "DopMHRTrain0129",
-   "at": 7860
-  },
-  {
-   "clip": "DopMHRTrain0185",
-   "at": 600
-  },
-  {
-   "clip": "DopMHRTrain0193",
-   "at": 1190
-  },
-  {
-   "clip": "DopMHRTrain0170",
-   "at": 290
-  }
- ],
- "sample": "DopMHRTrain0193",
- "births": 719,
- "pool": [
-  {
-   "clip": "DopMHRTrain0125",
-   "from": 8945,
-   "to": 8966,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRTrain0125",
-   "from": 9093,
-   "to": 9113,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRTrain0125",
-   "from": 9235,
-   "to": 9258,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRTrain0125",
-   "from": 7172,
-   "to": 7195,
-   "wrong": false
-  },
-  {
-   "clip": "DopMHRTrain0125",
-   "from": 9420,
-   "to": 9442,
-   "wrong": false
-  },
-  {
-   "clip": "DopMHRTrain0125",
-   "from": 7244,
-   "to": 7266,
-   "wrong": false
-  },
-  {
-   "clip": "DopMHRTrain0129",
-   "from": 8106,
-   "to": 8136,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRTrain0129",
-   "from": 8202,
-   "to": 8242,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRTrain0129",
-   "from": 2115,
-   "to": 2155,
-   "wrong": false
-  },
-  {
-   "clip": "DopMHRTrain0129",
-   "from": 3158,
-   "to": 3198,
-   "wrong": false
-  },
-  {
-   "clip": "DopMHRTrain0130",
-   "from": 1167,
-   "to": 1187,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRTrain0130",
-   "from": 557,
-   "to": 592,
-   "wrong": false
-  },
-  {
-   "clip": "DopMHRTrain0140",
-   "from": 1734,
-   "to": 1772,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRTrain0140",
-   "from": 1933,
-   "to": 1973,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRTrain0140",
-   "from": 1507,
-   "to": 1547,
-   "wrong": false
-  },
-  {
-   "clip": "DopMHRTrain0140",
-   "from": 1975,
-   "to": 2015,
-   "wrong": false
-  },
-  {
-   "clip": "DopMHRTrain0147",
-   "from": 8136,
-   "to": 8162,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRTrain0147",
-   "from": 8777,
-   "to": 8801,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRTrain0147",
-   "from": 8038,
-   "to": 8078,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRTrain0147",
-   "from": 6701,
-   "to": 6741,
-   "wrong": false
-  },
-  {
-   "clip": "DopMHRTrain0147",
-   "from": 4809,
-   "to": 4833,
-   "wrong": false
-  },
-  {
-   "clip": "DopMHRTrain0147",
-   "from": 8676,
-   "to": 8704,
-   "wrong": false
-  },
-  {
-   "clip": "DopMHRTrain0154",
-   "from": 9865,
-   "to": 9895,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRTrain0154",
-   "from": 9820,
-   "to": 9860,
-   "wrong": false
-  },
-  {
-   "clip": "DopMHRTrain0157",
-   "from": 7360,
-   "to": 7380,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRTrain0157",
-   "from": 6830,
-   "to": 6851,
-   "wrong": false
-  },
-  {
-   "clip": "DopMHRTrain0158",
-   "from": 3415,
-   "to": 3455,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRTrain0158",
-   "from": 3744,
-   "to": 3769,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRTrain0158",
-   "from": 3514,
-   "to": 3554,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRTrain0158",
-   "from": 2506,
-   "to": 2528,
-   "wrong": false
-  },
-  {
-   "clip": "DopMHRTrain0158",
-   "from": 3121,
-   "to": 3161,
-   "wrong": false
-  },
-  {
-   "clip": "DopMHRTrain0158",
-   "from": 3197,
-   "to": 3237,
-   "wrong": false
-  },
-  {
-   "clip": "DopMHRTrain0193",
-   "from": 1810,
-   "to": 1844,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRTrain0193",
-   "from": 1879,
-   "to": 1907,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRTrain0193",
-   "from": 1058,
-   "to": 1083,
-   "wrong": false
-  },
-  {
-   "clip": "DopMHRTrain0193",
-   "from": 1754,
-   "to": 1778,
-   "wrong": false
-  },
-  {
-   "clip": "DopMHRTrain0198",
-   "from": 1629,
-   "to": 1658,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRTrain0198",
-   "from": 948,
-   "to": 981,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRTrain0198",
-   "from": 456,
-   "to": 476,
-   "wrong": false
-  },
-  {
-   "clip": "DopMHRTrain0198",
-   "from": 418,
-   "to": 441,
-   "wrong": false
-  },
-  {
-   "clip": "DopMHRVal0032",
-   "from": 8823,
-   "to": 8843,
-   "wrong": true
-  },
-  {
-   "clip": "DopMHRVal0032",
-   "from": 3131,
-   "to": 3159,
-   "wrong": false
   }
  ]
 }

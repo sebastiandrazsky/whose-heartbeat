@@ -1,0 +1,10 @@
+{
+ "chosen": "Picked after the locked test, one for each thing worth seeing: a mix-up, a silent sensor on the mother, a baby that really slows, a miss and a false flag. They illustrate. The counts on the evidence page cover all 50 births.",
+ "cases": [
+  {"clip": "DopMHRTrain0157", "at": 7160, "name": "The screen looks healthy", "wrong": true},
+  {"clip": "DopMHRTrain0147", "at": 8905, "name": "The mother’s sensor is silent", "wrong": true},
+  {"clip": "DopMHRTrain0129", "at": 2396, "name": "The number drops", "wrong": false},
+  {"clip": "DopMHRTrain0193", "at": 1803, "name": "The screen climbs", "wrong": true},
+  {"clip": "DopMHRTrain0154", "at": 12026, "name": "The software has doubts", "wrong": false}
+ ]
+}

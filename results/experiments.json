@@ -1,0 +1,106 @@
+{
+ "role": "dev",
+ "births": 25,
+ "late_finger_clip": [
+  {
+   "late_by_s": 0,
+   "false_flag": 0.03456892961266139,
+   "alarm_caught": 0.14562458249833,
+   "model_caught": 0.48263193052772213,
+   "alarm_caught_with_her_number": 0.46531483457844186,
+   "model_caught_with_her_number": 0.6905016008537886,
+   "model_caught_at_fixed_threshold": 0.5484301937207748,
+   "false_flag_at_fixed_threshold": 0.050025452357813874
+  },
+  {
+   "late_by_s": 3,
+   "false_flag": 0.033643389328520526,
+   "alarm_caught": 0.1289245156980628,
+   "model_caught": 0.4756179024716099,
+   "alarm_caught_with_her_number": 0.4058885383806519,
+   "model_caught_with_her_number": 0.6750788643533123,
+   "model_caught_at_fixed_threshold": 0.531062124248497,
+   "false_flag_at_fixed_threshold": 0.047804155675875794
+  },
+  {
+   "late_by_s": 6,
+   "false_flag": 0.033550835300106434,
+   "alarm_caught": 0.11790247160988644,
+   "model_caught": 0.43887775551102204,
+   "alarm_caught_with_her_number": 0.3673257023933403,
+   "model_caught_with_her_number": 0.6472424557752341,
+   "model_caught_at_fixed_threshold": 0.5023380093520374,
+   "false_flag_at_fixed_threshold": 0.047804155675875794
+  },
+  {
+   "late_by_s": 9,
+   "false_flag": 0.03183858577444583,
+   "alarm_caught": 0.09953239812959253,
+   "model_caught": 0.39645958583834334,
+   "alarm_caught_with_her_number": 0.31601272534464475,
+   "model_caught_with_her_number": 0.5927889713679746,
+   "model_caught_at_fixed_threshold": 0.4649298597194389,
+   "false_flag_at_fixed_threshold": 0.047619047619047616
+  },
+  {
+   "late_by_s": 12,
+   "false_flag": 0.03165347771761766,
+   "alarm_caught": 0.08450233800935204,
+   "model_caught": 0.36439545758183034,
+   "alarm_caught_with_her_number": 0.26715945089757126,
+   "model_caught_with_her_number": 0.542766631467793,
+   "model_caught_at_fixed_threshold": 0.44422177688710757,
+   "false_flag_at_fixed_threshold": 0.04849831088898144
+  }
+ ],
+ "swap": {
+  "swaps": 42,
+  "births": 25,
+  "seconds_each": 40,
+  "flagged_before": 0.0417027417027417,
+  "flagged_after": 0.7197485054627912,
+  "swaps_noticed_for_at_least_half": 0.7857142857142857
+ },
+ "five_minute_record": {
+  "model": {
+   "look again": {
+    "blocks": 35,
+    "with_a_mixup": 24
+   },
+   "told apart": {
+    "blocks": 59,
+    "with_a_mixup": 3
+   },
+   "not told apart": {
+    "blocks": 24,
+    "with_a_mixup": 10
+   }
+  },
+  "alarm": {
+   "look again": {
+    "blocks": 37,
+    "with_a_mixup": 17
+   },
+   "told apart": {
+    "blocks": 48,
+    "with_a_mixup": 2
+   },
+   "not told apart": {
+    "blocks": 33,
+    "with_a_mixup": 18
+   }
+  }
+ },
+ "a_flag_is_right": {
+  "her sensor gave a number within a minute": {
+   "flagged": 2061,
+   "right": 1423,
+   "share_right": 0.6904415332362931
+  },
+  "silent for longer": {
+   "flagged": 662,
+   "right": 219,
+   "share_right": 0.33081570996978854
+  }
+ }
+}

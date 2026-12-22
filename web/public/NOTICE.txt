@@ -13,6 +13,7 @@ Recordings in data/clips
   time so that the contraction curves of both files agree. data/library.json names the original files.
   Nothing else in the recordings was changed.
 
-Typeface: Atkinson Hyperlegible Next, Braille Institute, SIL Open Font License 1.1.
+Typefaces: Besley, copyright 2020 The Besley Project Authors, and Schibsted Grotesk, copyright 2023 The
+  Schibsted-Grotesk Project Authors, both cut down to the characters used here. SIL Open Font License 1.1, fonts-OFL.txt.
 
 Research demo. Not a medical device and not for patient care.

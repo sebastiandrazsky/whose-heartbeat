@@ -1,10 +1,13 @@
-import { MixupNet, type ModelManifest } from './net';
+import { Archive } from './archive';
+import type { ModelManifest } from './net';
 import { parseFhrm, type Recording } from './recording';
+import type { Reading } from './run';
 import type { Policy } from './verdict';
 
 export interface Clip { id: string; file: string; /** The model that never saw this birth. */ model: number; birth: string; source: { belt: string; electrode: string }; seconds: number }
-export interface Moment { clip: string; from: number; to: number; wrong: boolean }
-export interface Library { clips: Clip[]; tour: Moment[]; pool: Moment[]; /** Births to watch, each with the second the replay opens at. */ ward: { clip: string; at: number }[]; /** The recording offered on the file page. */ sample: string; /** How many births the network for own files learned from. */ births: number; policy: Policy }
+/** A recorded moment worth seeing, chosen by hand after the test. */
+export interface Case { clip: string; name: string; /** The second the case is about. */ at: number; /** What the electrode says about it. */ wrong: boolean }
+export interface Library { clips: Clip[]; cases: Case[]; /** How many births the network for own files learned from. */ births: number; policy: Policy }
 
 async function get(path: string): Promise<Response> {
   const r = await fetch(path).catch(() => { throw new Error('Could not load the recording. Check your connection and try again.'); });
@@ -14,7 +17,9 @@ async function get(path: string): Promise<Response> {
 
 export class Store {
   private readonly recordings = new Map<string, Promise<Recording>>();
-  private constructor(readonly library: Library, private readonly manifest: ModelManifest, private readonly weights: ArrayBuffer) {}
+  private readonly answers = new Map<string, Promise<Reading[]>>();
+  private readonly archive: Archive;
+  private constructor(readonly library: Library, private readonly manifest: ModelManifest, weights: ArrayBuffer) { this.archive = new Archive({ manifest, weights, policy: library.policy }); }
 
   static async open(): Promise<Store> {
     const [library, manifest, weights] = await Promise.all([
@@ -35,6 +40,16 @@ export class Store {
     if (!r) { r = get(`data/clips/${this.clip(id).file}`).then((x) => x.arrayBuffer()).then(parseFhrm); this.recordings.set(id, r); r.catch(() => this.recordings.delete(id)); }
     return r;
   }
-  net(index: number): MixupNet { return new MixupNet(this.manifest, this.weights, index); }
+  /** All answers for a recording of the archive, worked out here and only once. */
+  readings(id: string, first = false): Promise<Reading[]> {
+    let a = this.answers.get(id);
+    if (!a) { const model = this.clip(id).model; a = this.archive.read(async () => ({ recording: await this.recording(id), model }), first); this.answers.set(id, a); a.catch(() => this.answers.delete(id)); }
+    return a;
+  }
+  /** The same for an opened file, by the network that learned from all public births. */
+  read(recording: Recording): Promise<Reading[]> { return this.archive.read(async () => ({ recording, model: this.models - 1 }), true); }
+  json<T>(name: 'test' | 'opponents' | 'experiments'): Promise<T> { return get(`data/${name}.json`).then((r) => r.json() as Promise<T>); }
+  /** Seconds the network listens on before it answers. */
+  get delay(): number { return this.manifest.delay; }
   get models(): number { return this.manifest.count; }
 }

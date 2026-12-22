@@ -66,10 +66,3 @@ export function dropHolds(rate: Float32Array): Float32Array {
   }
   return out;
 }
-
-/** Same recording with the mother's sensor unplugged from second `from` to second `to`. */
-export function unplugMother(r: Recording, from = 0, to = r.seconds): Recording {
-  const mother = r.mother.slice();
-  mother.fill(0, Math.max(0, Math.floor(from * HZ)), Math.min(mother.length, Math.ceil(to * HZ)));
-  return { ...r, mother };
-}

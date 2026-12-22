@@ -1,8 +1,6 @@
 """Build the demo data in web/public/data from the locked test births.
 
-The random game uses a rule, not a choice: from every test birth, up to three mix-ups that last at
-least 20 s and as many stretches where the screen was right, drawn with a fixed seed. The short guided
-tour and the replay list are picked by hand in tour.json and the page says so.
+The archive follows a rule, see archive(). The five cases are picked by hand in cases.json, and the page says so.
 """
 
 from __future__ import annotations
@@ -23,33 +21,21 @@ from .train import saved
 ROOT = Path(__file__).resolve().parents[1]
 OUT = WEB / "public" / "data"
 FOLDS = 5
-STRETCH = 40  # longest stretch asked about, in seconds
 SHORTEST = 20
-PER_BIRTH = 3
-HISTORY = 120  # a moment needs some strip before it
 
 
-def stretches(o: Second, value: int) -> list[tuple[int, int]]:
-    out = []
-    for a, b in runs(o.truth == value):
-        if b - a >= SHORTEST and a >= HISTORY and b + 20 < len(o.toco):
-            out.append((int(a), int(min(b, a + STRETCH))))
-    return out
+def has_both(o: Second) -> tuple[bool, bool]:
+    """Whether the recording has a mix-up and a correct stretch of at least SHORTEST seconds, away from its ends."""
+    long = lambda value: any(b - a >= SHORTEST and a >= 120 and b + 20 < len(o.toco) for a, b in runs(o.truth == value))
+    return long(1), long(0)
 
 
-def pool(rows: list[Second]) -> list[dict]:
-    rng = np.random.default_rng(2026)
-    out = []
-    for birth in sorted({o.birth for o in rows}):
-        mine = [o for o in rows if o.birth == birth]
-        wrong = [(o.name, *s) for o in mine for s in stretches(o, 1)]
-        right = [(o.name, *s) for o in mine for s in stretches(o, 0)]
-        n = min(PER_BIRTH, len(wrong), len(right))
-        for kind, options in ((True, wrong), (False, right)):
-            for i in rng.permutation(len(options))[:n]:
-                name, a, b = options[i]
-                out.append({"clip": name.removesuffix(".fhrm"), "from": a, "to": b, "wrong": kind})
-    return out
+def archive(rows: list[Second]) -> set[str]:
+    """The births in the demo follow a rule, not a choice: every locked birth in which the monitor was both wrong and right for a while."""
+    births: dict[str, list] = {}
+    for o in rows:
+        births.setdefault(o.birth, []).append((o.name.removesuffix(".fhrm"), *has_both(o)))
+    return {name for group in births.values() if any(w for _, w, _ in group) and any(r for _, _, r in group) for name, w, r in group if w or r}
 
 
 def merged_file(o: Second, links: list) -> bytes:
@@ -84,12 +70,10 @@ def excerpt(seconds: int = 1500) -> str:
 def build(out: Path) -> str:
     births = {b["id"]: b for b in json.loads(SPLITS.read_text())["births"]}
     rows = [o for o in load(("test",)) if o.electrode.any()]
-    moments, picks = pool(rows), json.loads((ROOT / "tour.json").read_text())
-    truth = {o.name.removesuffix(".fhrm"): o.truth for o in rows}
-    for m in picks["tour"]:
-        if m["clip"] in truth and not (truth[m["clip"]][m["from"] : m["to"]] == int(m["wrong"])).all():
-            raise SystemExit(f"tour.json: the electrode does not confirm {m}")
-    wanted = {m["clip"] for m in [*moments, *picks["tour"]]} | {w["clip"] for w in picks["ward"]} | {picks["sample"]}
+    picks = json.loads((ROOT / "cases.json").read_text())
+    wanted = archive(rows)
+    if missing := {c["clip"] for c in picks["cases"]} - wanted:
+        raise SystemExit(f"cases.json names recordings that are not in the archive: {sorted(missing)}")
     clips = out / "clips"
     clips.mkdir(parents=True, exist_ok=True)
     for old in clips.glob("*.fhrm"):
@@ -102,16 +86,15 @@ def build(out: Path) -> str:
         links = births[o.birth]["electrode"][o.name]
         (clips / o.name).write_bytes(merged_file(o, links))
         entries.append({"id": clip, "file": o.name, "model": o.fold, "birth": o.birth, "source": {"belt": o.name, "electrode": ", ".join(e[0] for e in links)}, "seconds": len(o.belt.ravel()) // HZ})
-    missing = wanted - {e["id"] for e in entries}
-    if missing:
-        raise SystemExit(f"tour.json names recordings that are not locked test births: {sorted(missing)}")
     policy = json.loads((ROOT / "policy.json").read_text())
-    (out / "library.json").write_text(json.dumps({"policy": policy, "clips": entries, "tour": picks["tour"], "ward": picks["ward"], "sample": picks["sample"], "births": len(births), "pool": moments}, indent=1))
+    (out / "library.json").write_text(json.dumps({"policy": policy, "births": len(births), "chosen": picks["chosen"], "cases": picks["cases"], "clips": entries}, indent=1, ensure_ascii=False))
     manifest, weights = pack([*(saved(f"test{f}s0")[0] for f in range(FOLDS)), saved("alls0")[0]])
     (out / "model.json").write_text(json.dumps(manifest))
     (out / "model.bin").write_bytes(weights)
-    (out / "results.json").write_bytes((ROOT.parent / "results" / "test.json").read_bytes())
-    return f"{len(entries)} recordings, {len(moments)} random moments ({sum(m['wrong'] for m in moments)} mix-ups), {len(weights) // 1024} KB of weights"
+    for name in ("test", "opponents", "experiments"):
+        (out / f"{name}.json").write_bytes((ROOT.parent / "results" / f"{name}.json").read_bytes())
+    hours = sum(e["seconds"] for e in entries) / 3600
+    return f"{len(entries)} recordings, {hours:.1f} hours, {len(picks['cases'])} cases, {len(weights) // 1024} KB of weights"
 
 
 def main() -> None:

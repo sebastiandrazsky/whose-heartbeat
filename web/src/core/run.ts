@@ -47,43 +47,9 @@ export class LiveCheck {
   }
 }
 
-/** Readings for the seconds `from` to `until`, in order. Starts just early enough for the answers to be the same as from the beginning. */
-function* answers(net: MixupNet, policy: Policy, r: Recording, from: number, until: number): Generator<[number, Reading] | null> {
-  const start = Math.max(0, from - net.memory - FeatureStream.MEMORY - net.manifest.delay), live = new LiveCheck(net, policy, r, start);
-  for (let s = start; s < until + live.delay; s++) { const v = live.push(r, s), t = s - live.delay; yield v && t >= from ? [t, v] : null; }
-}
-
+/** Readings for the seconds `from` to `until`. Starts just early enough for the answers to be the same as from the beginning. */
 export function checkAll(net: MixupNet, policy: Policy, r: Recording, from = 0, until = r.seconds): Reading[] {
-  const out: Reading[] = [];
-  for (const a of answers(net, policy, r, from, until)) if (a) out[a[0]] = a[1];
+  const start = Math.max(0, from - net.memory - FeatureStream.MEMORY - net.manifest.delay), live = new LiveCheck(net, policy, r, start), out: Reading[] = [];
+  for (let s = start; s < until + live.delay; s++) { const v = live.push(r, s), t = s - live.delay; if (v && t >= from) out[t] = v; }
   return out;
-}
-
-const SLICE = 60;
-const breathe = () => new Promise<void>((done) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); done(); }; c.port2.postMessage(0); });
-
-/**
- * The same in short slices, so that the page stays usable while hours of recording are read.
- * Fills `into` from second `from` on. Returns false if `signal` stopped it.
- */
-export async function readAlong(net: MixupNet, policy: Policy, r: Recording, into: Reading[], signal: AbortSignal, options: { from?: number; until?: number; step?: () => void } = {}): Promise<boolean> {
-  let n = 0;
-  for (const a of answers(net, policy, r, options.from ?? 0, options.until ?? r.seconds)) {
-    if (a) into[a[0]] = a[1];
-    if (++n % SLICE === 0) { options.step?.(); await breathe(); if (signal.aborted) return false; }
-  }
-  return !signal.aborted;
-}
-
-/** One answer for a stretch: the state that holds for at least half of its readable seconds. */
-export function summarise(readings: Reading[], from: number, to: number): Verdict {
-  let flagged = 0, doubt = 0, n = 0;
-  for (let s = from; s < to; s++) {
-    const v = readings[s]?.verdict;
-    if (!v || v === 'no-signal') continue;
-    n++; if (v === 'not-the-baby') flagged++; else if (v === 'cannot-tell') doubt++;
-  }
-  if (!n) return 'no-signal';
-  if (flagged * 2 >= n) return 'not-the-baby';
-  return (flagged + doubt) * 2 >= n ? 'cannot-tell' : 'no-mixup-found';
 }

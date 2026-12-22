@@ -1,61 +1,69 @@
 # Whose Heartbeat?
 
-Birth monitors sometimes show the mother's pulse as if it were the baby's. This software notices, using only the numbers the monitor already records.
+Birth monitors sometimes show the mother's pulse as if it were the baby's. Whose Heartbeat? reads the recording and finds those minutes.
 
-**[Try it in your browser](https://sebastiandrazsky.github.io/whose-heartbeat/)**. No login, nothing to install, no extra hardware.
+**[Open it in your browser](https://sebastiandrazsky.github.io/whose-heartbeat/)**. No login, nothing to install, no hardware.
 
-![A real recording. The screen says 154, just like the mother's pulse. The electrode on the baby says 102.](docs/images/reveal.png)
+![A recorded birth. The monitor says 130. At the same second the electrode on the baby's head measured 63.](docs/images/reveal.png)
+
+On 50 births it had never seen, the model noticed **58% of the wrong seconds**. A simulated monitor alarm with the same share of false flags noticed 31%.
+
+## Who it is for
+
+After a difficult birth, midwives, doctors and investigators go back through hours of recording. They need to know which minutes they can trust. Whose Heartbeat? reads the recording first, lists every stretch in which the monitor was likely not showing the baby, and takes the reviewer there. The reviewer decides and saves the list.
+
+It works with the numbers a monitor already records: the belt, the mother's pulse and the contractions.
 
 ## The problem
 
 During labour a belt sensor listens for the baby's heart through the mother's skin. It can slip onto the mother's own pulse. The monitor then shows a steady, healthy-looking number while nobody is watching the baby.
 
-Doctors in Canada reviewed 34 closed legal cases of babies harmed by lack of oxygen at birth. In 13 of them this mix-up had delayed the birth, by 44 minutes on average. The records showed no sign that staff had noticed it ([Oppenheimer et al., 2025](https://doi.org/10.1016/j.jogc.2025.103128)).
+Doctors in Canada reviewed 34 closed legal cases of babies harmed by lack of oxygen at birth. In 13 of them this mix-up had delayed the birth, by 44 minutes on average. The records showed no sign that staff had noticed ([Oppenheimer et al., 2025](https://doi.org/10.1016/j.jogc.2025.103128)).
 
-In the pushing stage, British guidelines ask staff to tell the two heartbeats apart [at least every five minutes](https://www.nice.org.uk/guidance/ng229/chapter/Recommendations). Monitors also have an alarm for this. It compares the two numbers, so it needs the mother's sensor and stays silent when that sensor is off.
+Monitors have an alarm for this. It compares the two numbers. When the mother's sensor gives nothing, or gives her pulse a few seconds late, the alarm stays silent.
 
-## What it does
+## What you can do
 
-A small neural network reads the belt signal, the mother's pulse and the contractions, second by second. It gives one of three answers:
-
-| Answer | What it means |
-|---|---|
-| Likely not the baby | The baby's heart rate is unknown. Check now. |
-| Can't tell | The reading can't be trusted, or the mother's sensor is silent. |
-| No mix-up found | Nothing suspicious. This does not say the baby is well. |
-
-It never says the baby is fine. When the number is below 110, every answer asks for help, because a slow reading can be the mother or a baby in trouble. The reasons are in [this decision note](docs/decisions/0002-never-say-the-baby-is-fine.md).
-
-In the demo you can:
-
-- guess for yourself on real recordings, then see what the electrode on the baby's head measured
-- replay a whole birth and unplug the mother's sensor while it runs
-- open a `.fhrm` recording of your own. It never leaves your computer.
+- **See one moment.** The monitor says 130. Decide whose heartbeat that is, then see what the electrode on the baby's head measured.
+- **Try to fool it.** Take the mother's sensor off, or write her pulse into a correct stretch of the recording. The model answers again, live, in your browser.
+- **Review a birth.** The browser reads 11 births, 22 hours of recording, and ranks them. Step through the moments with the keyboard, mark each one, save the list. Or open your own recordings. They never leave your computer.
+- **Check the evidence.** Every comparison, its cost, and two cases in which the model was wrong.
 
 Judging? [This three-minute tour](docs/JUDGING.md) says where to click and which parts are recorded, simulated or generated.
 
-## Does it work?
+## The answers
+
+| Answer | What it means |
+|---|---|
+| Likely not the baby | The baby's heart rate at this second is unknown. |
+| Can't tell | The reading can't be trusted, or the mother's sensor is silent. |
+| No mix-up found | The model found no mix-up. This says nothing about the baby's health. |
+| Slow. Baby or mother? | Under 110, the model never says "not the baby". It asks. |
+
+No answer ever says that the baby is fine. [Why](docs/decisions/0002-never-say-the-baby-is-fine.md).
+
+## Results
 
 <!-- numbers from results/test.json -->
-The test covers 50 births the model had never seen, scored once. In 45 of them the screen was wrong at some point, 83 minutes in total. Both methods were set to flag the same share of correct seconds (3.3%).
+The test covers 50 births the model had never seen, scored once. The electrode on the baby's head decides every second. In 45 births the screen was wrong at some point, 83 minutes in total.
 
-| Share of wrong seconds noticed | Simulated monitor alarm | This model |
-|---|---|---|
-| All 50 births | 31% | **58%** |
-| Range when the births are drawn again at random | 19 to 43% | 42 to 73% |
-| Only seconds in which the mother's sensor gave a number | 62% | 85% |
-| Without the birth that has the longest mix-ups | 29% | 56% |
-| Births where the screen was mostly right | 32% | 58% |
-| Middle birth | 21% | 55% |
+| Share of wrong seconds noticed | Simulated monitor alarm | This model | Right seconds flagged by mistake |
+|---|---|---|---|
+| All 50 births | 31% | **58%** | 3.3% for both |
+| Range when the births are drawn again at random | 19 to 43% | 42 to 73% | |
+| While the mother's sensor gave a number | 62% | **85%** | 4.8% for both |
+| Settings fixed in advance, her sensor working | 39% | **76%** | 4.2% and 4.4% |
+| The middle of the 28 births with half a minute or more of wrong numbers | 21% | **55%** | 3.3% for both |
+| Without the birth that has the longest mix-ups | 29% | **56%** | 3.1% and 3.1% |
 
-The alarm needs the mother's sensor, and in 50% of the wrong seconds that sensor gave no number.
+**When the screen looked healthy and the baby was under 100, the alarm stayed silent in 82% of the seconds. The model let 8% pass.** With an extra reminder to put the mother's sensor back on, the alarm still let 58% pass.
 
-With the fixed thresholds of the demo, 5% of the wrong seconds pass without a flag or a "can't tell". With the alarm plus a simple reminder to put the mother's sensor back on, it is 48%. The price: the model calls 6% of the correct seconds wrong and can't vouch for another 28%, mostly because the mother's sensor is off.
+The price is a second look. With the settings of the demo the model flags 6% of the right seconds and answers "can't tell" in another 28%, mostly while the mother's sensor is silent. When a baby's heart really is slow, it takes the baby for the mother in 11% of the seconds, as often as the alarm does (11%).
 
-When the baby's heart really was slow, the model took it for the mother in 11% of those seconds. That is why every number under 110 asks for help, whatever the model thinks.
+Stronger opponents, tested on the 25 design births: with the model's waiting time and the best of 72 settings the alarm reached 26%, boosted trees on the same inputs 42%, the model 48% ([`results/opponents.json`](results/opponents.json)). When the mother's pulse arrives 12 seconds late, the alarm drops from 15% to 8% and the model from 48% to 36% ([`results/experiments.json`](results/experiments.json)).
 <!-- numbers from results/test.json -->
 
-The full method was [written down before the locked births were scored](docs/PROTOCOL.md). All numbers are in [`results/test.json`](results/test.json).
+The method was [written down before the locked births were scored](docs/PROTOCOL.md). All numbers are in [`results/test.json`](results/test.json).
 
 ## How the AI works
 
@@ -64,21 +72,23 @@ flowchart LR
   A[Belt sensor] --> F
   B[Mother's sensor] --> F
   C[Contractions] --> F
-  F[37 inputs per second] --> N[Neural network<br>65,857 numbers, 11 layers<br>about ten minutes of memory]
+  F[37 inputs per second] --> N[Neural network<br>65,857 parameters, 11 layers<br>about ten minutes of memory]
   N --> P{Chance that this<br>is not the baby}
-  P --> V[One of three answers]
-  E[Electrode on the baby] -. only to check .-> V
+  P --> V[Answer after 18 seconds]
+  E[Electrode on the baby] -. only checks .-> V
 ```
 
-Nobody publishes recordings with a ready-made answer to "is this the baby?". So the first step was to make one. The public belt recordings and electrode recordings of the same births are separate files, but both contain the same contraction curve. Matching those curves linked 75 belt recordings to 89 electrode recordings from the same 75 births, and with them a measured answer for every second in which both sensors gave a number.
+**A measured answer for every second.** The public recordings come with experts' opinions, not with a measurement of whether the belt was right. But for some births the belt and the electrode on the baby's head were both published, as separate files with nothing to link them. Both files contain the same contraction curve. Matching those curves joined 75 belt recordings to 89 electrode recordings.
 
-The network is a causal convolution network written for this project in PyTorch. It learned from about 700 births. Two kinds of artificial examples are mixed into its training: real stretches of a mother's pulse spliced into her baby's recording, and smooth slow-downs added to correctly shown babies. The second kind is there so that it does not mistake a slowing baby for the mother.
+**Trained to tell a slow baby from a mother.** The network is a causal convolution network, written for this project in PyTorch and trained on a laptop with about 700 births. Two kinds of made examples are mixed in: real stretches of a mother's pulse spliced into her baby's recording, and smooth slow-downs added to babies shown correctly.
 
-It was trained on a laptop. In the browser it runs as plain TypeScript with no server, and a test checks that both versions give the same answer.
+**It reads forward only.** The answer about a second uses nothing recorded more than 18 seconds later, so the same network could run beside a live monitor. [A test](web/test/blind.test.ts) overwrites everything after those 18 seconds, and the electrode too. No answer changes.
+
+**It runs in the browser.** The trained network is plain TypeScript there, with no server. A test compares both versions.
 
 ## Run it
 
-You need Node 22 or newer. No other hardware.
+You need Node 22 or newer.
 
 ```bash
 cd web
@@ -98,20 +108,16 @@ uv run python -m heartbeat.evaluate --role test --check
 
 `node scripts/verify.mjs` runs every check of this repository (once, before it: `npx playwright install chromium webkit` in `web`), and `node scripts/verify.mjs --self-test` shows that those checks fail on broken input.
 
-## Limits
+## Scope
 
-- All recordings come from one hospital and one monitor brand.
-- It was tested on recordings, not beside a bed. No clinician has reviewed it. This is a research demo and not a medical device.
-- Only births where staff also attached the electrode can be checked. Those births are often the difficult ones, so mix-ups are more common here than in most births.
-- Using it live would need the hospital's own engineers to connect it to the monitor's data output. The demo replays recordings and does not claim more.
-- The electrode is a very good judge but not a perfect one. It can slip, and if the baby has no heartbeat it can pick up the mother. On the design births, experts disagreed with it in about one of ten wrong seconds.
-- The alarm it is compared with is simulated from the recorded numbers. Makers do not publish their exact rules.
-- It can still miss a mix-up, and it can doubt a correct reading. The numbers above say how often.
+- The recordings come from one hospital and one brand of monitor, from births in which staff had also attached the electrode. Those are often the difficult ones, so mix-ups are more common here than in most births.
+- The alarm is a simulation from the recorded numbers, not a copy of one product. It rings when both numbers are within 5 beats.
+- This is a research demo for recordings, not a medical device. The next steps are recordings from a second hospital and a review by midwives.
 
-## Prior work and sources
+## Sources and credit
 
-- Recordings, expert labels and the idea of detecting this with deep learning: Samuel Boudet and colleagues, Lille Catholic Hospitals ([paper, 2022](https://doi.org/10.3390/bios12090691), [data and code](https://github.com/utsb-fmm/FHRMA), GPL-3.0). Their network reads a finished recording from both ends and was trained on the recordings used here. It notices far more on them ([details](docs/PROTOCOL.md#the-published-network-for-reference)), but that is no fair test of it. If you only want to review old recordings, look at theirs first. This one reads forward only, so it could run live, and it was tested on births it had not seen. No code of theirs is used here.
+- Recordings, expert labels and the first deep-learning method for this problem: Samuel Boudet and colleagues, Lille Catholic Hospitals ([paper, 2022](https://doi.org/10.3390/bios12090691), [data](https://github.com/utsb-fmm/FHRMA), GPL-3.0). Their network reads a finished recording in both directions and was trained on these births ([how it compares](docs/PROTOCOL.md#the-published-network-for-reference)). No code of theirs is used here.
 - What staff should do when in doubt: [NICE guideline NG229](https://www.nice.org.uk/guidance/ng229/chapter/Recommendations), sections 1.4.5 to 1.4.8 and 1.4.35.
-- Built during ForgeHacks December 2026 by Sebastian Drazsky with Claude Code as a coding assistant. The assistant wrote most of the code. Libraries: PyTorch, NumPy, SciPy, Vite and Playwright. Font: Atkinson Hyperlegible Next.
+- Built during ForgeHacks December 2026 by Sebastian Drazsky with Claude Code. Sebastian set the goal, the rules and the limits. Claude Code agents researched, wrote and reviewed the code. [The build log](docs/BUILD_LOG.md) shows what they caught. Libraries: PyTorch, NumPy, SciPy, Vite and Playwright.
 
 GPL-3.0, like the data it is built on. See [LICENSE](LICENSE).
