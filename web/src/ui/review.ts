@@ -61,7 +61,8 @@ function reply(d: Decision, c: Check): string {
   if (says === 'right')
     return `The electrode ${d === 'baby' ? 'agrees' : 'says'}: this was the baby. The software was wrong to doubt it.`;
   if (c.wrong * 2 < c.read) return `The electrode says: partly the baby, partly not.${behind(c)}`;
-  return `${d === 'baby' ? `The electrode disagrees: ${says === 'wrong' ? 'this' : 'most of this'} was not the baby.` : d === 'mother' || d === 'neither' ? 'The electrode agrees that this was not the baby.' : `The electrode says: ${says === 'wrong' ? '' : 'mostly '}not the baby.`}${behind(c)}`;
+  const much = says === 'wrong' ? 'this' : 'most of this';
+  return `${d === 'baby' ? `The electrode disagrees: ${much} was not the baby.` : d === 'mother' || d === 'neither' ? `The electrode agrees that ${much} was not the baby.` : `The electrode says: ${says === 'wrong' ? '' : 'mostly '}not the baby.`}${behind(c)}`;
 }
 /** The seconds behind that answer. */
 function counted(c: Check): string {
@@ -76,8 +77,8 @@ function counted(c: Check): string {
     c.times === 1
       ? ''
       : c.times === 2
-        ? ' The number was about twice the baby’s: the belt may have counted one heart twice.'
-        : ' The number was about half the baby’s: the belt may have missed every second beat.';
+        ? ' Where it was wrong, the number was mostly about twice the baby’s: the belt may have counted one heart twice.'
+        : ' Where it was wrong, the number was mostly about half the baby’s: the belt may have missed every second beat.';
   return `Of the ${c.read} seconds it could check: ${part.join(', ')}.${twice} `;
 }
 const near = (c: Check) =>

@@ -794,6 +794,25 @@ test('review: decide on a moment, then the electrode answers, then save', async 
   expect(table).toMatch(/likely not the baby,mother,/);
 });
 
+test('review: where only most of a moment was wrong, the electrode does not agree with all of it', async ({
+  page,
+}) => {
+  await page.goto('/#review?birth=DopMHRTrain0157&at=7300');
+  await expect(page.getByText(/^Moment 8 of 11/)).toBeVisible();
+  await page.getByRole('button', { name: /^The mother’s/ }).click();
+  await expect(
+    page.getByText(/^You decided: the mother’s\. The electrode agrees that most of this was not the baby\./),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/^Of the 57 seconds it could check: 31 not the baby, 11 the baby, 15 too close to call\./),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Change', exact: true }).click();
+  await page.getByRole('button', { name: /^The baby’s/ }).click();
+  await expect(
+    page.getByText(/^You decided: the baby’s\. The electrode disagrees: most of this was not the baby\./),
+  ).toBeVisible();
+});
+
 test('the sheet of births: a click on a line opens the birth at that minute', async ({ page }) => {
   await page.goto('/#review');
   await expect(page.locator('.births .inked')).toHaveCount(library.clips.length);
