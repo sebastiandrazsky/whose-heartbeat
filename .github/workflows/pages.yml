@@ -1,4 +1,5 @@
-# Tests the browser app and publishes it as a static page. Nothing runs on a server afterwards.
+# Tests the browser app. Publishes it as a static page once the repository is public and its variable PUBLISH_DEMO is set to yes.
+# Nothing runs on a server afterwards.
 name: Demo
 on:
   push:
@@ -24,11 +25,11 @@ jobs:
       - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && !github.event.repository.private && vars.PUBLISH_DEMO == 'yes'
         with:
           path: web/dist
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && !github.event.repository.private && vars.PUBLISH_DEMO == 'yes'
     needs: build
     runs-on: ubuntu-latest
     permissions:
