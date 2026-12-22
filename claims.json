@@ -1,147 +1,105 @@
 [
  {
-  "from": "test/births_with_a_mixup",
-  "as": "45 of them",
+  "as": "The test covers {n} births the model had never seen, scored once. In {n} of them the screen was wrong at some point, {n} minutes in total. Both methods were set to flag the same share of correct seconds ({.%}%).",
+  "from": [
+   "test/births",
+   "test/births_with_a_mixup",
+   "test/same_false_flags/0/wrong_minutes",
+   "test/same_false_flags/0/false_flag"
+  ],
   "in": [
    "README.md"
   ]
  },
  {
-  "from": "test/same_false_flags/0/wrong_minutes",
-  "as": "83 minutes",
+  "as": "| All {n} births | {%}% | **{%}%** |",
+  "from": [
+   "test/births",
+   "test/same_false_flags/0/alarm_caught",
+   "test/same_false_flags/0/model_caught"
+  ],
   "in": [
    "README.md"
   ]
  },
  {
-  "from": "test/same_false_flags/0/false_flag",
-  "as": "3.3%",
+  "as": "| Range when the births are drawn again at random | {%} to {%}% | {%} to {%}% |",
+  "from": [
+   "test/same_false_flags_interval_95/alarm_caught/0",
+   "test/same_false_flags_interval_95/alarm_caught/1",
+   "test/same_false_flags_interval_95/model_caught/0",
+   "test/same_false_flags_interval_95/model_caught/1"
+  ],
   "in": [
    "README.md"
   ]
  },
  {
-  "from": "test/same_false_flags/0/alarm_caught",
-  "as": "31%",
+  "as": "| Only seconds in which the mother's sensor gave a number | {%}% | {%}% |",
+  "from": [
+   "test/same_false_flags_while_her_sensor_gives_a_number/0/alarm_caught",
+   "test/same_false_flags_while_her_sensor_gives_a_number/0/model_caught"
+  ],
   "in": [
    "README.md"
   ]
  },
  {
-  "from": "test/same_false_flags/0/model_caught",
-  "as": "58%",
+  "as": "| Without the birth that has the longest mix-ups | {%}% | {%}% |",
+  "from": [
+   "test/by_birth/without_largest/alarm_caught",
+   "test/by_birth/without_largest/model_caught"
+  ],
   "in": [
    "README.md"
   ]
  },
  {
-  "from": "test/same_false_flags_while_her_sensor_gives_a_number/0/alarm_caught",
-  "as": "62%",
+  "as": "| Births where the screen was mostly right | {%}% | {%}% |",
+  "from": [
+   "test/by_birth/mostly_right_births/alarm_caught",
+   "test/by_birth/mostly_right_births/model_caught"
+  ],
   "in": [
    "README.md"
   ]
  },
  {
-  "from": "test/same_false_flags_while_her_sensor_gives_a_number/0/model_caught",
-  "as": "85%",
+  "as": "| Middle birth | {%}% | {%}% |",
+  "from": [
+   "test/by_birth/median_birth/alarm_caught",
+   "test/by_birth/median_birth/model_caught"
+  ],
   "in": [
    "README.md"
   ]
  },
  {
-  "from": "test/by_birth/without_largest/alarm_caught",
-  "as": "29%",
+  "as": "The alarm needs the mother's sensor, and in {%}% of the wrong seconds that sensor gave no number.",
+  "from": [
+   "test/by_birth/her_sensor_gave_no_number"
+  ],
   "in": [
    "README.md"
   ]
  },
  {
-  "from": "test/by_birth/without_largest/model_caught",
-  "as": "56%",
+  "as": "With the fixed thresholds of the demo, {%}% of the wrong seconds pass without a flag or a \"can't tell\". With the alarm plus a simple reminder to put the mother's sensor back on, it is {%}%. The price: the model calls {%}% of the correct seconds wrong and can't vouch for another {%}%, mostly because the mother's sensor is off.",
+  "from": [
+   "test/all/rates/This model/false_reassurance",
+   "test/all/rates/Simulated alarm plus 'her sensor is off' reminder/false_reassurance",
+   "test/all/rates/This model/false_flag",
+   "test/all/rates/This model/right_doubted"
+  ],
   "in": [
    "README.md"
   ]
  },
  {
-  "from": "test/by_birth/mostly_right_births/alarm_caught",
-  "as": "32%",
-  "in": [
-   "README.md"
-  ]
- },
- {
-  "from": "test/by_birth/mostly_right_births/model_caught",
-  "as": "58%",
-  "in": [
-   "README.md"
-  ]
- },
- {
-  "from": "test/by_birth/median_birth/alarm_caught",
-  "as": "21%",
-  "in": [
-   "README.md"
-  ]
- },
- {
-  "from": "test/by_birth/median_birth/model_caught",
-  "as": "55%",
-  "in": [
-   "README.md"
-  ]
- },
- {
-  "from": "test/by_birth/her_sensor_gave_no_number",
-  "as": "50%",
-  "in": [
-   "README.md"
-  ]
- },
- {
-  "from": "test/all/rates/This model/false_reassurance",
-  "as": "5%",
-  "in": [
-   "README.md"
-  ]
- },
- {
-  "from": "test/all/rates/Simulated alarm plus 'her sensor is off' reminder/false_reassurance",
-  "as": "48%",
-  "in": [
-   "README.md"
-  ]
- },
- {
-  "from": "test/all/rates/This model/false_flag",
-  "as": "6%",
-  "in": [
-   "README.md"
-  ]
- },
- {
-  "from": "test/all/rates/This model/right_doubted",
-  "as": "28%",
-  "in": [
-   "README.md"
-  ]
- },
- {
-  "from": "test/all/rates/This model/slow_baby_flagged",
-  "as": "11%",
-  "in": [
-   "README.md"
-  ]
- },
- {
-  "from": "test/same_false_flags_interval_95/alarm_caught/1",
-  "as": "to 43%",
-  "in": [
-   "README.md"
-  ]
- },
- {
-  "from": "test/same_false_flags_interval_95/model_caught/1",
-  "as": "to 73%",
+  "as": "When the baby's heart really was slow, the model took it for the mother in {%}% of those seconds. That is why every number under 110 asks for help, whatever the model thinks.",
+  "from": [
+   "test/all/rates/This model/slow_baby_flagged"
+  ],
   "in": [
    "README.md"
   ]

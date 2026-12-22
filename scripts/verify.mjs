@@ -67,9 +67,11 @@ const files = {
     const results = { test: json(root, 'results/test.json'), dev: json(root, 'results/dev.json') }, claims = json(root, 'claims.json'), covered = new Set();
     need(claims.length >= 8, 'claims.json lists too few numbers');
     for (const c of claims) {
-      const value = at(results, c.from); need(typeof value === 'number', `${c.from} does not exist in the results`);
-      const text = c.as.replace('{%}', String(Math.round(value * 100))).replace('{.%}', (value * 100).toFixed(1)).replace('{n}', String(Math.round(value)));
-      for (const f of c.in) need(readFileSync(join(root, f), 'utf8').includes(text), `${f} does not say "${text}" (${c.from})`);
+      // The whole sentence is filled again from the results and must stand in the text like that.
+      const values = c.from.map((p) => { const v = at(results, p); need(typeof v === 'number', `${p} does not exist in the results`); return v; }); let k = 0;
+      const text = c.as.replace(/\{%\}|\{\.%\}|\{n\}/g, (m) => { const v = values[k++]; return m === '{%}' ? String(Math.round(v * 100)) : m === '{n}' ? String(Math.round(v)) : (v * 100).toFixed(1); });
+      need(k === values.length, `the claim "${c.as}" has ${values.length} numbers and ${k} places for them`);
+      for (const f of c.in) need(readFileSync(join(root, f), 'utf8').includes(text), `${f} does not say "${text}"`);
       covered.add(text);
     }
     // A percentage in the README that no claim covers could be anything.
@@ -80,7 +82,7 @@ const files = {
     const readme = readFileSync(join(root, 'README.md'), 'utf8');
     for (const word of ['Boudet', '10.3390/bios12090691', 'not a medical device', 'one hospital', 'Claude', 'No extra hardware']) need(readme.toLowerCase().includes(word.toLowerCase()), `README.md does not mention "${word}"`);
     const open = readme.match(/LINK_[A-Z]+|[A-Z]+_BLOCK|\d?XX\b/); need(!open, `README.md still has the placeholder ${open?.[0]}`);
-    for (const [, path] of readme.matchAll(/\]\((?!https?:|#)([^)]+)\)/g)) need(existsSync(join(root, path)), `README.md points to ${path}, which does not exist`);
+    for (const [, path] of readme.matchAll(/\]\((?!https?:|#)([^)]+)\)/g)) need(existsSync(join(root, path.split('#')[0])), `README.md points to ${path}, which does not exist`);
   },
 };
 
