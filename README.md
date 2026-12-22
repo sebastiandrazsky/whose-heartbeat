@@ -70,7 +70,7 @@ npm run build
 npm run preview
 ```
 
-To repeat the scoring you also need [uv](https://docs.astral.sh/uv/), Git and about 200 MB. No graphics card.
+To repeat the scoring you also need [uv](https://docs.astral.sh/uv/), Git and about 1 GB of disk space, most of it for PyTorch. No graphics card.
 
 ```bash
 cd pipeline
