@@ -38,7 +38,7 @@ Judging? [This three-minute tour](docs/JUDGING.md) says where to click and which
 | Possibly not the baby | The same without a number from the mother's sensor. True for about one in three. |
 | Can't tell | The reading can't be trusted at this second. |
 | No mix-up found | The software found no mix-up. It says nothing about the baby's health. |
-| Low number. No mix-up found | Under 110, and nothing in the numbers points to the mother. This is not a check of the baby's health |
+| Low number. No mix-up found | Under 110, and nothing in the numbers points to the mother. This is not a check of the baby's health. |
 | Low number. Whose is it? | A low number may be the mother's pulse, or a baby in trouble. Under 110 the software never says "not the baby". |
 
 [Why no answer ever says that the baby is fine](docs/decisions/0002-never-say-the-baby-is-fine.md).

@@ -14,7 +14,7 @@ One main agent wrote the code and was the only one allowed to change it. The oth
 | Judges | 8 | Judge the first complete version as a stranger would: page, texts, film, repository | It explained too much and showed too little. The app was rebuilt around one moment |
 | Rivals and evidence | 7 | Compare with published work, build stronger opponents, find ways the app fails | The five-minute record, the two stronger opponents, flags without the mother's pulse are listed apart |
 | Designers | 3 | Build three working versions of the same moment, separately | The splitting line, the instrument and the handle each come from a different one |
-| Fresh viewers | 5, then 6, then 6 | Use the site without being told what it is | See the last section |
+| Fresh viewers | 5, then 6, then 6, then 4 | Use the site without being told what it is | See the last section |
 
 Decisions are in `docs/decisions`, the test plan is in `docs/PROTOCOL.md`.
 
@@ -36,10 +36,11 @@ Decisions are in `docs/decisions`, the test plan is in `docs/PROTOCOL.md`.
 | A button became dark text on a dark background once it was pressed and the pointer stayed on it | Two style rules in the wrong order. Nobody saw it until the app was filmed | Fixed, with a browser test |
 | Two of six listed moments opened on "No reading" instead of the flag they were listed for | The answer comes 18 seconds late, and by then the belt had lost the heart | The list opens where the belt still gives a number, and an answer about the seconds before stays on the screen when the belt drops out |
 | When the connection dropped between two questions the page said "Failed to fetch" and the button stayed dead | Only a missing file was handled, not a missing network. The rehearsal that switches the server off found it | A plain sentence, and the same button tries again |
+| The page said that belt and mother both showed about 90 when the first case began | The story had been written from the picture, not from the recording | Rewritten from the raw numbers: the belt lost the baby, came back at 115, and the mother's pulse was 114 |
 
 ## What fresh viewers misunderstood
 
-Three groups of AI viewers used the site without being told what it is. They wrote down what they saw first, what they thought it meant and where they got stuck. No person has been tested yet.
+Four groups of AI viewers used the site without being told what it is. In the last one each had a role: a phone user, a judge, a midwife and someone who checks numbers. They wrote down what they saw first, what they thought it meant and where they got stuck. No person has been tested yet.
 
 | What they saw | What they thought | What changed |
 |---|---|---|
@@ -50,3 +51,5 @@ Three groups of AI viewers used the site without being told what it is. They wro
 | A birth full of hatched blocks and a short list of moments | That the rest was fine | The blocks nobody can judge have their own list to step through |
 | 58% on one page and 70% on another | A mistake | Both stand side by side: one at the alarm's share of false flags, one with the settings of the site |
 | The published network of 2022 only among the sources | That a stronger rival was being kept quiet | It stands in the table of opponents with its 90% and what it had learned from |
+| A record with one row per moment and many numbers | That someone else would have to find out what mattered | Its first sentence says how often and how long the baby's heart was slow behind a normal number |
+| The stretches the software had left out, in the list from the start | That the answer for the moments around them was given away | They come after the last listed moment is decided |
