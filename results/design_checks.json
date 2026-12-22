@@ -1,0 +1,37 @@
+{
+ "role": "dev",
+ "revision": "e6c002d82cb487a1f5e8e6dd3983223846da403b",
+ "scored_at": "2026-12-22T04:22:04+00:00",
+ "random_starts": {
+  "0": {
+   "false_flag": 0.03456892961266139,
+   "model_caught": 0.48263193052772213,
+   "alarm_caught": 0.14562458249833,
+   "slow_baby_flagged_at_5_percent": 0.1455796717840127
+  },
+  "1": {
+   "false_flag": 0.03456892961266139,
+   "model_caught": 0.47828991315965264,
+   "alarm_caught": 0.14562458249833,
+   "slow_baby_flagged_at_5_percent": 0.15669666490206458
+  },
+  "2": {
+   "false_flag": 0.03456892961266139,
+   "model_caught": 0.4515698062792251,
+   "alarm_caught": 0.14562458249833,
+   "slow_baby_flagged_at_5_percent": 0.15378507146638434
+  },
+  "0,1,2": {
+   "false_flag": 0.03456892961266139,
+   "model_caught": 0.47461589846359387,
+   "alarm_caught": 0.14562458249833,
+   "slow_baby_flagged_at_5_percent": 0.15590259396506087
+  }
+ },
+ "experts_against_electrode": {
+  "wrong_seconds": 2832,
+  "experts_called_it_right": 0.07168079096045198,
+  "right_seconds": 21393,
+  "experts_called_it_wrong": 0.011312111438320947
+ }
+}

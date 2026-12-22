@@ -193,13 +193,33 @@
   }
  ],
  "ward": [
-  "DopMHRTrain0170",
-  "DopMHRTrain0147",
-  "DopMHRTrain0158",
-  "DopMHRTrain0129",
-  "DopMHRTrain0185",
-  "DopMHRTrain0193"
+  {
+   "clip": "DopMHRTrain0147",
+   "at": 6715
+  },
+  {
+   "clip": "DopMHRTrain0158",
+   "at": 3180
+  },
+  {
+   "clip": "DopMHRTrain0129",
+   "at": 7860
+  },
+  {
+   "clip": "DopMHRTrain0185",
+   "at": 600
+  },
+  {
+   "clip": "DopMHRTrain0193",
+   "at": 1190
+  },
+  {
+   "clip": "DopMHRTrain0170",
+   "at": 290
+  }
  ],
+ "sample": "DopMHRTrain0193",
+ "births": 719,
  "pool": [
   {
    "clip": "DopMHRTrain0125",

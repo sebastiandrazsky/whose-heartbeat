@@ -1,0 +1,44 @@
+import { dropHolds, HZ, type Recording } from './recording';
+
+/**
+ * A recording as a plain table, for monitors other than the one in the public data set.
+ * One row for every quarter of a second. Columns: belt, mother, and if known contractions and electrode.
+ * An optional column `seconds` is only used to check the spacing. Empty cells mean the monitor showed nothing.
+ */
+const NAMES = ['belt', 'mother', 'contractions', 'electrode'] as const;
+
+export function parseTable(text: string): Recording {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim()), head = lines[0] ?? '';
+  const sep = [';', '\t', ','].find((c) => head.includes(c)) ?? ',', cells = (l: string) => l.split(sep).map((c) => c.trim().replace(/^"|"$/g, ''));
+  const names = cells(head).map((c) => c.toLowerCase()), column = (name: string) => names.indexOf(name);
+  if (column('belt') < 0 || column('mother') < 0) throw new Error('This table needs a first line with the column names belt and mother.');
+  // With a semicolon or a tab between the cells, a comma may be the decimal sign.
+  const value = (cell: string | undefined, line: number) => {
+    if (!cell) return 0;
+    const v = Number(sep === ',' ? cell : cell.replace(',', '.'));
+    if (!Number.isFinite(v) || v < 0 || v > 100_000) throw new Error(`Line ${line} of this table has “${cell.slice(0, 20)}” where a number should be.`);
+    return v;
+  };
+  const rows = lines.slice(1).map(cells), n = Math.floor(rows.length / HZ) * HZ;
+  if (n < HZ * 60) throw new Error('This table is too short. It needs at least a minute, with four rows for every second.');
+  const at = column('seconds');
+  if (at >= 0) {
+    const first = value(rows[0][at], 2), last = value(rows[n - 1][at], n + 1), spacing = (last - first) / (n - 1);
+    if (Math.abs(spacing * HZ - 1) > 0.02) throw new Error(`This table has ${spacing > 0 ? (1 / spacing).toFixed(1) : 'no'} rows for every second. It needs four, as the monitor sends them.`);
+  }
+  const [belt, mother, toco, electrode] = NAMES.map((name) => {
+    const c = column(name), out = new Float32Array(n);
+    if (c >= 0) for (let i = 0; i < n; i++) out[i] = value(rows[i][c], i + 2);
+    return out;
+  });
+  if ([belt, mother, electrode].some((s) => s.some((v) => v > 300))) throw new Error('Heart rates above 300 found. Check that the columns hold beats a minute.');
+  return { belt: dropHolds(belt), mother, toco, electrode: dropHolds(electrode), seconds: n / HZ };
+}
+
+/** The first minutes of a recording as such a table, to show what the program expects. */
+export function toTable(r: Recording, seconds = 1200): string {
+  const n = Math.min(r.seconds, seconds) * HZ, cell = (v: number) => (v > 0 ? String(Math.round(v * 100) / 100) : '');
+  const out = ['seconds,belt,mother,contractions,electrode'];
+  for (let i = 0; i < n; i++) out.push([i / HZ, cell(r.belt[i]), cell(r.mother[i]), cell(r.toco[i]), cell(r.electrode[i])].join(','));
+  return `${out.join('\n')}\n`;
+}

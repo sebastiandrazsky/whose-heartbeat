@@ -1,9 +1,9 @@
 import { HZ, type Recording } from '../core/recording';
-import type { Verdict } from '../core/verdict';
+import type { Mark } from '../core/verdict';
 
 /** Draws the paper strip a birth monitor prints: heart rates above, contractions below. */
-export const INK = { screen: '#10212b', baby: '#1746d1', mother: '#c81e5b', grid: '#f6d3d8', gridStrong: '#eba9b3', paper: '#ffffff', toco: '#7b8a92', flag: '#b36b00', doubt: '#6f838b' };
-const LOW = 50, HIGH = 200, TOCO_SHARE = 0.17;
+export const INK = { screen: '#10212b', baby: '#1746d1', mother: '#c81e5b', grid: '#f6d3d8', gridStrong: '#eba9b3', paper: '#ffffff', toco: '#7b8a92', flag: '#b36b00', doubt: '#6f838b', soft: '#5a6b73' };
+const LOW = 50, HIGH = 200, TOCO_SHARE = 0.17, FONT = '"Atkinson Hyperlegible Next Variable", sans-serif';
 
 export interface StripView {
   recording: Recording;
@@ -12,21 +12,32 @@ export interface StripView {
   showBaby?: boolean;
   /** 0 to 1: how much of the electrode line has been printed. */ babyProgress?: number;
   showMother?: boolean;
-  verdicts?: (Verdict | null)[];
+  marks?: (Mark | null)[];
+  /** Seconds in which the simulated alarm rings. Drawn as a second row under the model's. */ alarm?: Uint8Array;
   /** The second the current answer is about. */ judged?: number;
   labels?: boolean;
 }
 
 interface Box { x: number; y: number; w: number; h: number }
 
+/** Diagonal stripes, for slow seconds that may be the mother or a baby in trouble. */
+function hatch(ctx: CanvasRenderingContext2D, line: string, ground: string): CanvasPattern {
+  const tile = document.createElement('canvas'), t = tile.getContext('2d')!; tile.width = tile.height = 10;
+  t.fillStyle = ground; t.fillRect(0, 0, 10, 10); t.strokeStyle = line; t.lineWidth = 3.4;
+  for (const x of [-10, 0, 10]) { t.beginPath(); t.moveTo(x, 10); t.lineTo(x + 10, 0); t.stroke(); }
+  return ctx.createPattern(tile, 'repeat')!;
+}
+
 export class Strip {
   private readonly ctx: CanvasRenderingContext2D;
   private last: StripView | null = null;
+  private readonly stripes: Record<'pale' | 'strong', CanvasPattern>;
+  private zoom = 1;
 
   constructor(readonly canvas: HTMLCanvasElement) {
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('This browser cannot draw the strip.');
-    this.ctx = ctx;
+    this.ctx = ctx; this.stripes = { pale: hatch(ctx, 'rgba(255,176,0,.45)', 'rgba(255,255,255,0)'), strong: hatch(ctx, INK.flag, '#ffe3a3') };
     new ResizeObserver(() => this.last && this.draw(this.last)).observe(canvas);
   }
 
@@ -38,13 +49,19 @@ export class Strip {
     if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.fillStyle = INK.paper; ctx.fillRect(0, 0, w, h);
-    const axis = w < 600 ? 34 : 46, tip = v.labels ? (w < 600 ? 92 : 170) : 14, toco = h * TOCO_SHARE;
-    const heart: Box = { x: axis, y: 12, w: w - axis - tip, h: h - toco - 34 };
+    // Text on the strip grows with the reader's own text size.
+    this.zoom = Math.min(1.5, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1);
+    const axis = (w < 600 ? 30 : 46) * this.zoom, tip = v.labels ? (w < 600 ? 88 : 170) * this.zoom : 14, toco = h * TOCO_SHARE, rows = v.alarm ? 38 : 0;
+    const heart: Box = { x: axis, y: 12, w: w - axis - tip, h: h - toco - 34 - rows };
     const press: Box = { x: axis, y: h - toco - 10, w: heart.w, h: toco };
     this.grid(v, heart, press);
-    if (v.verdicts) this.verdicts(v, heart);
+    if (v.marks) this.verdicts(v, heart);
     this.contractions(v, press);
-    if (v.showMother) this.trace(v, heart, v.recording.mother, INK.mother, 2, v.now);
+    if (v.showMother) {
+      // A broad pale band under the screen's line, so that one can see the screen following her.
+      this.trace(v, heart, v.recording.mother, 'rgba(200,30,91,.24)', w < 600 ? 9 : 14, v.now);
+      this.trace(v, heart, v.recording.mother, INK.mother, 1.6, v.now);
+    }
     this.trace(v, heart, v.recording.belt, INK.screen, w < 600 ? 2.4 : 3.2, v.now);
     const babyUntil = v.from + (v.now - v.from) * (v.babyProgress ?? 1);
     if (v.showBaby) this.trace(v, heart, v.recording.electrode, INK.baby, w < 600 ? 3 : 4.2, babyUntil);
@@ -63,25 +80,35 @@ export class Strip {
       ctx.strokeStyle = s % major === 0 ? INK.gridStrong : INK.grid;
       ctx.beginPath(); ctx.moveTo(x, heart.y); ctx.lineTo(x, heart.y + heart.h); ctx.moveTo(x, press.y); ctx.lineTo(x, press.y + press.h); ctx.stroke();
     }
-    ctx.font = `500 ${small ? 12 : 15}px "Atkinson Hyperlegible Next Variable", sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.font = `500 ${(small ? 12 : 15) * this.zoom}px ${FONT}`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     for (let b = LOW; b <= HIGH; b += 10) {
       const y = Math.round(this.y(heart, b)) + 0.5;
       ctx.strokeStyle = b % 50 === 0 ? INK.gridStrong : INK.grid;
       ctx.beginPath(); ctx.moveTo(heart.x, y); ctx.lineTo(heart.x + heart.w, y); ctx.stroke();
-      if (b % 50 === 0) { ctx.fillStyle = '#5a6b73'; ctx.fillText(String(b), heart.x - 7, y); }
+      if (b % 50 === 0) { ctx.fillStyle = INK.soft; ctx.fillText(String(b), heart.x - 7, y); }
     }
     ctx.strokeStyle = INK.gridStrong; ctx.strokeRect(press.x + 0.5, press.y + 0.5, press.w, press.h);
   }
 
-  /** Amber behind stretches flagged as not the baby, grey behind stretches the model will not vouch for. */
+  /** Amber behind stretches flagged as not the baby, stripes where the rate is slow, grey where the model will not vouch. */
   private verdicts(v: StripView, b: Box): void {
-    const { ctx } = this, list = v.verdicts!, w = b.w / (v.to - v.from);
-    for (let s = Math.max(0, Math.floor(v.from)); s < Math.min(list.length, v.now); s++) {
-      const state = list[s];
-      if (state !== 'not-the-baby' && state !== 'cannot-tell') continue;
-      ctx.fillStyle = state === 'not-the-baby' ? 'rgba(255,176,0,.5)' : 'rgba(150,168,174,.3)';
-      const x = this.x(v, b, s); ctx.fillRect(x, b.y, w + 0.6, b.h);
-      ctx.fillStyle = state === 'not-the-baby' ? INK.flag : INK.doubt; ctx.fillRect(x, b.y - 8, w + 0.6, 7);
+    const { ctx } = this, list = v.marks!, w = b.w / (v.to - v.from), row = b.y + b.h + 7;
+    const until = Math.min(list.length, v.now), start = Math.max(0, Math.floor(v.from));
+    for (let s = start; s < until; s++) {
+      const mark = list[s]; if (!mark) continue;
+      const x = this.x(v, b, s);
+      ctx.fillStyle = mark === 'slow' ? this.stripes.pale : mark === 'not-the-baby' ? 'rgba(255,176,0,.5)' : 'rgba(150,168,174,.3)'; ctx.fillRect(x, b.y, w + 0.6, b.h);
+      ctx.fillStyle = mark === 'slow' ? this.stripes.strong : mark === 'not-the-baby' ? INK.flag : INK.doubt; ctx.fillRect(x, v.alarm ? row : b.y - 8, w + 0.6, v.alarm ? 11 : 7);
+    }
+    if (v.alarm) {
+      ctx.fillStyle = INK.screen;
+      for (let s = start; s < Math.min(v.alarm.length, v.now); s++) if (v.alarm[s]) ctx.fillRect(this.x(v, b, s), row + 17, w + 0.6, 11);
+      ctx.strokeStyle = INK.gridStrong; ctx.lineWidth = 1;
+      for (const y of [row, row + 17]) ctx.strokeRect(b.x + 0.5, y + 0.5, b.w, 11);
+      if (v.labels) {
+        const small = b.w < 500; ctx.font = `600 ${(small ? 12 : 15) * this.zoom}px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = INK.soft;
+        ctx.fillText(small ? 'Model' : 'This model', b.x + b.w + 9, row + 6); ctx.fillText(small ? 'Alarm' : 'Simulated alarm', b.x + b.w + 9, row + 23);
+      }
     }
     if (v.judged !== undefined && v.judged >= v.from) {
       const x = Math.round(this.x(v, b, v.judged + 0.5)) + 0.5;
@@ -115,10 +142,13 @@ export class Strip {
       if (first) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.stroke(); ctx.restore();
+    const span = v.to - v.from, length = span < 120 ? `${Math.round(span)} seconds` : `${Math.round(span / 60)} minutes`;
+    ctx.font = `500 ${(b.w < 500 ? 11.5 : 14) * this.zoom}px ${FONT}`; ctx.fillStyle = INK.soft; ctx.textBaseline = 'top';
+    ctx.textAlign = 'left'; ctx.fillText('Contractions', b.x + 6, b.y + 4); ctx.textAlign = 'right'; ctx.fillText(length, b.x + b.w - 6, b.y + 4);
   }
 
   private labels(v: StripView, b: Box, babyUntil: number): void {
-    const { ctx } = this, small = b.w < 500, size = small ? 14 : 20;
+    const { ctx } = this, small = b.w < 500, size = (small ? 14 : 20) * this.zoom;
     const items: { y: number; text: string; color: string; x: number }[] = [];
     const add = (series: Float32Array, until: number, text: string, color: string, patience: number) => {
       const end = Math.min(series.length, Math.floor(until * HZ)) - 1;
@@ -129,7 +159,7 @@ export class Strip {
     if (v.showMother) add(v.recording.mother, v.now, 'Mother', INK.mother, 20);
     items.sort((p, q) => p.y - q.y);
     for (let i = 1; i < items.length; i++) items[i].y = Math.max(items[i].y, items[i - 1].y + size + 6);
-    ctx.font = `750 ${size}px "Atkinson Hyperlegible Next Variable", sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = `750 ${size}px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     for (const it of items) { ctx.fillStyle = it.color; ctx.fillText(it.text, Math.min(it.x + 9, b.x + b.w + 9), it.y); }
   }
 }

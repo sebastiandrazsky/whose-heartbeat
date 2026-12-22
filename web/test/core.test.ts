@@ -3,7 +3,8 @@ import { coincidence } from '../src/core/alarm';
 import { evidence } from '../src/core/evidence';
 import { suspects, toCsv } from '../src/core/moments';
 import { beltSeconds, dropHolds, HZ, parseFhrm, unplugMother, type Recording } from '../src/core/recording';
-import { claim, decide, message, type Policy, type Verdict } from '../src/core/verdict';
+import { claim, decide, mark, message, SLOW_AND_UNANSWERED, type Policy, type Verdict } from '../src/core/verdict';
+import { parseTable, toTable } from '../src/core/table';
 
 const policy: Policy = { flag: 0.5, doubt: 0.1, motherSilent: 60 };
 
@@ -45,6 +46,25 @@ describe('reading files', () => {
   });
 });
 
+describe('recordings as a table', () => {
+  const rows = (head: string, line: (i: number) => string, n = 60 * HZ) => [head, ...Array.from({ length: n }, (_, i) => line(i))].join('\n');
+  test('a recording written as a table and read again is the same', () => {
+    const r = made((s) => (s > 100 && s < 110 ? 0 : 140), () => 90), back = parseTable(toTable(r));
+    expect(back.seconds).toBe(r.seconds); expect(Array.from(back.belt)).toEqual(Array.from(r.belt)); expect(Array.from(back.mother)).toEqual(Array.from(r.mother));
+  });
+  test('reads semicolons, decimal commas, empty cells and any order of columns', () => {
+    const r = parseTable(rows('Mother;Seconds;Belt', (i) => `;${String(i / 4).replace('.', ',')};${140 + (i % 3)},5`));
+    expect(r.belt[1]).toBe(141.5); expect(r.mother[1]).toBe(0); expect(r.electrode.some((v) => v > 0)).toBe(false);
+  });
+  test('says what is wrong with a table', () => {
+    expect(() => parseTable(rows('time,rate', () => '1,2'))).toThrow('belt and mother');
+    expect(() => parseTable(rows('belt,mother', () => '140,x'))).toThrow('Line 2');
+    expect(() => parseTable(rows('belt,mother', () => '140,80', 40))).toThrow('too short');
+    expect(() => parseTable(rows('seconds,belt,mother', (i) => `${i},140,80`))).toThrow('1.0 rows for every second');
+    expect(() => parseTable(rows('belt,mother', () => '1400,80'))).toThrow('above 300');
+  });
+});
+
 describe('today’s alarm', () => {
   test('rings when both numbers coincide after the sensor delay, and only then', () => {
     const rings = coincidence(made((s) => (s > 100 && s < 200 ? 90 : 140), () => 90));
@@ -70,6 +90,11 @@ describe('what the screen may say', () => {
     }
     expect(message('not-the-baby', 110, 0, policy).title).toBe('Likely not the baby');
   });
+  test('a slow second is never marked as “likely not the baby” on the strip', () => {
+    for (const v of all) for (const rate of [40, 80, 109]) expect(mark(v, rate)).toBe(v === 'no-signal' ? null : 'slow');
+    expect(mark('not-the-baby', 110)).toBe('not-the-baby'); expect(mark('cannot-tell', 140)).toBe('cannot-tell'); expect(mark('no-mixup-found', 140)).toBeNull();
+    expect(`${SLOW_AND_UNANSWERED.title} ${SLOW_AND_UNANSWERED.detail}`).toMatch(/^Slow rate\..*mother’s pulse now.*get help/);
+  });
   test('a question commits to nothing', () => {
     expect(claim('not-the-baby', 90)).toBe('unsure'); expect(claim('not-the-baby', 140)).toBe('other');
     expect(claim('cannot-tell', 140)).toBe('unsure'); expect(claim('no-mixup-found', 90)).toBe('baby'); expect(claim('no-signal', 0)).toBe('unsure');
@@ -90,14 +115,14 @@ describe('moments to look at again', () => {
     // The belt drops out from second 80 on. The answer about second 61 arrives at 79, the last one that still meets a number.
     expect(suspects(list.slice(0, 100), (s) => (s < 80 ? 140 : 0), 18)[0]!.at).toBe(59);
     expect(suspects(list.slice(0, 100), (s) => (s < 60 ? 140 : 0), 18)[0]!.at).toBe(65);
-    expect(toCsv('=evil,name', found).split('\n')[1]).toBe('"\'=evil,name",50,75,140,Likely not the baby');
+    expect(toCsv('=evil,name', found).split('\n')[1]).toBe('"\'=evil,name",50,75,140,Likely not the baby,"research demo, not for patient care"');
   });
 });
 
 describe('evidence line', () => {
   test('names the mother’s pulse, its double, or a jump', () => {
-    expect(evidence(made(() => 91, () => 90), 200)).toMatch(/mother’s pulse was 90/);
-    expect(evidence(made(() => 150, () => 75), 200)).toMatch(/75\. The screen showed about double/);
+    expect(evidence(made(() => 91, () => 90), 200)).toMatch(/almost the same number as the mother’s pulse/);
+    expect(evidence(made(() => 150, () => 75), 200)).toMatch(/about double the mother’s pulse/);
     expect(evidence(made((s) => (s < 180 ? 145 : 95), () => 0), 200)).toMatch(/jumped from 145 to 9/);
   });
   test('stays silent when nothing stands out', () => { expect(evidence(made(() => 140, () => 85), 200)).toBeNull(); });

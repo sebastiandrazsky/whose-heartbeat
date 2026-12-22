@@ -57,7 +57,7 @@ def merged_file(o: Second, links: list) -> bytes:
     raw = bytearray(belt_path(o.name).read_bytes())
     n = (len(raw) - 4) // 8
     raw = raw[: 4 + n * 8]
-    raw[:4] = bytes(4)  # recording time is not needed and not published
+    raw[:4] = bytes(4)  # the time field, empty in the public files as well
     body = np.frombuffer(raw, np.uint8, offset=4).reshape(n, 8).copy()
     electrode = (aligned_electrode(n, links) * 4).round().astype("<u2")
     body[:, 2:4] = electrode.view(np.uint8).reshape(n, 2)
@@ -72,7 +72,7 @@ def build(out: Path) -> str:
     for m in picks["tour"]:
         if m["clip"] in truth and not (truth[m["clip"]][m["from"] : m["to"]] == int(m["wrong"])).all():
             raise SystemExit(f"tour.json: the electrode does not confirm {m}")
-    wanted = {m["clip"] for m in [*moments, *picks["tour"]]} | set(picks["ward"])
+    wanted = {m["clip"] for m in [*moments, *picks["tour"]]} | {w["clip"] for w in picks["ward"]} | {picks["sample"]}
     clips = out / "clips"
     clips.mkdir(parents=True, exist_ok=True)
     for old in clips.glob("*.fhrm"):
@@ -89,7 +89,7 @@ def build(out: Path) -> str:
     if missing:
         raise SystemExit(f"tour.json names recordings that are not locked test births: {sorted(missing)}")
     policy = json.loads((ROOT / "policy.json").read_text())
-    (out / "library.json").write_text(json.dumps({"policy": policy, "clips": entries, "tour": picks["tour"], "ward": picks["ward"], "pool": moments}, indent=1))
+    (out / "library.json").write_text(json.dumps({"policy": policy, "clips": entries, "tour": picks["tour"], "ward": picks["ward"], "sample": picks["sample"], "births": len(births), "pool": moments}, indent=1))
     manifest, weights = pack([*(saved(f"test{f}s0")[0] for f in range(FOLDS)), saved("alls0")[0]])
     (out / "model.json").write_text(json.dumps(manifest))
     (out / "model.bin").write_bytes(weights)

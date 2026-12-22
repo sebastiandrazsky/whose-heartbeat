@@ -2,9 +2,9 @@ import { MixupNet, type ModelManifest } from './net';
 import { parseFhrm, type Recording } from './recording';
 import type { Policy } from './verdict';
 
-export interface Clip { id: string; file: string; /** The model that never saw this birth. */ model: number; birth: string; source: { belt: string; electrode: string }; seconds: number; pushingFrom: number | null }
+export interface Clip { id: string; file: string; /** The model that never saw this birth. */ model: number; birth: string; source: { belt: string; electrode: string }; seconds: number }
 export interface Moment { clip: string; from: number; to: number; wrong: boolean }
-export interface Library { clips: Clip[]; tour: Moment[]; pool: Moment[]; ward: string[]; policy: Policy }
+export interface Library { clips: Clip[]; tour: Moment[]; pool: Moment[]; /** Births to watch, each with the second the replay opens at. */ ward: { clip: string; at: number }[]; /** The recording offered on the file page. */ sample: string; /** How many births the network for own files learned from. */ births: number; policy: Policy }
 
 async function get(path: string): Promise<Response> {
   const r = await fetch(path).catch(() => { throw new Error('Could not load the recording. Check your connection and try again.'); });

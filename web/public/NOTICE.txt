@@ -1,0 +1,18 @@
+Whose Heartbeat? Sources and licences
+
+This program and the trained networks: GNU General Public License, version 3.
+Source code: https://github.com/sebastiandrazsky/whose-heartbeat
+
+Recordings in data/clips
+  From the FHRMA data set, https://github.com/utsb-fmm/FHRMA, GNU General Public License, version 3.
+  Published by Samuel Boudet and colleagues, Lille Catholic Hospitals.
+  Paper: Boudet S. et al. Use of Deep Learning to Detect the Maternal Heart Rate and False Signals on
+  Fetal Heart Rate Recordings. Biosensors 2022, 12(9), 691. https://doi.org/10.3390/bios12090691
+  Changed on 22 December 2026: in the public set the belt and the electrode of one birth are two separate
+  files. Here the electrode curve was written into the empty electrode field of the belt file, shifted in
+  time so that the contraction curves of both files agree. data/library.json names the original files.
+  Nothing else in the recordings was changed.
+
+Typeface: Atkinson Hyperlegible Next, Braille Institute, SIL Open Font License 1.1.
+
+Research demo. Not a medical device and not for patient care.

@@ -31,5 +31,5 @@ export function suspects(readings: Reading[], screenAt: (second: number) => numb
 export function toCsv(name: string, list: Suspect[]): string {
   // A leading apostrophe keeps spreadsheets from running a file name as a formula.
   const cell = (v: string | number) => { const t = String(v).replace(/^(?=[=+\-@])/, "'"); return /[",\n]/.test(t) ? `"${t.replaceAll('"', '""')}"` : t; };
-  return ['recording,from_second,to_second,screen_bpm,note', ...list.map((m) => [name, m.from, m.to, m.screen, m.note].map(cell).join(','))].join('\n') + '\n';
+  return ['recording,from_second,to_second,screen_bpm,note,source', ...list.map((m) => [name, m.from, m.to, m.screen, m.note, 'research demo, not for patient care'].map(cell).join(','))].join('\n') + '\n';
 }
