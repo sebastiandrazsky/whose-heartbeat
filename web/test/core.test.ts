@@ -81,8 +81,8 @@ describe('moments to look at again', () => {
 
 describe('evidence line', () => {
   test('names the mother’s pulse, its double, or a jump', () => {
-    expect(evidence(made(() => 91, () => 90), 200)).toMatch(/mother’s pulse is 90/);
-    expect(evidence(made(() => 150, () => 75), 200)).toMatch(/75\. The screen shows about double/);
+    expect(evidence(made(() => 91, () => 90), 200)).toMatch(/mother’s pulse was 90/);
+    expect(evidence(made(() => 150, () => 75), 200)).toMatch(/75\. The screen showed about double/);
     expect(evidence(made((s) => (s < 180 ? 145 : 95), () => 0), 200)).toMatch(/jumped from 145 to 9/);
   });
   test('stays silent when nothing stands out', () => { expect(evidence(made(() => 140, () => 85), 200)).toBeNull(); });

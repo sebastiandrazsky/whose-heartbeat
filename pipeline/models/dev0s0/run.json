@@ -1,0 +1,26 @@
+{
+ "held": "dev:0",
+ "seed": 0,
+ "recipe": {
+  "steps": 1000,
+  "batch": 96,
+  "length": 720,
+  "rate": 0.003,
+  "decay": 0.02,
+  "splice": 0.5,
+  "slowdown": 0.35,
+  "slow_weight": 4.0
+ },
+ "births_held": [
+  "b000",
+  "b123",
+  "b176",
+  "b179",
+  "b180",
+  "b185",
+  "b195",
+  "b202",
+  "b620"
+ ],
+ "births_trained": 660
+}

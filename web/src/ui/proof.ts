@@ -7,12 +7,13 @@ interface Block { rates: Record<string, Rates>; interval_95: Record<string, Inte
 interface Results {
   births: number; births_with_a_mixup: number; scored_at: string; revision: string;
   same_false_flags: { false_flag: number; alarm_caught: number | null; model_caught: number; slow_baby_flagged: number }[];
+  same_false_flags_interval_95: { alarm_caught: [number, number]; model_caught: [number, number]; difference: [number, number]; births_where_more_was_caught_by: { model: number; alarm: number; equal: number } };
   events: Record<string, { events: number; caught: number; median_delay_s: number | null }>;
   all: Block; 'sensor on': Block; 'sensor off': Block;
 }
 
-const pct = (v: number | null | undefined) => (v === null || v === undefined || Number.isNaN(v) ? 'none' : `${Math.round(v * 100)}%`);
-const range = (r?: [number, number]) => (r ? ` (${Math.round(r[0] * 100)} to ${Math.round(r[1] * 100)})` : '');
+const pct = (v: number | null | undefined) => (v === null || v === undefined ? 'none' : `${Math.round(v * 100)}%`);
+const range = (r?: [number, number] | [null, null]) => (r && r[0] !== null && r[1] !== null ? ` (${Math.round(r[0] * 100)} to ${Math.round(r[1] * 100)})` : '');
 
 function table(block: Block): HTMLElement {
   const cols: [keyof Rates, string][] = [
@@ -37,11 +38,12 @@ const link = (href: string, text: string) => h('a', { href, rel: 'noreferrer' },
 export async function proofView(root: HTMLElement, _store: Store): Promise<void> {
   const answer = await fetch('data/results.json');
   if (!answer.ok) throw new Error('The results file is missing. Run the evaluation, then rebuild the page.');
-  const r = (await answer.json()) as Results, same = r.same_false_flags[0], model = r.events['This model'], alarm = r.events["Alarm in today's monitors"];
+  const r = (await answer.json()) as Results, same = r.same_false_flags[0], sure = r.same_false_flags_interval_95, by = sure.births_where_more_was_caught_by, model = r.events['This model'], alarm = r.events["Alarm in today's monitors"];
   root.replaceChildren(h('div', { class: 'read' },
     h('section', {}, h('h1', {}, `It caught ${pct(same.model_caught)} of the wrong readings. The alarm in today’s monitors caught ${pct(same.alarm_caught)}.`),
       h('p', {}, `Both were allowed the same number of false alarms, ${(same.false_flag * 100).toFixed(1)}% of correct seconds. The test covers ${r.births} births the model had never seen. In ${r.births_with_a_mixup} of them the screen was wrong at some point. The electrode on the baby’s head decided who was right.`),
-      h('div', { class: 'pair' }, marks('caught by the alarm in today’s monitors', same.alarm_caught ?? 0, 'alarm'), marks('caught by this model', same.model_caught, 'model'))),
+      h('div', { class: 'pair' }, marks('caught by the alarm in today’s monitors', same.alarm_caught ?? 0, 'alarm'), marks('caught by this model', same.model_caught, 'model')),
+      h('p', {}, `Fifty births are few. Drawing them again at random 1,000 times gives${range(sure.model_caught).replace('(', '').replace(')', '')}% for the model and${range(sure.alarm_caught).replace('(', '').replace(')', '')}% for the alarm in 95 of 100 draws. The model caught more in ${by.model} births, the alarm in ${by.alarm}, and they were equal in ${by.equal}.`)),
     h('section', {}, h('h2', {}, 'As the demo uses it'),
       h('p', {}, 'Here the model may also answer “can’t tell”. Brackets show the range for 95% of resampled groups of births.'), table(r.all)),
     h('section', {}, h('h2', {}, 'With the mother’s sensor on'), table(r['sensor on'])),

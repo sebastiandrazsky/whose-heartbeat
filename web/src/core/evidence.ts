@@ -19,7 +19,7 @@ export function evidence(r: Recording, t: number): string | null {
     if (!hers) continue;
     for (const ratio of [1, 2]) if (Math.abs(screen - ratio * hers) < Math.abs(best.off)) best = { off: screen - ratio * hers, hers: Math.round(hers) * (ratio === 2 ? -1 : 1) };
   }
-  if (Math.abs(best.off) <= 6) return best.hers > 0 ? `The mother’s pulse is ${best.hers}, almost the same.` : `The mother’s pulse is ${-best.hers}. The screen shows about double.`;
+  if (Math.abs(best.off) <= 6) return best.hers > 0 ? `The mother’s pulse was ${best.hers}, almost the same.` : `The mother’s pulse was ${-best.hers}. The screen showed about double.`;
   const usual = mean(r.belt, t - 304, t - 4);
   // The clearest jump of the last minute. Averages that straddle a jump are blurred, so the largest step is the true one.
   let jump = { size: 0, before: 0, after: 0 };

@@ -48,16 +48,20 @@ export function replay(root: HTMLElement, original: Recording, net: MixupNet, po
   const strip = new Strip(canvas);
   sound.rate = () => screenRate(); sound.pitch = 1.25;
 
-  function screenRate(): number { for (let i = Math.min(original.belt.length, Math.floor(now * HZ) + 1) - 1, stop = i - 3 * HZ; i > stop && i >= 0; i--) if (original.belt[i] > 0) return Math.round(original.belt[i]); return 0; }
+  /** The number a monitor would show at that time: the last reading of the past three seconds. */
+  function screenRate(at = now): number { for (let i = Math.min(original.belt.length, Math.floor(at * HZ) + 1) - 1, stop = i - 3 * HZ; i > stop && i >= 0; i--) if (original.belt[i] > 0) return Math.round(original.belt[i]); return 0; }
 
   let lastKey = '';
   function paint(): void {
     const from = Math.max(0, Math.min(now - WINDOW * 0.94, original.seconds - WINDOW)), t = Math.floor(now) - delay, r = readings[t];
-    const bpm = screenRate(), verdict: Verdict = bpm && r ? r.verdict : 'no-signal', m = message(verdict, bpm, r?.motherAge ?? Infinity, policy);
+    // The answer is about `then`, not about the number on the screen now. If either of them is slow, the slow-rate rule applies.
+    const bpm = screenRate(), then = r ? screenRate(t + 0.75) : 0, slowest = then ? Math.min(bpm, then) : bpm;
+    const verdict: Verdict = bpm && r ? r.verdict : 'no-signal', m = message(verdict, slowest, r?.motherAge ?? Infinity, policy);
     rate.textContent = bpm ? String(bpm) : '– –';
     const why = (verdict === 'not-the-baby' || verdict === 'cannot-tell') && t > 0 ? evidence(recording, t) : null;
-    const key = `${verdict}|${m.title}|${m.detail}|${why ?? ''}`;
-    if (key !== lastKey) { lastKey = key; says.className = `says ${verdict}`; says.replaceChildren(h('strong', {}, t < 0 ? 'Listening' : m.title), h('span', {}, t < 0 ? `The first answer comes after ${delay} seconds.` : why ? `${m.detail} ${why}` : m.detail)); }
+    const moved = why !== null && Math.abs(then - bpm) >= 10 ? `${delay} seconds ago the screen showed ${then}. ` : '';
+    const key = `${verdict}|${m.title}|${m.detail}|${moved}${why ?? ''}`;
+    if (key !== lastKey) { lastKey = key; says.className = `says ${verdict}`; says.replaceChildren(h('strong', {}, t < 0 ? 'Listening' : m.title), h('span', {}, t < 0 ? `The first answer comes after ${delay} seconds.` : why ? `${m.detail} ${moved}${why}` : m.detail)); }
     scrub.value = String(Math.floor(now)); time.textContent = `${clock(now)} of ${clock(original.seconds)}`;
     strip.draw({ recording, from, to: from + WINDOW, now, showMother: true, showBaby: electrode, verdicts: readings.slice(0, Math.max(0, t + 1)).map((x) => x.verdict), labels: true });
   }

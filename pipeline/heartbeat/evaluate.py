@@ -4,8 +4,8 @@
     python -m heartbeat.evaluate --role dev --set-policy  also picks and saves the thresholds
     python -m heartbeat.evaluate --role test             the locked births, with thresholds already saved
 
-Every prediction comes from networks that never saw that birth. Results are per birth first,
-so one long recording cannot decide the average, and the intervals resample births.
+Every prediction comes from networks that never saw that birth. Seconds of all births are pooled, so long
+recordings count more. The intervals resample whole births, which shows how much a few of them matter.
 """
 
 from __future__ import annotations
@@ -162,6 +162,37 @@ def matched(rows: list[Scored], extra: tuple[float, ...] = (0.05,)) -> list[dict
     return out
 
 
+def matched_interval(rows: list[Scored], rounds: int = 1000) -> dict:
+    """The main result again with births drawn at random. The model's threshold is set anew in every draw."""
+    births = sorted({r.birth for r in rows})
+    by = {b: [r for r in rows if r.birth == b] for b in births}
+    parts = []
+    for b in births:
+        cat = lambda f: np.concatenate([f(r)[r.keep] for r in by[b]])
+        p, alarm, wrong = cat(lambda r: r.p), cat(lambda r: r.alarm), cat(lambda r: r.wrong)
+        parts.append((np.sort(p[~wrong])[::-1], alarm[~wrong].sum(), p[wrong], alarm[wrong].sum()))
+    rng, draws = np.random.default_rng(1), []
+    for _ in range(rounds):
+        pick = [parts[i] for i in rng.integers(0, len(births), len(births))]
+        right, wrong = np.concatenate([x[0] for x in pick]), np.concatenate([x[2] for x in pick])
+        budget = sum(x[1] for x in pick) / len(right)
+        model, alarm = (wrong > np.quantile(right, 1 - budget)).mean(), sum(x[3] for x in pick) / len(wrong)
+        draws.append((alarm, model, model - alarm))
+    low, high = np.percentile(np.array(draws), [2.5, 97.5], axis=0)
+    ahead = {"model": 0, "alarm": 0, "equal": 0}
+    cut = np.quantile(np.concatenate([x[0] for x in parts]), 1 - sum(x[1] for x in parts) / sum(len(x[0]) for x in parts))
+    for _, _, p, rang in parts:
+        if len(p):
+            mine = int((p > cut).sum())
+            ahead["model" if mine > rang else "alarm" if rang > mine else "equal"] += 1
+    return {
+        "alarm_caught": [float(low[0]), float(high[0])],
+        "model_caught": [float(low[1]), float(high[1])],
+        "difference": [float(low[2]), float(high[2])],
+        "births_where_more_was_caught_by": ahead,
+    }
+
+
 def events(rows: list[Scored], policy: dict) -> dict:
     """Mix-ups of at least 15 s. Caught means flagged for 5 s in a row before it ends."""
     out = {m: {"events": 0, "caught": 0, "delays": []} for m in verdicts(rows[0], policy)}
@@ -218,13 +249,26 @@ def compare(before: dict, now: dict, tolerance: float = 0.003) -> None:
     for only in ("all", "sensor on", "sensor off"):
         for method, rates in before[only]["rates"].items():
             for key, value in rates.items():
-                if key != "minutes" and value == value:
-                    worst = max(worst, abs(value - now[only]["rates"][method][key]))
+                again = now[only]["rates"][method][key]
+                if key == "minutes":
+                    continue
+                if (value is None) != (again is None):
+                    raise SystemExit(f"{method}, {only}: {key} exists in one run only")
+                worst = max(worst, abs(value - again) if value is not None else 0)
     for a, b in zip(before["same_false_flags"], now["same_false_flags"], strict=True):
         worst = max(worst, abs(a["model_caught"] - b["model_caught"]))
     if before["births"] != now["births"] or before["policy"] != now["policy"] or worst > tolerance:
         raise SystemExit(f"The scores do not match the saved results. Largest difference {worst:.4f}")
     print(f"{now['births']} births scored again, largest difference {100 * worst:.2f} percentage points")
+
+
+def plain(o):
+    """JSON has no word for 'not a number', so shares of nothing become null."""
+    if isinstance(o, dict):
+        return {k: plain(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [plain(v) for v in o]
+    return None if isinstance(o, float) and o != o else o
 
 
 def revision() -> str:
@@ -256,10 +300,12 @@ def main() -> None:
         "births": len({r.birth for r in rows}),
         "births_with_a_mixup": len({r.birth for r in rows if (r.wrong & r.keep).any()}),
         "same_false_flags": matched(rows),
+        "same_false_flags_interval_95": matched_interval(rows),
         "events": events(rows, policy),
     }
     for only in ("all", "sensor on", "sensor off"):
         result[only] = {"rates": summary(rows, policy, only), "interval_95": bootstrap(rows, policy, only)}
+    result = plain(result)
     if args.check:
         compare(json.loads((RESULTS / f"{args.role}.json").read_text()), json.loads(json.dumps(result)))
         return
@@ -267,12 +313,12 @@ def main() -> None:
     (RESULTS / f"{args.role}.json").write_text(json.dumps(result, indent=1) + "\n")
     with (RESULTS / "scoring_log.txt").open("a") as f:
         f.write(f"{result['scored_at']} {args.role} seeds {args.seeds} revision {result['revision']}\n")
-    print(json.dumps({k: result[k] for k in ("births", "births_with_a_mixup", "policy", "same_false_flags", "events")}, indent=1))
+    print(json.dumps({k: result[k] for k in ("births", "births_with_a_mixup", "policy", "same_false_flags", "same_false_flags_interval_95", "events")}, indent=1))
     for only in ("all", "sensor on", "sensor off"):
         print(only)
         for m, v in result[only]["rates"].items():
             ci = result[only]["interval_95"][m]
-            print("  ", m, {k: f"{100 * v[k]:.1f}% ({100 * ci[k][0]:.0f} to {100 * ci[k][1]:.0f})" for k in ci}, {k: round(x, 1) for k, x in v["minutes"].items()} if m == "This model" else "")
+            print("  ", m, {k: "none" if v[k] is None else f"{100 * v[k]:.1f}% ({100 * ci[k][0]:.0f} to {100 * ci[k][1]:.0f})" for k in ci}, {k: round(x, 1) for k, x in v["minutes"].items()} if m == "This model" else "")
 
 
 if __name__ == "__main__":
