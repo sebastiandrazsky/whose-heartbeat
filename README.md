@@ -22,7 +22,7 @@ British guidance asks staff to tell the two hearts apart at least every five min
 
 It is made for the people who go back through a birth: midwives and doctors in a case review, and the lead midwife for fetal monitoring who prepares it.
 
-- **It starts with two hearts.** The first page puts the monitor's sensor in your hand, in one second of a real birth. You choose a heart, and the electrode on the baby's head answers. Then you see that it happened again a minute later, and that the number stayed close to the mother's pulse until the recording ended.
+- **It starts with two hearts.** The first page puts the monitor's sensor in your hand, in one second of a real birth. You choose a heart, and the electrode on the baby's head answers. Then you see that it happened again a minute later, and that the number stayed close to the mother's pulse until the recording ended. By then the baby may already have been born. The recording does not say.
 - **It reads the whole recording.** The 11 births of the demo, 22 hours together, take a few seconds inside the browser.
 - **It keeps the five-minute record.** Each block gets one of three marks: *look again*, *can't tell*, or *no mix-up found*, with the reason.
 - **It brings you to the moments it doubts.** You see the screen and the mother's pulse, and you decide.
