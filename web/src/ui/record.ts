@@ -19,17 +19,17 @@ export function boxes(blocks: Block[], seconds: number, go?: (b: Block) => void,
 }
 
 const ALL = ['look', 'open', 'clear'] as const, MEANS: Record<State, string> = {
-  look: 'For 15 seconds or more, the screen was likely not showing the baby.',
-  open: 'Too little to judge by, mostly because the mother’s sensor was silent. A pulse taken by hand is not in the recording.',
-  clear: 'For a minute or more there was enough to judge by, and nothing stood out. This is not a check of the baby’s health.',
+  look: 'For 15 seconds or more in total, the screen was likely not showing the baby.',
+  open: 'Too little to judge by, mostly because the mother’s sensor gave no number. A pulse taken by hand is not in the recording.',
+  clear: 'For a minute or more in total there was enough to judge by, and nothing stood out. This is not a check of the baby’s health.',
 };
 /** The three kinds of box with their counts. */
 export function tally(blocks: Block[]): HTMLElement {
   return h('ul', { class: 'tally' }, ...ALL.map((s) => h('li', {}, h('i', { class: `box ${s}`, 'aria-hidden': 'true' }), h('b', {}, String(count(blocks, s))), ` ${STATES[s]}`)));
 }
-/** The same with what each one means. */
-export function meanings(blocks: Block[]): HTMLElement {
-  return h('ul', { class: 'meanings' }, ...ALL.map((s) => h('li', {}, h('p', {}, h('i', { class: `box ${s}`, 'aria-hidden': 'true' }), h('b', {}, String(count(blocks, s))), ` ${STATES[s]}`), h('p', { class: 'quiet' }, MEANS[s]))));
+/** The same with what each one means, and how often it was right where an electrode could check. */
+export function meanings(blocks: Block[], held?: Record<State, string>): HTMLElement {
+  return h('ul', { class: 'meanings' }, ...ALL.map((s) => h('li', {}, h('p', {}, h('i', { class: `box ${s}`, 'aria-hidden': 'true' }), h('b', {}, String(count(blocks, s))), ` ${STATES[s]}`), h('p', { class: 'quiet' }, MEANS[s], held && ` ${held[s]}`))));
 }
 
 /** The whole birth above its boxes. The bracket shows which stretch the plot below is showing. */
@@ -47,8 +47,8 @@ export class Whole {
     const w = this.art.clientWidth, hgt = this.art.clientHeight, s = this.session.recording; if (!w || (w === this.wide && !force)) return; this.wide = w;
     const f: Frame = { from: 0, to: s.seconds, low: 40, high: 230, width: w, height: hgt }, path = (d: string, c: string) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); p.setAttribute('class', c); return p; };
     this.art.setAttribute('viewBox', `0 0 ${w} ${hgt}`); this.art.replaceChildren(...(this.showBaby ? [path(overviewPath(s.electrode, f), 'baby')] : []), path(overviewPath(s.belt, f), 'screen'));
-    const step = s.seconds / 3600 > 2.5 && w < 700 ? 3600 : 1800, hours = this.root.querySelector('.hours')!; hours.replaceChildren();
-    for (let t = 0; t < s.seconds - step * 0.2; t += step) { const e = h('span', {}, t ? `${Math.floor(t / 3600) ? `${Math.floor(t / 3600)} h` : ''}${t % 3600 ? ` ${(t % 3600) / 60} min` : ''}`.trim() : '0'); e.style.left = `${(t / s.seconds) * 100}%`; hours.append(e); }
+    const step = s.seconds < 3600 ? 600 : s.seconds / 3600 > 2.5 && w < 700 ? 3600 : 1800, hours = this.root.querySelector('.hours')!; hours.replaceChildren();
+    for (let t = 0; t < s.seconds - step * 0.2; t += step) { const e = h('span', {}, t ? `${Math.floor(t / 3600) ? `${Math.floor(t / 3600)} h` : ''}${t % 3600 ? ` ${(t % 3600) / 60} min` : ''}`.trim() : '0'); hours.append(e); e.style.left = `${Math.min((t / s.seconds) * w, w - e.offsetWidth)}px`; } // the last one stays on the page
   }
   /** Marks the stretch in view and the box it belongs to. */
   show(from: number, to: number, at: number, baby: boolean): void {

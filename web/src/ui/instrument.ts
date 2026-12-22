@@ -23,6 +23,7 @@ export interface View {
   /** While time runs, the software is shown as far as it could have answered by now. */ live: boolean;
   /** Progress of the electrode's line and of the falling words during the reveal, 0 to 1. */ line: number; fall: number;
   /** Draw the contractions at the foot of the plot. */ toco?: boolean;
+  /** The stretch a decision is about, and whether that decision is still open. Until it is made, the software keeps its answer to itself. */ moment?: [number, number] | null; asking?: boolean;
 }
 
 /** The number on the screen is drawn hollow when the electrode shows that it is not the baby's. Before the electrode is shown, every number is solid. */
@@ -51,7 +52,7 @@ export class Instrument {
   private readonly s = { n: h('b', { class: 'n' }), claim: h('span', { class: 'phrase' }, 'is the baby’s heart'), comma: h('span', { class: 'phrase' }, ','), says: h('span', { class: 'phrase' }, 'says the monitor.'), b: h('b', { class: 'n blue' }), mother: h('span', { class: 'aside' }, h('i', { class: 'dots' }), h('span')), gap: h('span', { class: 'aside' }) };
   // the column
   private readonly c = { screen: h('p', { class: 'reading' }, h('b'), h('span', {}, 'says the monitor')), mother: h('p', { class: 'reading small' }, h('b'), h('span', {}, 'the mother’s pulse')), baby: h('p', { class: 'reading blue' }, h('b'), h('span', {}, 'the baby’s heart')) };
-  private readonly rows = { alarm: h('p', { class: 'track' }, h('strong', {}, 'Simulated alarm'), ' ', h('span')), software: h('p', { class: 'track' }, h('strong', {}, 'Software'), ' ', h('span'), h('em')) };
+  private readonly rows = { alarm: h('p', { class: 'track' }, h('strong', {}, 'Simulated alarm:'), ' ', h('span'), h('em')), software: h('p', { class: 'track' }, h('strong', {}, 'Software:'), ' ', h('span'), h('em')) };
   private bandTop = 0;
   private readonly live = h('p', { class: 'unseen', role: 'status' }); private speak = 0; private drawnFor = '';
   private readonly sentence = h('div', { class: 'sentence', 'aria-hidden': 'true' }, ...Object.values(this.s)); private readonly column = h('div', { class: 'column', 'aria-hidden': 'true' }, ...Object.values(this.c));
@@ -84,11 +85,11 @@ export class Instrument {
   private layout(): void {
     const width = this.root.clientWidth, height = this.root.clientHeight, narrow = this.narrow, edge = narrow ? 16 : clamp(width * 0.033, 28, 48);
     const left = narrow ? 44 : Math.max(edge + 40, 88), column = narrow ? 92 : clamp(width * 0.23, 210, 330), plot = width - left - column - edge, top = narrow ? 24 : 26, foot = narrow ? 26 : 28, gap = narrow ? 48 : 30;
-    const axis = height - foot, rows = axis - 2 * gap - (narrow ? 6 : 8), r = this.session.recording; let high = 172;
+    const axis = height - foot, rows = axis - 2 * gap - (narrow ? 6 : 8), r = this.session.recording; let high = this.view.toco ? 200 : 172; // in the review most moments share one scale
     for (const line of [r.belt, r.electrode]) for (let i = this.view.from * 4; i < Math.min(line.length, this.end * 4); i++) high = Math.max(high, Math.min(240, line[i] + 10));
     this.box = { left, top, rows, axis, width, height, narrow, column, plot };
     this.frame = { from: this.view.from, to: this.view.from + this.span, low: 36, high, width: plot, height: rows - top - (narrow ? 8 : 14) };
-    put(this.art, { viewBox: `0 0 ${width} ${height}` }); this.root.classList.toggle('narrow', narrow);
+    put(this.art, { viewBox: `0 0 ${width} ${height}` }); this.root.classList.toggle('narrow', narrow); this.root.classList.toggle('low', !narrow && rows - top < 250);
   }
   private X = (s: number) => this.box.left + x(this.frame, s);
   private Y = (rate: number) => this.box.top + y(this.frame, rate);
@@ -101,7 +102,7 @@ export class Instrument {
     this.back.replaceChildren(); this.marks.replaceChildren();
     svg('rect', { class: 'band', x: left, y: y160, width: width - left, height: y110 - y160 }, this.back); svg('line', { class: 'rule', x1: left, x2: stop, y1: y60, y2: y60 }, this.back);
     for (const v of [160, 110, 60]) { const e = h('span', { class: 'rate' }, String(v)); e.style.left = `${left - 10}px`; e.style.top = `${this.Y(v)}px`; this.marks.append(e); }
-    text(this.band, narrow ? 'Usual: 110 to 160 beats a minute' : 'Usual for a baby: 110 to 160 beats a minute');
+    text(this.band, narrow ? `Usual for a baby: 110 to 160${words ? ' a minute' : ''}` : 'Usual for a baby: 110 to 160 beats a minute');
     // The label stands above the band and above every line that crosses its place.
     const r = this.session.recording, last = words ? this.view.at + 1 : this.end, a = Math.floor(this.frame.from) * 4, z = Math.ceil(Math.min(last, this.frame.from + this.band.offsetWidth * this.span / plot)) * 4; let peak = 160;
     for (const l of [r.belt, r.electrode, r.mother]) for (let i = a; i < z && i < l.length; i++) if (l[i] > peak && l[i] < 200) peak = l[i];
@@ -118,7 +119,7 @@ export class Instrument {
   draw(): void {
     if (!this.root.clientWidth) return;
     const v = this.view, key = `${v.from} ${v.words === 'sentence' ? v.at : ''} ${this.root.clientWidth} ${this.root.clientHeight}`;
-    if (key !== this.drawnFor) { this.drawnFor = key; this.layout(); this.ground(); this.onlayout?.(this.X(v.at + 0.75), this.Y(104)); }
+    if (key !== this.drawnFor) { this.drawnFor = key; this.layout(); this.ground(); }
     const { left, plot, axis, top, narrow } = this.box, r = this.session.recording, f = this.frame, i = this.session.at(v.at), cx = this.X(v.at + 0.75), pen = Math.min(v.pen, this.end), judged = v.live ? this.session.judged(v.at) : v.pen;
     const lineEnd = v.truth ? v.from + (pen - v.from) * v.line : v.from;
     put(this.screenLine, { d: linePath(r.belt, f, v.from, pen) }); put(this.babyLine, { d: v.truth && v.electrode ? linePath(r.electrode, f, v.from, lineEnd) : '' }); put(this.motherLine, { d: v.truth && v.fall >= 1 ? linePath(r.mother, f, v.from, pen) : '' });
@@ -135,16 +136,18 @@ export class Instrument {
       const drawn = this.session.drawn(), y0 = this.rowY(0), y1 = this.rowY(1);
       const stop = v.words === 'sentence' ? cx : left + plot; for (const yy of [y0, y1]) svg('line', { class: 'rule', x1: left, x2: stop, y1: yy + 7, y2: yy + 7 }, this.tracks);
       const block = (a: number, z: number, yy: number, tall: number, cls: string) => svg('rect', { class: cls, x: this.X(a), y: yy + 7 - tall, width: Math.max(1.5, this.X(z) - this.X(a)), height: tall }, this.tracks);
+      if (v.moment) { const a = Math.max(v.from, v.moment[0]), z = Math.min(this.end, v.moment[1]); if (z > a) svg('rect', { class: 'moment', x: this.X(a), y: top - 6, width: this.X(z) - this.X(a), height: axis - top + 6 }, this.tracks); }
       for (const [a, z] of stretches(v.from, pen, (s) => this.session.alarm[s] === 1)) block(a, z, y0, 14, 'full');
-      const until = Math.min(this.end, Math.floor(judged) + (v.live ? 1 : 0), drawn.length);
+      const until = v.asking ? 0 : Math.min(this.end, Math.floor(judged) + (v.live ? 1 : 0), drawn.length);
       for (const [a, z] of stretches(v.from, until, (s) => drawn[s] === 'unclear')) block(a, z, y1, 5, 'half');
       for (const [a, z] of stretches(v.from, until, (s) => drawn[s] === 'likely')) block(a, z, y1, 14, 'full');
       const late = v.at + this.session.late + 1, to = Math.min(left + plot, this.X(v.live ? judged + 1 : late));
-      put(this.wait, { d: v.live ? (judged > v.from ? `M${to} ${y1 - 13}V${y1 + 11}M${to} ${y1 + 11}H${cx}` : '') : `M${cx} ${y1 + 11}H${to}${to < left + plot ? 'v-7' : ''}` });
+      put(this.wait, { d: v.asking ? '' : v.live ? (judged > v.from ? `M${to} ${y1 - 13}V${y1 + 11}M${to} ${y1 + 11}H${cx}` : '') : narrow && v.words === 'sentence' ? '' : `M${cx} ${y1 + 11}H${to}${to < left + plot ? 'v-7' : ''}` });
     } else put(this.wait, { d: '' });
 
+    // The question stands under the usual range, or under a number that is itself lower than that.
     this.stamp(cx); this.sentence.hidden = v.words !== 'sentence'; this.column.hidden = v.words !== 'column';
-    if (v.words === 'sentence') { this.place(i, cx); for (const l of Object.values(this.leads)) put(l, { d: '' }); } else this.stand(i, cx, settled, checked);
+    if (v.words === 'sentence') { const foot = this.place(i, cx); if (!v.truth) this.onlayout?.(cx, Math.max(this.Y(104), foot + 30)); for (const l of Object.values(this.leads)) put(l, { d: '' }); } else this.stand(i, cx, settled, checked);
     if (settled) this.trackWords(i, cx, judged);
     this.slider.value = String(v.at); this.slider.disabled = !v.truth;
     if (!v.live) this.say();
@@ -158,8 +161,8 @@ export class Instrument {
     for (const m of this.marks.querySelectorAll<HTMLElement>('.mark')) m.classList.toggle('aside', Math.abs(this.X(Number(m.dataset.at)) - px) < (this.box.narrow ? 70 : 84));
   }
 
-  /** "137 is the baby's heart, says the monitor." The electrode takes the middle of the sentence down to its own number. */
-  private place(i: Instant, cx: number): void {
+  /** "137 is the baby's heart, says the monitor." The electrode takes the middle of the sentence down to its own number. Gives the foot of the first number. */
+  private place(i: Instant, cx: number): number {
     const { width, narrow } = this.box, s = this.s, v = this.view, agree = Math.abs(i.screen - i.baby) <= RIGHT, room = width - cx - (narrow ? 26 : 60);
     text(s.claim, `is the baby’s heart${v.fall >= 1 && !agree ? '.' : ''}`); text(s.n, String(Math.round(i.screen))); text(s.b, String(Math.round(i.baby)));
     const fall = Math.abs(this.Y(i.baby) - this.Y(i.screen)), most = agree ? 176 : (fall - 20) / FIGURE, size = narrow ? Math.min(clamp(this.box.height * 0.17, 52, 74), Math.max(44, most)) : Math.min(this.frame.height * 0.36, 176, room / 5.45, most), phrase = narrow ? Math.min(23, room / 9.6) : size * 0.39;
@@ -169,42 +172,39 @@ export class Instrument {
     // On a phone two close numbers move apart until their words fit, and stay above the rows.
     const p = agree ? 0 : v.fall, ease = p * p * (3 - 2 * p), pair = tall + line * 1.6 + 4, low1 = narrow ? Math.min(Math.max(this.Y(i.baby) + tall / 2, own + pair), this.rowY(0) - 36 - line * 1.6) : this.Y(i.baby) + tall / 2, base = narrow && !agree ? own + ease * Math.min(0, low1 - pair - own) : own, y1 = agree ? base + line * 1.6 : low1;
     const sit = (e: HTMLElement, x0: number, baseline: number, em: number) => move(e, x0, baseline - em * FOOT);
-    sit(s.n, nx, base, size); sit(s.b, nx, y1, size);
+    sit(s.n, nx, base, size); sit(s.b, nx, base + ease * (y1 - base), size);
     // A tall number near the top pushes the label of the band out of its way.
     if (this.bandTop < this.Y(160) && this.box.left + this.band.offsetWidth > nx) move(this.band, this.box.left, Math.max(0, Math.min(this.bandTop, base - tall - 24)));
     if (narrow) { const first = base + line * 1.3; sit(s.claim, px, first + ease * (y1 - base), phrase); sit(s.comma, px + s.claim.offsetWidth, first, phrase); sit(s.says, px, first + line * (1 - (agree ? 0 : ease)), phrase); }
     else { const x0 = nx + nw + size * 0.14, x1 = bx + size * 0.14; sit(s.claim, x0 + ease * (x1 - x0), base - line + ease * (y1 - base + line), phrase); sit(s.comma, x0 + s.claim.offsetWidth, base - line, phrase); sit(s.says, x0, base, phrase); }
-    s.claim.classList.toggle('blue', !agree && v.fall > 0.15); s.comma.style.opacity = String(1 - Math.min(1, p * 6)); s.b.style.opacity = agree || v.fall < 1 ? '0' : '1';
+    // The baby's number falls together with its words, and shows as soon as it is clear of the first number.
+    const clearOf = agree ? 0 : clamp((ease * (y1 - base) - tall * 0.6) / (tall * 0.4), 0, 1); s.claim.classList.toggle('blue', clearOf > 0); s.claim.style.opacity = !agree && p > 0 && clearOf === 0 ? '0' : '1'; s.comma.style.opacity = String(1 - Math.min(1, p * 6)); s.b.style.opacity = String(clearOf);
     s.n.classList.toggle('hollow', v.truth && v.fall >= 1 && disproved(i));
     s.mother.style.opacity = s.gap.style.opacity = v.truth && v.fall >= 1 ? '1' : '0'; s.gap.classList.toggle('blue', agree);
-    const off = Math.round(i.screen) - Math.round(i.baby); text(s.gap, agree ? `${narrow ? 'Electrode' : 'The electrode'} agrees: ${Math.round(i.baby)}.` : narrow ? `${Math.abs(off)} beats too ${off > 0 ? 'high' : 'low'}.` : `The screen is ${Math.abs(off)} beats too ${off > 0 ? 'high' : 'low'}.`);
-    text(s.mother.lastElementChild!, i.mother > 0 ? (narrow ? `Mother’s pulse: ${Math.round(i.mother)}.` : `${Math.round(i.mother)} is the mother’s pulse.`) : narrow ? 'Mother’s sensor silent.' : 'The mother’s sensor is silent.'); (s.mother.firstElementChild as HTMLElement).hidden = !(i.mother > 0);
-    // Both small lines stand between the numbers if there is room, else under the second one, and never on an edge of the band or in the rows below.
+    const off = Math.round(i.screen) - Math.round(i.baby); text(s.gap, agree ? `${narrow ? 'Electrode' : 'The electrode'} agrees: ${Math.round(i.baby)}.` : `${narrow ? '' : 'That is '}${Math.abs(off)}${narrow ? '' : ' beats'} ${off > 0 ? 'below' : 'above'} the monitor.`);
+    text(s.mother.lastElementChild!, i.mother > 0 ? (narrow ? `Mother’s pulse: ${Math.round(i.mother)}.` : `${Math.round(i.mother)} is the mother’s pulse.`) : narrow ? 'Mother: no number.' : 'The mother’s sensor gives no number.'); (s.mother.firstElementChild as HTMLElement).hidden = !(i.mother > 0);
+    // The mother's pulse stands under the first number and the difference under the second, never on an edge of the band or in the rows below.
     const small = narrow ? 15 : Math.min(22, Math.max(17, size * 0.16)), step = small * 1.42, edges = [this.Y(160), this.Y(110)]; this.sentence.style.setProperty('--s', `${small}px`);
     const clear = (yy: number, up = false) => { for (const e of edges) if (yy > e - 7 && yy - small * 0.78 < e + 5) return up ? e - 8 : e + small * 0.78 + 6; return yy; };
-    if (narrow) { this.fit([s.gap, s.mother], px, small, clear, [[base - tall, base + line * (agree ? 2.6 : 1.6)], ...(agree ? [] : [[y1 - tall, y1 + line * 1.6] as [number, number]])], this.rowY(0) - 46, agree); return; }
-    const under = clear(base + step * 1.2), second = clear(under + step), last = this.rowY(0) - 20;
-    if (agree || second < y1 - tall - 8) { sit(agree ? s.gap : s.mother, px, under, small); sit(agree ? s.mother : s.gap, px, second, small); return; }
-    const low = y1 + step * 1.15;
-    if (low + step <= last) { sit(s.gap, px, low, small); sit(s.mother, px, low + step, small); } else { const yy = Math.min(low, last); sit(s.gap, px, yy, small); sit(s.mother, px + s.gap.offsetWidth + small * 1.6, yy, small); }
+    if (narrow) { this.fit([s.gap, s.mother], px, small, clear, [[base - tall, base + line * (agree ? 2.6 : 1.6)], ...(agree ? [] : [[y1 - tall, y1 + line * 1.6] as [number, number]])], this.rowY(0) - 46, agree); return base; }
+    const under = clear(base + step * 1.2), low = agree ? clear(under + step) : y1 + step * 1.15, last = this.rowY(0) - 20;
+    if (agree) { sit(s.gap, px, under, small); sit(s.mother, px, low, small); return base; }
+    sit(s.gap, px, Math.min(low, last), small);
+    if (under < y1 - tall - 8) sit(s.mother, px, under, small); else if (low + step <= last) sit(s.mother, px, low + step, small); else sit(s.mother, px + s.gap.offsetWidth + small * 1.6, Math.min(low, last), small);
+    return base;
   }
 
-  /** On a phone each small line takes the first free place: under the first number, under the second, or above the first. Without one, the last line is left out. The text below the chart says the same. */
-  private fit(lines: HTMLElement[], px: number, small: number, clear: (y: number, up?: boolean) => number, taken: [number, number][], last: number, above: boolean): void {
-    const spots = lines.map((e) => {
-      const free = (yy: number) => yy <= last && yy > small && !taken.some(([a, b]) => yy + small * 0.25 > a && yy - small * 0.78 < b);
-      const yy = [...taken.map(([, b]) => clear(b + small * 0.78 + 3)), ...(above ? taken.map(([a]) => clear(a - small * 0.5, true)) : [])].find(free);
-      if (yy === undefined) { e.style.opacity = '0'; return undefined; }
-      taken.push([yy - small * 0.78, yy + small * 0.3]); return yy;
-    });
-    // Two lines between the numbers: the mother's pulse belongs to the first one.
-    if (!above && spots[1] !== undefined && spots[1] < taken[1][0]) spots.reverse();
-    lines.forEach((e, n) => { if (spots[n] !== undefined) move(e, px, spots[n]! - small * FOOT); });
+  /** On a phone each small line takes the first free place of its own. Without one it is left out: the text below the chart says the same. */
+  private fit([gap, mother]: HTMLElement[], px: number, small: number, clear: (y: number, up?: boolean) => number, taken: [number, number][], last: number, agree: boolean): void {
+    const below = ([, b]: [number, number]) => clear(b + small * 0.78 + 3), above = ([a]: [number, number]) => clear(a - small * 0.5, true);
+    const free = (yy: number) => yy <= last && yy > small && !taken.some(([a, b]) => yy + small * 0.25 > a && yy - small * 0.78 < b);
+    const put = (e: HTMLElement, spots: number[]) => { const yy = spots.find(free); if (yy === undefined) { e.style.opacity = '0'; return; } taken.push([yy - small * 0.78, yy + small * 0.3]); move(e, px, yy - small * FOOT); };
+    put(gap, agree ? [below(taken[0]), above(taken[0])] : [below(taken[1])]); put(mother, [...taken.map(below), ...(agree ? taken.map(above) : [])]);
   }
 
   /** Numbers at the right edge, each at the height of its line. */
   private stand(i: Instant, cx: number, settled: boolean, checked: boolean): void {
-    const { left, plot, top, narrow, rows } = this.box, x0 = left + plot + (narrow ? 10 : 22), keys = (['screen', 'mother', 'baby'] as const).filter((k) => k === 'screen' || (k === 'mother' ? settled : checked)), half = { screen: narrow ? 30 : 46, mother: narrow ? 20 : 18, baby: narrow ? 30 : 46 };
+    const { left, plot, top, narrow, rows } = this.box, x0 = left + plot + (narrow ? 10 : 22), keys = (['screen', 'mother', 'baby'] as const).filter((k) => k === 'screen' || (k === 'mother' ? settled : checked)), low = this.root.classList.contains('low'), big = narrow || low ? 30 : 46, half = { screen: big, mother: narrow ? 20 : low ? 14 : 18, baby: big };
     this.c.mother.hidden = !settled; this.c.baby.hidden = !checked;
     const want = keys.map((k) => this.Y(clamp(i[k] || (k === 'baby' ? 80 : k === 'mother' ? 105 : 135), this.frame.low, this.frame.high)));
     const order = keys.map((k, n) => ({ k, n })).sort((a, b) => want[a.n] - want[b.n] || a.n - b.n), y0: number[] = [], placed = stack(order.map((o) => want[o.n]), order.map((o) => half[o.k]), top - 10, rows - 2);
@@ -212,7 +212,7 @@ export class Instrument {
     keys.forEach((k, n) => {
       const e = this.c[k], value = i[k], [number, words] = [e.firstElementChild!, e.lastElementChild!];
       text(number, value > 0 ? String(Math.round(value)) : '');
-      text(words, value > 0 ? { screen: narrow ? 'monitor' : 'says the monitor', mother: narrow ? 'mother' : 'the mother’s pulse', baby: narrow ? 'the baby' : 'the baby’s heart' }[k] : { screen: narrow ? 'monitor: blank' : 'the monitor is blank', mother: narrow ? 'mother: silent' : 'mother’s sensor silent', baby: narrow ? 'baby: none' : 'the electrode gives no reading' }[k]);
+      text(words, value > 0 ? { screen: narrow ? 'monitor' : 'says the monitor', mother: narrow ? 'mother' : 'the mother’s pulse', baby: narrow ? 'the baby' : 'the baby’s heart' }[k] : { screen: narrow ? 'monitor: none' : 'no number on the monitor', mother: narrow ? 'mother: none' : 'no number from the mother', baby: narrow ? 'baby: none' : 'no number from the electrode' }[k]);
       e.classList.toggle('none', !(value > 0)); if (k === 'screen') number.classList.toggle('hollow', checked && disproved(i));
       move(e, x0, y0[n] - half[k]); put(this.leads[k], { d: value > 0 ? `M${cx} ${this.Y(value)}H${left + plot}L${x0 - 4} ${y0[n] - (k === 'mother' ? 0 : narrow ? 8 : 12)}` : '' });
     });
@@ -222,9 +222,12 @@ export class Instrument {
   /** What the alarm and the software say. On a phone the words stand above their rows, else beside them. */
   private trackWords(i: Instant, cx: number, judged: number): void {
     const { left, plot, narrow } = this.box, v = this.view, beside = v.words === 'sentence' && !narrow, about = v.live ? this.session.at(Math.max(0, judged)) : i;
-    const [answer, note] = this.rows.software.querySelectorAll<HTMLElement>('span,em'); text(this.rows.alarm.lastElementChild!, i.alarm ? 'ringing' : 'silent');
-    text(answer, v.live && judged <= v.from ? 'listening' : said(about)); text(note, beside ? `, answered ${this.session.late} seconds later` : '');
-    this.rows.alarm.classList.toggle('on', i.alarm); this.rows.software.classList.toggle('on', about.headline.includes('not the baby'));
+    const [answer, note] = this.rows.software.querySelectorAll<HTMLElement>('span,em'); const [ring, before] = this.rows.alarm.querySelectorAll<HTMLElement>('span,em'), told = v.words === 'sentence';
+    // The words name the second they are about, or an alarm that is not ringing beside black marks looks like a contradiction.
+    let rang = 0; if (told) for (let s = Math.max(0, v.at - BEFORE); s < v.at; s++) rang += this.session.alarm[s] === 1 ? 1 : 0;
+    text(ring, i.alarm ? 'ringing' : told && rang ? 'not ringing now' : 'not ringing'); text(before, told && rang && !i.alarm && this.box.width >= 350 ? (narrow ? `, rang for ${rang} s` : `, had rung for ${rang} ${rang === 1 ? 'second' : 'seconds'}`) : !told && !i.alarm && this.box.column >= 280 ? ` at ${clock(v.at)}` : '');
+    if (v.asking) { text(answer, 'after you decide'); text(note, ''); } else { text(answer, v.live && judged <= v.from ? 'listening' : said(about)); text(note, v.live && judged > v.from ? ` at ${clock(Math.floor(judged))}` : beside ? `, ${this.session.late} seconds after this moment` : ''); }
+    this.root.classList.toggle('told', told); this.rows.alarm.classList.toggle('on', i.alarm); this.rows.software.classList.toggle('on', !v.asking && about.headline.includes('not the baby'));
     const x0 = beside ? cx + 24 : narrow ? 16 : left + plot + 22, x1 = beside ? this.X(v.at + this.session.late + 1) + 12 : x0;
     move(this.rows.alarm, x0, this.rowY(0) - (narrow ? 34 : 10)); move(this.rows.software, x1, this.rowY(1) - (narrow ? 34 : 10));
   }
@@ -232,7 +235,7 @@ export class Instrument {
   /** The same second in words, for a screen reader. */
   spoken(i = this.session.at(this.view.at)): string {
     const n = (v: number, none: string) => (v > 0 ? String(Math.round(v)) : none);
-    return `${clock(i.second)}. Monitor ${n(i.screen, 'blank')}.${this.view.truth ? `${this.view.electrode ? ` Baby’s electrode ${n(i.baby, 'no reading')}.` : ''} Mother’s pulse ${n(i.mother, 'silent')}. Simulated alarm ${i.alarm ? 'ringing' : 'silent'}. Software: ${said(i)}, answered ${this.session.late} seconds later.` : ''}`;
+    return `${clock(i.second)}. Monitor ${n(i.screen, 'blank')}.${this.view.truth ? `${this.view.electrode ? ` Baby’s electrode ${n(i.baby, 'no reading')}.` : ''} Mother’s pulse ${n(i.mother, 'no number')}. Simulated alarm ${i.alarm ? 'ringing' : 'not ringing'}. Software: ${this.view.asking ? 'answers after you decide' : `${said(i)}, answered ${this.session.late} seconds later`}.` : ''}`;
   }
   /** True when the electrode gave numbers somewhere in this stretch. */
   get checked(): boolean { return pieces(this.session.recording.electrode, this.view.from, this.end).length > 0; }

@@ -28,13 +28,13 @@
   {
    "clip": "DopMHRTrain0193",
    "at": 1803,
-   "name": "The screen climbs",
+   "name": "The number climbs",
    "wrong": true
   },
   {
    "clip": "DopMHRTrain0154",
    "at": 12026,
-   "name": "The software has doubts",
+   "name": "The number jumps",
    "wrong": false
   }
  ],

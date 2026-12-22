@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { coincidence } from '../src/core/alarm';
 import { evidence } from '../src/core/evidence';
-import { check, joined, missed, suspects, toCsv, truthOf } from '../src/core/moments';
+import { check, missed, suspects, toCsv, truthOf } from '../src/core/moments';
 import { beltSeconds, dropHolds, HZ, parseFhrm, type Recording } from '../src/core/recording';
 import { MixupNet } from '../src/core/net';
 import { checkAll } from '../src/core/run';
@@ -81,7 +81,7 @@ describe('what the screen may say', () => {
     for (const v of all) for (const rate of [0, 40, 70, 109, 110, 150, 190]) {
       const words = headline(v, rate);
       expect(words).not.toMatch(/fine|ok|good|normal|healthy|is the baby/i);
-      if (rate > 0 && rate < 110 && v !== 'no-signal') { expect(words).toMatch(/^Slow\./); expect(words).not.toContain('not the baby'); }
+      if (rate > 0 && rate < 110 && v !== 'no-signal') { expect(words).toMatch(/^Slow heart\./); expect(words).not.toContain('not the baby'); }
     }
     expect(headline('not-the-baby', 110)).toBe('Likely not the baby'); expect(headline('not-the-baby', 110, false)).toBe('Possibly not the baby');
   });
@@ -105,9 +105,9 @@ describe('moments to look at again', () => {
     // The belt drops out from second 80 on. The answer about second 61 arrives at 79, the last one that still meets a number.
     expect(suspects(list.slice(0, 100), policy, (s) => (s < 80 ? 140 : 0), 18)[0].at).toBe(59);
     const numbers = (s: number) => ({ screen: 140, mother: s < 60 ? 132 : 0, baby: s < 70 ? 61 : 140 }), c = check(found[0], numbers);
-    expect(c).toEqual({ read: 25, wrong: 20, right: 5, met: 10, near: 10, at: 59, screen: 140, mother: 132, baby: 61 }); expect(truthOf(c)).toBe('wrong');
+    expect(c).toEqual({ read: 25, wrong: 20, right: 5, met: 10, near: 10, at: 59, screen: 140, mother: 132, baby: 61, times: 1 }); expect(truthOf(c)).toBe('wrong');
     const table = toCsv('=evil,name', [{ moment: found[0], decision: 'mother', changed: true, check: c }, { moment: found[1], check: null }]).split('\n');
-    expect(table[1]).toBe('"\'=evil,name",50,75,140,132,61,25,20,likely not the baby,mother,yes,"research demo, not for patient care"'); expect(table[2]).toContain('200,220,85,,,,,possibly not the baby,,');
+    expect(table[1]).toBe('"\'=evil,name",50,75,59,140,132,61,25,20,likely not the baby,mother,yes,"research demo, not for patient care"'); expect(table[2]).toContain('200,220,209,85,,,,,possibly not the baby,,');
     expect(suspects(Array.from({ length: 400 }, () => reading('not-the-baby')), policy, () => 140).map((m) => [m.from, m.to])).toEqual([[0, 100], [100, 200], [200, 300], [300, 400]]);
   });
   test('the electrode judges the whole stretch: wrong, right, mixed, or silent', () => {
@@ -116,19 +116,18 @@ describe('moments to look at again', () => {
     expect(over((s) => (s < 10 ? 60 : 130))).toBe('mixed'); expect(over(() => 118)).toBe('mixed'); expect(over((s) => (s < 4 ? 130 : 0))).toBe('none');
     // The cursor goes to a second that shows the verdict, even if the middle one does not.
     expect(check({ from: 0, to: 100, at: 50 }, (s) => ({ screen: 130, mother: 0, baby: s > 45 && s < 58 ? 128 : 60 })).at).toBe(45);
+    // One heart counted twice, or every second beat missed.
+    const times = (screen: number, baby: number, mother = 0) => check({ from: 0, to: 100, at: 50 }, () => ({ screen, mother, baby })).times; expect(times(146, 75)).toBe(2); expect(times(70, 141)).toBe(0.5); expect(times(137, 61)).toBe(1); expect(times(130, 64, 127)).toBe(1); expect(times(130, 128)).toBe(1);
   });
-  test('wrong stretches on no list are named, and parts of one stretch become one row', () => {
+  test('wrong stretches on no list are named', () => {
     const numbers = (s: number) => ({ screen: 130, mother: 0, baby: (s >= 100 && s < 130) || (s >= 300 && s < 320) || (s >= 500 && s < 510) ? 60 : 130 }), part = (from: number, to: number) => ({ from, to, at: from, screen: 130, flagged: to - from, sure: true });
     expect(missed(600, [part(120, 140)], numbers)).toEqual([{ from: 300, to: 320 }]);
-    const row = (from: number, to: number, decision?: 'mother' | 'baby') => ({ moment: part(from, to), decision, check: decision ? check(part(from, to), numbers) : null });
-    const rows = joined([row(100, 115, 'mother'), row(115, 130, 'mother'), row(130, 150, 'baby'), row(150, 170), row(170, 190)], numbers);
-    expect(rows.map((r) => [r.moment.from, r.moment.to])).toEqual([[100, 130], [130, 150], [150, 170], [170, 190]]); expect(rows[0].check!.wrong).toBe(30);
   });
   test('the five-minute record: look again, can’t tell and why, or no mix-up found', () => {
     const list = Array.from({ length: 1230 }, (_, s) => s < 300 ? reading(s < 15 ? 'not-the-baby' : 'no-mixup-found') : s < 600 ? reading(s < 370 ? 'no-mixup-found' : 'cannot-tell') : s < 900 ? reading(s < 650 ? 'not-the-baby' : 'cannot-tell', 61) : reading('no-signal'));
     const blocks = record(list, policy);
     expect(blocks.map((b) => b.state)).toEqual(['look', 'clear', 'open', 'open']); expect(blocks.at(-1)!.to).toBe(1230);
-    expect(why(blocks[0])).toContain('15 seconds'); expect(why(blocks[2])).toContain('mother’s sensor was silent'); expect(why(blocks[3])).toContain('no number');
+    expect(why(blocks[0])).toContain('15 seconds'); expect(why(blocks[2])).toContain('mother’s sensor gave no number'); expect(why(blocks[3])).toContain('no number');
   });
   test('a block marked “look again” always holds a moment', () => {
     const list = Array.from({ length: 300 }, (_, s) => reading(s % 60 >= 20 && s % 60 < 24 ? 'not-the-baby' : 'no-mixup-found')), blocks = record(list, policy);

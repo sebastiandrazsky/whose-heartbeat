@@ -27,8 +27,8 @@ export const isSure = (motherAge: number, policy: Policy): boolean => motherAge 
 export function headline(v: Verdict, screenRate: number, sure = true): string {
   if (v === 'no-signal') return 'No reading';
   const slow = screenRate > 0 && screenRate < SLOW;
-  if (v === 'no-mixup-found') return slow ? 'Slow. No mix-up found' : 'No mix-up found';
-  if (slow) return 'Slow. Baby or mother?';
+  if (v === 'no-mixup-found') return slow ? 'Slow heart. No mix-up found' : 'No mix-up found';
+  if (slow) return 'Slow heart. Baby or mother?';
   return v === 'cannot-tell' ? 'Can’t tell' : sure ? 'Likely not the baby' : 'Possibly not the baby';
 }
 

@@ -46,7 +46,7 @@ export class Session {
   /** One fact in the recorded numbers that fits the doubt, or that the mother's sensor is missing. */
   reason(s: number): string | null {
     const r = this.readings[s]; if (!r || r.verdict === 'no-signal' || r.verdict === 'no-mixup-found') return null;
-    return isSure(r.motherAge, this.policy) ? evidence(this.recording, s) : 'The mother’s sensor had been silent for over a minute.';
+    return isSure(r.motherAge, this.policy) ? evidence(this.recording, s) : 'The mother’s sensor had given no number for over a minute.';
   }
 
   /** How each second is drawn, for the seconds read so far. */

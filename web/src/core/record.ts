@@ -35,5 +35,5 @@ export function why(b: Block): string {
   const n = b.to - b.from;
   if (b.state === 'look') return `For ${b.likely} seconds the screen was likely not showing the baby.`;
   if (b.state === 'clear') return 'The software found no mix-up of 15 seconds or more.';
-  return b.shown < n / 2 ? 'The monitor showed no number for most of it.' : b.hers < n / 2 ? 'The mother’s sensor was silent for most of it.' : 'The numbers fit neither answer.';
+  return b.shown < n / 2 ? 'The monitor showed no number for most of it.' : b.hers < n / 2 ? 'The mother’s sensor gave no number for most of it.' : 'The numbers fit neither answer.';
 }
