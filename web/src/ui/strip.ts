@@ -114,13 +114,13 @@ export class Strip {
   private labels(v: StripView, b: Box, babyUntil: number): void {
     const { ctx } = this, small = b.w < 500, size = small ? 14 : 20;
     const items: { y: number; text: string; color: string; x: number }[] = [];
-    const add = (series: Float32Array, until: number, text: string, color: string) => {
+    const add = (series: Float32Array, until: number, text: string, color: string, patience: number) => {
       const end = Math.min(series.length, Math.floor(until * HZ)) - 1;
-      for (let i = end; i > Math.max(0, end - 20 * HZ); i--) if (series[i] > 0) { items.push({ y: this.y(b, series[i]), x: this.x(v, b, until), text: `${text} ${Math.round(series[i])}`, color }); return; }
+      for (let i = end; i > Math.max(0, end - patience * HZ); i--) if (series[i] > 0) { items.push({ y: this.y(b, series[i]), x: this.x(v, b, until), text: `${text} ${Math.round(series[i])}`, color }); return; }
     };
-    add(v.recording.belt, v.now, 'Screen', INK.screen);
-    if (v.showBaby) add(v.recording.electrode, babyUntil, 'Baby', INK.baby);
-    if (v.showMother) add(v.recording.mother, v.now, 'Mother', INK.mother);
+    add(v.recording.belt, v.now, 'Screen', INK.screen, 4);
+    if (v.showBaby) add(v.recording.electrode, babyUntil, 'Baby', INK.baby, 6);
+    if (v.showMother) add(v.recording.mother, v.now, 'Mother', INK.mother, 20);
     items.sort((p, q) => p.y - q.y);
     for (let i = 1; i < items.length; i++) items[i].y = Math.max(items[i].y, items[i - 1].y + size + 6);
     ctx.font = `750 ${size}px "Atkinson Hyperlegible Next Variable", sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';

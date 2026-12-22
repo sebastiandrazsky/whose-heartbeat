@@ -11,13 +11,11 @@ import json
 from pathlib import Path
 
 import numpy as np
-import torch
 
 from .dataset import SPLITS, Second, aligned_electrode, belt_path, load
 from .export import WEB, pack
-from .model import MixupNet
 from .reader import HZ, runs
-from .train import RUNS
+from .train import saved
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = WEB / "public" / "data"
@@ -63,12 +61,6 @@ def merged_file(o: Second, links: list) -> bytes:
     return bytes(raw[:4]) + body.tobytes()
 
 
-def network(folder: str) -> MixupNet:
-    net = MixupNet()
-    net.load_state_dict(torch.load(RUNS / folder / "model.pt", weights_only=True, map_location="cpu"))
-    return net.eval()
-
-
 def main() -> None:
     births = {b["id"]: b for b in json.loads(SPLITS.read_text())["births"]}
     rows = [o for o in load(("test",)) if o.electrode.any()]
@@ -91,7 +83,7 @@ def main() -> None:
         raise SystemExit(f"tour.json names recordings that are not locked test births: {sorted(missing)}")
     policy = json.loads((ROOT / "policy.json").read_text())
     (OUT / "library.json").write_text(json.dumps({"policy": policy, "clips": entries, "tour": picks["tour"], "ward": picks["ward"], "pool": moments}, indent=1))
-    manifest, weights = pack([*(network(f"test{f}s0") for f in range(FOLDS)), network("alls0")])
+    manifest, weights = pack([*(saved(f"test{f}s0")[0] for f in range(FOLDS)), saved("alls0")[0]])
     (OUT / "model.json").write_text(json.dumps(manifest))
     (OUT / "model.bin").write_bytes(weights)
     print(f"{len(entries)} recordings, {len(moments)} random moments ({sum(m['wrong'] for m in moments)} mix-ups), {len(weights) // 1024} KB of weights")

@@ -19,13 +19,13 @@ import torch.nn.functional as F
 from .dataset import Second, load
 from .model import DELAY, MixupNet, features
 
-RUNS = Path(__file__).resolve().parents[1] / "runs"
+MODELS = Path(__file__).resolve().parents[1] / "models"
 WARMUP = 120  # seconds of history before a second can be scored in training
 
 
 @dataclass(frozen=True)
 class Recipe:
-    steps: int = 900
+    steps: int = 1000
     batch: int = 96
     length: int = 720
     rate: float = 3e-3
@@ -151,6 +151,12 @@ def train(rows: list[Second], recipe: Recipe, seed: int, log=print) -> MixupNet:
     return net.eval()
 
 
+def saved(folder: str) -> tuple[MixupNet, dict]:
+    net = MixupNet()
+    net.load_state_dict(torch.load(MODELS / folder / "model.pt", weights_only=True, map_location="cpu"))
+    return net.eval(), json.loads((MODELS / folder / "run.json").read_text())
+
+
 @torch.no_grad()
 def predict(net: MixupNet, o: Second, mother: bool = True) -> np.ndarray:
     """One probability per second that the screen is not showing the baby, read DELAY seconds late."""
@@ -180,10 +186,9 @@ def main() -> None:
         raise SystemExit(f"there is no fold {args.hold}")
     recipe = Recipe(steps=args.steps)
     net = train(kept, recipe, args.seed)
-    out = RUNS / f"{role}{fold}s{args.seed}"
+    out = MODELS / f"{role}{fold}s{args.seed}"
     out.mkdir(parents=True, exist_ok=True)
     torch.save({k: v.cpu() for k, v in net.state_dict().items()}, out / "model.pt")
-    np.savez_compressed(out / "predictions.npz", **{o.name: predict(net, o) for o in held}, **{f"{o.name}|unplugged": predict(net, o, False) for o in held})
     (out / "run.json").write_text(json.dumps({"held": args.hold, "seed": args.seed, "recipe": asdict(recipe), "births_held": sorted(births), "births_trained": len({o.birth for o in kept})}, indent=1))
     print("saved", out)
 

@@ -7,7 +7,7 @@ __pycache__/
 .env*
 # downloaded recordings and training artefacts: rebuilt by the pipeline
 pipeline/data/
-pipeline/runs/
+
 .vercel/
 playwright-report/
 test-results/

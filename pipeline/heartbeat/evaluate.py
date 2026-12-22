@@ -21,7 +21,7 @@ import numpy as np
 
 from .dataset import Second, load
 from .reader import runs
-from .train import RUNS
+from .train import predict, saved
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "policy.json"
@@ -77,19 +77,16 @@ class Scored:
 
 
 def score_rows(role: str, seeds: list[int]) -> list[Scored]:
-    found: dict[str, list] = {}
-    for f in sorted(RUNS.glob(f"{role}*s*/predictions.npz")):
-        if int(f.parent.name.rsplit("s", 1)[1]) not in seeds:
-            continue
-        z = np.load(f)
-        for k in z.files:
-            found.setdefault(k, []).append(z[k])
-    rows = []
+    """Run each recording through the saved networks that were trained without its birth."""
+    rows, nets = [], {}
     for o in load((role,)):
         if not o.electrode.any():
             continue
-        if len(found.get(o.name, [])) != len(seeds):
-            raise SystemExit(f"{o.name} has {len(found.get(o.name, []))} predictions, expected {len(seeds)}. Train every fold first.")
+        if o.fold not in nets:
+            nets[o.fold] = [saved(f"{role}{o.fold}s{s}") for s in seeds]
+        for _, run in nets[o.fold]:
+            if o.birth not in run["births_held"]:
+                raise SystemExit(f"{o.name}: its network was trained on this birth. Refusing to score.")
         screen, baby = rate(o.belt), rate(o.electrode)
         wrong = o.truth == 1
         rows.append(
@@ -99,8 +96,8 @@ def score_rows(role: str, seeds: list[int]) -> list[Scored]:
                 wrong=wrong,
                 danger=wrong & (screen >= SLOW) & (baby > 0) & (baby < 100),
                 slow=(o.truth == 0) & (screen > 0) & (screen < SLOW),
-                p=np.mean(found[o.name], 0),
-                unplugged=np.mean(found[f"{o.name}|unplugged"], 0),
+                p=np.mean([predict(net, o) for net, _ in nets[o.fold]], 0),
+                unplugged=np.mean([predict(net, o, False) for net, _ in nets[o.fold]], 0),
                 alarm=coincidence(o),
                 sensor=mother_age(o, 15) <= SENSOR_SILENT,
                 keep=o.truth >= 0,
