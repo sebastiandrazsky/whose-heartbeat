@@ -235,8 +235,8 @@ export async function momentView(
       searching
         ? ''
         : index
-          ? `${c.name.replace(/^./, (x) => x.toUpperCase())}. A real birth, ${long(c.at)} in.`
-          : `A real birth, ${long(c.at)} in. A belt on the mother’s skin listens for the baby’s heart.`,
+          ? `${c.name.replace(/^./, (x) => x.toUpperCase())}. A real birth, ${long(c.at)} into the recording.`
+          : `A real birth, ${long(c.at)} into the recording. A belt on the mother’s skin listens for the baby’s heart.`,
     ),
     trouble = h('p', { class: 'problems', role: 'alert' });
   // A second click in the same place must not hit what has only just appeared there.
@@ -455,7 +455,7 @@ export async function momentView(
     );
     if (signal.aborted || job !== shown) return;
     caption.textContent = `It happened again a minute later, and this time it went on. Until the recording ends, the screen stays within 10 beats of the mother’s pulse in ${pct(n.near / n.met)} of the seconds. Before that it was ${pct(before.near / before.met)}.`;
-    purpose.textContent = `At ${clock(silence(session))} the electrode falls silent. Whether the baby was already born by then, the recording does not say.`;
+    purpose.textContent = `At ${clock(silence(session))} into the recording, the electrode falls silent. Whether the baby was already born by then, the recording does not say.`;
     minute[1] = clip.seconds;
     controls.replaceChildren(pull, back);
     rests();
@@ -777,7 +777,7 @@ export async function momentView(
         part(
           'A minute later it happened again, and this time it went on.',
           p(
-            `From ${clock(late[0])} to ${clock(end)} the screen was within 10 beats of the mother’s pulse in ${x.near} of the ${x.met} seconds in which both gave a number. Before that it had been ${many(before.near)} of ${many(before.met)}. The electrode could check ${x.read} seconds: in ${x.off} the screen was more than 20 beats away from the baby, in ${x.right} it was right.`,
+            `From ${clock(late[0])} to ${clock(end)} into the recording, the screen was within 10 beats of the mother’s pulse in ${x.near} of the ${x.met} seconds in which both gave a number. Before that it had been ${many(before.near)} of ${many(before.met)}. The electrode could check ${x.read} seconds: in ${x.off} the screen was more than 20 beats away from the baby, in ${x.right} it was right.`,
           ),
           p(
             `Then the electrode falls silent, and the number stays close to the mother’s pulse until the recording ends. Whether the baby was already born by then, the recording does not say. The software flagged ${all.flagged} of these ${all.seconds} seconds, and the simulated alarm rang in ${all.alarm}.`,

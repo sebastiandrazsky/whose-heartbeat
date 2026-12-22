@@ -731,7 +731,7 @@ export async function reviewView(
       worst = slow[0],
       total = slow.reduce((n, [, c]) => n + c.slow, 0);
     danger.textContent = worst
-      ? `${slow.length === 1 ? 'In one stretch' : `In ${slow.length} stretches`} the baby’s heart was slow while the screen showed a normal number: ${long(total)}${slow.length > 1 ? ` in all, the longest ${long(worst[1].slow)} at ${clock(worst[0].from)}` : ` at ${clock(worst[0].from)}`}, around ${worst[1].slowAt}.`.replace(
+      ? `${slow.length === 1 ? 'In one stretch' : `In ${slow.length} stretches`} the baby’s heart was slow while the screen showed a normal number: ${long(total)}${slow.length > 1 ? ` in all, the longest ${long(worst[1].slow)} at ${clock(worst[0].from)}` : ` at ${clock(worst[0].from)}`} into the recording, around ${worst[1].slowAt}.`.replace(
           /(\d) (min|s\b|seconds)/g,
           '$1\u00a0$2',
         )
@@ -754,7 +754,7 @@ export async function reviewView(
       h(
         'p',
         {},
-        'The numbers belong to the second marked in the picture. “Not the baby” means that the screen was more than 20 beats away from the electrode in at least 80% of the seconds it could check, “partly” in at least 15 seconds or half of them. “Slow” means under 110 while the screen showed 110 or more, with the middle value. “Like the mother” means within 10 beats of her pulse. An electrode can slip, miscount or pick up the mother’s heart too: where the blue line jumps, look twice.',
+        'Times count from the start of the recording. The numbers belong to the second marked in the picture. “Not the baby” means that the screen was more than 20 beats away from the electrode in at least 80% of the seconds it could check, “partly” in at least 15 seconds or half of them. “Slow” means under 110 while the screen showed 110 or more, with the middle value. “Like the mother” means within 10 beats of her pulse. An electrode can slip, miscount or pick up the mother’s heart too: where the blue line jumps, look twice.',
       ),
       ...(electrode
         ? [
