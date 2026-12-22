@@ -680,8 +680,11 @@ export class Instrument {
     else if (gap && beside + s.mother.offsetWidth < this.root.clientWidth - 8)
       sit(s.mother, beside, low, small);
     else {
+      // In a low window nothing is free under the baby's number. The sentence above the chart names the mother.
+      const foot = Math.min(low, last);
       gap = false;
-      sit(s.mother, px, Math.min(low, last), small);
+      if (foot - small * 0.8 < y1 + phrase * 0.26) s.mother.style.opacity = '0';
+      else sit(s.mother, px, foot, small);
     }
     if (gap) sit(s.gap, px, low, small);
     else s.gap.style.opacity = '0';

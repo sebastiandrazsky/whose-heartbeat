@@ -675,7 +675,9 @@ test('every case tells the truth about its second, and no words overlap', async 
         ]
       : [
           [1440, 900],
+          [1366, 640],
           [1280, 720],
+          [1280, 600],
           [1024, 700],
         ]) {
       await page.setViewportSize({ width, height });
