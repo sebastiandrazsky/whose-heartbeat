@@ -1,0 +1,40 @@
+{
+ "note": "The commit messages were edited before publication, which gives every commit a new id. Files, order, author and dates are unchanged. Result files and the scoring log keep the id they were written with; this table names the same commit in the published history.",
+ "commits": [
+  {
+   "what": "the lock",
+   "written": "f4a9b05e182f90bdf91d66c4c46b953763114f0b",
+   "published": "09360745a6b7c21d4fbee05afe7a172100197d4c"
+  },
+  {
+   "what": "the locked test, scored once",
+   "written": "eff6340c4ba46f73fdb820f068c746a571e58691",
+   "published": "ad4d51629597b89de413fe4e059546bec1c4d78a"
+  },
+  {
+   "what": "scoring log",
+   "written": "ea90cbfb302480b7bd466181b0114c408fd9f949",
+   "published": "b0f6251f801b6a630e4548660d958e8a015e9357"
+  },
+  {
+   "what": "results/dev.json",
+   "written": "ee608a5b01efad32424213e541c10436376d5d1f",
+   "published": "f2121018f6ce166ac575e7eeeee6e04e53fd48e1"
+  },
+  {
+   "what": "results/dev_short_memory.json",
+   "written": "53625ec5f4ce0df9d04c212146493c44da8c705c",
+   "published": "71baafbf2b1b4f67613385c98fbd39e4ffe27f1e"
+  },
+  {
+   "what": "results/design_checks.json",
+   "written": "e6c002d82cb487a1f5e8e6dd3983223846da403b",
+   "published": "beeaca2dc60256d732d6ef4ba09995e260aa6a7a"
+  },
+  {
+   "what": "results/opponents.json",
+   "written": "826b014c7ec215c458588ea12a3b8332c59617d1",
+   "published": "d40f5bbe9cda1f9c1237d7d62bb5a095203cd263"
+  }
+ ]
+}

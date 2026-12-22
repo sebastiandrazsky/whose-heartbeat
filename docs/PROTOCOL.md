@@ -1,6 +1,8 @@
 # How the model is tested
 
-Written before any locked birth was scored. After the commit called "Lock", no code, threshold or split in `pipeline/` changed until the scoring. The last section lists what changed on the way, and why. After the scoring this text was edited for clarity, and the note on waiting alarms was added. The original is in revision f4a9b05.
+Written before any locked birth was scored. After the commit called "Lock", no code, threshold or split in `pipeline/` changed until the scoring. The last section lists what changed on the way, and why. After the scoring this text was edited for clarity, and the note on waiting alarms was added. The original is in revision 0936074.
+
+Result files name commits by the id they had when they were written. The commit messages were edited before publication, so the published ids differ; [results/revisions.json](../results/revisions.json) lists both. Files, order and dates are the same.
 
 ## Question
 

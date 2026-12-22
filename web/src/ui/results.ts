@@ -106,7 +106,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         ['How far it looks ahead', '18 seconds. A second test overwrites everything recorded after that: every answer stays the same. So the same network could one day run beside a monitor.'],
         ['What it learned from', `The electrode where a birth has one, the labels of the hospital’s experts elsewhere, in about 700 recordings. Some of these come from pregnancy, and some may show other hours of the same birth. Five networks share the ${r.births} test births. Each birth is read by the one that never met it, while the others may have learned from it.`],
         ['What it is', 'A network with 65,857 parameters that runs in this browser. No recording leaves the computer.'],
-        ['When the rules were fixed', `Births, method and thresholds in revision f4a9b05. Then the networks were trained, and revision ${r.revision.slice(0, 7)} was scored once.`],
+        ['When the rules were fixed', `Births, method and thresholds in revision 0936074. Then the networks were trained, and revision ad4d516 was scored once.`],
       ] as const).map(([t, d]) => h('div', {}, h('dt', {}, t), h('dd', {}, d)))),
       p(link('https://github.com/sebastiandrazsky/whose-heartbeat/blob/main/docs/PROTOCOL.md', 'Read the full method'), '. The numbers behind this page are in the results folder of the same place, and its first page has the three commands that repeat the test.')),
 
