@@ -139,6 +139,22 @@ test('own file: a real recording, a table, and files that do not work', async ({
   await page.getByRole('link', { name: 'mine' }).click(); await expect(page.getByText('In this birth there is no moment to look at again.', { exact: false })).toBeVisible();
 });
 
+test('own files: two births with one name keep their own reviews, and the way back stays open', async ({ page }) => {
+  await page.goto('/#review'); const input = page.locator('#files'), rows = page.locator('.births tbody tr');
+  // Two different births, exported under the same name and with the same length. The belt reads the mother in the middle.
+  const birth = (baby: number, mother: number) => ({ name: 'good.csv', mimeType: 'text/csv', buffer: Buffer.from('belt,mother\n' + `${baby},${mother}\n`.repeat(4 * 400) + `${mother},${mother}\n`.repeat(4 * 120) + `${baby},${mother}\n`.repeat(4 * 380)) });
+  await input.setInputFiles([birth(140, 80)]); await expect(rows).toHaveCount(1); await input.setInputFiles([birth(150, 95)]); await expect(rows).toHaveCount(2);
+  await input.setInputFiles([birth(140, 80)]); await expect(rows).toHaveCount(2); // the same file again is the same recording
+  await expect(page.getByText('These are your recordings.', { exact: false })).toBeVisible();
+  await page.getByRole('link', { name: 'good', exact: true }).click(); await page.getByLabel('Case number').fill('A-17'); await expect(page.getByLabel('Case number')).toHaveValue('A-17');
+  await page.getByRole('link', { name: 'All your recordings' }).click(); await page.getByRole('link', { name: 'good (2)', exact: true }).click(); await expect(page.getByRole('heading', { level: 1 })).toContainText('good (2)'); await expect(page.getByLabel('Case number')).toHaveValue('');
+  await page.getByRole('link', { name: 'All your recordings' }).click(); await page.getByRole('button', { name: 'Show the 11 public births' }).click(); await expect(rows).toHaveCount(11);
+  await page.getByRole('button', { name: 'Show your 2 recordings' }).click(); await expect(rows).toHaveCount(2); await page.getByRole('button', { name: 'Remove good (2) from the list' }).click(); await expect(rows).toHaveCount(1);
+  // After a reload the file itself is gone, and the page says how to go on.
+  await page.getByRole('link', { name: 'good', exact: true }).click(); await expect(page.getByLabel('Case number')).toHaveValue('A-17'); await page.reload(); await expect(page.getByText('To go on with the review of “good”, open the file again.', { exact: false })).toBeVisible();
+  await input.setInputFiles([birth(140, 80)]); await page.getByRole('link', { name: 'good', exact: true }).click(); await expect(page.getByLabel('Case number')).toHaveValue('A-17');
+});
+
 test('evidence: the numbers on the page are the stored ones', async ({ page }) => {
   await page.goto('/#evidence'); await expect(page.getByRole('heading', { level: 1 })).toContainText('almost twice as many'); await expect(page.locator('.all-wrong')).toContainText('58%'); await expect(page.locator('.all-wrong')).toContainText('31%');
   await page.getByRole('link', { name: 'Here it misses a mix-up' }).click(); await expect(page.getByRole('heading', { name: 'Whose heartbeat is on that screen?' })).toBeVisible();

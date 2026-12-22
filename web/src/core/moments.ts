@@ -94,7 +94,7 @@ export interface Paper { recording: string; caseNumber: string; reviewer: string
 export function toCsv(p: Paper, list: Judged[]): string {
   // A leading apostrophe keeps spreadsheets from running a file name as a formula.
   const cell = (v: string | number) => { const t = String(v).replace(/^(?=[=+\-@])/, "'"); return /[",\n\r]/.test(t) ? `"${t.replaceAll('"', '""')}"` : t; };
-  const words: Partial<Record<Decision, string>> = { changed: 'it changed', unclear: 'can’t tell' }, word = (d?: Decision) => (d ? words[d] ?? d : '');
+  const words: Partial<Record<Decision, string>> = { changed: 'it changed', unclear: "can't tell" }, word = (d?: Decision) => (d ? words[d] ?? d : '');
   const head = 'recording,case_number,reviewed_by,from_second,to_second,from_clock_time,shown_second,screen_bpm,mother_bpm,electrode_bpm,seconds_with_mother,seconds_within_10_of_mother,seconds_with_electrode,seconds_over_20_from_electrode,electrode_says,seconds_slow_behind_normal_number,electrode_bpm_then,software,decision,first_decision,remarks,source';
   return [head, ...list.map(({ from, to, software, decision, first, check: c, open }) => [p.recording, p.caseNumber, p.reviewer, from, to, p.clock(from), c.at, c.screen || '', c.mother || '', open ? '' : c.baby || '', c.met, c.near, open ? '' : c.read, open ? '' : c.wrong, open ? '' : SAYS[truthOf(c)], open ? '' : c.slow, open ? '' : c.slowAt || '', open ? '' : software, word(decision), word(first), p.remarks, 'research demo, not for patient care'].map(cell).join(','))].join('\n') + '\n';
 }

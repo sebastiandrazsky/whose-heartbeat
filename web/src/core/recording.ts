@@ -39,6 +39,13 @@ export function lastNumber(series: Float32Array, at: number, patience: number): 
   return 0;
 }
 
+/** A short mark of the content. Two births exported under the same name never share a review. */
+export function fingerprint(r: Recording): string {
+  let a = 0x811c9dc5, b = 0x9e3779b9;
+  for (const line of [r.belt, r.mother, r.electrode, r.toco]) for (let i = 0; i < line.length; i++) { const v = Math.round(line[i] * 4) + 1; a = Math.imul(a ^ v, 0x01000193); b = Math.imul(b + v ^ (b >>> 13), 0x5bd1e995); }
+  return `${(a >>> 0).toString(36)}${(b >>> 0).toString(36)}`;
+}
+
 /** Seconds in which the belt gave a number. Throws when there is nothing the model could check. */
 export function beltSeconds(r: Recording): number {
   let seconds = 0, n = 0, odd = 0;

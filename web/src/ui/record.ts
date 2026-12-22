@@ -9,7 +9,7 @@ const count = (blocks: Block[], s: State) => blocks.filter((b) => b.state === s)
 
 /** The record of a birth in one row: a box for every five minutes. `longest` puts births of different length on one scale. */
 export function boxes(blocks: Block[], seconds: number, go?: (b: Block) => void, longest = seconds): HTMLElement {
-  const row = h(go ? 'ol' : 'span', { class: 'boxes', style: longest > seconds ? `width:${((seconds / longest) * 100).toFixed(2)}%` : null, ...(go ? { 'aria-label': 'The birth in blocks of five minutes' } : { 'aria-hidden': 'true' }) });
+  const row = h(go ? 'ol' : 'span', { class: blocks.length > 150 ? 'boxes many' : 'boxes', style: longest > seconds ? `width:${((seconds / longest) * 100).toFixed(2)}%` : null, ...(go ? { 'aria-label': 'The birth in blocks of five minutes' } : { 'aria-hidden': 'true' }) });
   for (const b of blocks) {
     const size = `flex-grow:${(b.to - b.from) / seconds}`;
     if (go) row.append(h('li', { style: size }, h('button', { type: 'button', class: `box ${b.state}`, 'data-from': b.from, 'aria-label': `${clock(b.from)} to ${clock(b.to)}: ${STATES[b.state]}`, onclick: () => go(b) })));
@@ -43,7 +43,7 @@ export function meanings(blocks: Block[], held?: Record<State, string>): HTMLEle
 export class Whole {
   readonly root: HTMLElement; private readonly here = h('i', { class: 'here', 'aria-hidden': 'true' }); private readonly art = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); private readonly row: HTMLElement; private wide = 0; private showBaby = false;
   constructor(private readonly session: Session, readonly blocks: Block[], go: (b: Block) => void, seek: (second: number) => void, signal: AbortSignal) {
-    this.row = boxes(blocks, session.recording.seconds, go); this.art.setAttribute('class', 'over'); this.art.setAttribute('aria-hidden', 'true');
+    this.row = boxes(blocks, session.recording.seconds, go); this.art.setAttribute('class', 'over'); this.art.setAttribute('aria-hidden', 'true'); this.art.setAttribute('preserveAspectRatio', 'none'); // on paper the row of boxes has another width
     const sky = h('div', { class: 'sky' }), n = session.recording.seconds; sky.append(this.art, this.here);
     // Where the electrode was recording, so that everyone sees which decisions can be checked. Its numbers stay hidden.
     const on = h('div', { class: 'checked', 'aria-hidden': 'true' }); for (const [a, z] of pieces(session.recording.electrode, 0, n, 60)) { const e = h('i'); e.style.left = `${(a / HZ / n) * 100}%`; e.style.width = `${((z - a) / HZ / n) * 100}%`; on.append(e); } this.root = h('div', { class: 'whole' }, sky, on, this.row, h('div', { class: 'hours', 'aria-hidden': 'true' }));
@@ -55,7 +55,7 @@ export class Whole {
     const f: Frame = { from: 0, to: s.seconds, low: 40, high: 230, width: w, height: hgt }, path = (d: string, c: string) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); p.setAttribute('class', c); return p; };
     this.art.setAttribute('viewBox', `0 0 ${w} ${hgt}`); const usual = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); for (const [k, v] of Object.entries({ class: 'band', x: 0, y: y(f, 160), width: w, height: y(f, 110) - y(f, 160) })) usual.setAttribute(k, String(v));
     this.art.replaceChildren(usual, ...(this.showBaby ? [path(overviewPath(s.electrode, f), 'baby')] : []), path(overviewPath(s.belt, f), 'screen'));
-    const step = s.seconds < 3600 ? 600 : s.seconds / 3600 > 2.5 && w < 700 ? 3600 : 1800, hours = this.root.querySelector('.hours')!; hours.replaceChildren();
+    const step = [600, 1800, 3600, 7200, 14400, 21600, 43200].find((t) => (s.seconds / t) * 76 <= w && (t > 600 || s.seconds < 3600)) ?? 86400, hours = this.root.querySelector('.hours')!; hours.replaceChildren();
     for (let t = 0; t < s.seconds - step * 0.2; t += step) { const e = h('span', {}, t ? `${Math.floor(t / 3600) ? `${Math.floor(t / 3600)} h` : ''}${t % 3600 ? ` ${(t % 3600) / 60} min` : ''}`.trim() : '0'); hours.append(e); e.style.left = `min(${((t / s.seconds) * 100).toFixed(3)}%, calc(100% - ${e.offsetWidth}px))`; } // in percent, so that they also fit on paper; the last one stays on the page
   }
   /** Marks the stretch in view and the box it belongs to. */

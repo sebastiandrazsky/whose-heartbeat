@@ -36,7 +36,14 @@ Decisions are in `docs/decisions`, the test plan is in `docs/PROTOCOL.md`.
 | A button became dark text on a dark background once it was pressed and the pointer stayed on it | Two style rules in the wrong order. Nobody saw it until the app was filmed | Fixed, with a browser test |
 | Two of six listed moments opened on "No reading" instead of the flag they were listed for | The answer comes 18 seconds late, and by then the belt had lost the heart | The list opens where the belt still gives a number, and an answer about the seconds before stays on the screen when the belt drops out |
 | When the connection dropped between two questions the page said "Failed to fetch" and the button stayed dead | Only a missing file was handled, not a missing network. The rehearsal that switches the server off found it | A plain sentence, and the same button tries again |
-| The page said that belt and mother both showed about 90 when the first case began | The story had been written from the picture, not from the recording | Rewritten from the raw numbers: the belt lost the baby, came back at 115, and the mother's pulse was 114 |
+| The page said that belt and mother both showed about 90 when the first case began | The story had been written from the picture, not from the recording | Rewritten from the raw numbers: the belt lost the baby, came back at 115, and the mother's pulse was 113 |
+| The first page said that the mix-up lasted 38 seconds | It counted a few seconds in which the belt was still losing the baby. A reviewer read the raw numbers | A mix-up now begins where the belt comes back on another heart: 31 seconds, wrong in every second the electrode could check |
+| The record said "in one stretch the baby's heart was slow" above a table with four such stretches | The sentence skipped what the software had left out. Seen while filming | It counts every row of the table, and a browser test compares the two |
+| Two births exported under the same file name shared one review | The review was stored under the name and the length. An agent sent to break the page opened two different `good.csv` | A mark of the content is part of the key. A browser test opens two births with one name |
+| The scale of the chart moved a little when the baby's hidden number was high | The hidden line took part in choosing the scale | Before the decision the chart does not know the electrode. Checked with the same birth with and without one |
+| A decision vanished when a list was switched off | The record was built from the list in view | Every decision stays in the record |
+
+Five agents who had not worked on the project reviewed this version, one each for the rules, the claims, the film, the product and the overall impression. The film's reviewer asked for the birth to be seen before the explanation. The product's reviewer found sixteen faults, among them the three above.
 
 ## What fresh viewers misunderstood
 

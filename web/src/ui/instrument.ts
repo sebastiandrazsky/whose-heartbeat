@@ -86,14 +86,17 @@ export class Instrument {
   redraw(): void { this.drawnFor = ''; this.draw(); }
 
   private hides = (s: number): boolean => !!this.view.covered?.some(([a, z]) => s >= a && s < z);
+  /** Whether the electrode may be seen here. Before that, not even the scale may hint at it. */
+  private known = (i: number): boolean => this.view.truth && this.view.electrode && !this.hides(i >> 2);
   /** The electrode's line up to a second, without the stretches that are still to be decided. */
   private electrodePath(to: number): string { let d = '', at = this.view.from; for (const [a, z] of [...(this.view.covered ?? [])].filter(([, z]) => z > this.view.from).sort((p, q) => p[0] - q[0])) { if (a >= to) break; if (a > at) d += linePath(this.session.recording.electrode, this.frame, at, a); at = Math.max(at, z); } return at < to ? d + linePath(this.session.recording.electrode, this.frame, at, to) : d; }
 
   private layout(): void {
     const width = this.root.clientWidth, height = this.root.clientHeight, narrow = this.narrow, edge = narrow ? 16 : clamp(width * 0.033, 28, 48);
     const left = narrow ? 44 : Math.max(edge + 40, 88), column = narrow ? 92 : clamp(width * 0.23, 236, 330), plot = width - left - column - edge, top = narrow ? 24 : 26, foot = narrow ? 26 : 28, gap = narrow ? 48 : 30;
-    const axis = height - foot, rows = axis - 2 * gap - (narrow ? 6 : 8), r = this.session.recording; let high = this.view.toco ? 200 : 172; // in the review most moments share one scale
-    for (const line of [r.belt, r.electrode]) for (let i = this.view.from * 4; i < Math.min(line.length, this.end * 4); i++) high = Math.max(high, Math.min(240, line[i] + 10));
+    const rows = height - foot - 2 * gap - (narrow ? 6 : 8), asks = narrow && this.view.words === 'sentence' && !this.view.truth, axis = asks ? rows + 6 : height - foot; // on a phone the question stands where the two rows will be
+    const r = this.session.recording; let high = this.view.toco ? 200 : 172; // in the review most moments share one scale
+    for (const line of [r.belt, r.electrode]) for (let i = this.view.from * 4; i < Math.min(line.length, this.end * 4); i++) if (line === r.belt || this.known(i)) high = Math.max(high, Math.min(240, line[i] + 10));
     this.box = { left, top, rows, axis, width, height, narrow, column, plot };
     this.frame = { from: this.view.from, to: this.view.from + this.span, low: 36, high, width: plot, height: rows - top - (narrow ? 8 : 14) };
     put(this.art, { viewBox: `0 0 ${width} ${height}` }); this.root.classList.toggle('narrow', narrow); this.root.classList.toggle('low', !narrow && rows - top < 250);
@@ -112,7 +115,7 @@ export class Instrument {
     text(this.band, narrow ? `Usual${width < 350 ? '' : ' for a baby'}: 110 to 160${words ? ' a minute' : ''}` : 'Usual for a baby: 110 to 160 beats a minute');
     // The label stands above the band and above every line that crosses its place.
     const r = this.session.recording, last = words ? this.view.at + 1 : this.end, a = Math.floor(this.frame.from) * 4, z = Math.ceil(Math.min(last, this.frame.from + this.band.offsetWidth * this.span / plot)) * 4; let peak = 160;
-    for (const l of [r.belt, r.electrode, r.mother]) for (let i = a; i < z && i < l.length; i++) if (l[i] > peak && l[i] < 200) peak = l[i];
+    for (const l of [r.belt, r.electrode, r.mother]) for (let i = a; i < z && i < l.length; i++) if (l[i] > peak && l[i] < 200 && (l !== r.electrode || this.known(i))) peak = l[i];
     this.bandTop = Math.max(0, (peak > 160 ? this.Y(peak) - 4 : y160) - (narrow ? 21 : 23)); move(this.band, left, this.bandTop);
     for (const t of timeMarks(this.frame, narrow ? 84 : 110)) { if (this.X(t) > stop + 1) continue; const e = h('span', { class: 'mark', 'data-at': t }, clock(t)); e.style.left = `${this.X(t)}px`; e.style.top = `${axis + 6}px`; this.marks.append(e); }
     this.slider.style.left = `${left - 12}px`; this.slider.style.width = `${plot * ((this.end - this.view.from) / this.span) + 24}px`; this.slider.style.top = `${axis - 15}px`;
@@ -125,7 +128,7 @@ export class Instrument {
 
   draw(): void {
     if (this.root.clientWidth < 240) return;
-    const v = this.view, key = `${v.from} ${v.words === 'sentence' ? v.at : ''} ${this.root.clientWidth} ${this.root.clientHeight}`;
+    const v = this.view, key = `${v.from} ${v.words === 'sentence' ? v.at : ''} ${v.truth && v.electrode} ${v.covered ?? ''} ${this.root.clientWidth} ${this.root.clientHeight}`;
     if (key !== this.drawnFor) { this.drawnFor = key; this.layout(); this.ground(); }
     const { left, plot, axis, top, narrow } = this.box, r = this.session.recording, f = this.frame, i = this.session.at(v.at), cx = this.X(v.at + 0.75), pen = Math.min(v.pen, this.end), judged = v.live ? this.session.judged(v.at) : v.pen;
     const lineEnd = v.truth ? v.from + (pen - v.from) * v.line : v.from;
