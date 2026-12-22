@@ -6,3 +6,4 @@
 2026-12-22T04:22:04+00:00 dev design checks seeds 1 revision e6c002d82cb487a1f5e8e6dd3983223846da403b
 2026-12-22T04:22:04+00:00 dev design checks seeds 2 revision e6c002d82cb487a1f5e8e6dd3983223846da403b
 2026-12-22T04:22:04+00:00 dev design checks seeds 0,1,2 revision e6c002d82cb487a1f5e8e6dd3983223846da403b
+2026-12-22T09:32:53+00:00 dev opponents (rule and trees, model unchanged) revision 826b014c7ec215c458588ea12a3b8332c59617d1

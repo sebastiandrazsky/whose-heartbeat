@@ -64,6 +64,23 @@ def merged_file(o: Second, links: list) -> bytes:
     return bytes(raw[:4]) + body.tobytes()
 
 
+def excerpt(seconds: int = 1500) -> str:
+    """For the tests of the web app: a piece of a real design birth with right and wrong seconds and a silent mother's sensor."""
+    births = {b["id"]: b for b in json.loads(SPLITS.read_text())["births"]}
+    best: tuple = (0,)
+    for o in load(("dev",)):
+        for a in range(0, len(o.toco) - seconds, 60):
+            w, silent = o.truth[a : a + seconds], (o.mother[a : a + seconds] <= 0).all(1)
+            score = min(int((w == 1).sum()), int((w == 0).sum()), int(silent.sum()))
+            if score > best[0]:
+                best = (score, a, o)
+    _, a, o = best
+    raw = merged_file(o, births[o.birth]["electrode"][o.name])
+    out = WEB / "test" / "fixtures" / "design-birth.fhrm"
+    out.write_bytes(raw[:4] + raw[4 + a * HZ * 8 : 4 + (a + seconds) * HZ * 8])
+    return f"{out.name}: birth {o.birth}, seconds {a} to {a + seconds} of {o.name}, at least {best[0]} right, wrong and silent seconds each"
+
+
 def build(out: Path) -> str:
     births = {b["id"]: b for b in json.loads(SPLITS.read_text())["births"]}
     rows = [o for o in load(("test",)) if o.electrode.any()]
@@ -100,7 +117,12 @@ def build(out: Path) -> str:
 def main() -> None:
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--check", action="store_true", help="build it again elsewhere and compare every byte with what the demo ships")
-    if not a.parse_args().check:
+    a.add_argument("--excerpt", action="store_true", help="write the piece of a design birth that the web tests use")
+    args = a.parse_args()
+    if args.excerpt:
+        print(excerpt())
+        return
+    if not args.check:
         print(build(OUT))
         return
     with tempfile.TemporaryDirectory() as folder:
