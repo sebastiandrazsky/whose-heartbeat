@@ -1,4 +1,4 @@
-import { HOLD_SECONDS, HZ, unplugMother, type Recording } from '../core/recording';
+import { HOLD_SECONDS, HZ, lastNumber, unplugMother, type Recording } from '../core/recording';
 import { evidence } from '../core/evidence';
 import type { MixupNet } from '../core/net';
 import { suspects, toCsv } from '../core/moments';
@@ -58,8 +58,7 @@ export function replay(root: HTMLElement, original: Recording, net: MixupNet, po
   const strip = new Strip(canvas);
   sound.rate = () => screenRate(); sound.pitch = 1.25;
 
-  /** The number a monitor would show at that time: the last reading of the past three seconds. */
-  function screenRate(at = now): number { for (let i = Math.min(original.belt.length, Math.floor(at * HZ) + 1) - 1, stop = i - 3 * HZ; i > stop && i >= 0; i--) if (original.belt[i] > 0) return Math.round(original.belt[i]); return 0; }
+  const screenRate = (at = now): number => lastNumber(original.belt, at, 3);
 
   /** Reads the recording from second `from` on, in short slices. Earlier readings are kept. */
   async function read(from: number): Promise<void> {
@@ -75,7 +74,7 @@ export function replay(root: HTMLElement, original: Recording, net: MixupNet, po
     if (t < 0) return { title: 'Listening', detail: `The first answer comes after ${delay} seconds.`, look: '' };
     const r = readings[t];
     if (!r) return { title: 'Reading', detail: 'The model is reading the recording.', look: '' };
-    const then = screenRate(t + 0.75);
+    const then = screenRate(t + 1);
     if (!bpm) return { ...message('no-signal', 0, 0, policy), look: '' };
     if (r.verdict === 'no-signal' || !then) return { title: 'No answer yet', detail: `${delay} seconds ago the belt gave no number.`, look: '' };
     // If the number is slow now or was slow then, the slow-rate rule applies.

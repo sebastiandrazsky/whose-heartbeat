@@ -32,6 +32,13 @@ export function parseFhrm(buffer: ArrayBuffer): Recording {
   return r;
 }
 
+/** The number a monitor would still show at second `at`: the last one it got, at most `patience` seconds old. */
+export function lastNumber(series: Float32Array, at: number, patience: number): number {
+  const end = Math.min(series.length, Math.floor(at * HZ)) - 1;
+  for (let i = end; i > end - patience * HZ && i >= 0; i--) if (series[i] > 0) return Math.round(series[i]);
+  return 0;
+}
+
 /** Seconds in which the belt gave a number. Throws when there is nothing the model could check. */
 export function beltSeconds(r: Recording): number {
   let seconds = 0, n = 0, odd = 0;

@@ -1,6 +1,6 @@
 import { coincidence } from '../core/alarm';
 import { evidence } from '../core/evidence';
-import { HOLD_SECONDS, HZ } from '../core/recording';
+import { HOLD_SECONDS, lastNumber } from '../core/recording';
 import { readAlong, summarise, type Reading } from '../core/run';
 import type { Moment, Store } from '../core/store';
 import { claim, message, SLOW } from '../core/verdict';
@@ -10,13 +10,6 @@ import { Strip } from './strip';
 
 type Answer = 'baby' | 'other' | 'unsure';
 const SPAN = 100;
-
-/** The number a monitor would still show at second `at`: the last one it got, at most `patience` seconds old. */
-function lastNumber(series: Float32Array, at: number, patience: number): number {
-  const end = Math.min(series.length, Math.floor(at * HZ)) - 1;
-  for (let i = end; i > end - patience * HZ && i >= 0; i--) if (series[i] > 0) return Math.round(series[i]);
-  return 0;
-}
 
 export async function playView(root: HTMLElement, store: Store, signal: AbortSignal): Promise<void> {
   const sound = new Heartbeat(); signal.addEventListener('abort', () => sound.stop());
