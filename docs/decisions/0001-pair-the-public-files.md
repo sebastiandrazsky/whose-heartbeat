@@ -6,4 +6,4 @@ That gives a physical answer to "was the screen showing the baby?", second by se
 
 Rule: more than 20 beats a minute apart in three of four samples means the screen was wrong. Less than 8 apart means it was right. Seconds in between are not scored.
 
-Births, not files, are split. 25 births were used to design the model. 50 stay locked until the recipe is frozen. The authors' own test folders are not used at all.
+Births, not files, are split. 25 births were used to design the model. 50 stay locked until the recipe is frozen. The authors' own test folders are used neither for training nor for scoring. While the matching command was written, one run also compared the contraction curves in them. Nothing from it was kept, and the command leaves those folders out.

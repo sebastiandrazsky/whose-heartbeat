@@ -27,7 +27,7 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   await page.getByRole('button', { name: 'The baby’s', exact: true }).click();
   await expect(page.getByText('You said the baby’s, and so did the monitor. The belt had most likely picked up the mother instead.')).toBeVisible();
   await expect(page.locator('.sentence')).toContainText(/76( beats)? below the monitor/); await expect(slider(page)).toHaveAttribute('aria-valuetext', /^1:59:20\. Monitor 137\. Baby’s electrode 61\. Mother’s pulse 127\. Simulated alarm not ringing\. Software: likely not the baby, answered 18 seconds later\.$/);
-  await expect(page.getByRole('heading', { name: 'The mix-up lasted about 38 seconds. The simulated alarm rang for 3 of them. The software flagged 29 and was unsure in 6 more.' })).toBeVisible(); await expect(page.getByText('At this second her sensor gave no new number, and the last one was 10 beats away.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'The mix-up lasted about 31 seconds. The simulated alarm rang for 3 of them. The software flagged 29 and was unsure in 2 more.' })).toBeVisible(); await expect(page.getByText('At this second her sensor gave no new number, and the last one was 10 beats away.')).toBeVisible();
   await page.getByRole('button', { name: 'Play what happened next' }).click();
   await expect(page.getByText('Black is the monitor, blue the baby, dotted the mother’s pulse.')).toBeVisible();
   // A pause keeps what comes later hidden: the line of the screen does not grow.
@@ -88,6 +88,8 @@ test('review: decide on a moment, then the electrode answers, then save', async 
   await expect(page.getByText(/^You decided: the mother’s\. The electrode says: not the baby, in (all )?\d+( of the \d+)? seconds it could check\. The baby’s heart was slow, around \d+\.$/)).toBeVisible(); await expect(page.locator('.column')).toContainText('61'); await expect(page.getByText(/^In one stretch the baby’s heart was slow while the screen showed a normal number: \d+\sseconds at 1:59:01/)).toBeVisible();
   // A decision can be changed, but the first answer stays.
   await page.getByRole('button', { name: 'Change', exact: true }).click(); await page.getByRole('button', { name: /^Neither/ }).click(); await expect(row).toContainText('neither, at first the mother’s'); await page.getByRole('button', { name: 'Change', exact: true }).click(); await page.getByRole('button', { name: /^The mother’s/ }).click(); await expect(row).toContainText('the mother’s, changed and changed back');
+  // The record stays as wide as the page, from a small laptop down to a tablet.
+  if (!isMobile) for (const width of [1200, 1179, 800, 1280]) { await page.setViewportSize({ width, height: 760 }); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0); }
   // A reload keeps the review.
   await page.getByLabel('Case number').fill('17/B'); await page.getByLabel('Remarks').fill('Belt moved, "see" note'); await page.reload(); await expect(page.getByLabel('Case number')).toHaveValue('17/B'); await expect(page.locator('.sheet tr[aria-current]')).toContainText('the mother’s');
   if (!isMobile) {
@@ -113,6 +115,8 @@ test('a connection that is gone for a while leaves nothing hanging', async ({ pa
 test('the review ends with what the software missed, and with an honest record', async ({ page, isMobile }) => {
   test.skip(isMobile); test.slow(); await page.goto('/#review?birth=DopMHRTrain0193'); await expect(page.getByText(/^\d+ stretch(es)? it left out follows? at the end|\. \d+ stretch(es)? it left out follows? at the end/)).toBeVisible(); await expect(page.locator('.sheet .number.blue')).toHaveCount(0); await expect(page.getByText(/^Moment \d+ of/)).toBeVisible(); await expect(page.locator('.track').last()).toContainText('after you decide');
   for (let i = 0; i < 60 && (await page.getByRole('button', { name: /^See \d+ stretch/ }).count()) === 0; i++) { await page.keyboard.press('m'); await page.waitForTimeout(120); if ((await page.getByRole('button', { name: /^See \d+ stretch/ }).count()) === 0) { await page.keyboard.press('Enter'); await page.waitForTimeout(80); } }
+  // The sentence on top counts every stretch of the table that hides a slow heart, also the ones nobody decided yet.
+  const slow = (await page.locator('.sheet td[data-name^="Slow heart"]').allTextContents()).filter((t) => /\d/.test(t)).length; expect(slow).toBeGreaterThan(1); await expect(page.locator('.sheet .danger')).toContainText(`In ${slow} stretches the baby’s heart was slow`);
   await page.getByRole('button', { name: /^See \d+ stretch/ }).click(); await expect(page.getByText(/^Not on the software’s list: \d+/)).toBeVisible(); await expect(page.getByText(/^In \d+ of \d+ seconds the electrode does not match\. Whose heartbeat was on the screen\?/)).toBeVisible();
   await page.keyboard.press('m'); await expect(page.getByText(/^You decided (\d+) of \1 moments the software listed, and 1 of \d+ stretch(es)? it left out\./)).toBeVisible(); await expect(page.getByText(/^Outside the listed moments the electrode shows the screen wrong for another/)).toBeVisible();
 });

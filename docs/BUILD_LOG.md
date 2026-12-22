@@ -45,7 +45,7 @@ Four groups of AI viewers used the site without being told what it is. In the la
 | What they saw | What they thought | What changed |
 |---|---|---|
 | "76 beats too high" beside the monitor's number | That 76 was the mother's pulse | The gap is a line between two numbers, and the words say "76 beats below the monitor" |
-| "Alarm: silent" next to black alarm marks | A contradiction, or that no alarm had ever rung | "Not ringing" with the second it belongs to, and the heading counts: rang for 3 of about 38 seconds, flagged 29, unsure in 6 |
+| "Alarm: silent" next to black alarm marks | A contradiction, or that no alarm had ever rung | "Not ringing" with the second it belongs to, and the heading counts: how long the mix-up lasted, how long the alarm rang, how long the software flagged |
 | The software's opinion before their own decision | That the answer was already given | In a review the software and the electrode answer after the decision |
 | "The electrode could check 0 moments. In 0 the screen was wrong" | All clear | The record says what could not be checked, and what the software did not list |
 | A birth full of hatched blocks and a short list of moments | That the rest was fine | The blocks nobody can judge have their own list to step through |

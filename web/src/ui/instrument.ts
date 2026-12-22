@@ -109,7 +109,7 @@ export class Instrument {
     this.back.replaceChildren(); this.marks.replaceChildren();
     svg('rect', { class: 'band', x: left, y: y160, width: width - left, height: y110 - y160 }, this.back); svg('line', { class: 'rule', x1: left, x2: stop, y1: y60, y2: y60 }, this.back);
     for (const v of [160, 110, 60]) { const e = h('span', { class: 'rate' }, String(v)); e.style.left = `${left - 10}px`; e.style.top = `${this.Y(v)}px`; this.marks.append(e); }
-    text(this.band, narrow ? `Usual for a baby: 110 to 160${words ? ' a minute' : ''}` : 'Usual for a baby: 110 to 160 beats a minute');
+    text(this.band, narrow ? `Usual${width < 350 ? '' : ' for a baby'}: 110 to 160${words ? ' a minute' : ''}` : 'Usual for a baby: 110 to 160 beats a minute');
     // The label stands above the band and above every line that crosses its place.
     const r = this.session.recording, last = words ? this.view.at + 1 : this.end, a = Math.floor(this.frame.from) * 4, z = Math.ceil(Math.min(last, this.frame.from + this.band.offsetWidth * this.span / plot)) * 4; let peak = 160;
     for (const l of [r.belt, r.electrode, r.mother]) for (let i = a; i < z && i < l.length; i++) if (l[i] > peak && l[i] < 200) peak = l[i];
@@ -186,11 +186,11 @@ export class Instrument {
     if (narrow) { const first = base + line * 1.3; sit(s.claim, px, first + ease * (y1 - base), phrase); sit(s.comma, px + s.claim.offsetWidth, first, phrase); sit(s.says, px, first + line * (1 - (agree ? 0 : ease)), phrase); }
     else { const x0 = nx + nw + size * 0.14, x1 = bx + size * 0.14; sit(s.claim, x0 + ease * (x1 - x0), base - line + ease * (y1 - base + line), phrase); sit(s.comma, x0 + s.claim.offsetWidth, base - line, phrase); sit(s.says, x0, base, phrase); }
     // The baby's number falls together with its words, and shows as soon as it is clear of the first number.
-    const clearOf = agree ? 0 : clamp((ease * (y1 - base) - tall * 0.6) / (tall * 0.4), 0, 1); s.claim.classList.toggle('blue', clearOf > 0); s.claim.style.opacity = !agree && p > 0 && clearOf === 0 ? '0' : '1'; s.comma.style.opacity = String(1 - Math.min(1, p * 6)); s.b.style.opacity = String(clearOf);
+    const clearOf = agree ? 0 : clamp((ease * (y1 - base) - tall * 0.6) / (tall * 0.4), 0, 1); s.claim.classList.toggle('blue', clearOf > 0); s.claim.style.opacity = !agree && p > 0 && clearOf === 0 ? '0' : '1'; s.comma.style.opacity = p > 0 ? '0' : '1'; s.b.style.opacity = String(clearOf);
     s.n.classList.toggle('hollow', v.truth && v.fall >= 1 && disproved(i));
     s.mother.style.opacity = s.gap.style.opacity = v.truth && v.fall >= 1 ? '1' : '0'; s.gap.classList.toggle('blue', agree);
     const off = Math.round(i.screen) - Math.round(i.baby); text(s.gap, !v.truth ? '' : agree ? `${narrow ? 'Electrode' : 'The electrode'} agrees: ${Math.round(i.baby)}.` : `${narrow ? '' : 'That is '}${Math.abs(off)}${narrow ? '' : ' beats'} ${off > 0 ? 'below' : 'above'} the monitor.`);
-    text(s.mother.lastElementChild!, !v.truth ? '' : i.mother > 0 ? (narrow ? `Mother’s pulse: ${Math.round(i.mother)}.` : `${Math.round(i.mother)} is the mother’s pulse.`) : narrow ? 'Mother: no number.' : 'The mother’s sensor gives no number.'); (s.mother.firstElementChild as HTMLElement).hidden = !(i.mother > 0);
+    const fresh = this.session.fresh(i.second); text(s.mother.lastElementChild!, !v.truth ? '' : i.mother > 0 ? (narrow ? `Mother’s ${fresh ? 'pulse' : 'last'}: ${Math.round(i.mother)}.` : `${Math.round(i.mother)} ${fresh ? 'is the mother’s pulse' : 'was the mother’s last number'}.`) : narrow ? 'Mother: no number.' : 'The mother’s sensor gives no number.'); (s.mother.firstElementChild as HTMLElement).hidden = !(i.mother > 0);
     // The mother's pulse stands under the first number and the difference under the second, never on an edge of the band or in the rows below.
     const small = narrow ? 15 : Math.min(22, Math.max(17, size * 0.16)), step = small * 1.42, edges = [this.Y(160), this.Y(110)]; this.sentence.style.setProperty('--s', `${small}px`);
     const clear = (yy: number, up = false) => { for (const e of edges) if (yy > e - 7 && yy - small * 0.78 < e + 5) return up ? e - 8 : e + small * 0.78 + 6; return yy; };
@@ -220,7 +220,7 @@ export class Instrument {
     keys.forEach((k, n) => {
       const e = this.c[k], value = i[k], [number, words] = [e.firstElementChild!, e.lastElementChild!];
       text(number, value > 0 ? String(Math.round(value)) : '');
-      text(words, value > 0 ? { screen: narrow ? 'monitor' : 'says the monitor', mother: narrow ? 'mother' : 'the mother’s pulse', baby: narrow ? 'electrode' : 'the baby’s electrode' }[k] : { screen: narrow ? 'monitor: none' : 'no number on the monitor', mother: narrow ? 'mother: none' : 'no number from the mother', baby: narrow ? 'baby: none' : 'no number from the electrode' }[k]);
+      text(words, value > 0 ? { screen: narrow ? 'monitor' : 'says the monitor', mother: narrow ? 'mother' : this.view.live || this.session.fresh(i.second) ? 'the mother’s pulse' : 'her last number', baby: narrow ? 'electrode' : 'the baby’s electrode' }[k] : { screen: narrow ? 'monitor: none' : 'no number on the monitor', mother: narrow ? 'mother: none' : 'no number from the mother', baby: narrow ? 'baby: none' : 'no number from the electrode' }[k]);
       e.classList.toggle('none', !(value > 0)); if (k === 'screen') number.classList.toggle('hollow', checked && disproved(i));
       move(e, x0, y0[n] - half[k]); put(this.leads[k], { d: value > 0 ? `M${cx} ${this.Y(value)}H${left + plot}L${x0 - 4} ${y0[n] - (k === 'mother' ? 0 : narrow ? 8 : 12)}` : '' });
     });
@@ -235,7 +235,7 @@ export class Instrument {
     let rang = 0; if (told) for (let s = Math.max(0, v.at - BEFORE); s < v.at; s++) rang += this.session.alarm[s] === 1 ? 1 : 0;
     text(ring, i.alarm ? 'ringing' : told && rang ? 'not ringing now' : 'not ringing'); text(before, told && rang && !i.alarm && this.box.width >= 350 ? (narrow ? `, rang for ${rang} s` : `, had rung for ${rang} ${rang === 1 ? 'second' : 'seconds'}`) : !told && !i.alarm && this.box.column >= 280 ? ` at ${clock(v.at)}` : '');
     const quiet = v.asking || this.hides(about.second);
-    if (quiet) { text(answer, 'after you decide'); text(note, ''); } else { text(answer, v.live && judged <= v.from ? 'listening' : said(about)); text(note, v.live && judged > v.from ? ` at ${clock(Math.floor(judged))}` : told ? (narrow ? `, ${this.session.late} s later` : `, answered ${this.session.late} seconds later`) : this.box.column >= 280 ? ` at ${clock(v.at)}` : ''); }
+    if (quiet) { text(answer, 'after you decide'); text(note, ''); } else { text(answer, v.live && judged <= v.from ? 'listening' : said(about)); text(note, v.live && judged > v.from ? ` at ${clock(Math.floor(judged))}` : told ? (narrow ? `, after ${this.session.late} s` : `, answered ${this.session.late} seconds later`) : this.box.column >= 280 ? ` at ${clock(v.at)}` : ''); }
     this.root.classList.toggle('told', told); this.rows.alarm.classList.toggle('on', i.alarm); this.rows.software.classList.toggle('on', !quiet && about.headline.includes('not the baby'));
     const x0 = beside ? cx + 24 : narrow ? 16 : left + plot + 22, x1 = beside ? this.X(v.at + this.session.late + 1) + 12 : x0;
     move(this.rows.alarm, x0, this.rowY(0) - (narrow ? 34 : 10)); move(this.rows.software, x1, this.rowY(1) - (narrow ? 34 : 10));

@@ -3,7 +3,7 @@ import { isSure, SLOW, type Policy } from './verdict';
 
 /**
  * The record of a birth: every five minutes, were the two hearts told apart?
- * British guidance (NICE NG229, 1.4.35) asks staff to do this at least every five minutes in the pushing stage.
+ * British guidance (NICE NG229, 1.4.35) asks staff to do this at least every five minutes in the second stage of labour.
  */
 export const BLOCK = 300;
 /** Seconds that count as a mix-up, and clear seconds needed to say that no mix-up was found. */

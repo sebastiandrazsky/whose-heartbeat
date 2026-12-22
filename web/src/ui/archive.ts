@@ -92,7 +92,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
       h('details', {}, h('summary', {}, 'Which files work'),
         h('p', {}, 'A .fhrm file, the format of the public recordings from Lille. Or a .csv table with four rows for every second and the columns belt and mother, in beats a minute. The columns contractions and electrode are optional. Leave a cell empty when the monitor showed nothing.'),
         h('p', {}, h('button', { type: 'button', class: 'plain', onclick: () => { void sample(); } }, 'Save an example table')),
-        h('p', {}, `Your files are read by a sixth network, which learned from all ${store.library.births} public births. The test on the evidence page was done with the other five.`)))));
+        h('p', {}, `Your files are read by a sixth network, which learned from all ${store.library.births} public recordings. The test on the evidence page was done with the other five.`)))));
   const drop = (e: DragEvent) => { e.preventDefault(); if (e.type === 'drop') void take([...(e.dataTransfer?.files ?? [])]); };
   root.addEventListener('dragover', drop, { signal }); root.addEventListener('drop', drop, { signal });
 

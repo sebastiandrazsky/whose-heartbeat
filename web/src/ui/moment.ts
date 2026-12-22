@@ -20,12 +20,23 @@ function sketch(belt: Float32Array, at: number): SVGSVGElement {
 
 /** What else the numbers around a moment show. For the first one: is 61 real, and was it the mother? */
 const LOOK_CLOSER: Record<string, [string, string]> = {
-  DopMHRTrain0157: ['The belt lost the baby. When it came back it showed 115, and the mother’s pulse was 114.', 'Half a minute before this moment, belt and electrode agreed at about 130. Then the baby’s heart fell to 92 within three seconds, and the belt lost its signal. It returned at 1:59:05, on the mother’s number. Three seconds later the electrode reported the baby again: 65.'],
+  DopMHRTrain0157: ['The belt lost the baby. When it came back it showed 115, and the mother’s pulse was 113.', 'Half a minute before this moment, belt and electrode agreed at about 130. Then the baby’s heart fell to 92 within three seconds, and the belt lost its signal. It returned at 1:59:04, close to the mother’s number. Three seconds later the electrode reported the baby again: 65.'],
 };
 
-/** The mix-up around a second: from the first to the last second the electrode shows to be wrong, over pauses of up to 10 seconds. */
+/**
+ * The mix-up around a second: from the first to the last second the electrode shows to be wrong, over pauses of up to 10 seconds.
+ * Where the belt was silent for two seconds and came back more than 20 beats away, it had found another heart: the mix-up begins or ends there.
+ */
 function around(s: Session, at: number): [number, number] {
-  const off = (t: number) => { const n = s.numbers(t); return n.screen > 0 && n.baby > 0 && Math.abs(n.screen - n.baby) > 20; }, end = (d: number) => { let last = at; for (let t = at, quiet = 0; t >= 0 && t < s.recording.seconds && quiet <= 10; t += d) if (off(t)) { last = t; quiet = 0; } else quiet++; return last; };
+  const { belt, seconds } = s.recording, off = (t: number) => { const n = s.numbers(t); return n.screen > 0 && n.baby > 0 && Math.abs(n.screen - n.baby) > 20; };
+  const end = (d: 1 | -1) => {
+    let last = at, heard = at, before = 0;
+    for (let t = at, quiet = 0, silent = 0; t >= 0 && t < seconds && quiet <= 10; t += d) {
+      for (let k = 0; k < 4; k++) { const v = belt[t * 4 + (d > 0 ? k : 3 - k)]; if (!(v > 0)) { silent++; continue; } if (before && silent >= 8 && Math.abs(v - before) > 20) return heard; before = v; silent = 0; heard = t; }
+      if (off(t)) { last = t; quiet = 0; } else quiet++;
+    }
+    return last;
+  };
   return [end(-1), end(1) + 1];
 }
 
@@ -40,7 +51,7 @@ function twice(s: Session, i: Instant, from: number, to: number): string[] {
 function noticed(s: Session, i: Instant): [string, ...string[]] {
   const wrong = Math.abs(i.screen - i.baby) > RIGHT, flagged = i.headline.includes('not the baby'), bursts = stretches(i.second - 60, i.second, (t) => s.alarm[t] === 1, 1), rang = bursts.reduce((n, [a, z]) => n + z - a, 0), apart = Math.abs(i.screen - i.mother);
   const software = i.verdict === 'no-mixup-found' ? (wrong ? 'The software missed it.' : 'The software found no mix-up.') : flagged ? (wrong ? 'The software noticed.' : 'The software raised a false flag.') : i.headline.startsWith('Slow') ? 'The software asked for a second look.' : 'The software could not tell.';
-  const fresh = [0, 1, 2, 3].some((k) => s.recording.mother[i.second * 4 + k] > 0), reason = i.alarm ? '' : !i.mother ? ' At this second her sensor gave no number, so it had nothing to compare.' : !fresh ? ` At this second her sensor gave no new number, and the last one was ${apart} beats away. So it was not ringing.` : wrong ? ` At this second they were ${apart} apart, because two sensors rarely agree to the beat. So it was not ringing.` : ` At this second they were ${apart} apart: the screen showed the baby, not the mother. So it was not ringing.`;
+  const fresh = s.fresh(i.second), reason = i.alarm ? '' : !i.mother ? ' At this second her sensor gave no number, so it had nothing to compare.' : !fresh ? ` At this second her sensor gave no new number, and the last one was ${apart} beats away. So it was not ringing.` : wrong ? ` At this second they were ${apart} apart, because two sensors rarely agree to the beat. So it was not ringing.` : ` At this second they were ${apart} apart: the screen showed the baby, not the mother. So it was not ringing.`;
   // An alarm that rang shortly before, while the electrode agreed with the screen, was a false one.
   const falsely = !wrong && rang > 0 && bursts.every(([a, z]) => { for (let t = a; t < z; t++) { const n = s.numbers(t); if (!n.baby || Math.abs(n.screen - n.baby) > RIGHT) return false; } return true; });
   // Counted as it is drawn: black marks are flags, grey ones doubts.
@@ -110,14 +121,14 @@ export async function momentView(root: HTMLElement, store: Store, signal: AbortS
     if (rest.hidden || !session.readings.length || who.childElementCount) return;
     const [title, ...said] = noticed(session, session.at(c.at)), blocks = session.record();
     who.append(part(title, ...said.map((t) => p(t))));
-    birth.append(part('While the mother is pushing, the two hearts should be told apart every five minutes.', p(h('a', { href: 'https://www.nice.org.uk/guidance/ng229/chapter/Recommendations', rel: 'noreferrer' }, 'British guidance'), ` asks for that. After a difficult birth, midwives and doctors go back through hours of recording to see whether it worked. The software reads it first and marks each block of five minutes. This is the whole recording, ${Math.round(clip.seconds / 60)} minutes in ${blocks.length} blocks.`), boxes(blocks, clip.seconds), meanings(blocks), p(h('a', { class: 'outlined', href: `#review?birth=${c.clip}` }, 'Go through this birth'))));
+    birth.append(part('In the second stage of labour, the two hearts should be told apart every five minutes.', p(h('a', { href: 'https://www.nice.org.uk/guidance/ng229/chapter/Recommendations', rel: 'noreferrer' }, 'British guidance'), ` asks for that, and for once an hour before. After a difficult birth, midwives and doctors go back through hours of recording to see whether it worked. The software reads it first and marks each block of five minutes. This is the whole recording, ${Math.round(clip.seconds / 60)} minutes in ${blocks.length} blocks.`), boxes(blocks, clip.seconds), meanings(blocks), p(h('a', { class: 'outlined', href: `#review?birth=${c.clip}` }, 'Go through this birth'))));
   }
   rest.append(who,
     ...(LOOK_CLOSER[c.clip] ? [part(LOOK_CLOSER[c.clip][0], p(LOOK_CLOSER[c.clip][1]))] : []),
-    part('A normal number can hide a baby in trouble.', p('When a baby’s heart stays slow, minutes count. A normal number on the screen hides that they are passing. An electrode on every baby is no way out: it can only be attached after the waters have broken, and it can pass an infection from mother to child. So ', h('a', { href: 'https://doi.org/10.1016/j.ijgo.2015.06.020', rel: 'noreferrer' }, 'international guidance'), ' starts with the belt.'), p('Doctors in Canada went back through 34 closed legal cases of babies harmed at birth. In 13 of them the monitor had shown the mother’s pulse, and that had delayed the birth by 44 minutes on average. ', h('a', { href: 'https://doi.org/10.1016/j.jogc.2025.103128', rel: 'noreferrer' }, 'Read the study'), '.')),
+    part('A normal number can hide a baby in trouble.', p('When a baby’s heart stays slow, minutes count. A normal number on the screen hides that they are passing. An electrode on every baby is no way out: it can only be attached after the waters have broken, and it can pass an infection from mother to child. So ', h('a', { href: 'https://doi.org/10.1016/j.ijgo.2015.06.020', rel: 'noreferrer' }, 'international guidance'), ' starts with the belt.'), p('Doctors in Canada went back through 34 closed legal cases of babies harmed at birth. In 13 of them, experts judged that the mother’s pulse on the monitor had delayed the birth, by about 44 minutes on average. ', h('a', { href: 'https://doi.org/10.1016/j.jogc.2025.103128', rel: 'noreferrer' }, 'Read the study'), '.')),
     birth,
     part('Four more moments', others),
-    part('What this adds: the baby’s own electrode as the judge, in a test anyone can run again.', p('A hospital in Lille has published the belt recordings and the electrode recordings of its births, but not which ones belong together. Both carry the same contraction curve, so 75 births could be matched. In those births the electrode says second by second who was right.'), p('Looking at the belt alone is not enough. When the Lille team showed belt recordings to two experts without the electrode, one found 16% of the false signals and the other 61%. ', h('a', { href: 'https://doi.org/10.3390/bios12090691', rel: 'noreferrer' }, 'Read the paper'), '.')),
+    part('What this adds: the baby’s own electrode as the judge, in a test anyone can run again.', p('A hospital in Lille has published the belt recordings and the electrode recordings of its births, but not which ones belong together. Both carry the same contraction curve, so 75 births could be matched. In those births the electrode says second by second who was right.'), p('Even experts miss a mix-up without the electrode. In a test by the Lille team in 2022, two experts who could not see it found 16% and 61% of the false signals. Its answers were not published. Here every answer is open. ', h('a', { href: 'https://doi.org/10.3390/bios12090691', rel: 'noreferrer' }, 'Read the paper'), '.')),
     tested,
     h('p', { class: 'part' }, h('a', { class: 'outlined', href: '#evidence' }, 'See how it was tested')));
   store.json<Results>('test').then((r) => { const m = r.all.rates['This model'], same = r.same_false_flags[0]; tested.append(h('h2', {}, `In ${r.births} births it had never seen, the software noticed almost twice as many of the wrong seconds as a simulated alarm.`), allWrong(r), h('p', {}, `The baby’s electrode decided what was wrong. For a fair comparison, both raise a false flag in ${(same.false_flag * 100).toFixed(1)}% of the time in which the screen was right. This site is set to flag more readily: it noticed ${pct(m.caught)}, with false flags in ${(m.false_flag * 100).toFixed(1)}%.`)); }, () => {});

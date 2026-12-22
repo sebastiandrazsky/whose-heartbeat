@@ -1,6 +1,6 @@
 Whose Heartbeat? Sources and licences
 
-This program and the trained networks: GNU General Public License, version 3.
+This program and the trained networks: GNU General Public License, version 3. The full text is in LICENSE.txt.
 Source code: https://github.com/sebastiandrazsky/whose-heartbeat
 
 Recordings in data/clips

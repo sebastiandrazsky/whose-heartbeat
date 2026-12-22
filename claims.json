@@ -11,7 +11,7 @@
   ]
  },
  {
-  "as": "The test covers {n} births the software had never seen, scored once. Belt and electrode both gave a number for 759 minutes. In {n} of them the two were close enough or far enough apart to say who was right: {n} minutes in which the screen was wrong, spread over {n} births.",
+  "as": "The test covers {n} births the software had never seen, scored once. Each was read by one of five networks that had been trained without it, though with the other 40 test births. For {n} minutes belt and electrode were close enough or far enough apart to say who was right. In {n} of these minutes the screen was wrong, spread over {n} births.",
   "from": [
    "test/births",
    "test/all/rates/This model/minutes/wrong+test/all/rates/This model/minutes/right",
@@ -47,7 +47,7 @@
   ]
  },
  {
-  "as": "| While the mother's sensor gave a number | {%}% | **{%}%** | {.%}% for both |",
+  "as": "| Only seconds with a number from the mother's sensor, false flags matched again | {%}% | **{%}%** | {.%}% for both |",
   "from": [
    "test/same_false_flags_while_her_sensor_gives_a_number/0/alarm_caught",
    "test/same_false_flags_while_her_sensor_gives_a_number/0/model_caught",
@@ -122,7 +122,7 @@
   ]
  },
  {
-  "as": "**The most dangerous seconds look normal: 110 or more on the screen, the baby under 100. The software questioned {%}% of them.** It flagged the number or answered \"can't tell\". The simulated alarm questioned {%}%, and {%}% with an extra reminder to put the mother's sensor back on.",
+  "as": "**The most dangerous seconds look normal: 110 or more on the screen, the baby under 100. With the settings of the demo the software questioned {%}% of them.** It flagged the number or answered \"can't tell\". The simulated alarm questioned {%}%, and {%}% with an extra reminder to put the mother's sensor back on.",
   "from": [
    "1-test/all/rates/This model/danger_missed",
    "1-test/all/rates/Simulated monitor alarm/danger_missed",
@@ -133,7 +133,7 @@
   ]
  },
  {
-  "as": "**The price is a second look.** Of the correct seconds the software questioned {%}%, mostly while the mother's sensor was silent. The alarm questioned {%}%, with the reminder {%}%.",
+  "as": "**The price is a second look.** With the same settings, of the correct seconds the software questioned {%}%, mostly while the mother's sensor was silent. The alarm questioned {%}%, with the reminder {%}%.",
   "from": [
    "test/all/rates/This model/false_flag+test/all/rates/This model/right_doubted",
    "test/all/rates/Simulated monitor alarm/false_flag+test/all/rates/Simulated monitor alarm/right_doubted",

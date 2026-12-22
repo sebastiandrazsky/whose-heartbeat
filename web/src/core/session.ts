@@ -58,6 +58,8 @@ export class Session {
   moments(): Suspect[] { return suspects(this.readings, this.policy, (s) => this.screenAt(s), this.late, this.record()); }
 
   /** The three numbers of one second. */
+  /** Whether her sensor sent a new number within this second. A held one is up to six seconds old. */
+  fresh(s: number): boolean { const m = this.recording.mother; return [0, 1, 2, 3].some((k) => m[s * 4 + k] > 0); }
   readonly numbers = (s: number) => ({ screen: this.screenAt(s), mother: lastNumber(this.recording.mother, s + 1, 6), baby: lastNumber(this.recording.electrode, s + 1, 3) });
   /** What the electrode says about a stretch, and where else it shows the screen to be wrong. */
   check(m: { from: number; to: number; at: number }): Check { return check(m, this.numbers, (s) => this.readings[s]?.verdict === 'not-the-baby'); }
