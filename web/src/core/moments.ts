@@ -2,18 +2,19 @@ import type { Reading } from './run';
 import { SLOW, type Verdict } from './verdict';
 
 /** A stretch someone should look at again after the birth. Seconds count from the start of the recording. */
-export interface Suspect { from: number; to: number; /** A flagged second in the middle of it. */ at: number; /** Median number on the screen. */ screen: number; note: string }
+export interface Suspect { from: number; to: number; /** A flagged second near its middle, if possible one whose answer arrives while the belt gives a number. */ at: number; /** Median number on the screen. */ screen: number; note: string }
 
 const SHORTEST = 15, GAP = 10;
 
 /** Joins flagged seconds that are at most GAP apart and keeps stretches with at least SHORTEST flagged seconds. */
-export function suspects(readings: Reading[], screenAt: (second: number) => number): Suspect[] {
+export function suspects(readings: Reading[], screenAt: (second: number) => number, delay = 0): Suspect[] {
   const out: Suspect[] = [];
   let from = -1, last = -1, hits: number[] = [];
   const close = () => {
     if (from >= 0 && hits.length >= SHORTEST) {
       const values = hits.map(screenAt).filter((v) => v > 0).sort((a, b) => a - b), screen = Math.round(values[values.length >> 1] ?? 0);
-      out.push({ from, to: last + 1, at: hits[hits.length >> 1], screen, note: screen < SLOW ? 'Slow rate. Baby or mother?' : 'Likely not the baby' });
+      const middle = hits[hits.length >> 1]!, open = hits.filter((s) => screenAt(s + delay) > 0).sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle))[0];
+      out.push({ from, to: last + 1, at: open ?? middle, screen, note: screen < SLOW ? 'Slow rate. Baby or mother?' : 'Likely not the baby' });
     }
     from = -1; hits = [];
   };

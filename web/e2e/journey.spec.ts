@@ -83,20 +83,22 @@ test('replay: a listed moment opens on the flag it was listed for', async ({ pag
   await page.goto('/#ward');
   await expect(page.locator('.review h2')).toContainText(/to look at again/);
   const moments = page.locator('.review button'), n = await moments.count();
-  for (let i = 0; i < n; i++) { await moments.nth(i).click(); await expect(page.locator('.says strong')).toHaveText(/Likely not the baby|Slow rate\. Baby or mother/); }
+  for (let i = 0; i < n; i++) { await moments.nth(i).click(); await expect(page.locator('.says')).toContainText(/Likely not the baby|Slow rate\. Baby or mother/); }
 });
 
 test('replay: plugging her sensor back in does not rewrite what was said', async ({ page }) => {
   await page.goto('/#ward');
   const ready = () => expect(page.locator('.review h2')).toContainText(/to look at again|was flagged/), says = page.locator('.says');
   const go = (s: number) => page.locator('input[type=range]').evaluate((e, v) => { (e as HTMLInputElement).value = String(v); e.dispatchEvent(new Event('input')); }, s);
-  await ready(); await go(600);
+  // A calm birth, in which the model does not flag anything around the unplugging.
+  await ready(); await page.getByLabel('Recording', { exact: true }).selectOption({ index: 3 });
+  await expect(page.locator('input[type=range]')).not.toHaveAttribute('max', '1484'); await ready(); await go(2240);
   await page.getByRole('button', { name: 'Unplug the mother’s sensor' }).click(); await ready();
   const heard: (string | null)[] = [];
-  for (let s = 600; s < 900; s += 20) { await go(s); heard.push(await says.textContent()); }
+  for (let s = 2240; s < 2540; s += 20) { await go(s); heard.push(await says.textContent()); }
   expect(heard.join()).toContain('finger clip');
-  await go(900); await page.getByRole('button', { name: 'Plug her sensor back in' }).click(); await ready();
-  for (let s = 600, i = 0; s < 900; s += 20, i++) { await go(s); expect(await says.textContent()).toBe(heard[i]); }
+  await go(2540); await page.getByRole('button', { name: 'Plug her sensor back in' }).click(); await ready();
+  for (let s = 2240, i = 0; s < 2540; s += 20, i++) { await go(s); expect(await says.textContent()).toBe(heard[i]); }
 });
 
 test('moving on while a page is loading, and the skip link', async ({ page }) => {

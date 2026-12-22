@@ -73,7 +73,7 @@ export async function proofView(root: HTMLElement, _store: Store, signal: AbortS
         h('li', {}, 'The electrode is a very good judge, not a perfect one. Pieces shorter than five seconds are left out. In the design births, experts still disagreed with it in about one of ten wrong seconds.'),
         h('li', {}, 'It was tested on recordings, not beside a bed. No clinician has reviewed it.'))),
     h('section', {}, h('h2', {}, 'Where the data and the idea come from'),
-      h('p', {}, 'The recordings were published by the team of Samuel Boudet at Lille Catholic Hospitals. They also built the first deep learning method for this problem. ', link('https://doi.org/10.3390/bios12090691', 'Read their 2022 paper'), ' or ', link('https://github.com/utsb-fmm/FHRMA', 'open their data'), '.'),
+      h('p', {}, 'The recordings were published by the team of Samuel Boudet at Lille Catholic Hospitals. In 2022 they built a deep learning method for this problem. It notices more on these recordings, but it was trained on them and needs the finished recording. ', link('https://doi.org/10.3390/bios12090691', 'Read their paper'), ' or ', link('https://github.com/utsb-fmm/FHRMA', 'open their data'), '.'),
       h('p', {}, 'In the public files the belt and the electrode of the same birth are separate and not linked. This project matched them by their identical contraction curves, then used the electrode to check a model that runs second by second.'),
       h('p', {}, 'What staff should do when the reading is in doubt follows ', link('https://www.nice.org.uk/guidance/ng229', 'NICE guideline NG229'), '.'))));
 }

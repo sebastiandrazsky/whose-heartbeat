@@ -1,4 +1,4 @@
-"""Download the public FHRMA false-signal recordings (about 90 MB) at a pinned revision."""
+"""Download the public FHRMA false-signal recordings (about 180 MB on disk) at a pinned revision."""
 
 from __future__ import annotations
 

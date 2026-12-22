@@ -75,7 +75,11 @@ export function replay(root: HTMLElement, original: Recording, net: MixupNet, po
     const r = readings[t];
     if (!r) return { title: 'Reading', detail: 'The model is reading the recording.', look: '' };
     const then = screenRate(t + 1);
-    if (!bpm) return { ...message('no-signal', 0, 0, policy), look: '' };
+    if (!bpm) {
+      // The belt is silent now, but the answer about the seconds before still counts.
+      const none = message('no-signal', 0, 0, policy), before = r.verdict === 'not-the-baby' && then ? ` ${delay} seconds ago: ${message(r.verdict, then, r.motherAge, policy).title}` : '';
+      return { title: none.title, detail: none.detail + (before && !/[.?]$/.test(before) ? `${before}.` : before), look: '' };
+    }
     if (r.verdict === 'no-signal' || !then) return { title: 'No answer yet', detail: `${delay} seconds ago the belt gave no number.`, look: '' };
     // If the number is slow now or was slow then, the slow-rate rule applies.
     const slowest = Math.min(bpm, then), m = message(r.verdict, slowest, r.motherAge, policy);
@@ -100,7 +104,7 @@ export function replay(root: HTMLElement, original: Recording, net: MixupNet, po
   function list(): void {
     if (!complete) { review.replaceChildren(h('h2', {}, 'Reading the whole recording')); return; }
     const screenAt = (s: number) => { let sum = 0, n = 0; for (let i = s * HZ; i < s * HZ + HZ; i++) if (original.belt[i] > 0) { sum += original.belt[i]; n++; } return n ? sum / n : 0; };
-    const found = suspects(readings, screenAt), longest = [...found].sort((a, b) => b.to - b.from - (a.to - a.from)).slice(0, 8).sort((a, b) => a.from - b.from);
+    const found = suspects(readings, screenAt, delay), longest = [...found].sort((a, b) => b.to - b.from - (a.to - a.from)).slice(0, 8).sort((a, b) => a.from - b.from);
     const save = h('a', { class: 'save', download: `${options.name}-moments.csv`, href: `data:text/csv;charset=utf-8,${encodeURIComponent(toCsv(options.name, found))}` }, 'Save the full list');
     review.replaceChildren(h('h2', {}, found.length ? `${found.length} ${found.length === 1 ? 'moment' : 'moments'} to look at again` : 'No moment of 15 seconds or more was flagged'),
       h('p', {}, found.length ? `For reviewing a birth afterwards. ${found.length > 8 ? 'These are the eight longest.' : ''}` : 'This does not say the baby was well.'),

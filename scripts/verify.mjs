@@ -24,7 +24,7 @@ function run(command, argv, cwd) {
     const p = spawn(command, argv, { cwd, env: { ...process.env, CI: '1', FORCE_COLOR: '0' } });
     let out = ''; p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (out += d));
     p.on('error', fail);
-    p.on('close', (code) => (code === 0 ? done(out) : fail(new Error(`${command} ${argv.join(' ')} ended with ${code}\n${out.split('\n').slice(-25).join('\n')}`))));
+    p.on('close', (code) => { out = out.replace(/\x1b\[[0-9;]*m/g, ''); return code === 0 ? done(out) : fail(new Error(`${command} ${argv.join(' ')} ended with ${code}\n${out.split('\n').slice(-25).join('\n')}`)); });
   });
 }
 

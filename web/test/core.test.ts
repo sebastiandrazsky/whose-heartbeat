@@ -87,6 +87,9 @@ describe('moments to look at again', () => {
     const list = Array.from({ length: 300 }, (_, s) => reading((s >= 50 && s < 60) || (s >= 65 && s < 75) || (s >= 120 && s < 130) || (s >= 200 && s < 220) ? 'not-the-baby' : 'no-mixup-found'));
     const found = suspects(list, (s) => (s < 150 ? 140 : 85));
     expect(found).toEqual([{ from: 50, to: 75, at: 65, screen: 140, note: 'Likely not the baby' }, { from: 200, to: 220, at: 210, screen: 85, note: 'Slow rate. Baby or mother?' }]);
+    // The belt drops out from second 80 on. The answer about second 61 arrives at 79, the last one that still meets a number.
+    expect(suspects(list.slice(0, 100), (s) => (s < 80 ? 140 : 0), 18)[0]!.at).toBe(59);
+    expect(suspects(list.slice(0, 100), (s) => (s < 60 ? 140 : 0), 18)[0]!.at).toBe(65);
     expect(toCsv('=evil,name', found).split('\n')[1]).toBe('"\'=evil,name",50,75,140,Likely not the baby');
   });
 });
