@@ -94,7 +94,8 @@ input {
   outline-offset: 3px;
   border-radius: 3px;
 }
-main:focus {
+main:focus,
+h2[tabindex='-1']:focus {
   outline: none;
 }
 .unseen {
