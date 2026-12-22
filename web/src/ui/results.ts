@@ -9,8 +9,6 @@ interface Experiments { births: number; late_finger_clip: Late[]; five_minute_re
 interface Opponents { births: number; rules_tried: unknown[]; same_false_flags: { false_flag: number; caught: { 'Patient rule': number; 'Decision trees': number; 'This model': number } }[] }
 
 const ALARM = 'Simulated monitor alarm', MODEL = 'This model' as const, REMINDER = "Simulated alarm plus 'her sensor is off' reminder";
-/** The published network on the 25 design births, at the alarm's share of false flags. It is not run here: docs/PROTOCOL.md, "The published network, for reference". */
-const LILLE = 0.9;
 const one = (v: number) => `${(v * 100).toFixed(1)}%`;
 const link = (href: string, text: string) => h('a', { href, ...(href.startsWith('#') ? {} : { rel: 'noreferrer' }) }, text);
 
@@ -33,7 +31,7 @@ function comparison(caption: string, rows: Row[], against = 'Alarm', cost = 'Cor
 }
 
 export async function resultsView(root: HTMLElement, store: Store, signal: AbortSignal): Promise<void> {
-  const [r, tried, extra] = await Promise.all([store.json<Results>('test'), store.json<Opponents>('opponents'), store.json<Experiments>('experiments')]);
+  const [r, tried, extra, lille] = await Promise.all([store.json<Results>('test'), store.json<Opponents>('opponents'), store.json<Experiments>('experiments'), store.json<{ published_caught: number }>('published_network')]);
   if (signal.aborted) return;
   const same = r.same_false_flags[0], sure = r.same_false_flags_interval_95, by = sure.births_where_more_was_caught_by, her = r.same_false_flags_while_her_sensor_gives_a_number[0], each = r.by_birth;
   const on = r['sensor on'], silent = r['sensor off'], m = r.all.rates[MODEL], a = r.all.rates[ALARM], reminder = r.all.rates[REMINDER], events = [r.events[ALARM], r.events[MODEL]], dev = tried.same_false_flags[0];
@@ -78,7 +76,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         { name: `The best of ${tried.rules_tried.length} alarm settings`, alarm: dev.caught['Patient rule'], model: dev.caught[MODEL], cost: `${one(dev.false_flag)} for both` },
         { name: 'Boosted trees', note: 'too close to call on so few births', alarm: dev.caught['Decision trees'], model: dev.caught[MODEL], cost: `${one(dev.false_flag)} for both` },
         { name: `The mother’s pulse arrives ${late.late_by_s} seconds late`, note: 'a fault that UK investigators warned about in 2025', alarm: late.alarm_caught, model: late.model_caught, cost: `${one(late.false_flag)} for both` },
-        { name: 'The Lille network', note: 'learned from these same births, and reads a finished recording from both ends', alarm: LILLE, model: dev.caught[MODEL], cost: `${one(dev.false_flag)} for both` },
+        { name: 'The Lille network', note: 'learned from these same births, and reads a finished recording from both ends', alarm: lille.published_caught, model: dev.caught[MODEL], cost: `${one(dev.false_flag)} for both` },
       ], 'Opponent'),
       h('p', { class: 'under' }, `A finger clip that reports late makes one heart look like two. The alarm then falls from ${pct(now.alarm_caught)} to ${pct(late.alarm_caught)}, the software from ${pct(now.model_caught)} to ${pct(late.model_caught)}. `, link('https://www.mnsi.org.uk/publications/safety-spotlight-investigations-into-equipment-and-technology-used-for-continuous-fetal-heart-rate-monitoring/', 'Read the investigators’ notice'), '. The Lille network had seen these births during its training, so its row is an upper limit. The software here answers after 18 seconds and is only ever tested on births it has not met.')),
 

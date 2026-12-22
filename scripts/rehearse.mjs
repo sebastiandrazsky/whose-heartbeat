@@ -34,33 +34,31 @@ function serve(folder) {
 async function journey(chromium, dist, breakIt) {
   const t = Date.now(), seen = {}, errors = [], outside = [];
   let server = await serve(dist);
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined }), page = await browser.newPage({ viewport: { width: 1440, height: 810 } });
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined }), page = await browser.newPage({ viewport: { width: 1440, height: 810 }, acceptDownloads: true });
   page.setDefaultTimeout(90_000);
   page.on('pageerror', (e) => errors.push(e.message)); page.on('request', (r) => { if (!r.url().startsWith(`http://127.0.0.1:${PORT}/`) && !/^(data|blob):/.test(r.url())) outside.push(r.url()); });
   const press = (name) => page.getByRole('button', { name, exact: true }).click(), text = async (s) => (await page.locator(s).first().innerText()).replace(/\s+/g, ' ').trim();
   try {
-    await page.goto(`http://127.0.0.1:${PORT}/whose-heartbeat/`); seen.opening = await text('h1'); seen.first_question_after_s = seconds(t);
-    seen.tour = [];
-    const ready = () => page.getByRole('button', { name: 'Yes, the baby' }).and(page.locator(':enabled')).waitFor();
-    for (let i = 0; ; i++) {
-      await press('Yes, the baby'); await page.locator('.after').waitFor();
-      seen.tour.push((await page.locator('.after > div').allInnerTexts()).map((x) => x.split('\n').filter(Boolean).slice(1).join(' ')));
-      if (!(await page.getByRole('button', { name: 'Next recording' }).count())) break;
-      if (breakIt && i === 1) {
-        // The server goes away before the next recording is loaded. Pressing the same button again must be enough.
-        await server.stop(); await press('Next recording');
-        seen.while_down = await text('[role=alert]'); need(/Could not load/.test(seen.while_down), `a lost server is not explained: ${seen.while_down}`);
-        server = await serve(dist);
-      }
-      await press('Next recording'); await ready();
-      if (breakIt && i === 1) seen.recovered = true;
+    // 1. The moment: a real second, the question, the electrode's answer, and what happened next.
+    await page.goto(`http://127.0.0.1:${PORT}/whose-heartbeat/`); await page.getByRole('button', { name: 'The baby’s', exact: true }).waitFor(); seen.first_question_after_s = seconds(t);
+    await press('The baby’s'); await page.getByRole('button', { name: 'Play what happened next' }).waitFor(); await page.getByRole('heading', { name: /^The mix-up lasted/ }).waitFor();
+    await page.waitForFunction(() => /likely not the baby/.test(document.querySelector('input[type=range]')?.getAttribute('aria-valuetext') ?? '')); seen.moment = await page.getByRole('slider').getAttribute('aria-valuetext'); seen.who_noticed = await page.getByRole('heading', { name: /^The mix-up lasted/ }).innerText(); need(/Monitor 137\. Baby’s electrode 61\./.test(seen.moment), `the reveal says: ${seen.moment}`);
+    await press('Play what happened next'); await page.getByRole('button', { name: 'Pause' }).waitFor();
+    // 2. All births. In the last run the server goes away before they are loaded, and comes back.
+    if (breakIt) await server.stop();
+    await page.getByRole('link', { name: 'Review a birth' }).click();
+    if (breakIt) {
+      const again = page.getByRole('button', { name: 'Try again' }).first(); await again.waitFor(); seen.while_down = await text('main'); need(/Try again/.test(seen.while_down), 'a lost server is not explained'); seen.while_down = seen.while_down.slice(0, 200);
+      server = await serve(dist); for (let i = 0; i < 40 && (await page.getByRole('button', { name: 'Try again' }).count()); i++) { await page.getByRole('button', { name: 'Try again' }).first().click(); await page.waitForTimeout(500); }
+      seen.recovered = true;
     }
-    seen.score = await text('.next p'); need(/^After \d+: you/.test(seen.score), 'the tour gives no score');
-    await page.getByRole('link', { name: 'Watch a birth' }).click(); await page.locator('.review h2').filter({ hasText: /look at again|was flagged/ }).waitFor();
-    seen.replay = await text('.review h2'); await press('Play'); await press('Unplug the mother’s sensor');
-    await page.getByRole('combobox', { name: 'Speed' }).selectOption('30'); await page.locator('.says').filter({ hasText: /No pulse from the mother|Likely not the baby|Slow rate/ }).waitFor();
-    seen.unplugged = await text('.says');
-    await page.getByRole('link', { name: 'Does it work?' }).click(); await page.locator('.pair').waitFor(); seen.results = await text('h1');
+    await page.getByText(/^22 hours of recording read/).waitFor(); seen.births = await page.locator('.births tbody tr').allInnerTexts().then((rows) => rows.map((x) => x.replace(/\s+/g, ' ').trim()));
+    // 3. One birth: decide, then the software and the electrode answer, then the record.
+    await page.getByRole('link', { name: 'Birth 7' }).click(); await page.getByText('Whose heartbeat was on the screen?').waitFor(); need(!(await page.locator('.column .blue').isVisible()), 'the electrode is visible before the decision');
+    await page.keyboard.press('m'); await page.locator('.what').filter({ hasText: /^You decided: the mother’s/ }).waitFor(); seen.decision = await text('.what'); seen.record = await text('.sum');
+    const saved = page.waitForEvent('download'); await press('Save as a table'); seen.table = readFileSync(await (await saved).path(), 'utf8').trim().split('\n').slice(0, 2); need(seen.table[1]?.includes('mother') || seen.table.length > 1, 'the saved table is empty');
+    // 4. The evidence.
+    await page.getByRole('link', { name: 'Evidence' }).click(); await page.locator('.compare').first().waitFor(); seen.results = await text('h1');
     need(!errors.length, `errors on the page: ${errors}`); need(!outside.length, `asked another server: ${outside}`);
     return { ok: true, seconds: seconds(t), ...seen };
   } catch (e) { return { ok: false, seconds: seconds(t), why: e.message.replace(/\x1b\[[0-9;]*m/g, '').split('\n').filter(Boolean).slice(0, 3).join(' '), ...seen }; } finally { await browser.close(); await server.stop(); }
@@ -75,7 +73,7 @@ for (let i = 1; i <= times + 1; i++) {
   const lost = i > times, r = await journey(chromium, join(copy, 'web/dist'), lost); runs.push({ run: i, kind: lost ? 'server lost and restarted' : i === 1 ? 'cold start' : 'repeat', ...r });
   console.log(`${r.ok ? 'ok    ' : 'FAILED'} run ${i} (${runs.at(-1).kind}) in ${r.seconds} s${r.ok ? '' : `: ${r.why}`}`);
 }
-const same = new Set(runs.filter((r) => r.ok).map((r) => JSON.stringify([r.tour, r.score, r.results]))).size === 1;
+const same = new Set(runs.filter((r) => r.ok).map((r) => JSON.stringify([r.moment, r.who_noticed, r.births, r.decision, r.record, r.table, r.results]))).size === 1;
 console.log(same ? 'every run said the same' : 'FAILED the runs did not all say the same');
 const failed = runs.filter((r) => !r.ok).length + (same ? 0 : 1);
 if (option('--out')) writeFileSync(option('--out'), `${JSON.stringify({ revision, cold_start_s: cold, input: 'recorded births (real data), replayed', runs, failed }, null, 1)}\n`);

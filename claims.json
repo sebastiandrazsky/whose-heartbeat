@@ -144,5 +144,14 @@
   "in": [
    "README.md"
   ]
+ },
+ {
+  "as": " The [network that the Lille team published in 2022](docs/PROTOCOL.md#the-published-network-for-reference) noticed {%}% of the wrong seconds on these births ([`results/published_network.json`](results/published_network.json)). It had learned from them, and it reads a finished recording from both ends.",
+  "from": [
+   "published_network/published_caught"
+  ],
+  "in": [
+   "README.md"
+  ]
  }
 ]

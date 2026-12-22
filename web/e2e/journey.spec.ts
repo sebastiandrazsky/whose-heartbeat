@@ -76,7 +76,7 @@ test('review: decide on a moment, then the electrode answers, then save', async 
 
 test('a recording that does not load can be tried again, and is not counted', async ({ page }) => {
   const last = library.clips.at(-1)!.id; await page.route(`**/clips/${last}*`, (r) => r.abort()); await page.goto('/#review'); await expect(page.getByText('Not read')).toBeVisible(); await expect(page.getByText(/^(18|19|20|21) hours of recording read in/)).toBeVisible();
-  await page.unroute(`**/clips/${last}*`); await page.getByRole('button', { name: 'Try again' }).click(); await expect(page.getByText('Not read')).toBeHidden(); await expect(page.locator('.births .boxes')).toHaveCount(library.clips.length);
+  await page.unroute(`**/clips/${last}*`); await page.getByRole('button', { name: 'Try again' }).click(); await expect(page.getByText('Not read')).toBeHidden(); await expect(page.locator('.births .boxes')).toHaveCount(library.clips.length); await expect(page.getByText('22 hours of recording read, on this computer.')).toBeVisible();
 });
 
 test('a finished record says what the software did not list', async ({ page, isMobile }) => {

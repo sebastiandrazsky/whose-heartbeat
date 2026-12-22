@@ -23,7 +23,12 @@ interface Entry { id: string; name: string; seconds: number; load: () => Promise
 export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal): void {
   const { clips } = store.library, hours = Math.round(clips.reduce((n, c) => n + c.seconds, 0) / 3600);
   const body = h('tbody'), state = h('p', { class: 'state', role: 'status' }), problems = h('ul', { class: 'problems' });
-  let sums: Block[] = []; const key = h('div', { class: 'key' });
+  let sums: Block[] = [], total = 0, busy = false; const key = h('div', { class: 'key' });
+  /** What has been read so far, in words and as the sum of all blocks. A recording that needed a second try counts as soon as it is there. */
+  function tell(spent = 0): void {
+    const length = Math.round(total / 60), much = length < 120 ? `${length} minutes` : `${Math.round(length / 60)} hours`;
+    key.replaceChildren(...(sums.length ? [meanings(sums)] : [])); state.textContent = total ? `${much} of recording read${spent ? ` in ${spent} ${spent === 1 ? 'second' : 'seconds'}` : ''}, on this computer.` : 'No recording has been read yet.';
+  }
   let rows: { row: HTMLTableRowElement; look: number }[] = [], longest = 1;
 
   /** One line of the worklist. It fills in when the recording has been read; the row keeps its height, so nothing jumps. A recording that did not load can be tried again. Gives the seconds read. */
@@ -35,7 +40,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
       const blocks = s.record(), found = s.moments().filter((m) => m.sure).length, n = (state: string) => blocks.filter((b) => b.state === state).length;
       bar.append(boxes(blocks, e.seconds, undefined, longest)); look.textContent = String(n('look')); open.textContent = String(n('open')); moments.textContent = String(found);
       mine.look = n('look') / blocks.length; if (rows.includes(mine)) sums.push(...blocks); return e.seconds;
-    }, (error: Error) => { look.textContent = 'Not read'; bar.replaceChildren(h('span', { class: 'quiet' }, `${error.message} `), h('button', { type: 'button', class: 'plain', onclick: () => { bar.replaceChildren(); void read().then(() => { if (sums.length && rows.includes(mine)) key.replaceChildren(meanings(sums)); }); } }, 'Try again')); return 0; }); };
+    }, (error: Error) => { look.textContent = 'Not read'; bar.replaceChildren(h('span', { class: 'quiet' }, `${error.message} `), h('button', { type: 'button', class: 'plain', onclick: () => { bar.replaceChildren(); void read().then((n) => { if (n && rows.includes(mine)) { total += n; if (!busy) tell(); } }); } }, 'Try again')); return 0; }); };
     rows.push(mine); body.append(row); return read();
   }
   /** Puts the recordings with the largest share of blocks to look at again first. Only on request, so that no row moves while someone aims at it. */
@@ -46,12 +51,11 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
   /** A newer list replaces an older one, even while the older one is still being read. */
   async function readAll(entries: Entry[], what: string): Promise<void> {
     const mine = ++batch, over = () => signal.aborted || mine !== batch; body.replaceChildren(); rows = []; longest = Math.max(...entries.map((e) => e.seconds)); order.value = 'as';
-    const started = performance.now(); let done = 0, total = 0; sums = []; key.replaceChildren();
+    const started = performance.now(); let done = 0; total = 0; busy = true; sums = []; key.replaceChildren();
     state.textContent = `Reading ${what}. 0 of ${entries.length} done.`;
-    await Promise.all(entries.map((e) => line(e).then((n) => { total += n; done++; if (!over()) state.textContent = `Reading ${what}. ${done} of ${entries.length} done.`; })));
+    await Promise.all(entries.map((e) => line(e).then((n) => { if (!over()) total += n; done++; if (!over()) state.textContent = `Reading ${what}. ${done} of ${entries.length} done.`; })));
     if (over()) return;
-    key.replaceChildren(meanings(sums)); const spent = Math.max(1, Math.round((performance.now() - started) / 1000)), length = Math.round(total / 60);
-    state.textContent = `${length < 120 ? `${length} minutes` : `${Math.round(length / 60)} hours`} of recording read in ${spent} ${spent === 1 ? 'second' : 'seconds'}, on this computer.`;
+    busy = false; tell(Math.max(1, Math.round((performance.now() - started) / 1000)));
   }
 
   const mine = (o: Opened): Entry => ({ id: o.id, name: o.name, seconds: o.recording.seconds, load: async () => (o.session ??= new Session(o.recording, store.delay, store.library.policy, await store.read(o.recording))) });

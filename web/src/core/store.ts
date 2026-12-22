@@ -49,7 +49,7 @@ export class Store {
   }
   /** The same for an opened file, by the network that learned from all public births. */
   read(recording: Recording): Promise<Reading[]> { return this.archive.read(async () => ({ recording, model: this.models - 1 }), true); }
-  json<T>(name: 'test' | 'opponents' | 'experiments'): Promise<T> { return get(`data/${name}.json`).then((r) => r.json() as Promise<T>); }
+  json<T>(name: 'test' | 'opponents' | 'experiments' | 'published_network'): Promise<T> { return get(`data/${name}.json`).then((r) => r.json() as Promise<T>); }
   /** Seconds the network listens on before it answers. */
   get delay(): number { return this.manifest.delay; }
   get models(): number { return this.manifest.count; }

@@ -1,0 +1,13 @@
+{
+ "what": "The network that the Lille team published in 2022, on the 25 design births. A reference and not a fair opponent: it was trained on these recordings, and it reads a finished recording from both ends.",
+ "how": "The authors' network and weights (github.com/utsb-fmm/FHRMA) were run once outside this repository, on 22 December 2026. The answers were scored with heartbeat.evaluate, on the design births only. The single answers were not kept, so this file is the record of that run.",
+ "births": 25,
+ "false_flag": 0.035,
+ "alarm_caught": 0.146,
+ "published_caught": 0.899,
+ "published_caught_interval_95": [
+  0.694309817518168,
+  0.9598240847553902
+ ],
+ "wrong_minutes": 49.9
+}

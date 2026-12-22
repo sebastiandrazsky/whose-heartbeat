@@ -41,7 +41,7 @@ const files = {
     const policy = json(root, 'pipeline/policy.json'), tested = json(root, 'results/test.json');
     need(JSON.stringify(tested.policy) === JSON.stringify(policy), 'results were scored with other thresholds than policy.json');
     need(JSON.stringify(json(root, 'web/public/data/library.json').policy) === JSON.stringify(policy), 'the demo uses other thresholds than policy.json');
-    for (const f of ['test', 'opponents', 'experiments']) need(readFileSync(join(root, `web/public/data/${f}.json`), 'utf8') === readFileSync(join(root, `results/${f}.json`), 'utf8'), `the evidence page shows other numbers than results/${f}.json`);
+    for (const f of ['test', 'opponents', 'experiments', 'published_network']) need(readFileSync(join(root, `web/public/data/${f}.json`), 'utf8') === readFileSync(join(root, `results/${f}.json`), 'utf8'), `the evidence page shows other numbers than results/${f}.json`);
   },
   'the demo ships complete networks and recordings': (root) => {
     const m = json(root, 'web/public/data/model.json'), weights = readFileSync(join(root, 'web/public/data/model.bin'));
@@ -63,7 +63,7 @@ const files = {
     need(weights.some((b) => b !== 0), 'the networks are empty');
   },
   'every number in the texts matches the results': (root) => {
-    const results = Object.fromEntries(['test', 'dev', 'opponents', 'experiments'].map((n) => [n, json(root, `results/${n}.json`)])), claims = json(root, 'claims.json'), covered = new Set();
+    const results = Object.fromEntries(['test', 'dev', 'opponents', 'experiments', 'published_network'].map((n) => [n, json(root, `results/${n}.json`)])), claims = json(root, 'claims.json'), covered = new Set();
     need(claims.length >= 8, 'claims.json lists too few numbers');
     for (const c of claims) {
       // The whole sentence is filled again from the results and must stand in the text like that.
