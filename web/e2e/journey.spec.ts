@@ -52,6 +52,8 @@ test('replay: play, unplug her sensor, show the electrode', async ({ page }) => 
   const time = page.locator('.time'), before = await time.textContent();
   await expect(time).not.toHaveText(before!);
   await page.getByRole('button', { name: 'Unplug the mother’s sensor' }).click();
+  // The pointer still rests on the button. Its text must stay readable.
+  await expect(page.getByRole('button', { name: 'Plug her sensor back in' })).toHaveCSS('background-color', 'rgb(255, 176, 0)');
   await page.getByRole('combobox', { name: 'Speed' }).selectOption('30');
   await expect(page.locator('.says')).toContainText(/No pulse from the mother|Likely not the baby|Slow rate|No reading/, { timeout: 60_000 });
   await page.getByRole('button', { name: 'Show the electrode on the baby' }).click();
