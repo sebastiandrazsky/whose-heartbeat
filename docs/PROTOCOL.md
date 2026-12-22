@@ -1,6 +1,6 @@
 # How the model is tested
 
-Written before any locked birth was scored. The last section lists what changed on the way, and why.
+Written before any locked birth was scored. The commit called "Lock" is the last one before that. The last section lists what changed on the way, and why.
 
 ## Question
 
@@ -28,6 +28,12 @@ An early exploratory test with a different, simpler model looked at all pairs be
 ## Training for the locked test
 
 Five groups of ten births. For each group a new network is trained on everything except those ten births. The recipe, including the number of steps, comes from the design births. Nothing is tuned afterwards.
+
+How much luck is in one training run? On the design births, three runs that differ only in their random start noticed 48%, 48% and 45% of the wrong seconds. Averaging them gave 47%. So one network is used, the first.
+
+At 5% false flags the first run took 14.6% of the slow but correct seconds for the mother, the other two 15.7% and 15.4%. Before training, 15% had been set as the most that is acceptable. This is a narrow pass, and the reason why the program never says "not the baby" under 110.
+
+The same network without its long memory was also scored on the design births. It noticed 31% ([decision note 3](decisions/0003-a-small-network-with-a-long-memory.md)). It is not scored on the locked births.
 
 ## Compared methods
 
