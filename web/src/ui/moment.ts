@@ -860,7 +860,7 @@ export async function momentView(
         ' starts with the belt.',
       ),
       p(
-        'Doctors in Canada went back through 34 closed legal cases of babies harmed at birth. In 13 of them, experts judged that the mother’s pulse on the monitor had delayed the birth, by about 44 minutes on average. ',
+        'Doctors in Canada went back through 34 closed legal cases of babies harmed at birth. In 13 of them, experts judged that the mother’s pulse on the monitor had delayed the birth, by about 44 minutes on average. Legal cases do not show how often this happens. The authors conclude that training, and technology that detects this, may prevent such harm. ',
         h('a', { href: 'https://doi.org/10.1016/j.jogc.2025.103128', rel: 'noreferrer' }, 'Read the study'),
         '.',
       ),

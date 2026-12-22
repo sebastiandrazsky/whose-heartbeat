@@ -574,7 +574,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
             {},
             'Harm from mix-ups: ',
             link('https://doi.org/10.1016/j.jogc.2025.103128', 'Oppenheimer and colleagues, 2025'),
-            '. In 13 of 34 closed Canadian legal cases, experts judged that the mother’s pulse on the monitor had delayed the birth, by about 44 minutes on average.',
+            '. In 13 of 34 closed Canadian legal cases, experts judged that the mother’s pulse on the monitor had delayed the birth, by about 44 minutes on average. Legal cases do not show how often this happens. The authors conclude that training, and technology that detects this, may prevent such harm.',
           ),
           h(
             'li',
