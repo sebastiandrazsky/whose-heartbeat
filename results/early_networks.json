@@ -1,0 +1,24 @@
+{
+ "what": "What the early networks did with a baby's truly slow heart, before the final one. All on design births, never on the locked ones.",
+ "how": "Copied from the working notes of 22 December 2026. The weights of these networks were not kept, so this file is the record of those runs.",
+ "networks": [
+  {
+   "name": "Learned from the hospital's expert labels only",
+   "checked_on": "16 design recordings with an electrode, 223 minutes",
+   "slow_baby_dismissed": 0.8,
+   "expert_labels_found": 0.9,
+   "precision_on_expert_labels": 0.74,
+   "auc_on_expert_labels": 0.982
+  },
+  {
+   "name": "Learned from the electrode",
+   "checked_on": "the design births, at 5% false flags, slow meaning a belt number under 105",
+   "slow_baby_dismissed": 0.232
+  },
+  {
+   "name": "The same, with more weight on slow readings and added slow-downs: the recipe that was locked",
+   "checked_on": "the same births, setting and definition",
+   "slow_baby_dismissed": 0.144
+  }
+ ]
+}

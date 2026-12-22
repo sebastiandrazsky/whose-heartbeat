@@ -23,7 +23,7 @@ It is made for the people who go back through a birth: midwives and doctors in a
 - **It reads the whole birth first.** 22 hours of recording take a few seconds, inside the browser.
 - **It keeps the five-minute record.** Each block gets one of three marks: *look again*, *can't tell*, or *no mix-up found*, with the reason.
 - **It brings you to the moments it doubts most.** You see the screen, the mother's pulse and the alarm on the same second, and you decide.
-- **Only then do the software and the electrode answer.** The software gives its reason. Where an electrode was attached, it shows whether the screen was right. At the end you also decide on the stretches the software missed.
+- **Only then do the software and the electrode answer.** The software gives its reason. Where an electrode was attached, it shows whether the screen was right. At the end you also decide on the stretches the software left off its list.
 - **It hands you a record.** One row per moment with the numbers behind it, your decision and the time of day, plus your remarks, to print or save as a table.
 
 It works with the numbers the monitor already stores: the belt, the mother's pulse and the contractions. It opens files in the hospital's research format (`.fhrm`) and tables (`.csv`, four rows a second, columns `belt` and `mother`, and `contractions` and `electrode` if there are any). Your own files never leave your computer.
@@ -38,7 +38,8 @@ Judging? [This three-minute tour](docs/JUDGING.md) says where to click and which
 | Possibly not the baby | The same without a number from the mother's sensor. True for about one in three. |
 | Can't tell | The reading can't be trusted at this second. |
 | No mix-up found | The software found no mix-up. It says nothing about the baby's health. |
-| Low number. Whose is it? | A low number may be the mother's pulse, or a baby in trouble. Under 110 the software asks, and never says "not the baby". |
+| Low number. No mix-up found | Under 110, and nothing in the numbers points to the mother. This is not a check of the baby's health |
+| Low number. Whose is it? | A low number may be the mother's pulse, or a baby in trouble. Under 110 the software never says "not the baby". |
 
 [Why no answer ever says that the baby is fine](docs/decisions/0002-never-say-the-baby-is-fine.md).
 
@@ -74,9 +75,9 @@ The numbers of the 50 births are in [`results/test.json`](results/test.json). Th
 
 ## What this project adds
 
-**An open test that asks whose heart a birth monitor is showing, and lets the baby's own electrode answer.** Public recordings come with experts' opinions about what the belt was following. For some births the belt and the electrode on the baby's head were both published, as separate files with nothing to link them. Both files contain the same contraction curve. Matching those curves joined 75 belt recordings to 89 electrode recordings, and [one command](#run-it) finds every match again.
+**An open test that asks whether a birth monitor is showing the baby, and lets the baby's own electrode answer.** Public recordings come with experts' opinions about what the belt was following. For some births the belt and the electrode on the baby's head were both published, as separate files with nothing to link them. Both files contain the same contraction curve. Matching those curves joined 75 belt recordings to 89 electrode recordings, and [one command](#run-it) finds every match again.
 
-It takes such a check. The Lille team, who solved this problem first with a network in 2022, had 45 stretches of recording judged by experts who could see the electrode too. Against those answers their network found 53% of the false signals, and two experts who saw only the belt recording found 16% and 61% ([paper](https://doi.org/10.3390/bios12090691)). Those answers are not in the public files. Here everything is open, and the electrode itself is the judge.
+Looking at the belt alone is not enough. The Lille team, who published a network for this problem in 2022, had 45 stretches of recording judged by experts who could see the electrode too. Against those answers their network found 53% of the false signals, and two experts who saw only the belt recording found 16% and 61% ([paper](https://doi.org/10.3390/bios12090691)). Those answers are not in the public files. Here everything is open, and the electrode itself is the judge.
 
 **A network that tells a slow baby from a mother.** Experts' labels taught the first version to say "the mother" in four of every five minutes in which the baby's heart really was slow. The final one learned from the electrode of other births, from real stretches of a mother's pulse spliced into her baby's recording, and from smooth slow-downs added to babies shown correctly.
 
@@ -122,12 +123,12 @@ uv run python -m heartbeat.evaluate --role test --check
 ## Scope
 
 - The recordings come from one hospital and one brand of monitor, from births in which staff had also attached the electrode. Mix-ups are more common there than in most births.
-- The alarm is simulated from the recorded numbers. It rings when both are within 5 beats, because makers do not publish their exact rules.
+- The alarm is simulated from the recorded numbers. It rings while both sensors deliver new numbers within 5 beats of each other, because makers do not publish their exact rules.
 - This is a research demo for recordings, not a medical device. Next come recordings from a second hospital, the export files of common monitors, and a trial with midwives in a real case review.
 
 ## Sources and credit
 
-- Recordings, expert labels and the first deep-learning method for this problem: Samuel Boudet and colleagues, Lille Catholic Hospitals ([paper, 2022](https://doi.org/10.3390/bios12090691), [data](https://github.com/utsb-fmm/FHRMA), GPL-3.0). [How their network relates to this test](docs/PROTOCOL.md#the-published-network-for-reference). No code of theirs is used here.
+- Recordings, expert labels and an earlier network for this problem: Samuel Boudet and colleagues, Lille Catholic Hospitals ([paper, 2022](https://doi.org/10.3390/bios12090691), [data](https://github.com/utsb-fmm/FHRMA), GPL-3.0). [How their network relates to this test](docs/PROTOCOL.md#the-published-network-for-reference). No code of theirs is used here.
 - Built during ForgeHacks December 2026 by Sebastian Drazsky with Claude Code. Sebastian set the goal, the rules and the limits. Claude Code agents researched, wrote and reviewed the code. [The build log](docs/BUILD_LOG.md) shows who did what and what they caught.
 - Libraries: PyTorch, NumPy, SciPy, scikit-learn, Vite and Playwright. Typefaces: Besley and Schibsted Grotesk.
 

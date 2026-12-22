@@ -17,7 +17,7 @@ export interface Results {
 }
 /** What became of every second in which the screen was wrong, and of every second in which it was right. The marks are those of the five-minute blocks. */
 export function fates(rows: [string, Rates][]): HTMLElement {
-  const bar = (what: string, flagged: number, doubted: number) => { const parts = [['look', 'flagged', flagged], ['open', 'can’t tell', doubted], ['clear', 'passed', 1 - flagged - doubted]] as const; return h('div', { class: 'fate' }, h('p', {}, what), h('div', { class: 'parts', 'aria-hidden': 'true' }, ...parts.map(([mark, , share]) => (share > 0 ? h('i', { class: `box ${mark}`, style: `flex-grow:${share}` }) : null))), h('p', { class: 'told' }, parts.filter(([, , share]) => share > 0).map(([, word, share]) => `${pct(share)} ${word}`).join(', '))); };
+  const bar = (what: string, flagged: number, doubted: number) => { const parts = [['look', 'flagged', flagged], ['open', 'can’t tell', doubted], ['clear', 'passed', 1 - flagged - doubted]] as const; return h('div', { class: 'fate' }, h('p', {}, what), h('div', { class: 'parts', 'aria-hidden': 'true' }, ...parts.map(([mark, , share]) => (share > 0 ? h('i', { class: `box ${mark}`, style: `flex-grow:${share}` }) : null))), h('p', { class: 'shares' }, parts.filter(([, , share]) => share > 0).map(([, word, share]) => `${pct(share)} ${word}`).join(', '))); };
   return h('figure', { class: 'fates' }, ...rows.map(([name, r]) => h('div', { class: 'fate-row' }, h('h3', {}, name), bar('Of the wrong seconds', r.caught, r.cannot_tell), bar('Of the correct seconds', r.false_flag, r.right_doubted))));
 }
 export const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -28,6 +28,6 @@ export function allWrong(r: Results): HTMLElement {
   const lane = (share: number, who: string, caught: (b: Birth) => number) => h('div', { class: 'lane' },
     h('p', {}, h('b', { class: 'n' }, pct(share)), h('span', {}, who)),
     h('div', { class: 'columns', 'aria-hidden': 'true' }, ...births.map((b) => h('i', { style: `flex-grow:${b.wrong_s}` }, h('b', { style: `height:${((caught(b) / b.wrong_s) * 100).toFixed(1)}%` })))));
-  return h('figure', { class: 'all-wrong' }, h('figcaption', {}, `Every column is one birth, as wide as the time its screen was wrong: ${Math.round(same.wrong_minutes)} minutes in ${births.length} births, up to ${Math.round(births[0].wrong_s / 60)} in one. Black was noticed, white was missed.`),
+  return h('figure', { class: 'all-wrong' }, h('figcaption', {}, `Every column is one birth, as wide as the time its screen was wrong: ${Math.round(same.wrong_minutes)} minutes in ${births.length} births, up to ${Math.round(births[0].wrong_s / 60)} in one. ${births.length < r.births ? `In the other ${r.births - births.length} no checked second was wrong. ` : ''}Black was noticed, white was missed.`),
     lane(same.alarm_caught, 'noticed by the simulated alarm', (b) => b.alarm_caught_s), lane(same.model_caught, 'noticed by the software', (b) => b.model_caught_s));
 }

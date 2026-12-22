@@ -75,11 +75,13 @@ export class Instrument {
   /** Called after every change of size, with the place beside the cursor where a question can stand. */
   onlayout: ((left: number, top: number) => void) | null = null;
   private get narrow(): boolean { return (this.root.clientWidth || innerWidth) < PHONE; }
+  /** Four shows ten minutes instead of two and a half: a trace is read over a longer time than one moment. */
+  zoom = 1;
   /** Seconds in view. */
-  get span(): number { return (BEFORE + AFTER) / (this.narrow ? 2 : 1); }
+  get span(): number { return ((BEFORE + AFTER) / (this.narrow ? 2 : 1)) * this.zoom; }
   get end(): number { return Math.min(this.session.recording.seconds, this.view.from + this.span); }
   /** Where a stretch around this second starts. */
-  around(second: number): number { return Math.max(0, second - BEFORE / (this.narrow ? 2 : 1)); }
+  around(second: number): number { return Math.max(0, second - (BEFORE / (this.narrow ? 2 : 1)) * this.zoom); }
   set(v: Partial<View>): void { Object.assign(this.view, v); this.draw(); }
   redraw(): void { this.drawnFor = ''; this.draw(); }
 
@@ -89,7 +91,7 @@ export class Instrument {
 
   private layout(): void {
     const width = this.root.clientWidth, height = this.root.clientHeight, narrow = this.narrow, edge = narrow ? 16 : clamp(width * 0.033, 28, 48);
-    const left = narrow ? 44 : Math.max(edge + 40, 88), column = narrow ? 92 : clamp(width * 0.23, 210, 330), plot = width - left - column - edge, top = narrow ? 24 : 26, foot = narrow ? 26 : 28, gap = narrow ? 48 : 30;
+    const left = narrow ? 44 : Math.max(edge + 40, 88), column = narrow ? 92 : clamp(width * 0.23, 236, 330), plot = width - left - column - edge, top = narrow ? 24 : 26, foot = narrow ? 26 : 28, gap = narrow ? 48 : 30;
     const axis = height - foot, rows = axis - 2 * gap - (narrow ? 6 : 8), r = this.session.recording; let high = this.view.toco ? 200 : 172; // in the review most moments share one scale
     for (const line of [r.belt, r.electrode]) for (let i = this.view.from * 4; i < Math.min(line.length, this.end * 4); i++) high = Math.max(high, Math.min(240, line[i] + 10));
     this.box = { left, top, rows, axis, width, height, narrow, column, plot };
@@ -122,7 +124,7 @@ export class Instrument {
   }
 
   draw(): void {
-    if (!this.root.clientWidth) return;
+    if (this.root.clientWidth < 240) return;
     const v = this.view, key = `${v.from} ${v.words === 'sentence' ? v.at : ''} ${this.root.clientWidth} ${this.root.clientHeight}`;
     if (key !== this.drawnFor) { this.drawnFor = key; this.layout(); this.ground(); }
     const { left, plot, axis, top, narrow } = this.box, r = this.session.recording, f = this.frame, i = this.session.at(v.at), cx = this.X(v.at + 0.75), pen = Math.min(v.pen, this.end), judged = v.live ? this.session.judged(v.at) : v.pen;

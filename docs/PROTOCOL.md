@@ -1,6 +1,6 @@
 # How the model is tested
 
-Written before any locked birth was scored. After the commit called "Lock", no code, threshold or split in `pipeline/` changed until the scoring. The last section lists what changed on the way, and why.
+Written before any locked birth was scored. After the commit called "Lock", no code, threshold or split in `pipeline/` changed until the scoring. The last section lists what changed on the way, and why. After the scoring this text was edited for clarity, and the note on waiting alarms was added. The original is in revision f4a9b05.
 
 ## Question
 
@@ -37,7 +37,7 @@ The same network without its long memory was also scored on the design births. I
 
 ## Compared methods
 
-1. Simulated monitor alarm: the baby's and the mother's number within 5 beats of each other. Makers do not publish their exact rules, so this is an approximation. It reacts at once. On the design births, other time shifts and double rates did not help it. Waiting longer did later, see *Stronger opponents* below.
+1. Simulated monitor alarm: the baby's and the mother's number within 5 beats of each other, in three of the four samples of a second. Both sensors must deliver a new number for that. The app keeps showing her last number for up to 6 seconds, and the alarm does not use it. Makers do not publish their exact rules, so this is an approximation. It reacts at once. On the design births, other time shifts and double rates did not help it. Waiting longer did later, see *Stronger opponents* below.
 2. The same alarm plus a reminder whenever the mother's sensor has been silent for a minute. Simple, no AI, and a serious competitor.
 3. This model, with both thresholds taken from the design births.
 

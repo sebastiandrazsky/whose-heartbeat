@@ -108,21 +108,23 @@ describe('moments to look at again', () => {
     // The belt drops out from second 80 on. The answer about second 61 arrives at 79, the last one that still meets a number.
     expect(suspects(list.slice(0, 100), policy, (s) => (s < 80 ? 140 : 0), 18)[0].at).toBe(59);
     const numbers = (s: number) => ({ screen: 140, mother: s < 60 ? 132 : 0, baby: s < 70 ? 61 : 140 }), c = check(found[0], numbers);
-    expect(c).toEqual({ read: 25, wrong: 20, right: 5, met: 10, near: 10, at: 59, screen: 140, mother: 132, baby: 61, times: 1 }); expect(truthOf(c)).toBe('wrong');
+    expect(c).toEqual({ read: 25, wrong: 20, right: 5, met: 10, near: 10, at: 59, screen: 140, mother: 132, baby: 61, times: 1, slow: 20, slowAt: 61 }); expect(truthOf(c)).toBe('wrong');
     // One of the flagged seconds is shown if there is one that also shows the verdict.
     expect(check(found[0], numbers, (s) => s === 52).at).toBe(52); expect(check(found[0], numbers, (s) => s === 72).at).toBe(59);
     const paper = { recording: '=evil,name', caseNumber: 'A-17', reviewer: 'K. M.', remarks: 'two\nlines', clock: (s: number) => `14:00:${s}` };
     const table = toCsv(paper, [{ from: 50, to: 75, software: 'likely not the baby', decision: 'mother', first: 'baby', open: false, check: c }, { from: 200, to: 220, software: 'low number. Whose is it?', open: true, check: c }]);
-    expect(table).toContain('"\'=evil,name",A-17,K. M.,50,75,14:00:50,59,140,132,61,10,10,25,20,likely not the baby,mother,baby,"two\nlines","research demo, not for patient care"');
-    expect(table).toContain('200,220,14:00:200,59,140,132,,10,10,,,low number. Whose is it?,,,'); // an open decision never gives the electrode away
+    expect(table).toContain('"\'=evil,name",A-17,K. M.,50,75,14:00:50,59,140,132,61,10,10,25,20,not the baby,20,61,likely not the baby,mother,baby,"two\nlines","research demo, not for patient care"');
+    expect(table).toContain('200,220,14:00:200,59,140,132,,10,10,,,,,,,,,'); // an open decision gives neither the electrode nor the software away
     expect(suspects(Array.from({ length: 400 }, () => reading('not-the-baby')), policy, () => 140).map((m) => [m.from, m.to])).toEqual([[0, 100], [100, 200], [200, 300], [300, 400]]);
   });
   test('the electrode judges the whole stretch: wrong, right, mixed, or silent', () => {
     const over = (baby: (s: number) => number) => truthOf(check({ from: 0, to: 100, at: 50 }, (s) => ({ screen: 130, mother: 0, baby: baby(s) })));
-    expect(over((s) => (s === 50 ? 128 : 60))).toBe('wrong'); expect(over((s) => (s < 20 ? 60 : 130))).toBe('wrong'); expect(over(() => 128)).toBe('right');
+    expect(over((s) => (s === 50 ? 128 : 60))).toBe('wrong'); expect(over((s) => (s < 20 ? 60 : 130))).toBe('part'); expect(over(() => 128)).toBe('right');
     expect(over((s) => (s < 10 ? 60 : 130))).toBe('mixed'); expect(over(() => 118)).toBe('mixed'); expect(over((s) => (s < 4 ? 130 : 0))).toBe('none');
     // The cursor goes to a second that shows the verdict, even if the middle one does not.
     expect(check({ from: 0, to: 100, at: 50 }, (s) => ({ screen: 130, mother: 0, baby: s > 45 && s < 58 ? 128 : 60 })).at).toBe(45);
+    // A slow heart counts as hidden only behind a normal number.
+    const slow = (screen: number, baby: number) => check({ from: 0, to: 100, at: 50 }, () => ({ screen, mother: 0, baby })), c = slow(130, 64); expect([c.slow, c.slowAt]).toEqual([100, 64]); expect(slow(130, 128).slow).toBe(0); expect(slow(85, 60).slow).toBe(0); expect(slow(170, 140).slow).toBe(0);
     // One heart counted twice, or every second beat missed.
     const times = (screen: number, baby: number, mother = 0) => check({ from: 0, to: 100, at: 50 }, () => ({ screen, mother, baby })).times; expect(times(146, 75)).toBe(2); expect(times(70, 141)).toBe(0.5); expect(times(137, 61)).toBe(1); expect(times(130, 64, 127)).toBe(1); expect(times(130, 128)).toBe(1);
   });

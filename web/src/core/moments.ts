@@ -1,6 +1,6 @@
 import type { Block } from './record';
 import type { Reading } from './run';
-import { isSure, type Policy } from './verdict';
+import { isSure, SLOW, type Policy } from './verdict';
 
 /** A stretch someone should look at again after the birth. Seconds count from the start of the recording. */
 export interface Suspect {
@@ -46,12 +46,15 @@ export interface Check {
   /** A second that shows what the stretch as a whole shows. */ at: number;
   /** The three numbers of that second: the ones the reviewer was shown. */ screen: number; mother: number; baby: number;
   /** 2 when the screen showed about twice the baby's number for most of the time it was wrong, 0.5 for half of it, else 1. A belt can count one heart twice. */ times: number;
+  /** Seconds in which the baby's heart was under 110 behind a wrong number of 110 or more, and its middle value there. */ slow: number; slowAt: number;
 }
 /** Seconds the electrode needs to judge a stretch. */
 export const LEAST = 5;
+/** The same in words. */
+export const SAYS: Record<Truth, string> = { wrong: 'not the baby', part: 'partly not the baby', right: 'the baby', mixed: 'not settled', none: '' };
 /** The electrode's word on a stretch: was the screen wrong for a while, right almost all the time, something in between, or can it not say? */
-export type Truth = 'wrong' | 'right' | 'mixed' | 'none';
-export const truthOf = (c: Check): Truth => c.read < LEAST ? 'none' : c.wrong >= SHORTEST || c.wrong * 2 >= c.read ? 'wrong' : c.right >= c.read * 0.8 && c.wrong < 5 ? 'right' : 'mixed';
+export type Truth = 'wrong' | 'part' | 'right' | 'mixed' | 'none';
+export const truthOf = (c: Check): Truth => c.read < LEAST ? 'none' : c.wrong >= c.read * 0.8 ? 'wrong' : c.wrong >= SHORTEST || c.wrong * 2 >= c.read ? 'part' : c.right >= c.read * 0.8 && c.wrong < 5 ? 'right' : 'mixed';
 
 type Numbers = (second: number) => { screen: number; mother: number; baby: number };
 const WRONG = 20, SAME = 8;
@@ -60,8 +63,9 @@ const WRONG = 20, SAME = 8;
 export function check(m: { from: number; to: number; at: number }, numbers: Numbers, flagged: (second: number) => boolean = () => false): Check {
   const all = Array.from({ length: m.to - m.from }, (_, k) => ({ s: m.from + k, ...numbers(m.from + k) })).filter((x) => x.screen > 0);
   const read = all.filter((x) => x.baby > 0), off = read.filter((x) => Math.abs(x.screen - x.baby) > WRONG), on = read.filter((x) => Math.abs(x.screen - x.baby) < SAME), met = all.filter((x) => x.mother > 0);
-  const c: Check = { read: read.length, wrong: off.length, right: on.length, met: met.length, near: met.filter((x) => Math.abs(x.screen - x.mother) <= 10).length, at: m.at, screen: 0, mother: 0, baby: 0, times: 1 };
-  const kind = truthOf(c), shows = kind === 'wrong' ? off : kind === 'right' ? on : read;
+  const c: Check = { read: read.length, wrong: off.length, right: on.length, met: met.length, near: met.filter((x) => Math.abs(x.screen - x.mother) <= 10).length, at: m.at, screen: 0, mother: 0, baby: 0, times: 1, slow: 0, slowAt: 0 };
+  const hidden = off.filter((x) => x.screen >= SLOW && x.baby < SLOW).map((x) => x.baby).sort((a, b) => a - b); c.slow = hidden.length; c.slowAt = Math.round(hidden[hidden.length >> 1] ?? 0);
+  const kind = truthOf(c), shows = kind === 'wrong' || kind === 'part' ? off : kind === 'right' ? on : read;
   if (kind !== 'none') c.at = shows.map((x) => x.s).sort((a, b) => Number(flagged(b)) - Number(flagged(a)) || Math.abs(a - m.at) - Math.abs(b - m.at))[0] ?? m.at;
   const n = numbers(c.at); c.screen = Math.round(n.screen); c.mother = Math.round(n.mother); c.baby = Math.round(n.baby);
   // Only where the mother's pulse does not explain the number better: twice a slow heart is often close to hers.
@@ -82,7 +86,7 @@ export function outside(seconds: number, listed: { from: number; to: number }[],
 export type Decision = 'mother' | 'baby' | 'neither' | 'changed' | 'unclear';
 export interface Judged {
   from: number; to: number; /** What the software said about it, or that it did not list it. */ software: string;
-  decision?: Decision; /** The answer before the electrode was seen, if it was a different one. */ first?: Decision; check: Check; /** Nobody has decided yet, so the electrode's numbers stay out. */ open: boolean;
+  decision?: Decision; /** The answer before the electrode was seen, if it was changed later. */ first?: Decision; check: Check; /** Nobody has decided yet, so the electrode's numbers stay out. */ open: boolean;
 }
 export interface Paper { recording: string; caseNumber: string; reviewer: string; remarks: string; /** Clock time of a second, if the start of the recording is known. */ clock: (second: number) => string }
 
@@ -90,6 +94,7 @@ export interface Paper { recording: string; caseNumber: string; reviewer: string
 export function toCsv(p: Paper, list: Judged[]): string {
   // A leading apostrophe keeps spreadsheets from running a file name as a formula.
   const cell = (v: string | number) => { const t = String(v).replace(/^(?=[=+\-@])/, "'"); return /[",\n\r]/.test(t) ? `"${t.replaceAll('"', '""')}"` : t; };
-  const head = 'recording,case_number,reviewed_by,from_second,to_second,from_clock_time,shown_second,screen_bpm,mother_bpm,electrode_bpm,seconds_with_mother,seconds_within_10_of_mother,seconds_with_electrode,seconds_over_20_from_electrode,software,decision,first_decision,remarks,source';
-  return [head, ...list.map(({ from, to, software, decision, first, check: c, open }) => [p.recording, p.caseNumber, p.reviewer, from, to, p.clock(from), c.at, c.screen || '', c.mother || '', open ? '' : c.baby || '', c.met, c.near, open ? '' : c.read, open ? '' : c.wrong, software, decision ?? '', first ?? '', p.remarks, 'research demo, not for patient care'].map(cell).join(','))].join('\n') + '\n';
+  const words: Partial<Record<Decision, string>> = { changed: 'it changed', unclear: 'can’t tell' }, word = (d?: Decision) => (d ? words[d] ?? d : '');
+  const head = 'recording,case_number,reviewed_by,from_second,to_second,from_clock_time,shown_second,screen_bpm,mother_bpm,electrode_bpm,seconds_with_mother,seconds_within_10_of_mother,seconds_with_electrode,seconds_over_20_from_electrode,electrode_says,seconds_slow_behind_normal_number,electrode_bpm_then,software,decision,first_decision,remarks,source';
+  return [head, ...list.map(({ from, to, software, decision, first, check: c, open }) => [p.recording, p.caseNumber, p.reviewer, from, to, p.clock(from), c.at, c.screen || '', c.mother || '', open ? '' : c.baby || '', c.met, c.near, open ? '' : c.read, open ? '' : c.wrong, open ? '' : SAYS[truthOf(c)], open ? '' : c.slow, open ? '' : c.slowAt || '', open ? '' : software, word(decision), word(first), p.remarks, 'research demo, not for patient care'].map(cell).join(','))].join('\n') + '\n';
 }

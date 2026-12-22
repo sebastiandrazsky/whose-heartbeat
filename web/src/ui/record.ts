@@ -1,8 +1,8 @@
 import type { Block, State } from '../core/record';
-import { HZ } from '../core/recording';
+import { HZ, type Recording } from '../core/recording';
 import type { Session } from '../core/session';
 import { h } from './dom';
-import { clock, overviewPath, pieces, type Frame } from './plot';
+import { clock, linePath, overviewPath, pieces, x, y, type Frame } from './plot';
 
 export const STATES: Record<State, string> = { look: 'look again', open: 'can’t tell', clear: 'no mix-up found' };
 const count = (blocks: Block[], s: State) => blocks.filter((b) => b.state === s).length;
@@ -23,6 +23,13 @@ const ALL = ['look', 'open', 'clear'] as const, MEANS: Record<State, string> = {
   open: 'Too little to judge by, mostly because the mother’s sensor gave no number. A pulse taken by hand is not in the recording.',
   clear: 'For a minute or more in total there was enough to judge by, and nothing stood out. This is not a check of the baby’s health.',
 };
+/** One stretch as a small picture, with a line at the second whose numbers stand beside it. The electrode is left out while the stretch is open. */
+export function trace(r: Recording, m: { from: number; to: number }, at: number, open: boolean): SVGElement {
+  const pad = Math.max(8, (44 - (m.to - m.from)) / 2), f: Frame = { from: Math.max(0, m.from - pad), to: Math.min(r.seconds, m.to + pad), low: 40, high: 190, width: 148, height: 46 }, ns = 'http://www.w3.org/2000/svg';
+  const add = (tag: string, props: Record<string, string | number>) => { const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(props)) e.setAttribute(k, String(v)); return e; }, art = add('svg', { class: 'trace', viewBox: `0 0 ${f.width} ${f.height}`, 'aria-hidden': 'true' }), cx = x(f, at + 0.5);
+  art.append(add('rect', { class: 'band', x: 0, y: y(f, 160), width: f.width, height: y(f, 110) - y(f, 160) }), add('rect', { class: 'moment', x: x(f, m.from), y: 0, width: x(f, m.to) - x(f, m.from), height: f.height }), ...(open ? [] : [add('path', { class: 'baby', d: linePath(r.electrode, f, m.from, m.to) })]), add('path', { class: 'mother', d: linePath(r.mother, f) }), add('path', { class: 'screen', d: linePath(r.belt, f) }), add('line', { x1: cx, x2: cx, y1: 0, y2: f.height }));
+  return art;
+}
 /** The three kinds of box with their counts. */
 export function tally(blocks: Block[]): HTMLElement {
   return h('ul', { class: 'tally' }, ...ALL.map((s) => h('li', {}, h('i', { class: `box ${s}`, 'aria-hidden': 'true' }), h('b', {}, String(count(blocks, s))), ` ${STATES[s]}`)));
@@ -46,7 +53,8 @@ export class Whole {
   private draw(force = false): void {
     const w = this.art.clientWidth, hgt = this.art.clientHeight, s = this.session.recording; if (!w || (w === this.wide && !force)) return; this.wide = w;
     const f: Frame = { from: 0, to: s.seconds, low: 40, high: 230, width: w, height: hgt }, path = (d: string, c: string) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); p.setAttribute('class', c); return p; };
-    this.art.setAttribute('viewBox', `0 0 ${w} ${hgt}`); this.art.replaceChildren(...(this.showBaby ? [path(overviewPath(s.electrode, f), 'baby')] : []), path(overviewPath(s.belt, f), 'screen'));
+    this.art.setAttribute('viewBox', `0 0 ${w} ${hgt}`); const usual = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); for (const [k, v] of Object.entries({ class: 'band', x: 0, y: y(f, 160), width: w, height: y(f, 110) - y(f, 160) })) usual.setAttribute(k, String(v));
+    this.art.replaceChildren(usual, ...(this.showBaby ? [path(overviewPath(s.electrode, f), 'baby')] : []), path(overviewPath(s.belt, f), 'screen'));
     const step = s.seconds < 3600 ? 600 : s.seconds / 3600 > 2.5 && w < 700 ? 3600 : 1800, hours = this.root.querySelector('.hours')!; hours.replaceChildren();
     for (let t = 0; t < s.seconds - step * 0.2; t += step) { const e = h('span', {}, t ? `${Math.floor(t / 3600) ? `${Math.floor(t / 3600)} h` : ''}${t % 3600 ? ` ${(t % 3600) / 60} min` : ''}`.trim() : '0'); hours.append(e); e.style.left = `min(${((t / s.seconds) * 100).toFixed(3)}%, calc(100% - ${e.offsetWidth}px))`; } // in percent, so that they also fit on paper; the last one stays on the page
   }
