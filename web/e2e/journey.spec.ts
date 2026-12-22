@@ -302,7 +302,7 @@ test(
       await took(page).click();
       await expect(page.locator('.caption')).toBeInViewport({ ratio: 1 });
       await whole(page);
-      await expect(page.locator('.caption')).toContainText('Every mark below');
+      await expect(page.locator('.caption')).toContainText('In the 7 black parts');
       await expect(page.locator('.caption')).toBeInViewport({ ratio: 1 });
     }
   },
@@ -591,7 +591,7 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   await page.getByRole('button', { name: 'See all 129 minutes' }).click();
   await expect(
     page.getByText(
-      'All 129 minutes. Every mark below is five minutes. In the 7 black ones, the software doubts whose heart was on the screen.',
+      'All 129 minutes. In the 7 black parts the software doubts whose heart was on the screen.',
     ),
   ).toBeVisible();
   await expect(page.locator('.stage .five.look')).toHaveCount(7);
@@ -602,6 +602,53 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   await expect(page.getByText('This was your answer on the first page.')).toBeVisible();
   await expect(page.locator('.sheet tbody tr').filter({ hasText: '1:59:01' })).toContainText('the baby’s');
   await expect(page.getByText(/^You decided 1 of/)).toBeVisible();
+});
+
+test('all minutes: the line turns grey where nothing is doubted, then the marks fill from left to right', async ({
+  page,
+}) => {
+  await page.goto('/#moment?case=1&shown=1');
+  await page.getByRole('button', { name: 'See what came after' }).click({ timeout: 20_000 });
+  const all = page.getByRole('button', { name: 'See all 129 minutes' });
+  await expect(all).toBeVisible({ timeout: 20_000 });
+  type Seen = { state: string; full: number; line: string; said: string };
+  await page.evaluate(() => {
+    const w = window as unknown as { seen: Seen[] };
+    w.seen = [];
+    new MutationObserver((list) => {
+      for (const { target } of list) {
+        const root = target as HTMLElement;
+        w.seen.push({
+          state: root.dataset.marks!,
+          full: [...root.querySelectorAll('.ink')].filter((e) => getComputedStyle(e).transform === 'none')
+            .length,
+          line: getComputedStyle(root.querySelector('.screen')!).stroke,
+          said: document.querySelector('.caption')!.textContent!,
+        });
+      }
+    }).observe(document.querySelector('.stage')!, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-marks'],
+    });
+  });
+  await all.click();
+  await expect(page.locator('.stage .whole-birth')).toHaveAttribute('data-marks', 'filled', {
+    timeout: 20_000,
+  });
+  const seen = await page.evaluate(() => (window as unknown as { seen: Seen[] }).seen);
+  expect(seen.map((s) => s.state)).toEqual(['settled', 'filling', 'filled']);
+  expect(seen.map((s) => s.full).slice(0, 2)).toEqual([0, 0]);
+  expect(seen[1]!.line).toBe('rgb(133, 119, 112)');
+  await expect(page.locator('.caption')).toContainText('In the 7 black parts');
+  // Black is the line in the doubted blocks, and the same grey as in the list of births everywhere else.
+  await expect(page.locator('.stage .whole-birth .screen')).toHaveCSS('stroke', 'rgb(133, 119, 112)');
+  await expect(page.locator('.stage .doubted')).toHaveCSS('stroke', 'rgb(23, 19, 15)');
+  await expect(page.locator('.stage .ink')).toHaveCount(7);
+  for (const e of await page.locator('.stage .ink').all()) await expect(e).toHaveCSS('transform', 'none');
+  // A look at the minutes before takes the place of this picture and does not lie over it.
+  await page.getByRole('button', { name: 'See these minutes' }).click();
+  await expect(page.locator('.stage .whole-birth')).toHaveCount(1);
 });
 
 test('the moment, by keyboard alone', async ({ page }) => {

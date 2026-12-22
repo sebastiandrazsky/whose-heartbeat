@@ -1,6 +1,7 @@
 import type { Block } from '../core/record';
+import { HZ } from '../core/recording';
 import type { Session } from '../core/session';
-import { h } from './dom';
+import { h, run } from './dom';
 import { clock, hours, linePath, overviewPath, x, type Frame } from './plot';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -29,15 +30,24 @@ export const place = (root: HTMLElement): { left: number; width: number } => {
   return { left, width: root.clientWidth - left - edge };
 };
 
+/** Milliseconds in which the line turns grey where nothing is doubted, and in which all black marks fill after that. */
+const GREY = 450,
+  FILL = 600;
+
 /**
  * A whole birth on one line, and the way there from a single minute. `draw(0)` lies exactly on the chart above it, `draw(1)` shows every minute of the recording.
  * Only the minute that has been answered shows the baby's electrode.
+ *
+ * `data-marks` on the root says how far the marks are, and the style sheet moves them. Without it the line is black and the doubted marks are empty.
+ * `settled`: the line turns grey except where the software doubts it. `filling`: the doubted marks turn black, from left to right. `filled`: done.
  */
 export class Whole {
   readonly root = h('div', { class: 'whole-birth', 'aria-hidden': 'true' });
   private readonly art = piece('svg', {});
   private p = 1;
   private readonly blocks: Block[];
+  /** The belt in the blocks to look at again, and nothing elsewhere. */
+  private readonly doubted: Float32Array;
   private readonly watch: ResizeObserver;
   constructor(
     private readonly session: Session,
@@ -48,6 +58,10 @@ export class Whole {
     open?: (second: number) => void,
   ) {
     this.blocks = session.record();
+    this.doubted = new Float32Array(session.recording.belt.length);
+    for (const b of this.blocks)
+      if (b.state === 'look')
+        this.doubted.set(session.recording.belt.subarray(b.from * HZ, b.to * HZ), b.from * HZ);
     this.root.append(this.art);
     this.watch = new ResizeObserver(() => this.draw(this.p));
     this.watch.observe(this.root);
@@ -61,6 +75,22 @@ export class Whole {
         if (t >= 0 && t < session.recording.seconds) open(Math.floor(t));
       });
     }
+  }
+  /** Once the view stands still: the line turns grey, then the marks fill. `begins` is called when the first mark starts. */
+  async mark(signal: AbortSignal, begins: () => void): Promise<void> {
+    void this.root.offsetWidth; // the look before the change has to be known, or nothing would move
+    this.root.dataset.marks = 'settled';
+    await run(GREY, () => {}, signal);
+    if (signal.aborted) return;
+    this.root.dataset.marks = 'filling';
+    begins();
+    await run(FILL, () => {}, signal);
+    this.root.dataset.marks = 'filled';
+  }
+  /** The finished picture, without the way there. */
+  finished(): void {
+    this.root.dataset.marks = 'filled';
+    this.draw(1);
   }
   draw(p: number): void {
     this.p = p;
@@ -99,13 +129,13 @@ export class Whole {
       fine = scale > 3,
       a = Math.max(0, from),
       z = Math.min(pen, f.to);
-    const belt = fine
-      ? linePath(r.belt, f, a, z)
-      : overviewPath(r.belt, {
-          ...f,
-          to: Math.min(f.to, z),
-          width: Math.max(1, (Math.min(f.to, z) - from) * scale),
-        });
+    const over = { ...f, to: Math.min(f.to, z), width: Math.max(1, (Math.min(f.to, z) - from) * scale) },
+      belt = fine ? linePath(r.belt, f, a, z) : overviewPath(r.belt, over),
+      thick = mix(narrow ? 2.4 : 3, narrow ? 1.1 : 1.5, e),
+      line = piece('path', { class: 'screen', d: belt, 'stroke-width': thick });
+    // On the way back the grey goes before the picture opens, because the chart it returns to has a black line.
+    const grey = this.root.dataset.marks ? Math.max(0, (p - 0.75) / 0.25) : 0;
+    if (p < 1) line.style.stroke = `color-mix(in srgb, var(--pale) ${Math.round(grey * 100)}%, var(--ink))`;
     const x0 = Math.max(0, x(f, 0)),
       x1 = p >= 1 ? x(f, r.seconds) : plot,
       g: Element[] = [
@@ -115,38 +145,44 @@ export class Whole {
           d: linePath(r.electrode, f, ...this.known),
           'stroke-width': mix(narrow ? 8 : 11, narrow ? 4 : 5.5, e),
         }),
-        piece('path', {
-          class: 'screen',
-          d: belt,
-          'stroke-width': mix(narrow ? 2.4 : 3, narrow ? 1.1 : 1.5, e),
-        }),
+        line,
+        ...(p >= 1 || grey
+          ? [piece('path', { class: 'doubted', d: overviewPath(this.doubted, over), 'stroke-width': thick })]
+          : []),
       ];
     // The boxes grow out of the software's own mark under the chart.
     const row = mix(s0.foot, foot1, e),
       height = mix(9, narrow ? 24 : 32, e),
-      dim = Math.min(1, p / 0.18);
+      dim = Math.min(1, p / 0.18),
+      doubts = this.blocks.filter((b) => b.state === 'look'),
+      each = Math.min(180, (FILL / Math.max(1, doubts.length)) * 1.6);
     for (const b of this.blocks) {
       const l = x(f, b.from) + 1.5,
         right = x(f, b.to) - 1.5;
       if (right < 0 || l > plot) continue;
-      g.push(
+      const box = (cls: string) =>
         piece('rect', {
-          class: `five ${b.state}`,
+          class: cls,
           x: Math.max(-4, l),
           y: row,
           width: Math.max(1, Math.min(plot + 4, right) - Math.max(-4, l)),
           height,
           rx: 2,
           opacity: dim,
-        }),
-      );
+        });
+      g.push(box(`five ${b.state}`));
+      if (b.state !== 'look') continue;
+      const ink = box('ink');
+      ink.style.transitionDuration = `${each.toFixed()}ms`;
+      ink.style.transitionDelay = `${((doubts.indexOf(b) / Math.max(1, doubts.length - 1)) * (FILL - each)).toFixed()}ms`;
+      g.push(ink);
     }
     const label = row + height + 22,
       step =
         [20, 60, 120, 300, 600, 1800, 3600, 7200, 14400, 28800].find(
           (t) => t * scale > (narrow ? 84 : 110),
         ) ?? 86400;
-    for (let t = Math.ceil(a / step) * step; t < Math.min(r.seconds, f.to); t += step) {
+    for (let t = Math.ceil(a / step - 1e-6) * step; t < Math.min(r.seconds, f.to); t += step) {
       const px = x(f, t);
       if (px > plot - (narrow ? 30 : 44)) break;
       g.push(
@@ -157,16 +193,16 @@ export class Whole {
         ),
       );
     }
-    const line = cx - left,
-      side = line > plot / 2;
-    g.push(piece('line', { class: 'cursor', x1: line, x2: line, y1: mix(y160, 10, e), y2: row - 5 }));
+    const stands = cx - left,
+      side = stands > plot / 2;
+    g.push(piece('line', { class: 'cursor', x1: stands, x2: stands, y1: mix(y160, 10, e), y2: row - 5 }));
     if (p >= 1)
       g.push(
         piece(
           'text',
           {
             class: 'words',
-            x: line + (side ? -11 : 11),
+            x: stands + (side ? -11 : 11),
             y: narrow ? 20 : 24,
             'text-anchor': side ? 'end' : 'start',
           },

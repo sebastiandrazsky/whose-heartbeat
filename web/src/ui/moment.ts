@@ -433,6 +433,7 @@ export async function momentView(
       () => plot.start(),
       signal,
     );
+    whole?.root.remove();
     stage.append(tail.root);
     stage.classList.add('away');
     upper();
@@ -482,9 +483,12 @@ export async function momentView(
       signal,
     );
     if (signal.aborted || job !== shown) return;
-    const blocks = session.record(),
-      doubt = blocks.filter((b) => b.state === 'look').length;
-    caption.textContent = `${from ? `All ${Math.round(clip.seconds / 60)} minutes.` : `That was one minute of ${Math.round(clip.seconds / 60)}.`} Every mark below is five minutes. In the ${doubt} black ones, the software doubts whose heart was on the screen.`;
+    const doubt = session.record().filter((b) => b.state === 'look').length;
+    await whole.mark(signal, () => {
+      if (job === shown)
+        caption.textContent = `${from ? `All ${Math.round(clip.seconds / 60)} minutes.` : `That was one minute of ${Math.round(clip.seconds / 60)}.`} In the ${doubt === 1 ? 'black part' : `${doubt} black parts`} the software doubts whose heart was on the screen.`;
+    });
+    if (signal.aborted || job !== shown) return;
     controls.replaceChildren(...(index ? [into, back] : [into, one, back]));
     rests();
     into.focus({ preventScroll: true });
@@ -502,6 +506,7 @@ export async function momentView(
       const root = whole.root;
       whole = new Whole(session, c.at, minute, () => plot.start(), signal);
       root.replaceWith(whole.root);
+      whole.finished();
     }
     await run(
       1300,
@@ -820,7 +825,7 @@ export async function momentView(
         ),
       ),
     );
-    picture.draw(1);
+    picture.finished();
   }
   rest.append(
     who,

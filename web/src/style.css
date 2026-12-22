@@ -17,6 +17,7 @@
   --lit: #fffaf8;
   --ink: #17130f;
   --soft: #5e524c;
+  --pale: #857770;
   --rule: #dccbc6;
   --baby: #2453f0;
   --voice: Besley, Georgia, serif;
@@ -986,8 +987,22 @@ h2.large {
   stroke-width: 1.5;
   fill: var(--lit);
 }
-.five.look {
+/* the doubted marks are empty until the view stands still, then they fill one after the other */
+.whole-birth .ink {
   fill: var(--ink);
+  transform-box: fill-box;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform linear;
+}
+.whole-birth:is([data-marks='filling'], [data-marks='filled']) .ink {
+  transform: none;
+}
+.whole-birth .screen {
+  transition: stroke 450ms ease;
+}
+.whole-birth[data-marks] .screen {
+  stroke: var(--pale);
 }
 .five.open {
   fill: url(#stripes);
@@ -1540,6 +1555,10 @@ h2.large {
   .top nav a {
     font-size: 15px;
   }
+  .bar .outlined {
+    padding-block: 8px;
+    white-space: normal;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1705,7 +1724,7 @@ td.quiet {
   stroke-linejoin: round;
 }
 .pale path {
-  stroke: #857770;
+  stroke: var(--pale);
   stroke-width: 1.15;
 }
 .pale .band {
