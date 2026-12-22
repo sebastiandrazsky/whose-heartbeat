@@ -1,6 +1,6 @@
 [
  {
-  "as": "On {n} births it had never seen, the software noticed **{%}% of the wrong seconds**. A simulated monitor alarm with the same share of false flags noticed {%}%.",
+  "as": "On {n} births it had never seen, the AI noticed **{%}% of the wrong seconds**. A simulated monitor alarm with the same share of false flags noticed {%}%.",
   "from": [
    "test/births",
    "test/same_false_flags/0/model_caught",
