@@ -162,7 +162,7 @@ for (const way of ['mouse', 'touch', 'keys'] as const)
         await expect(page.locator('.belly input')).toBeDisabled();
         await expect(page.locator('.bar button').first()).toBeFocused();
         await expect(page.locator('main h1')).toHaveCount(1);
-        await expect(page.getByText('Real recorded heart rates, made-up places.')).toBeVisible();
+        await expect(page.getByText(/^Real recorded heart rates, made-up places\.$/)).toBeVisible();
       },
     );
 
@@ -324,7 +324,7 @@ test(
     ).toBe(false);
     await page.getByRole('button', { name: 'Back to the minute' }).click();
     await expect(slider(page)).toHaveValue('7160');
-    await page.getByRole('button', { name: 'Play what happened next' }).click();
+    await page.getByRole('button', { name: 'Play it second by second' }).click();
     await page.waitForTimeout(500);
     await page.getByRole('button', { name: 'See the reveal again' }).click();
     await expect(page.locator('.belly')).toBeVisible();
@@ -372,7 +372,7 @@ test(
     await page.goto('/');
     for (const heart of ['baby', 'mother', 'baby'] as const) await slideTo(page, heart, 'mouse');
     await took(page).click();
-    await expect(page.getByRole('button', { name: 'Play what happened next' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Play it second by second' })).toBeVisible();
     // Finding the baby is no answer about the screen, so nothing is carried into the review.
     expect(await answers()).toEqual(before);
     await expect(page.getByText('This was your answer on the first page.')).toHaveCount(0);
@@ -454,7 +454,7 @@ test('two hearts: nothing overlaps, and everything is on the first screen', asyn
       expect.soft(await clash(words), `${heart} ${at}`).toEqual([]);
     }
     await took(page).click();
-    await expect(page.getByRole('button', { name: 'Play what happened next' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Play it second by second' })).toBeVisible();
     await page.waitForTimeout(600);
     expect.soft(await clash(words), `answer ${at}`).toEqual([]);
   }
@@ -515,8 +515,8 @@ test(
     await page.waitForTimeout(900);
     await page.mouse.up();
     expect(await heard()).toEqual([0, 0]);
-    await page.getByRole('button', { name: 'Sound on' }).click();
-    await expect(page.getByRole('button', { name: 'Sound off' })).toBeVisible();
+    await page.getByRole('button', { name: 'Turn sound on' }).click();
+    await expect(page.getByRole('button', { name: 'Turn sound off' })).toBeVisible();
     await page.waitForTimeout(2300);
     const idle = (await heard())[1];
     await page.waitForTimeout(900);
@@ -551,16 +551,32 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
     /^1:59:20\. Monitor 137\. Baby’s electrode 61\. Mother’s pulse 127\. Simulated alarm not ringing\. Software: likely not the baby, answered 18 seconds later\.$/,
   );
   await expect(page.getByRole('heading', { name: 'The mix-up lasted about 31 seconds.' })).toBeVisible();
-  await expect(page.getByText('3 seconds in which the simulated alarm rang')).toBeVisible();
-  await expect(page.getByText('29 seconds flagged by the software, 2 more unsure')).toBeVisible();
+  await expect(page.getByText('3 seconds of the mix-up in which the simulated alarm rang')).toBeVisible();
+  await expect(
+    page.getByText('29 seconds of the mix-up flagged by the software, 2 more unsure'),
+  ).toBeVisible();
   await expect(page.locator('.ticks').first().locator('.look')).toHaveCount(3);
   await expect(page.locator('.ticks').last().locator('.look')).toHaveCount(29);
-  // The first question of every obstetrician is answered in the open, not behind a fold.
+  // First how long and who noticed, then why it matters, the test, the whole birth, and the other moments.
+  await expect(page.locator('.rest h2:visible')).toHaveText([
+    'The mix-up lasted about 31 seconds.',
+    'A normal number can hide a baby in trouble.',
+    /^In 50 births it had never seen, the software noticed/,
+    'That was one minute. The birth was recorded for 129.',
+    'Four more moments',
+    /^Why not just compare the two numbers\?/,
+  ]);
+  // What the numbers show in detail is one click away, all of it in one place.
+  const steps = page.locator('.rest details', { hasText: 'What happened here, step by step' });
+  await expect(steps.getByRole('heading')).toHaveCount(0);
+  await steps.locator('summary').click();
+  await expect(steps.getByRole('heading')).toHaveText([
+    'A contraction set in. The baby’s heart fell, and the number on the screen rose.',
+    'Could the belt have counted the slow heart twice?',
+    'A minute later it happened again, and this time it went on.',
+  ]);
   await expect(
-    page.getByRole('heading', { name: 'Could the belt have counted the slow heart twice?' }),
-  ).toBeVisible();
-  await expect(
-    page.getByText(/^Twice 61 is 122, so it is a fair question, and this half minute/),
+    steps.getByText(/^Twice 61 is 122, so it is a fair question, and this half minute/),
   ).toBeVisible();
   await page.getByText('How this was counted').click();
   await expect(
@@ -569,7 +585,7 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   await expect(
     page.getByText('At this second her sensor gave no new number, and the last one was 10 beats away.'),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Play what happened next' }).click();
+  await page.getByRole('button', { name: 'Play it second by second' }).click();
   await expect(
     page.getByText('Black is the monitor, blue the baby, dotted the mother’s pulse.'),
   ).toBeVisible();
@@ -656,6 +672,7 @@ test('all minutes: the line is grey, each doubted part turns black with its mark
   for (const e of await root.locator('.ink').all()) await expect(e).toHaveCSS('transform', 'none');
   await expect(root.locator('.baby')).toHaveCSS('opacity', '1');
   // A look at the minutes before takes the place of this picture and does not lie over it.
+  await page.getByText('What happened here, step by step').click();
   await page.getByRole('button', { name: 'See these minutes' }).click();
   await expect(root).toHaveCount(1);
 });
@@ -720,14 +737,18 @@ test('every case tells the truth about its second, and no words overlap', async 
   for (const [i, c] of library.cases.entries()) {
     await page.setViewportSize({ width: isMobile ? 390 : 1440, height: 850 });
     await page.goto(`/#moment?case=${i + 1}`);
+    // Before the answer there is no blue line, so nothing speaks of one.
+    await expect(page.locator('.purpose')).toContainText(
+      'finds the minutes in which a birth monitor was not showing the baby',
+    );
+    await expect(page.getByText(/blue line/)).toHaveCount(0);
     await page.getByRole('button', { name: c.wrong ? 'The mother’s' : 'The baby’s', exact: true }).click();
     await expect(page.getByText(/^(You were right|It was not the baby’s, but)/)).toBeVisible();
+    await expect(page.locator('.purpose')).toContainText('minutes like this one without the blue line');
     await expect(page.locator('.sentence')).toContainText(
       c.wrong ? / (below|above) the monitor/ : /lectrode agrees/,
     );
-    await expect(page.locator('.track').last()).toContainText(
-      /likely not the baby|possibly not|can’t tell|no mix-up found|low number/i,
-    );
+    await expect(page.locator('.track').last()).toContainText(/likely not the baby|unsure|no mix-up found/i);
     // A hollow number means one thing: the electrode shows another heart.
     await expect(page.locator('.sentence .n').first()).toHaveClass(c.wrong ? /hollow/ : /^n$/);
     // The small lines and the rows below never run into each other.
@@ -760,9 +781,41 @@ test('every case tells the truth about its second, and no words overlap', async 
   }
 });
 
+test('a grey mark is a doubt and no flag, and the player names the mix-up', async ({ page, isMobile }) => {
+  // The software was unsure about a number that was right.
+  await page.goto('/#moment?case=5&shown=1');
+  await expect(
+    page.getByRole('heading', {
+      name: 'The simulated alarm was quiet at this second. The software doubted a correct number.',
+    }),
+  ).toBeVisible();
+  await expect(page.locator('.track').last()).toHaveText('Software: unsure, possibly not the baby');
+  // The minute under the chart and the mix-up in the block below are two counts, and both say which.
+  await page.goto('/#moment?case=4&shown=1');
+  await expect(page.locator('.track').first()).toHaveText(
+    'Simulated alarm: rang for 16 seconds in this minute',
+  );
+  await expect(page.getByText('3 seconds of the mix-up in which the simulated alarm rang')).toBeVisible();
+  for (const width of isMobile ? [390, 320] : [1440, 1024]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/#moment?case=1&shown=1');
+    await page.reload();
+    await page.getByRole('button', { name: 'Play it second by second' }).click();
+    await slider(page).press('End');
+    const name = page.locator('.art text', { hasText: 'the mix-up' });
+    await expect(name).toBeVisible();
+    const clear = await name.evaluate((e) => {
+      const a = e.getBoundingClientRect(),
+        b = document.querySelector('.usual')!.getBoundingClientRect();
+      return a.bottom <= b.top + 1 || a.top >= b.bottom || a.left >= b.right;
+    });
+    expect(clear, `at ${width}`).toBe(true);
+  }
+});
+
 test('the numbers beside the chart never cover each other', async ({ page, isMobile }) => {
   await page.goto(`/#moment?case=${isMobile ? 3 : 1}&shown=1`);
-  await page.getByRole('button', { name: 'Play what happened next' }).click();
+  await page.getByRole('button', { name: 'Play it second by second' }).click();
   await page.getByRole('button', { name: 'Pause' }).click();
   expect(
     await page.evaluate(() => {
@@ -1045,6 +1098,7 @@ test('the slow heart was not counted twice: the first page leads to the seconds 
   page,
 }) => {
   await page.goto('/#moment?case=1&shown=1');
+  await page.getByText('What happened here, step by step').click();
   const link = page.getByRole('link', { name: '2:02:40: see these seconds' });
   await expect(link).toHaveText('2:02:40');
   await link.click();
@@ -1360,5 +1414,5 @@ test('reduced motion and a 320 pixel screen', async ({ page }) => {
   }
   await page.goto('/');
   await page.getByRole('button', { name: 'Just show me' }).click();
-  await expect(page.getByRole('button', { name: 'Play what happened next' })).toBeVisible({ timeout: 1500 });
+  await expect(page.getByRole('button', { name: 'Play it second by second' })).toBeVisible({ timeout: 1500 });
 });

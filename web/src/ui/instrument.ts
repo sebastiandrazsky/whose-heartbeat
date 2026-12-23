@@ -68,6 +68,16 @@ export function said(i: Instant): string {
   return i.headline === 'Reading' ? 'still reading' : i.headline[0].toLowerCase() + i.headline.slice(1);
 }
 
+/** The same where every grey mark has one name: unsure. */
+export function hedged(i: Instant): string {
+  if (i.headline.startsWith('Low number. Whose')) return 'low number, unsure whose';
+  return i.headline.startsWith('Possibly')
+    ? `unsure, ${said(i)}`
+    : i.verdict === 'cannot-tell'
+      ? 'unsure'
+      : said(i);
+}
+
 /**
  * One plot for the whole app. The screen is a thin black line, the baby's electrode a wide blue one behind it, the mother's pulse a dotted one.
  * Together the first two read as one line. When the monitor follows the wrong heart, they come apart.
@@ -75,6 +85,8 @@ export function said(i: Instant): string {
 export class Instrument {
   readonly root: HTMLElement;
   readonly slider: HTMLInputElement;
+  /** Calls every grey mark unsure. */ hedges = false;
+  /** What the shaded stretch is called on the chart. */ named = '';
   view: View = {
     from: 0,
     at: 0,
@@ -483,6 +495,16 @@ export class Instrument {
             },
             this.tracks,
           );
+        // On a phone the upper edge belongs to the label of the band, so the name stands at the foot.
+        const wide = this.X(z) - this.X(a);
+        if (this.named && wide > (narrow ? 60 : 76))
+          svg(
+            'text',
+            narrow
+              ? { class: 'later mid', x: this.X(a) + wide / 2, y: y0 - 44 }
+              : { class: 'later', x: this.X(a) + 6, y: top + 10 },
+            this.tracks,
+          ).textContent = this.named;
       }
       for (const [a, z] of v.asking ? [] : (v.covered ?? [])) {
         const p = Math.max(v.from, a),
@@ -810,6 +832,8 @@ export class Instrument {
       if (!keys.includes(k)) put(this.leads[k], { d: '' });
   }
 
+  private says = (i: Instant): string => (this.hedges ? hedged(i) : said(i));
+
   /** What the alarm and the software say. On a phone the words stand above their rows, else beside them. */
   private trackWords(i: Instant, cx: number, judged: number): void {
     const { left, plot, narrow } = this.box,
@@ -830,7 +854,7 @@ export class Instrument {
         : i.alarm
           ? 'ringing'
           : told && rang
-            ? `rang for ${rang} ${rang === 1 ? 'second' : 'seconds'}`
+            ? `rang ${this.box.width < 390 ? `${rang} s` : `for ${rang} ${rang === 1 ? 'second' : 'seconds'}`} in this minute`
             : 'not ringing',
     );
     text(before, !v.asking && !told && !i.alarm && this.box.column >= 280 ? ` at ${clock(v.at)}` : '');
@@ -839,7 +863,7 @@ export class Instrument {
       text(answer, 'after you decide');
       text(note, '');
     } else {
-      text(answer, v.live && judged <= v.from ? 'listening' : said(about));
+      text(answer, v.live && judged <= v.from ? 'listening' : this.says(about));
       text(
         note,
         v.live && judged > v.from
@@ -864,6 +888,6 @@ export class Instrument {
   /** The same second in words, for a screen reader. */
   spoken(i = this.now()): string {
     const n = (v: number, none: string) => (v > 0 ? String(Math.round(v)) : none);
-    return `${clock(i.second)}. Monitor ${n(i.screen, 'blank')}.${this.view.truth ? `${this.view.electrode && !this.hides(i.second) ? ` Baby’s electrode ${n(i.baby, 'no reading')}.` : ''} Mother’s pulse ${n(i.mother, 'no number')}. Simulated alarm ${this.view.asking ? 'after you decide' : i.alarm ? 'ringing' : 'not ringing'}. Software: ${this.view.asking || this.hides(i.second) ? 'answers after you decide' : `${said(i)}, answered ${this.session.late} seconds later`}.` : ''}`;
+    return `${clock(i.second)}. Monitor ${n(i.screen, 'blank')}.${this.view.truth ? `${this.view.electrode && !this.hides(i.second) ? ` Baby’s electrode ${n(i.baby, 'no reading')}.` : ''} Mother’s pulse ${n(i.mother, 'no number')}. Simulated alarm ${this.view.asking ? 'after you decide' : i.alarm ? 'ringing' : 'not ringing'}. Software: ${this.view.asking || this.hides(i.second) ? 'answers after you decide' : `${this.says(i)}, answered ${this.session.late} seconds later`}.` : ''}`;
   }
 }

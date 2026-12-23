@@ -104,11 +104,11 @@ export function find(
       class: 'plain',
       onclick: () => {
         beat.toggle();
-        sound.textContent = beat.on ? 'Sound off' : 'Sound on';
+        sound.textContent = beat.on ? 'Turn sound off' : 'Turn sound on';
         hint();
       },
     },
-    'Sound on',
+    'Turn sound on',
   );
   const hands = h(
       'div',

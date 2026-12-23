@@ -3,7 +3,7 @@ import { Session, type Instant } from '../core/session';
 import type { Case, Store } from '../core/store';
 import { calm, h, run } from './dom';
 import { find, type Found } from './find';
-import { Instrument, RIGHT } from './instrument';
+import { hedged, Instrument, RIGHT } from './instrument';
 import { carried } from './kept';
 import { Player } from './player';
 import { clock, linePath, stretches, type Frame } from './plot';
@@ -112,22 +112,17 @@ function noticed(
   i: Instant,
 ): { title: string; said: string[]; rows?: [number, string, string[]][] } {
   const wrong = Math.abs(i.screen - i.baby) > RIGHT,
-    flagged = i.headline.includes('not the baby'),
     bursts = stretches(i.second - 60, i.second, (t) => s.alarm[t] === 1, 1),
     rang = bursts.reduce((n, [a, z]) => n + z - a, 0),
-    apart = Math.abs(i.screen - i.mother);
+    apart = Math.abs(i.screen - i.mother),
+    drawn = s.drawn();
+  // Said of a second in which the screen was right. A grey mark is a doubt and no flag.
   const software =
     i.verdict === 'no-mixup-found'
-      ? wrong
-        ? 'The software missed it.'
-        : 'The software found no mix-up.'
-      : flagged
-        ? wrong
-          ? 'The software noticed.'
-          : 'The software raised a false flag.'
-        : i.headline.startsWith('Slow')
-          ? 'The software asked for a second look.'
-          : 'The software could not tell.';
+      ? 'The software found no mix-up.'
+      : drawn[i.second] === 'likely'
+        ? 'The software flagged a correct number by mistake.'
+        : 'The software doubted a correct number.';
   const fresh = s.fresh(i.second),
     reason = i.alarm
       ? ''
@@ -151,8 +146,7 @@ function noticed(
     });
   // Counted as it is drawn: black marks are flags, grey ones doubts.
   const [from, to] = around(s, i.second),
-    c = s.check({ from, to, at: i.second }),
-    drawn = s.drawn();
+    c = s.check({ from, to, at: i.second });
   let rung = 0,
     kept = 0,
     unsure = 0;
@@ -175,12 +169,12 @@ function noticed(
           rows: [
             [
               rung,
-              `${seconds(rung)} in which the simulated alarm rang`,
+              `${seconds(rung)} of the mix-up in which the simulated alarm rang`,
               every((t) => (s.alarm[t] ? 'look' : '')),
             ],
             [
               kept,
-              `${seconds(kept)} flagged by the software${unsure ? `, ${unsure} more unsure` : ''}`,
+              `${seconds(kept)} of the mix-up flagged by the software${unsure ? `, ${unsure} more unsure` : ''}`,
               every((t) => (drawn[t] === 'likely' ? 'look' : drawn[t] === 'unclear' ? 'open' : '')),
             ],
           ] as [number, string, string[]][],
@@ -190,7 +184,7 @@ function noticed(
       ...(checked ? [checked] : []),
       ...twice(s, i, from, to),
       `Monitors can warn when their number and the mother’s pulse coincide. Makers use different rules, and those I found in manuals wait for one to three minutes. The alarm here is simulated and speaks up at once: it rings while both sensors deliver new numbers and these are within 5 beats of each other.${reason}${!wrong && !i.alarm && rang ? ` In the minute before, it had rung for ${rang} ${rang === 1 ? 'second' : 'seconds'}${falsely ? ', although the screen was right then too' : ' in all'}.` : ''}`,
-      `The software is a small neural network that runs in your browser. It gets the belt, the mother’s pulse and the contractions, never the electrode. ${s.late} seconds after this moment it answered: ${i.headline[0].toLowerCase()}${i.headline.slice(1).replace(/[^?]$/, '$&.')} Under the chart, a tall black mark means flagged, a low grey one unsure.`,
+      `The software is a small neural network that runs in your browser. It gets the belt, the mother’s pulse and the contractions, never the electrode. ${s.late} seconds after this moment it answered: ${hedged(i).replace(/[^?]$/, '$&.')} Under the chart, a tall black mark means flagged, a low grey one unsure.`,
     ],
   };
 }
@@ -269,6 +263,8 @@ export async function momentView(
     line: 0,
     fall: 0,
   };
+  plot.hedges = true;
+  plot.named = 'the mix-up';
   const player = new Player(plot, () => bar(), signal);
   // Only the mother's heart taken for the baby's is an answer to carry on. Whoever found the baby, or only looked, has said nothing about this screen.
   const search = searching
@@ -317,20 +313,19 @@ export async function momentView(
       title,
       plot.root,
       search ? search.belly : ask,
-      search && h('p', { class: 'made-up' }, 'Real recorded heart rates, made-up places.'),
+      search &&
+        h('p', { class: 'made-up' }, 'Real ', h('span', {}, 'recorded '), 'heart rates, made-up places.'),
     ),
     controls = h('div', { class: 'bar', hidden: true }),
-    PURPOSE =
-      'Whose Heartbeat? is an AI that finds minutes like this one without the blue line. It is made for midwives and doctors who go back through a birth to learn what happened. It does not warn during one.',
-    purpose = h('p', { class: 'purpose' }, PURPOSE),
-    rest = h('div', { class: 'rest', hidden: true });
-  search?.hands.append(
-    h(
-      'p',
-      { class: 'about' },
+    FINDS =
       'Whose Heartbeat? is an AI that finds the minutes in which a birth monitor was not showing the baby.',
-    ),
-  );
+    MADE_FOR =
+      'It is made for midwives and doctors who go back through a birth to learn what happened. It does not warn during one.',
+    PURPOSE = `Whose Heartbeat? is an AI that finds minutes like this one without the blue line. ${MADE_FOR}`,
+    // Before the answer there is no blue line, and in some of these minutes the screen was right.
+    purpose = h('p', { class: 'purpose' }, `${FINDS} ${MADE_FOR}`),
+    rest = h('div', { class: 'rest', hidden: true });
+  search?.hands.append(h('p', { class: 'about' }, FINDS));
   controls.addEventListener(
     'keydown',
     (e) => {
@@ -564,6 +559,7 @@ export async function momentView(
     title.hidden = false;
     controls.hidden = false;
     purpose.hidden = false;
+    purpose.textContent = PURPOSE;
     if (guess || !carried.has(c.clip)) carried.set(c.clip, { at: c.at, decision: guess });
     const i = session.at(c.at),
       agree = Math.abs(i.screen - i.baby) <= RIGHT,
@@ -667,7 +663,7 @@ export async function momentView(
     const v = plot.view;
     if (!v.truth || v.fall < 1 || stage.classList.contains('away')) return;
     if (v.words === 'sentence') {
-      play.textContent = 'Play what happened next';
+      play.textContent = 'Play it second by second';
       play.className = 'outlined';
       const had = controls.contains(document.activeElement);
       controls.replaceChildren(...(session.readings.length ? [late ? onward : pull] : []), play);
@@ -676,7 +672,7 @@ export async function momentView(
     }
     still(false);
     play.className = 'solid';
-    // Once everything is on view, the mix-up is shaded, so that the marks inside it can be told from those after it.
+    // Once everything is on view, the mix-up is shaded and named, so that the marks inside it can be told from those after it.
     const mixup = wrong && !player.playing && !v.live ? around(session, c.at) : null;
     if (`${v.moment ?? ''}` !== `${mixup ?? ''}`) plot.set({ moment: mixup });
     play.textContent = player.playing ? 'Pause' : 'Play';
@@ -687,7 +683,7 @@ export async function momentView(
     }
     caption.textContent = player.playing
       ? `Black is the monitor, blue the baby, dotted the mother’s pulse. The software answers ${session.late} seconds late, so its row lags behind.`
-      : `${tell(session.at(v.at))}${v.at >= plot.end - 1 ? ` ${ends}` : mixup ? ' The mix-up is shaded.' : ''}`;
+      : `${tell(session.at(v.at))}${v.at >= plot.end - 1 ? ` ${ends}` : ''}`;
   }
   /** One line about the second under the cursor. */
   function tell(i: Instant): string {
@@ -727,6 +723,8 @@ export async function momentView(
     }),
   );
   const closer = LOOK_CLOSER[c.clip],
+    /** One step of the closed account: a heading and what the numbers show. */
+    step = (title: string, ...body: Node[]) => [h('h3', {}, title), ...body],
     who = h('div'),
     again = h('div'),
     birth = h('div'),
@@ -766,6 +764,7 @@ export async function momentView(
             ...said.map((t) => p(t)),
             searching && p('On a real monitor the two hearts can also sound different.'),
           ),
+          steps ?? null,
         ),
       );
     else who.append(part(title, ...said.map((t) => p(t))));
@@ -776,7 +775,7 @@ export async function momentView(
         all = count(session, ...late),
         before = count(session, 0, late[0]);
       again.append(
-        part(
+        ...step(
           'A minute later it happened again, and this time it went on.',
           p(
             `From ${clock(late[0])} to ${clock(end)} into the recording, the screen was within 10 beats of the mother’s pulse in ${x.near} of the ${x.met} seconds in which both gave a number. Before that it had been ${many(before.near)} of ${many(before.met)}. The electrode could check ${x.read} seconds: in ${x.off} the screen was more than 20 beats away from the baby, in ${x.right} it was right.`,
@@ -829,43 +828,47 @@ export async function momentView(
     );
     picture.finished();
   }
+  /** What the numbers around the first moment show, for whoever wants to know. Closed, because the chart has just told the story. */
+  const steps =
+    closer &&
+    h(
+      'details',
+      {},
+      h('summary', {}, 'What happened here, step by step'),
+      ...step(
+        closer.before[0],
+        p(closer.before[1]),
+        p(
+          'A mother’s pulse typically rises with a contraction. A baby’s heart more often falls. ',
+          h(
+            'a',
+            { href: 'https://doi.org/10.1016/j.ijgo.2015.06.020', rel: 'noreferrer' },
+            'International guidance',
+          ),
+          ' names this pattern as a sign that the belt may have found the mother.',
+        ),
+      ),
+      ...step(
+        closer.twice[0],
+        p(
+          ...closer.twice.slice(1).map((x) =>
+            typeof x === 'number'
+              ? h(
+                  'a',
+                  {
+                    href: `#review?birth=${c.clip}&example=1&at=${x}`,
+                    'aria-label': `${clock(x)}: see these seconds`,
+                  },
+                  clock(x),
+                )
+              : x,
+          ),
+        ),
+      ),
+      again,
+    );
   rest.append(
     who,
-    ...(closer
-      ? [
-          part(
-            closer.before[0],
-            p(closer.before[1]),
-            p(
-              'A mother’s pulse typically rises with a contraction. A baby’s heart more often falls. ',
-              h(
-                'a',
-                { href: 'https://doi.org/10.1016/j.ijgo.2015.06.020', rel: 'noreferrer' },
-                'International guidance',
-              ),
-              ' names this pattern as a sign that the belt may have found the mother.',
-            ),
-          ),
-          part(
-            closer.twice[0],
-            p(
-              ...closer.twice.slice(1).map((x) =>
-                typeof x === 'number'
-                  ? h(
-                      'a',
-                      {
-                        href: `#review?birth=${c.clip}&example=1&at=${x}`,
-                        'aria-label': `${clock(x)}: see these seconds`,
-                      },
-                      clock(x),
-                    )
-                  : x,
-              ),
-            ),
-          ),
-        ]
-      : []),
-    again,
     part(
       'A normal number can hide a baby in trouble.',
       p(
@@ -883,10 +886,10 @@ export async function momentView(
         '.',
       ),
     ),
+    tested,
     birth,
     part('Four more moments', others),
     compare,
-    tested,
   );
   store.json<Results>('test').then(
     (r) => {

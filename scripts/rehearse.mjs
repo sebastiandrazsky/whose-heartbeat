@@ -105,7 +105,7 @@ async function journey(chromium, dist, breakIt) {
     await page.getByRole('slider', { name: 'Sensor on the mother’s belly' }).press('ArrowLeft');
     await page.locator('.sentence').filter({ hasText: '137is the baby’s heart' }).waitFor();
     await press('That’s the baby');
-    await page.getByRole('button', { name: 'Play what happened next' }).waitFor();
+    await page.getByRole('button', { name: 'Play it second by second' }).waitFor();
     await page.getByRole('heading', { name: /^The mix-up lasted/ }).waitFor();
     await page.waitForFunction(() =>
       /likely not the baby/.test(
@@ -121,7 +121,7 @@ async function journey(chromium, dist, breakIt) {
     await press('See all 129 minutes');
     await page.getByRole('link', { name: 'Go through this birth' }).waitFor();
     await press('Back to the minute');
-    await press('Play what happened next');
+    await press('Play it second by second');
     await page.getByRole('button', { name: 'Pause' }).waitFor();
     // 2. All births. In the last run the server goes away before they are loaded, and comes back.
     if (breakIt) await server.stop();
