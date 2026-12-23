@@ -7,7 +7,7 @@ import { checkAll } from '../src/core/run';
 import { Session } from '../src/core/session';
 import type { Library } from '../src/core/store';
 import { filled, FINISHED } from '../src/ui/example';
-import { count, lastStretch, spoken } from '../src/ui/tail';
+import { count, lastStretch, silence, spoken } from '../src/ui/tail';
 
 // The eleven births of the site, read by the networks of the site.
 const data = new URL('../public/data/', import.meta.url),
@@ -103,9 +103,14 @@ test('the replay on the first page: at 2:01:17 the AI could have doubted the num
     [from, to] = lastStretch(s)!,
     word = spoken(s, from);
   expect([from, word, to]).toEqual([7258, 7277, 7725]);
-  // The headline says that the simulated alarm rang first, on and off, and that the AI stayed on it.
+  // The headline says that the simulated alarm rang first, on and off, and that the AI then doubted the number almost all the time.
   expect(s.alarm.indexOf(1, from)).toBeLessThan(word);
+  const after = count(s, word, to);
+  expect(after.flagged / after.seconds).toBeGreaterThan(0.95);
   expect(count(s, from, to)).toMatchObject({ seconds: 467, alarm: 203, flagged: 448 });
+  // In how many of these seconds the electrode could check the screen, and what it found.
+  expect(silence(s)).toBe(7523);
+  expect(count(s, from, silence(s))).toMatchObject({ read: 110, off: 59, right: 25 });
   // Its row says that it marked the seconds up to its first flag looking back: all of them are black.
   expect(count(s, from, word)).toMatchObject({ seconds: 19, flagged: 19 });
   // Before this second the monitor had shown nothing for a while. The first number was already wrong.

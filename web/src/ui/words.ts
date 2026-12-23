@@ -141,9 +141,11 @@ export function without(wrong: boolean, n: Count): string {
         : `My AI never saw this electrode. It flagged ${n.flagged} of the mix-up’s ${n.seconds} seconds.`;
   return `${did} A simulated alarm ${rang}.`;
 }
-/** The end of the replay: what happened, who noticed first, and who stayed on it. Without motion nothing else of the replay is read, so it stands alone. `took` is how long the AI needed for its first flag. */
-export const stayed = (n: Count, took: number): [string, string, string] => [
-  `It happened again. In this replay the simulated alarm rang first, but on and off: in ${n.alarm} of ${n.seconds} seconds.`,
-  `My AI needed ${took} seconds, but then stayed on it.`,
-  `It flagged ${n.flagged}, the first ${took} looking back.`,
+/**
+ * The end of the replay: what happened, who noticed first, and who kept doubting. Without motion nothing else of the replay is read, so it stands alone. `took` is how long the AI needed for its first flag.
+ * It names no count. The electrode could check only a part of these seconds, and beside a claim the flags would read as so many confirmed hits. They stand at their rows in the chart.
+ */
+export const stayed = (took: number): [string, string] => [
+  'It happened again. In this replay the simulated alarm rang first, but on and off.',
+  `My AI needed ${took} seconds, then doubted the number almost all the time.`,
 ];
