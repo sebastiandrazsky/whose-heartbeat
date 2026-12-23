@@ -1046,7 +1046,7 @@ export async function reviewView(
       h(
         'p',
         { class: 'intro' },
-        `${proven && list.length ? `In ${proven.every.births} other births the AI was right in ${proven.every.real} of ${proven.every.checked} doubts, where few numbers were wrong only in ${proven.few.real} of ${proven.few.checked}. ` : 'The AI lists the moments it doubts. '}${electrode ? `The electrode can check ${Math.round(on / 60)} of ${minutes} minutes.` : 'Without an electrode nothing can check it here.'}`,
+        `${proven && list.length ? `On the ${proven.every.births} design births, ${proven.every.real} of ${proven.every.checked} doubts were real, where few numbers were wrong only ${proven.few.real} of ${proven.few.checked}. ` : 'The AI lists the moments it doubts. '}${electrode ? `The electrode can check ${Math.round(on / 60)} of ${minutes} minutes.` : 'Without an electrode nothing can check it here.'}`,
       ),
       h('div', { class: 'strip' }, whole.root),
       plot.root,

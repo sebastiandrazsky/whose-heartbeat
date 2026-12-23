@@ -23,7 +23,8 @@ export const howManyReal = (store: Store) =>
     .json<{ 'design births, moments on the list': Record<string, Listed> }>('ordinary')
     .then((t) => {
       const groups = t['design births, moments on the list'];
-      return { every: groups.all, few: Object.values(groups)[0] };
+      const [share, few] = Object.entries(groups)[0];
+      return { every: groups.all, few, share };
     })
     .catch(() => null);
 interface Block {

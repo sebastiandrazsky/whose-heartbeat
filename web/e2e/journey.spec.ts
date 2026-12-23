@@ -872,7 +872,7 @@ test('review: decide on a moment, then the electrode answers, then save', async 
   // Before the first decision the visitor learns that not every moment on the list is real, where a birth is chosen and, if there is room, above the record.
   const { all, 'under 5%': calm } = ordinary['design births, moments on the list'];
   await expect(page.locator('.lede')).toContainText(
-    `in ${all.real} of ${all.checked} such moments, but only in ${calm.real} of ${calm.checked} where few numbers were wrong.`,
+    `in ${all.real} of ${all.checked} such moments, but only in ${calm.real} of ${calm.checked} where under 5% of the numbers were wrong.`,
   );
   await expect(page.locator('.births tbody tr')).toHaveCount(library.clips.length);
   await expect(page.locator('.births tbody tr').first()).toContainText('11 moments, 3 can be checked');
@@ -883,7 +883,7 @@ test('review: decide on a moment, then the electrode answers, then save', async 
   await page.goto('/#review?birth=DopMHRTrain0157&at=7160');
   await expect(page.getByText(/Whose heartbeat was on the screen\?/)).toBeVisible();
   await expect(page.locator('.intro')).toContainText(
-    `the AI was right in ${all.real} of ${all.checked} doubts, where few numbers were wrong only in ${calm.real} of ${calm.checked}.`,
+    `${all.real} of ${all.checked} doubts were real, where few numbers were wrong only ${calm.real} of ${calm.checked}.`,
   );
   // Neither the chart, the table nor the spoken text gives the answer away before the decision.
   const row = page.locator('.sheet tr[aria-current]');
