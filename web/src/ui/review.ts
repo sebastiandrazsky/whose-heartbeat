@@ -222,6 +222,8 @@ export async function reviewView(
     flags || doubts
       ? `${[flags && `flagged ${flags} s`, doubts && `unsure ${doubts} s`].filter(Boolean).join(', ')}, not listed`
       : 'noticed nothing';
+  /** The AI's words about a listed moment, for the sentence and for the table. The number of second `shown` stands beside them. */
+  const words = (m: Item, shown: number) => said(session.about(m.at, shown));
   leftOut();
   const left = () => list.filter((m) => !decided.has(m.from)),
     leftOver = () => gaps.filter((m) => !decided.has(m.from));
@@ -603,7 +605,7 @@ export async function reviewView(
       counted(c) +
       (now.missed
         ? `${weak ? 'The AI flagged part of it, but without a number from the mother’s sensor. Such moments are in the box below.' : flags ? `The AI flagged ${flags} of these ${now.to - now.from} seconds, too few for its list${doubts ? `, and was unsure in ${doubts}` : ''}.` : doubts ? `The AI flagged nothing here and was unsure for ${long(doubts)}.` : 'The AI noticed nothing here.'}${near(c)}`
-        : `${handed && now === seen ? `This was your answer on the first page.${order(now)} ` : ''}The AI: ${said(session.at(now.at)).replace(/[^?]$/, '$&.')}${reason}`);
+        : `${handed && now === seen ? `This was your answer on the first page.${order(now)} ` : ''}The AI: ${words(now, v.at >= now.from && v.at < now.to ? v.at : d.at).replace(/[^?]$/, '$&.')}${reason}`);
     swap([
       forward(),
       button('Change', 'plain', () => {
@@ -692,7 +694,7 @@ export async function reviewView(
         return {
           from: m.from,
           to: m.to,
-          ai: !m.missed ? said(session.at(m.at)) : unlisted(noted(m)),
+          ai: !m.missed ? words(m, at) : unlisted(noted(m)),
           decision: d?.decision,
           first: d?.first,
           example: d?.example,

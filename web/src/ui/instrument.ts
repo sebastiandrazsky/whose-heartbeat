@@ -1,4 +1,5 @@
 import type { Instant, Session } from '../core/session';
+import { isLow } from '../core/verdict';
 import { h } from './dom';
 import { clock, linePath, stack, stretches, timeMarks, x, y, type Frame } from './plot';
 
@@ -842,7 +843,7 @@ export class Instrument {
     const { left, plot, narrow } = this.box,
       v = this.view,
       beside = v.words === 'sentence' && !narrow,
-      about = v.live ? this.session.at(Math.max(0, judged)) : i;
+      about = v.live ? this.session.live(v.at) : i;
     const [answer, note] = this.rows.ai.querySelectorAll<HTMLElement>('span,em');
     const [ring, before] = this.rows.alarm.querySelectorAll<HTMLElement>('span,em'),
       told = v.words === 'sentence';
@@ -870,7 +871,9 @@ export class Instrument {
       text(
         note,
         v.live && judged > v.from
-          ? ` at ${clock(Math.floor(judged))}`
+          ? about.second < v.at
+            ? ` at ${clock(about.second)}`
+            : '' // the question speaks of the number on the screen
           : told
             ? ''
             : this.box.column >= 280
@@ -884,8 +887,12 @@ export class Instrument {
     const x0 = beside ? cx + 24 : narrow ? 16 : left + plot + 22;
     move(this.rows.alarm, x0, this.rowY(0) - (narrow ? 34 : 10));
     move(this.rows.ai, x0, this.rowY(1) - (narrow ? 34 : 10));
-    // A long answer keeps its words and gives up the second it belongs to.
-    if (note.textContent && x0 + this.rows.ai.offsetWidth > this.box.width - 8) text(note, '');
+    // A long answer keeps its words and gives up the second it belongs to. Only “no mix-up found” may not: without its second it would speak of the low number on the screen, which has no answer yet.
+    if (note.textContent && x0 + this.rows.ai.offsetWidth > this.box.width - 8) {
+      text(note, '');
+      if (v.live && isLow(i.screen) && about.verdict === 'no-mixup-found')
+        text(answer, this.says(this.session.unanswered(v.at)));
+    }
   }
 
   /** The same second in words, for a screen reader. */
