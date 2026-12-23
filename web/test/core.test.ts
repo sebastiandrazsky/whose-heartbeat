@@ -157,6 +157,26 @@ describe('recordings as a table', () => {
     const r = parseTable(rows('"belt","mother",', (i) => `"${140 + (i % 3)}.75","95.25",`));
     expect([r.belt[0], r.mother[0]]).toEqual([140.75, 95.25]);
   });
+  test('a table whose time jumps is refused: a silent sensor would look like a short pause', () => {
+    const table = (time: (i: number) => number | string, n = 7200 * HZ) =>
+      parseTable(rows('seconds,belt,mother', (i) => `${time(i)},${140 + (i % 3)},80`, n));
+    // Two minutes of rows are missing in two hours: 1.7%, too little for the check of the whole table.
+    expect(() => table((i) => i / HZ + (i < 3000 * HZ ? 0 : 120), 7080 * HZ)).toThrow(
+      `Near line ${3000 * HZ + 2} of this table the time jumps. It needs four rows for every second, also while the monitor showed nothing. Leave the cells of those rows empty.`,
+    );
+    // The same with one row a second in those two minutes, and with a minute that comes twice.
+    expect(() =>
+      table((i) => (i < 12_000 ? i / HZ : i < 12_120 ? i - 9000 : i / HZ + 90), 7110 * HZ),
+    ).toThrow('the time jumps');
+    expect(() => table((i) => i / HZ - (i < 3000 * HZ ? 0 : 60))).toThrow('the time jumps');
+    // Whole seconds, a clock that runs 2% fast, and rows without a time are fine.
+    for (const time of [
+      (i: number) => Math.floor(i / HZ),
+      (i: number) => Math.floor((i / HZ) * 1.019),
+      (i: number) => (i > 400 && i < 4000 ? '' : i / HZ),
+    ])
+      expect(table(time).seconds).toBe(7200);
+  });
 });
 
 describe('today’s alarm', () => {

@@ -46,6 +46,17 @@ export function parseTable(text: string): Recording {
       throw new Error(
         `This table has ${spacing > 0 ? (1 / spacing).toFixed(1) : 'no'} rows for every second. It needs four, as the monitor sends them.`,
       );
+    // In a long table a gap of minutes hides in that mean, and a silent sensor would look like a short pause.
+    // So every minute is checked too. It may be 2.5 seconds off: times in whole seconds, on a clock that runs a little fast.
+    const time = rows.slice(0, n).map((r, i) => (r[at] ? value(r[at], i + 2) : NaN)),
+      jump = time.findIndex((t, i) => {
+        const k = Math.max(0, i - HZ * 60);
+        return Math.abs(t - time[k] - (i - k) / HZ) > 2.5;
+      });
+    if (jump >= 0)
+      throw new Error(
+        `Near line ${jump + 2} of this table the time jumps. It needs four rows for every second, also while the monitor showed nothing. Leave the cells of those rows empty.`,
+      );
   }
   const [belt, mother, toco, electrode] = NAMES.map((name) => {
     const c = column(name),
