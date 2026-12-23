@@ -271,6 +271,11 @@ describe('an answer beside the number of another second', () => {
       seen.add(headline);
     }
     expect(seen.size).toBe(2);
+    // “No mix-up found” about a normal second is no answer about a low one, unless the AI said it about a low one.
+    const calm = read((t) => (t < 100 ? 140 : 90), 'no-mixup-found');
+    expect(calm.about(50, 60).headline).toBe('No mix-up found');
+    expect(calm.about(50, 150).headline).toBe('Low number. Whose is it?');
+    expect(calm.about(150, 160).headline).toBe('Low number. No mix-up found');
     // Without a number beside it, the answer keeps the words of its own second.
     const gone = read((t) => (t < 100 ? 140 : 0), 'not-the-baby');
     expect(gone.about(50, 200).headline).toBe('Likely not the baby');

@@ -79,11 +79,13 @@ export class Session {
     };
   }
 
-  /** The answer about one second, for a place that shows the number of second `shown` beside it. If that number is low, it decides the words: nobody should read “not the baby” next to a 98. */
+  /** The answer about one second, for a place that shows the number of second `shown` beside it. If that number is low, it decides the words: nobody should read “not the baby” next to a 98. An answer about a normal second says nothing about it either, so then only the question is left. */
   about(second: number, shown: number): Instant {
     const i = this.at(second),
       n = this.screenAt(shown);
-    return i.verdict && isLow(n) ? { ...i, headline: headline(i.verdict, n, i.sure) } : i;
+    return i.verdict && isLow(n)
+      ? { ...i, headline: headline(isLow(i.screen) ? i.verdict : 'cannot-tell', n, i.sure) }
+      : i;
   }
   /** What can be said about a low number before its own answer is there: only the question whose it is. */
   unanswered(now: number): Instant {
