@@ -82,7 +82,7 @@
   ]
  },
  {
-  "as": "In the first row the two are {%} to {%} points apart when the births are drawn again. The software noticed more in {n} births, the alarm in {n}, and in {n} they were equal. To compare at equal false flags, the software's threshold was set on these births. The settings of the demo were fixed before, on the design births. With them the software caught {n} of {n} wrong stretches of 15 seconds or more, the alarm {n}.",
+  "as": "In the first row the two are {%} to {%} points apart when the births are drawn again. The software noticed more in {n} births, the alarm in {n}, and in {n} they were equal. To compare at equal false flags, the software's threshold was set on these births, as the protocol had said before the scoring. The settings of the demo were fixed before, on the design births. With them the software caught {n} of {n} wrong stretches of 15 seconds or more, the alarm {n}.",
   "from": [
    "test/same_false_flags_interval_95/difference/0",
    "test/same_false_flags_interval_95/difference/1",
@@ -98,22 +98,27 @@
   ]
  },
  {
-  "as": "**The most misleading seconds look normal: 110 or more on the screen, the baby under 100. With the settings of the demo the software questioned {%}% of them.** It flagged the number or answered \"can't tell\". The simulated alarm questioned {%}%, and {%}% with an extra reminder to put the mother's sensor back on.",
+  "as": "**What slips through.** With the settings of the demo the software flagged {%}% of the wrong seconds, said \"can't tell\" in {%}% and let {%}% pass as the baby's. The alarm let {%}% pass. The most misleading seconds look normal: 110 or more on the screen, the baby under 100. Of those the software let {%}% pass and the alarm {%}%, or {%}% with an extra reminder to put the mother's sensor back on.",
   "from": [
-   "1-test/all/rates/This model/danger_missed",
-   "1-test/all/rates/Simulated monitor alarm/danger_missed",
-   "1-test/all/rates/Simulated alarm plus 'her sensor is off' reminder/danger_missed"
+   "test/all/rates/This model/caught",
+   "test/all/rates/This model/cannot_tell",
+   "test/all/rates/This model/false_reassurance",
+   "test/all/rates/Simulated monitor alarm/false_reassurance",
+   "test/all/rates/This model/danger_missed",
+   "test/all/rates/Simulated monitor alarm/danger_missed",
+   "test/all/rates/Simulated alarm plus 'her sensor is off' reminder/danger_missed"
   ],
   "in": [
    "README.md"
   ]
  },
  {
-  "as": "**The price is a second look.** With the same settings, of the correct seconds the software questioned {%}%, mostly while the mother's sensor was silent. The alarm questioned {%}%, with the reminder {%}%.",
+  "as": "**The price is a second look.** With the same settings the software flagged {.%}% of the correct seconds by mistake and said \"can't tell\" in {%}%, mostly while the mother's sensor was silent. The alarm flagged {.%}%, and its reminder came up in another {%}%.",
   "from": [
-   "test/all/rates/This model/false_flag+test/all/rates/This model/right_doubted",
-   "test/all/rates/Simulated monitor alarm/false_flag+test/all/rates/Simulated monitor alarm/right_doubted",
-   "test/all/rates/Simulated alarm plus 'her sensor is off' reminder/false_flag+test/all/rates/Simulated alarm plus 'her sensor is off' reminder/right_doubted"
+   "test/all/rates/This model/false_flag",
+   "test/all/rates/This model/right_doubted",
+   "test/all/rates/Simulated monitor alarm/false_flag",
+   "test/all/rates/Simulated alarm plus 'her sensor is off' reminder/right_doubted"
   ],
   "in": [
    "README.md"
