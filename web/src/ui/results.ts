@@ -214,7 +214,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         h(
           'h2',
           {},
-          'Where the two numbers can be compared, comparing them is just as good. In most wrong seconds they can’t.',
+          `While the screen follows the mother’s pulse, comparing the two numbers is just as good. That was only ${pct(gain.wrong_seconds['the screen is within 10 beats of her'].share_of_wrong)} of the wrong seconds.`,
         ),
         comparison(
           `Share of the wrong seconds noticed on ${extra.births} design births`,
