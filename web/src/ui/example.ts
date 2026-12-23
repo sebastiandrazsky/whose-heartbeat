@@ -1,17 +1,21 @@
 import type { Decision } from '../core/moments';
 import type { Kept } from './kept';
 
-/** Example decisions for one birth: whose heart it was, with a second inside each stretch. They show a finished record to someone who has not decided anything yet. */
-const BIRTH = 'DopMHRTrain0130',
+/** Example decisions for the birth of the first page: whose heart it was, with a second inside each stretch. They show a finished record to someone who has not decided anything yet. */
+const BIRTH = 'DopMHRTrain0157',
   DECISIONS: [number, Decision][] = [
-    [862, 'mother'],
-    [935, 'mother'],
-    [1144, 'changed'],
-    [1171, 'mother'],
-    [1257, 'mother'],
-    [1467, 'mother'],
-    [1509, 'unclear'],
-    [1661, 'unclear'],
+    [1820, 'mother'],
+    [1980, 'mother'],
+    [2075, 'unclear'],
+    [2150, 'mother'],
+    [4365, 'neither'],
+    [4765, 'neither'],
+    [6665, 'changed'],
+    [7160, 'mother'],
+    [7300, 'mother'],
+    [7430, 'mother'],
+    [7550, 'mother'],
+    [7660, 'mother'],
   ];
 /** The address of the finished record. */
 export const FINISHED = `#review?birth=${BIRTH}&example=1`;

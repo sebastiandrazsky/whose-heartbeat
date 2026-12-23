@@ -88,13 +88,40 @@ test('the example fills every stretch of its birth, and nothing someone has deci
   expect(all.map((m) => said.get(m.from)?.decision)).toEqual([
     'mother',
     'mother',
+    'unclear',
+    'mother',
+    'neither',
+    'neither',
     'changed',
     'mother',
     'mother',
     'mother',
-    'unclear',
-    'unclear',
+    'mother',
+    'mother',
   ]);
+  // Where the electrode can check, no example says something else.
+  const checked = all.map((m) => [truthOf(s.check(m)), said.get(m.from)!.decision]);
+  expect(checked.filter(([truth]) => truth !== 'none')).toEqual([
+    ['part', 'changed'],
+    ['wrong', 'mother'],
+    ['part', 'mother'],
+    ['part', 'mother'],
+  ]);
+  // The record of this birth names three stretches, and every slow second has its place in the sentence below.
+  const slow = all.filter((m) => s.check(m).slow >= LEAST),
+    n = s.slow(slow);
+  expect(n.hidden).toBe(slow.reduce((k, m) => k + s.check(m).slow, 0));
+  expect(n).toEqual({
+    read: 878,
+    slow: 187,
+    low: 32,
+    none: 43,
+    hidden: 76,
+    brief: 12,
+    near: 24,
+    stretches: 3,
+  });
+  expect(s.beyond(list)).toEqual([36, 418]);
   expect([...said.values()].every((k) => k.example)).toBe(true);
   const own = new Map([[all[0]!.from, { at: 1, decision: 'baby' as const }]]),
     both = filled(id, own, all);
