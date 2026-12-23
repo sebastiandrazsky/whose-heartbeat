@@ -373,7 +373,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
   void howManyReal(store).then((n) => {
     if (n)
       lede.append(
-        ` Not every doubt is right: in ${n.births} other births, ${n.real} of ${n.checked} such moments were real.`,
+        ` Not every doubt is right. In ${n.every.births} other births the screen was wrong for at least half of the time in ${n.every.real} of ${n.every.checked} such moments, but only in ${n.few.real} of ${n.few.checked} where few numbers were wrong.`,
       );
   });
 

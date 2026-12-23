@@ -94,7 +94,7 @@
   ]
  },
  {
-  "as": "In the {n} design births with under 5% of the checked seconds wrong, which come closest to an ordinary birth, the list held {n} moments in {n} hours, the electrode could check {n} of them, and only {n} were real: the screen was wrong for at least half of the checked time. In {n} it was not wrong for a single second. On all {n} design births, [{n} of {n}](results/ordinary.json) were real.",
+  "as": "In the {n} design births with under 5% of the checked seconds wrong, the list held {n} moments in {n} hours, the electrode could check {n} of them, and only {n} were real: the screen was wrong for at least half of the checked time. In {n} it was not wrong for a single second. On all {n} design births, [{n} of {n}](results/ordinary.json) were real.",
   "from": [
    "ordinary/design births, moments on the list/under 5%/births",
    "ordinary/design births, moments on the list/under 5%/moments",
@@ -111,7 +111,7 @@
   ]
  },
  {
-  "as": "Without them, on the design births, the simulated alarm noticed {%}% of the wrong seconds with {n} false ones. With as few the AI noticed only {%}%. It needed {n} to notice as many as the alarm, and at 1% false flags it noticed {%}%.",
+  "as": "Then, on the design births, the simulated alarm noticed {%}% of the wrong seconds with {n} false ones. With as few the AI noticed only {%}%. It needed {n} to notice as many as the alarm, and at 1% false flags it noticed {%}%.",
   "from": [
    "ordinary/design births, without seconds with both hearts alike/alarm_caught",
    "ordinary/design births, without seconds with both hearts alike/alarm_false_seconds",

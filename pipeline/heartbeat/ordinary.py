@@ -1,4 +1,4 @@
-"""How good is the AI in an ordinary birth, and how many moments on its list are real? Counted after the locked test.
+"""How good is the AI in births with few wrong numbers, and how many moments on its list are real? Counted after the locked test.
 
 1. The 50 locked births in groups, by the share of the checked seconds in which the screen was wrong. This only adds up the counts per birth in results/test.json: no recording is opened and no network is run.
 2. The list of the site for the 25 design births, in the same groups: how many moments, how many of them the electrode could check, and in how many the screen was wrong.

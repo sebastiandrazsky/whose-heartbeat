@@ -16,6 +16,6 @@
 | Moment | A stretch on the review list, 15 to 120 seconds long. |
 | Block, mark | Five minutes in the record of a birth: *look again*, *can't tell* or *no mix-up found*. |
 | Design births | 25 births used to build the network and to choose its settings. |
-| Few wrong numbers | A birth in which the screen was wrong in under 5% of the seconds the electrode could check. In these recordings, that comes closest to an ordinary birth. |
+| Few wrong numbers | A birth in which the screen was wrong in under 5% of the seconds the electrode could check. It is not an ordinary birth: every baby in these recordings had an electrode. |
 | Locked births | 50 births kept apart until the recipe was frozen, then scored once. |
 | Replay | A recording that is played again. Nothing in this project has run during a birth. |
