@@ -196,11 +196,13 @@ for (const way of ['mouse', 'touch', 'keys'] as const)
         await expect(page.locator('.bar button').first()).toBeFocused();
         await expect(page.locator('main h1')).toHaveCount(1);
         await expect(page.locator('.made-up')).toHaveText(
-          'Real recorded heart rates, made-up places. One moment picked by hand, not the average.',
+          isMobile
+            ? 'Real heart rates, made-up places. Picked by hand.'
+            : 'Real recorded heart rates, made-up places. One moment picked by hand, not the average.',
+          { useInnerText: true },
         );
         await expect(page.locator('.picked')).toHaveCSS('opacity', '1');
-        // On a phone the same is said below the buttons.
-        await expect(page.locator('.picked')).toBeVisible({ visible: !isMobile });
+        // On a phone the whole sentence stands below the buttons.
         await expect(page.locator('.purpose .by-hand')).toBeVisible({ visible: isMobile });
       },
     );

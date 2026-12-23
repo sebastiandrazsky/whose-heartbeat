@@ -1270,7 +1270,8 @@ h2.large {
 .settled ~ .made-up .picked {
   opacity: 1;
 }
-/* On a phone it stands below the buttons: a second line here would push them off the screen. */
+/* On a phone there is room for three words of it: a second line would push the buttons off the screen. The rest stands below them. */
+.picked .brief,
 .purpose .by-hand {
   display: none;
 }
@@ -1592,8 +1593,18 @@ h2.large {
   /* the button for the sound stands beside it */
   .made-up .long,
   .made-up .picked,
+  .picked .full,
   .caption .counted {
     display: none;
+  }
+  .settled ~ .made-up {
+    max-width: none;
+  }
+  @media (min-width: 360px) {
+    .settled ~ .made-up .picked,
+    .picked .brief {
+      display: inline;
+    }
   }
   .purpose .by-hand {
     display: inline;
