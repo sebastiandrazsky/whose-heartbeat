@@ -106,7 +106,7 @@ function twice(s: Session, i: Instant, from: number, to: number): string[] {
   ];
 }
 
-/** Who noticed: the alarm and the software on one second, in words that hold for every case. A mix-up also comes as one mark for each of its seconds. */
+/** Who noticed: the alarm and the AI on one second, in words that hold for every case. A mix-up also comes as one mark for each of its seconds. */
 function noticed(
   s: Session,
   i: Instant,
@@ -117,12 +117,12 @@ function noticed(
     apart = Math.abs(i.screen - i.mother),
     drawn = s.drawn();
   // Said of a second in which the screen was right. A grey mark is a doubt and no flag.
-  const software =
+  const ai =
     i.verdict === 'no-mixup-found'
-      ? 'The software found no mix-up.'
+      ? 'The AI found no mix-up.'
       : drawn[i.second] === 'likely'
-        ? 'The software flagged a correct number by mistake.'
-        : 'The software doubted a correct number.';
+        ? 'The AI flagged a correct number by mistake.'
+        : 'The AI doubted a correct number.';
   const fresh = s.fresh(i.second),
     reason = i.alarm
       ? ''
@@ -163,7 +163,7 @@ function noticed(
   return {
     title: wrong
       ? `The mix-up lasted about ${to - from} seconds.`
-      : `The simulated alarm was ${i.alarm ? 'ringing' : 'quiet'} at this second. ${software}`,
+      : `The simulated alarm was ${i.alarm ? 'ringing' : 'quiet'} at this second. ${ai}`,
     ...(wrong
       ? {
           rows: [
@@ -174,7 +174,7 @@ function noticed(
             ],
             [
               kept,
-              `${seconds(kept)} of the mix-up flagged by the software${unsure ? `, ${unsure} more unsure` : ''}`,
+              `${seconds(kept)} of the mix-up flagged by the AI${unsure ? `, ${unsure} more unsure` : ''}`,
               every((t) => (drawn[t] === 'likely' ? 'look' : drawn[t] === 'unclear' ? 'open' : '')),
             ],
           ] as [number, string, string[]][],
@@ -184,7 +184,7 @@ function noticed(
       ...(checked ? [checked] : []),
       ...twice(s, i, from, to),
       `Monitors can warn when their number and the mother’s pulse coincide. Makers use different rules, and those I found in manuals wait for one to three minutes. The alarm here is simulated and speaks up at once: it rings while both sensors deliver new numbers and these are within 5 beats of each other.${reason}${!wrong && !i.alarm && rang ? ` In the minute before, it had rung for ${rang} ${rang === 1 ? 'second' : 'seconds'}${falsely ? ', although the screen was right then too' : ' in all'}.` : ''}`,
-      `The software is a small neural network that runs in your browser. It gets the belt, the mother’s pulse and the contractions, never the electrode. ${s.late} seconds after this moment it answered: ${hedged(i).replace(/[^?]$/, '$&.')} Under the chart, a tall black mark means flagged, a low grey one unsure.`,
+      `The AI is a small neural network that runs in your browser. It gets the belt, the mother’s pulse and the contractions, never the electrode. ${s.late} seconds after this moment it answered: ${hedged(i).replace(/[^?]$/, '$&.')} Under the chart, a tall black mark means flagged, a low grey one unsure.`,
     ],
   };
 }
@@ -483,7 +483,7 @@ export async function momentView(
     const doubt = session.record().filter((b) => b.state === 'look').length;
     await whole.mark(signal, () => {
       if (job === shown)
-        caption.textContent = `${from ? `All ${Math.round(clip.seconds / 60)} minutes.` : `That was one minute of ${Math.round(clip.seconds / 60)}.`} In the ${doubt === 1 ? 'black part' : `${doubt} black parts`} the software doubts whose heart was on the screen.`;
+        caption.textContent = `${from ? `All ${Math.round(clip.seconds / 60)} minutes.` : `That was one minute of ${Math.round(clip.seconds / 60)}.`} In the ${doubt === 1 ? 'black part' : `${doubt} black parts`} the AI doubts whose heart was on the screen.`;
     });
     if (signal.aborted || job !== shown) return;
     controls.replaceChildren(...(index ? [into, back] : [into, one, back]));
@@ -682,7 +682,7 @@ export async function momentView(
       if (had) play.focus({ preventScroll: true });
     }
     caption.textContent = player.playing
-      ? `Black is the monitor, blue the baby, dotted the mother’s pulse. The software answers ${session.late} seconds late, so its row lags behind.`
+      ? `Black is the monitor, blue the baby, dotted the mother’s pulse. The AI answers ${session.late} seconds late, so its row lags behind.`
       : `${tell(session.at(v.at))}${v.at >= plot.end - 1 ? ` ${ends}` : ''}`;
   }
   /** One line about the second under the cursor. */
@@ -692,7 +692,7 @@ export async function momentView(
     if (Math.abs(i.screen - i.baby) > RIGHT)
       return `Here the screen is ${Math.abs(i.screen - i.baby)} beats away from the baby.`;
     return i.mother > 0 && Math.abs(i.screen - i.mother) <= RIGHT
-      ? `All three are close here. The screen could be showing either heart.${i.headline.includes('not the baby') ? ' The software still doubts the number.' : ''}`
+      ? `All three are close here. The screen could be showing either heart.${i.headline.includes('not the baby') ? ' The AI still doubts the number.' : ''}`
       : 'Here the screen and the baby agree.';
   }
   const ends = 'The recording does not say whether staff noticed, or how the baby did.';
@@ -781,7 +781,7 @@ export async function momentView(
             `From ${clock(late[0])} to ${clock(end)} into the recording, the screen was within 10 beats of the mother’s pulse in ${x.near} of the ${x.met} seconds in which both gave a number. Before that it had been ${many(before.near)} of ${many(before.met)}. The electrode could check ${x.read} seconds: in ${x.off} the screen was more than 20 beats away from the baby, in ${x.right} it was right.`,
           ),
           p(
-            `Then the electrode falls silent, and the number stays close to the mother’s pulse until the recording ends. Whether the baby was already born by then, the recording does not say. The software flagged ${all.flagged} of these ${all.seconds} seconds, and the simulated alarm rang in ${all.alarm}.`,
+            `Then the electrode falls silent, and the number stays close to the mother’s pulse until the recording ends. Whether the baby was already born by then, the recording does not say. The AI flagged ${all.flagged} of these ${all.seconds} seconds, and the simulated alarm rang in ${all.alarm}.`,
           ),
           p(
             h(
@@ -815,7 +815,7 @@ export async function momentView(
           { class: 'after' },
           h('a', { class: 'solid', href: `#review?birth=${c.clip}` }, 'Go through this birth'),
           p(
-            `The software reads all of it and marks every five minutes: ${n('look')} to look at again, ${n('open')} it can’t tell, ${n('clear')} without a mix-up found. `,
+            `The AI reads all of it and marks every five minutes: ${n('look')} to look at again, ${n('open')} it can’t tell, ${n('clear')} without a mix-up found. `,
             h(
               'a',
               { href: 'https://www.nice.org.uk/guidance/ng229/chapter/Recommendations', rel: 'noreferrer' },
@@ -903,14 +903,14 @@ export async function momentView(
           `Why not just compare the two numbers? In ${Math.abs(half - 0.5) < 0.02 ? 'half' : pct(half)} of the wrong seconds, there was only one.`,
           p(
             'An alarm compares the screen with the mother’s pulse, and her sensor often gives no number. ',
-            `When it had been silent for more than a minute, the simulated alarm noticed ${silent['Simulated monitor alarm'].caught === 0 ? 'none' : pct(silent['Simulated monitor alarm'].caught)} of the wrong seconds. The software flagged ${pct(silent['This model'].caught)}, and also ${pct(silent['This model'].false_flag)} of the correct ones.`,
+            `When it had been silent for more than a minute, the simulated alarm noticed ${silent['Simulated monitor alarm'].caught === 0 ? 'none' : pct(silent['Simulated monitor alarm'].caught)} of the wrong seconds. The AI flagged ${pct(silent['This model'].caught)}, and also ${pct(silent['This model'].false_flag)} of the correct ones.`,
           ),
           p(h('a', { href: '#moment?case=2' }, 'See such a moment')),
         ).childNodes,
       );
       tested.append(
         ...part(
-          `In ${r.births} births it had never seen, the software noticed ${pct(same.model_caught)} of the wrong seconds. A simulated alarm noticed ${pct(same.alarm_caught)}.`,
+          `In ${r.births} births it had never seen, the AI noticed ${pct(same.model_caught)} of the wrong seconds. A simulated alarm noticed ${pct(same.alarm_caught)}.`,
           p(
             `The baby’s electrode decided what was wrong. For a fair comparison, both raise a false flag in ${(same.false_flag * 100).toFixed(1)}% of the time in which the screen was right. This site is set to flag more readily: it noticed ${pct(m.caught)}, with false flags in ${(m.false_flag * 100).toFixed(1)}%.`,
           ),

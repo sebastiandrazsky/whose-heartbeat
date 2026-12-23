@@ -83,7 +83,7 @@ export function why(b: Block): string {
       : !high
         ? `For ${b.low} seconds the screen showed a low number that ${low}.`
         : `For ${high} seconds the screen was likely not showing the baby. For ${b.low} more it showed a low number that ${low}.`;
-  if (b.state === 'clear') return 'The software found no mix-up of 15 seconds or more.';
+  if (b.state === 'clear') return 'The AI found no mix-up of 15 seconds or more.';
   return {
     monitor: 'The monitor showed no number for most of it.',
     mother: 'The mother’s sensor gave no number for most of it.',

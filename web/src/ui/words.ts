@@ -109,13 +109,13 @@ export function hers(moments: { from: number; to: number }[]): string {
       )
     : '';
 }
-/** What the list leaves out: seconds the software flagged or was unsure about, outside every listed moment. */
+/** What the list leaves out: seconds the AI flagged or was unsure about, outside every listed moment. */
 export function beyond(flagged: number, unsure: number, any: boolean): string {
   const about = (s: number) => (s < 120 ? long(s) : many(Math.round(s / 60), 'minute')),
     did = [flagged && `flagged ${long(flagged)}`, unsure && `was unsure for ${about(unsure)}`].filter(
       Boolean,
     );
   return whole(
-    `${any ? 'Outside the listed moments the' : 'The'} software ${did.length ? did.join(' and ') : 'flagged nothing'}. A mix-up can hide there too.`,
+    `${any ? 'Outside the listed moments the' : 'The'} AI ${did.length ? did.join(' and ') : 'flagged nothing'}. A mix-up can hide there too.`,
   );
 }

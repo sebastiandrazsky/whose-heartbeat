@@ -66,7 +66,7 @@ export function hourMarks(row: HTMLElement, seconds: number): void {
   } // in percent, so that they also fit on paper; the last one stays on the page
 }
 
-/** One birth on the sheet of all births: the line of the belt, black in the blocks the software doubts. All births share one time scale. */
+/** One birth on the sheet of all births: the line of the belt, black in the blocks the AI doubts. All births share one time scale. */
 export class Sheet {
   readonly root = h('div', { class: 'sheet-row', 'aria-hidden': 'true' });
   private readonly pale = piece('svg', { class: 'pale' });
@@ -148,7 +148,7 @@ export class Sheet {
 
 const ALL = ['look', 'open', 'clear'] as const,
   MEANS: Record<State, string> = {
-    look: 'For 15 seconds or more in total, the software doubted the number: likely not the baby, or a low number that may be the mother’s pulse or a slow heart of the baby.',
+    look: 'For 15 seconds or more in total, the AI doubted the number: likely not the baby, or a low number that may be the mother’s pulse or a slow heart of the baby.',
     open: 'Too little to judge by, mostly because the mother’s sensor gave no number. A pulse taken by hand is not in the recording.',
     clear:
       'For a minute or more in total there was enough to judge by, and nothing stood out. This is not a check of the baby’s health.',

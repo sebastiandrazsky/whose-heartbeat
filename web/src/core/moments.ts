@@ -147,7 +147,7 @@ function lasting(slow: { s: number; baby: number }[], middle: number): number {
   return low < Infinity && low >= middle * 0.6 ? low : 0;
 }
 
-/** `flagged` says which seconds the software flagged. One of those is shown if it can be, so that the second and the whole stretch tell the same story. */
+/** `flagged` says which seconds the AI flagged. One of those is shown if it can be, so that the second and the whole stretch tell the same story. */
 export function check(
   m: { from: number; to: number; at: number },
   numbers: Numbers,
@@ -296,7 +296,7 @@ export type Decision = 'mother' | 'baby' | 'neither' | 'changed' | 'unclear';
 export interface Judged {
   from: number;
   to: number;
-  /** What the software said about it, or that it did not list it. */ software: string;
+  /** What the AI said about it, or that it did not list it. */ ai: string;
   decision?: Decision;
   /** The answer before the electrode was seen, if it was changed later. */ first?: Decision;
   /** Filled in to show a finished record, not decided by anyone. */ example?: boolean;
@@ -321,11 +321,11 @@ export function toCsv(p: Paper, list: Judged[]): string {
   const words: Partial<Record<Decision, string>> = { changed: 'it changed', unclear: "can't tell" },
     word = (d?: Decision) => (d ? (words[d] ?? d) : '');
   const head =
-    'recording,case_number,reviewed_by,from_second,to_second,from_clock_time,shown_second,screen_bpm,mother_bpm,electrode_bpm,seconds_with_mother,seconds_within_10_of_mother,seconds_with_electrode,seconds_over_20_from_electrode,electrode_says,seconds_slow_behind_normal_number,electrode_bpm_then,software,decision,first_decision,remarks,source';
+    'recording,case_number,reviewed_by,from_second,to_second,from_clock_time,shown_second,screen_bpm,mother_bpm,electrode_bpm,seconds_with_mother,seconds_within_10_of_mother,seconds_with_electrode,seconds_over_20_from_electrode,electrode_says,seconds_slow_behind_normal_number,electrode_bpm_then,ai,decision,first_decision,remarks,source';
   return (
     [
       head,
-      ...list.map(({ from, to, software, decision, first, example, check: c, open }) =>
+      ...list.map(({ from, to, ai, decision, first, example, check: c, open }) =>
         [
           p.recording,
           p.caseNumber,
@@ -344,7 +344,7 @@ export function toCsv(p: Paper, list: Judged[]): string {
           open ? '' : SAYS[truthOf(c)],
           open ? '' : c.slow,
           open ? '' : c.slowAt || '',
-          open ? '' : software,
+          open ? '' : ai,
           word(decision),
           word(first),
           p.remarks,

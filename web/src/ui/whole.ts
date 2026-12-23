@@ -38,9 +38,9 @@ const STILL = 450,
  * A whole birth on one line, and the way there from a single minute. `draw(0)` lies exactly on the chart above it, `draw(1)` shows every minute of the recording.
  * Only the minute that has been answered shows the baby's electrode.
  *
- * `data-marks` on the root says how far the software has read, and the style sheet moves what changes. Before that the whole line is grey and the doubted marks are empty.
+ * `data-marks` on the root says how far the AI has read, and the style sheet moves what changes. Before that the whole line is grey and the doubted marks are empty.
  * `settled`: the view stands still. `filling`: from left to right, each doubted mark turns black, and the line above it with it.
- * `filled`: done, and the baby's electrode fades in. The software never sees it, so it is not there while it reads.
+ * `filled`: done, and the baby's electrode fades in. The AI never sees it, so it is not there while it reads.
  */
 export class Whole {
   readonly root = h('div', { class: 'whole-birth', 'aria-hidden': 'true' });
@@ -163,7 +163,7 @@ export class Whole {
         line,
         ...((p >= 1 && this.root.dataset.marks === 'filled') || (back && grey) ? [this.black] : []),
       ];
-    // The boxes grow out of the software's own mark under the chart.
+    // The boxes grow out of the AI's own mark under the chart.
     const row = mix(s0.foot, foot1, e),
       height = mix(9, narrow ? 24 : 32, e),
       dim = Math.min(1, p / 0.18),

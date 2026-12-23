@@ -137,6 +137,6 @@ export function allWrong(r: Results): HTMLElement {
       `Every column is one birth, as wide as the time its screen was wrong: ${Math.round(same.wrong_minutes)} minutes in ${births.length} births, up to ${Math.round(births[0].wrong_s / 60)} in one. ${births.length < r.births ? `In the other ${r.births - births.length} no checked second was wrong. ` : ''}Black was noticed, white was missed.`,
     ),
     lane(same.alarm_caught, 'noticed by the simulated alarm', (b) => b.alarm_caught_s),
-    lane(same.model_caught, 'noticed by the software', (b) => b.model_caught_s),
+    lane(same.model_caught, 'noticed by the AI', (b) => b.model_caught_s),
   );
 }

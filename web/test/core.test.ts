@@ -250,18 +250,18 @@ describe('moments to look at again', () => {
       {
         from: 50,
         to: 75,
-        software: 'likely not the baby',
+        ai: 'likely not the baby',
         decision: 'mother',
         first: 'baby',
         open: false,
         check: c,
       },
-      { from: 200, to: 220, software: 'low number. Whose is it?', open: true, check: c },
+      { from: 200, to: 220, ai: 'low number. Whose is it?', open: true, check: c },
     ]);
     expect(table).toContain(
       '"\'=evil,name",A-17,K. M.,50,75,14:00:50,59,140,132,61,10,10,25,20,not the baby,20,61,likely not the baby,mother,baby,"two\nlines","research demo, not for patient care"',
     );
-    expect(table).toContain('200,220,14:00:200,59,140,132,,10,10,,,,,,,,,'); // an open decision gives neither the electrode nor the software away
+    expect(table).toContain('200,220,14:00:200,59,140,132,,10,10,,,,,,,,,'); // an open decision gives neither the electrode nor the AI away
     expect(
       suspects(
         Array.from({ length: 400 }, () => reading('not-the-baby')),

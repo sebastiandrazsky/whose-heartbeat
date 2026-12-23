@@ -144,7 +144,7 @@ async function journey(chromium, dist, breakIt) {
       .locator('.births tbody tr')
       .allInnerTexts()
       .then((rows) => rows.map((x) => x.replace(/\s+/g, ' ').trim()));
-    // 3. One birth: decide, then the software and the electrode answer, then the record.
+    // 3. One birth: decide, then the AI and the electrode answer, then the record.
     await page.getByRole('link', { name: 'Birth 7' }).click();
     await page
       .locator('.what')

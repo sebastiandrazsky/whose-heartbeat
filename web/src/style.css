@@ -1033,7 +1033,7 @@ h2.large {
 .whole-birth:not(.tail) .screen {
   stroke: var(--pale);
 }
-/* the software never sees the electrode, so it comes when the reading is done */
+/* the AI never sees the electrode, so it comes when the reading is done */
 .whole-birth:not(.tail, [data-marks='filled']) .baby {
   opacity: 0;
 }
@@ -2436,7 +2436,7 @@ thead .axis span:nth-child(3) {
     height: 40px;
   }
   .sheet td[data-name^='Hidden'],
-  .sheet td[data-name='Software'] {
+  .sheet td[data-name='AI'] {
     grid-column: span 2;
   }
   .sheet td::before {

@@ -84,7 +84,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
   watch.observe(axis);
   signal.addEventListener('abort', () => watch.disconnect());
 
-  /** One birth on the sheet. Its line is there as soon as the file is, and turns black where the software doubts it when the software has read it. A recording that did not load can be tried again. Gives the seconds read. */
+  /** One birth on the sheet. Its line is there as soon as the file is, and turns black where the AI doubts it when the AI has read it. A recording that did not load can be tried again. Gives the seconds read. */
   function line(e: Entry): Promise<number> {
     const said = h('span', { class: 'quiet' }, 'Reading'),
       sheet = new Sheet(e.seconds, longest, (second) => {
@@ -353,7 +353,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
   const table = h(
     'table',
     { class: 'births' },
-    h('caption', { class: 'unseen' }, 'Recordings, and what the software found in each'),
+    h('caption', { class: 'unseen' }, 'Recordings, and what the AI found in each'),
     h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, h('span', { class: 'unseen' }, 'Recording')), axis)),
     body,
   );
@@ -365,11 +365,11 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
       h(
         'header',
         {},
-        h('h1', {}, 'Where the line is black, the software doubts whose heart it was.'),
+        h('h1', {}, 'Where the line is black, the AI doubts whose heart it was.'),
         h(
           'p',
           { class: 'lede' },
-          'Every mark is five minutes long. Striped means it can’t tell. After a difficult birth, midwives and doctors go back through hours like these. The software reads them first, and you decide each moment.',
+          'Every mark is five minutes long. Striped means it can’t tell. After a difficult birth, midwives and doctors go back through hours like these. The AI reads them first, and you decide each moment.',
         ),
       ),
       h(
@@ -392,7 +392,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
         h(
           'p',
           {},
-          'Several at once, .fhrm or .csv. They stay on this computer. They have to hold the mother’s pulse as a continuous signal, from a finger clip or the belt. If you have no pulse, leave the column “mother” empty. The software then mostly says “can’t tell”.',
+          'Several at once, .fhrm or .csv. They stay on this computer. They have to hold the mother’s pulse as a continuous signal, from a finger clip or the belt. If you have no pulse, leave the column “mother” empty. The AI then mostly says “can’t tell”.',
         ),
       ),
       waiting,

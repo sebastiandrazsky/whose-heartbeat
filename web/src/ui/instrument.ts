@@ -38,11 +38,11 @@ export interface View {
   from: number;
   /** The second all numbers and words refer to. */ at: number;
   /** The lines are drawn up to here. */ pen: number;
-  /** Show the alarm, the software and the mother's pulse. */ truth: boolean;
+  /** Show the alarm, the AI and the mother's pulse. */ truth: boolean;
   /** Show the baby's electrode with them. */ electrode: boolean;
   /** `sentence`: the words stand beside the cursor. `column`: they stand at the right edge while time moves. */ words:
     'sentence' | 'column';
-  /** While time runs, the software is shown as far as it could have answered by now. */ live: boolean;
+  /** While time runs, the AI is shown as far as it could have answered by now. */ live: boolean;
   /** Progress of the electrode's line and of the falling words during the reveal, 0 to 1. */ line: number;
   fall: number;
   /** While someone searches with the sensor: the line it draws in place of the recorded one, the number that line has reached (0 for none), the height at which the words stand, and whether the line is complete. */ heard?: {
@@ -52,10 +52,10 @@ export interface View {
     full: boolean;
   } | null;
   /** Draw the contractions at the foot of the plot. */ toco?: boolean;
-  /** The stretch a decision is about, and whether that decision is still open. Until it is made, the software keeps its answer to itself. */ moment?:
+  /** The stretch a decision is about, and whether that decision is still open. Until it is made, the AI keeps its answer to itself. */ moment?:
     [number, number] | null;
   asking?: boolean;
-  /** Stretches someone still has to decide on. The electrode and the software stay hidden there. */ covered?: [
+  /** Stretches someone still has to decide on. The electrode and the AI stay hidden there. */ covered?: [
     number,
     number,
   ][];
@@ -63,7 +63,7 @@ export interface View {
 
 /** The number on the screen is drawn hollow when the electrode shows that it is not the baby's. Before the electrode is shown, every number is solid. */
 const disproved = (i: Instant) => i.screen > 0 && i.baby > 0 && Math.abs(i.screen - i.baby) > RIGHT;
-/** What the software says about a second, as a sentence. */
+/** What the AI says about a second, as a sentence. */
 export function said(i: Instant): string {
   return i.headline === 'Reading' ? 'still reading' : i.headline[0].toLowerCase() + i.headline.slice(1);
 }
@@ -143,7 +143,7 @@ export class Instrument {
   };
   private readonly rows = {
     alarm: h('p', { class: 'track' }, h('strong', {}, 'Simulated alarm:'), ' ', h('span'), h('em')),
-    software: h('p', { class: 'track' }, h('strong', {}, 'Software:'), ' ', h('span'), h('em')),
+    ai: h('p', { class: 'track' }, h('strong', {}, 'AI:'), ' ', h('span'), h('em')),
   };
   private bandTop = 0;
   private usual = '';
@@ -179,7 +179,7 @@ export class Instrument {
       this.sentence,
       this.column,
       this.rows.alarm,
-      this.rows.software,
+      this.rows.ai,
       this.time,
       this.slider,
       this.live,
@@ -465,7 +465,7 @@ export class Instrument {
         visibility: on && i[k] > 0 ? 'visible' : 'hidden',
       });
 
-    // the alarm and the software, each on the second it is about
+    // the alarm and the AI, each on the second it is about
     this.tracks.replaceChildren();
     this.root.classList.toggle('settled', settled);
     if (settled) {
@@ -837,13 +837,13 @@ export class Instrument {
 
   private says = (i: Instant): string => (this.hedges ? hedged(i) : said(i));
 
-  /** What the alarm and the software say. On a phone the words stand above their rows, else beside them. */
+  /** What the alarm and the AI say. On a phone the words stand above their rows, else beside them. */
   private trackWords(i: Instant, cx: number, judged: number): void {
     const { left, plot, narrow } = this.box,
       v = this.view,
       beside = v.words === 'sentence' && !narrow,
       about = v.live ? this.session.at(Math.max(0, judged)) : i;
-    const [answer, note] = this.rows.software.querySelectorAll<HTMLElement>('span,em');
+    const [answer, note] = this.rows.ai.querySelectorAll<HTMLElement>('span,em');
     const [ring, before] = this.rows.alarm.querySelectorAll<HTMLElement>('span,em'),
       told = v.words === 'sentence';
     // The words name the second they are about, or an alarm that is not ringing beside black marks looks like a contradiction.
@@ -880,17 +880,17 @@ export class Instrument {
     }
     this.root.classList.toggle('told', told);
     this.rows.alarm.classList.toggle('on', i.alarm && !v.asking);
-    this.rows.software.classList.toggle('on', !quiet && about.headline.includes('not the baby'));
+    this.rows.ai.classList.toggle('on', !quiet && about.headline.includes('not the baby'));
     const x0 = beside ? cx + 24 : narrow ? 16 : left + plot + 22;
     move(this.rows.alarm, x0, this.rowY(0) - (narrow ? 34 : 10));
-    move(this.rows.software, x0, this.rowY(1) - (narrow ? 34 : 10));
+    move(this.rows.ai, x0, this.rowY(1) - (narrow ? 34 : 10));
     // A long answer keeps its words and gives up the second it belongs to.
-    if (note.textContent && x0 + this.rows.software.offsetWidth > this.box.width - 8) text(note, '');
+    if (note.textContent && x0 + this.rows.ai.offsetWidth > this.box.width - 8) text(note, '');
   }
 
   /** The same second in words, for a screen reader. */
   spoken(i = this.now()): string {
     const n = (v: number, none: string) => (v > 0 ? String(Math.round(v)) : none);
-    return `${clock(i.second)}. Monitor ${n(i.screen, 'blank')}.${this.view.truth ? `${this.view.electrode && !this.hides(i.second) ? ` Baby’s electrode ${n(i.baby, 'no reading')}.` : ''} Mother’s pulse ${n(i.mother, 'no number')}. Simulated alarm ${this.view.asking ? 'after you decide' : i.alarm ? 'ringing' : 'not ringing'}. Software: ${this.view.asking || this.hides(i.second) ? 'answers after you decide' : `${this.says(i)}, answered ${this.session.late} seconds later`}.` : ''}`;
+    return `${clock(i.second)}. Monitor ${n(i.screen, 'blank')}.${this.view.truth ? `${this.view.electrode && !this.hides(i.second) ? ` Baby’s electrode ${n(i.baby, 'no reading')}.` : ''} Mother’s pulse ${n(i.mother, 'no number')}. Simulated alarm ${this.view.asking ? 'after you decide' : i.alarm ? 'ringing' : 'not ringing'}. AI: ${this.view.asking || this.hides(i.second) ? 'answers after you decide' : `${this.says(i)}, answered ${this.session.late} seconds later`}.` : ''}`;
   }
 }

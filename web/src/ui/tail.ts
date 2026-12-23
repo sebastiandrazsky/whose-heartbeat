@@ -44,7 +44,7 @@ export function silence(s: Session): number {
   return Math.floor(i / 4) + 1;
 }
 
-/** The last stretch the software doubts, when it runs to the end of the recording and lasts three minutes or more. */
+/** The last stretch the AI doubts, when it runs to the end of the recording and lasts three minutes or more. */
 export function lastStretch(s: Session): [number, number] | null {
   const end = s.recording.seconds;
   let from = end;
@@ -181,7 +181,7 @@ export class Tail {
       );
       const rows2 = [
         ['Simulated alarm: ', 'rang for', c.alarm],
-        ['Software: ', 'flagged', c.flagged],
+        ['AI: ', 'flagged', c.flagged],
       ] as const;
       rows2.forEach(([who, did, n], k) => {
         const t = words('', { class: 'row', x: 0, y: rows[k] - 7 }),

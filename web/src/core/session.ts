@@ -135,7 +135,7 @@ export class Session {
   slow(named: { from: number; to: number }[]): SlowHeart {
     return slowHeart(this.recording.seconds, named, this.numbers);
   }
-  /** Seconds the software flagged, and those it was unsure about, outside the given stretches. */
+  /** Seconds the AI flagged, and those it was unsure about, outside the given stretches. */
   beyond(listed: { from: number; to: number }[]): [number, number] {
     const n = { likely: 0, unclear: 0 };
     this.drawn().forEach((d, s) => {

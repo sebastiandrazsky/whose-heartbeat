@@ -91,12 +91,12 @@ test('the bold sentence: with an electrode what it shows, without one what the v
 
 test('what the list leaves out is always said', () => {
   expect(plain(beyond(36, 418, true))).toBe(
-    'Outside the listed moments the software flagged 36 seconds and was unsure for 7 minutes. A mix-up can hide there too.',
+    'Outside the listed moments the AI flagged 36 seconds and was unsure for 7 minutes. A mix-up can hide there too.',
   );
   expect(plain(beyond(0, 61, true))).toBe(
-    'Outside the listed moments the software was unsure for 1 min 1 s. A mix-up can hide there too.',
+    'Outside the listed moments the AI was unsure for 1 min 1 s. A mix-up can hide there too.',
   );
-  expect(plain(beyond(0, 0, false))).toBe('The software flagged nothing. A mix-up can hide there too.');
+  expect(plain(beyond(0, 0, false))).toBe('The AI flagged nothing. A mix-up can hide there too.');
 });
 
 test('how slow the heart was: a value for many seconds, and a lowest one only if it can be trusted', () => {

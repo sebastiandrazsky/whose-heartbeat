@@ -358,7 +358,7 @@ test(
 );
 
 test(
-  'listening leaves the recording alone: the software answers the same before and after',
+  'listening leaves the recording alone: the AI answers the same before and after',
   { tag: '@laptop' },
   async ({ page }) => {
     const answers = async () => {
@@ -552,20 +552,18 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   await expect(page.locator('.sentence')).toContainText('61');
   await expect(slider(page)).toHaveAttribute(
     'aria-valuetext',
-    /^1:59:20\. Monitor 137\. Baby’s electrode 61\. Mother’s pulse 127\. Simulated alarm not ringing\. Software: likely not the baby, answered 18 seconds later\.$/,
+    /^1:59:20\. Monitor 137\. Baby’s electrode 61\. Mother’s pulse 127\. Simulated alarm not ringing\. AI: likely not the baby, answered 18 seconds later\.$/,
   );
   await expect(page.getByRole('heading', { name: 'The mix-up lasted about 31 seconds.' })).toBeVisible();
   await expect(page.getByText('3 seconds of the mix-up in which the simulated alarm rang')).toBeVisible();
-  await expect(
-    page.getByText('29 seconds of the mix-up flagged by the software, 2 more unsure'),
-  ).toBeVisible();
+  await expect(page.getByText('29 seconds of the mix-up flagged by the AI, 2 more unsure')).toBeVisible();
   await expect(page.locator('.ticks').first().locator('.look')).toHaveCount(3);
   await expect(page.locator('.ticks').last().locator('.look')).toHaveCount(29);
   // First how long and who noticed, then why it matters, the test, the whole birth, and the other moments.
   await expect(page.locator('.rest h2:visible')).toHaveText([
     'The mix-up lasted about 31 seconds.',
     'A normal number can hide a baby in trouble.',
-    /^In 50 births it had never seen, the software noticed/,
+    /^In 50 births it had never seen, the AI noticed/,
     'That was one minute. The birth was recorded for 129.',
     'Four more moments',
     /^Why not just compare the two numbers\?/,
@@ -612,9 +610,7 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   await expect(page.locator('.tail')).toContainText('flagged 448 of');
   await page.getByRole('button', { name: 'See all 129 minutes' }).click();
   await expect(
-    page.getByText(
-      'All 129 minutes. In the 7 black parts the software doubts whose heart was on the screen.',
-    ),
+    page.getByText('All 129 minutes. In the 7 black parts the AI doubts whose heart was on the screen.'),
   ).toBeVisible();
   await expect(page.locator('.stage .five.look')).toHaveCount(7);
   await page.getByRole('button', { name: 'Back to the minute' }).click();
@@ -662,7 +658,7 @@ test('all minutes: the line is grey, each doubted part turns black with its mark
   await expect(root).toHaveAttribute('data-marks', 'filled', { timeout: 20_000 });
   const seen = await page.evaluate(() => (window as unknown as { seen: Seen[] }).seen),
     before = seen.filter((s) => s.state !== 'filled');
-  // From the first frame to the last mark: a grey line, and nothing of what the software never sees.
+  // From the first frame to the last mark: a grey line, and nothing of what the AI never sees.
   expect([...new Set(seen.map((s) => s.state))]).toEqual(['on the way', 'settled', 'filling', 'filled']);
   expect(new Set(before.map((s) => s.line))).toEqual(new Set(['rgb(133, 119, 112)']));
   expect(new Set(before.map((s) => s.baby))).toEqual(new Set(['0']));
@@ -786,14 +782,14 @@ test('every case tells the truth about its second, and no words overlap', async 
 });
 
 test('a grey mark is a doubt and no flag, and the player names the mix-up', async ({ page, isMobile }) => {
-  // The software was unsure about a number that was right.
+  // The AI was unsure about a number that was right.
   await page.goto('/#moment?case=5&shown=1');
   await expect(
     page.getByRole('heading', {
-      name: 'The simulated alarm was quiet at this second. The software doubted a correct number.',
+      name: 'The simulated alarm was quiet at this second. The AI doubted a correct number.',
     }),
   ).toBeVisible();
-  await expect(page.locator('.track').last()).toHaveText('Software: unsure, possibly not the baby');
+  await expect(page.locator('.track').last()).toHaveText('AI: unsure, possibly not the baby');
   // The minute under the chart and the mix-up in the block below are two counts, and both say which.
   await page.goto('/#moment?case=4&shown=1');
   await expect(page.locator('.track').first()).toHaveText(
@@ -1046,7 +1042,7 @@ test('review: a finished record can be seen, and leaves nothing behind', async (
   await expect(rows.filter({ hasText: 'after you decide' })).toHaveCount(0);
   await expect(
     page.getByText(
-      /^The example decides 11 of 11 moments the software listed, and the one stretch it left out\. .* It agrees with all 3 of the example answers\.$/,
+      /^The example decides 11 of 11 moments the AI listed, and the one stretch it left out\. .* It agrees with all 3 of the example answers\.$/,
     ),
   ).toBeVisible();
   // The result first, exact, and with everything it leaves out.
@@ -1062,7 +1058,7 @@ test('review: a finished record can be seen, and leaves nothing behind', async (
   ).toBeVisible();
   await expect(
     page.getByText(
-      /^Outside the listed moments the software flagged 36\sseconds and was unsure for 7\sminutes\. A mix-up can hide there too\.$/,
+      /^Outside the listed moments the AI flagged 36\sseconds and was unsure for 7\sminutes\. A mix-up can hide there too\.$/,
     ),
   ).toBeVisible();
   const saved = page.waitForEvent('download');
@@ -1209,7 +1205,7 @@ test('a connection that is gone for a while leaves nothing hanging', { tag: '@la
 });
 
 test(
-  'the review ends with what the software missed, and with an honest record',
+  'the review ends with what the AI missed, and with an honest record',
   { tag: '@laptop' },
   async ({ page }) => {
     test.slow();
@@ -1243,7 +1239,7 @@ test(
       `In ${slow} stretches a normal number hid a slow heart: `,
     );
     await page.getByRole('button', { name: /^See \d+ stretch/ }).click();
-    await expect(page.getByText(/^Not on the software’s list: \d+/)).toBeVisible();
+    await expect(page.getByText(/^Not on the AI’s list: \d+/)).toBeVisible();
     await expect(
       page.getByText(
         /^In \d+ of \d+ seconds the electrode does not match\. Whose heartbeat was on the screen\?/,
@@ -1252,7 +1248,7 @@ test(
     await page.keyboard.press('m');
     await expect(
       page.getByText(
-        /^You decided (\d+) of \1 moments the software listed, and 1 of \d+ stretch(es)? it left out\./,
+        /^You decided (\d+) of \1 moments the AI listed, and 1 of \d+ stretch(es)? it left out\./,
       ),
     ).toBeVisible();
     await expect(
@@ -1261,25 +1257,21 @@ test(
   },
 );
 
-test(
-  'blocks the software can’t judge can be walked through one by one',
-  { tag: '@laptop' },
-  async ({ page }) => {
-    await page.goto('/#review?birth=DopMHRTrain0193');
-    const go = page.getByRole('button', { name: /^(Go through the \d+ blocks|Look at the block)$/ });
-    await expect(go).toBeVisible();
-    await go.click();
-    const of = Number(
-      /of (\d+)/.exec(await page.getByText(/^Block 1 of \d+ that the software can’t tell\./).innerText())![1],
-    );
-    for (let k = 2; k <= of; k++) {
-      await page.getByRole('button', { name: /^Next block/ }).click();
-      await expect(page.getByText(new RegExp(`^Block ${k} of ${of} `))).toBeVisible();
-    }
-    await expect(page.getByRole('button', { name: /^Next block/ })).toHaveCount(0);
-    await expect(page.getByText(`You looked at ${of} of ${of} block`)).toBeVisible();
-  },
-);
+test('blocks the AI can’t judge can be walked through one by one', { tag: '@laptop' }, async ({ page }) => {
+  await page.goto('/#review?birth=DopMHRTrain0193');
+  const go = page.getByRole('button', { name: /^(Go through the \d+ blocks|Look at the block)$/ });
+  await expect(go).toBeVisible();
+  await go.click();
+  const of = Number(
+    /of (\d+)/.exec(await page.getByText(/^Block 1 of \d+ that the AI can’t tell\./).innerText())![1],
+  );
+  for (let k = 2; k <= of; k++) {
+    await page.getByRole('button', { name: /^Next block/ }).click();
+    await expect(page.getByText(new RegExp(`^Block ${k} of ${of} `))).toBeVisible();
+  }
+  await expect(page.getByRole('button', { name: /^Next block/ })).toHaveCount(0);
+  await expect(page.getByText(`You looked at ${of} of ${of} block`)).toBeVisible();
+});
 
 test('own file: a real recording, a table, and files that do not work', async ({ page }) => {
   await page.goto('/#review');
@@ -1324,7 +1316,7 @@ test('own file without the mother’s sensor: it says so, offers what it is unsu
   await expect(page.getByRole('status').filter({ hasText: 'Mother’s pulse no number.' })).toHaveCount(1);
   await expect(page.getByText(/^Moment \d+ of/)).toBeVisible();
   await page.keyboard.press('m');
-  await expect(page.locator('.talk')).toContainText('The software: possibly not the baby.');
+  await expect(page.locator('.talk')).toContainText('The AI: possibly not the baby.');
   await expect(page.locator('.talk')).not.toContainText('likely not the baby');
 });
 
@@ -1347,7 +1339,7 @@ test('own file without an electrode: the result is what the visitor decided, and
     result = page.locator('.sheet .danger');
   await expect(unchecked).toBeVisible();
   await expect(result).toBeHidden();
-  await expect(page.getByText(/^Outside the listed moments the software flagged/)).toBeVisible();
+  await expect(page.getByText(/^Outside the listed moments the AI flagged/)).toBeVisible();
   await page.getByRole('button', { name: /^The mother’s/ }).click();
   await expect(result).toHaveText(
     /^In one moment you decided that the number was the mother’s: 22\sseconds at 30:11 into the recording\.$/,
@@ -1423,7 +1415,7 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
     [alarm, , software] = Object.keys(events),
     share = (v: number) => `${(v * 100).toFixed(1)}%`;
   await expect(page.locator('.counted')).toHaveText(
-    `Counted by stretch, with the settings of this site: of ${events[software].events} wrong stretches of 15 seconds or more, the software caught ${events[software].caught} and the alarm ${events[alarm].caught}. The software also flagged more of the correct seconds by mistake, ${share(all.rates[software].false_flag)} against ${share(all.rates[alarm].false_flag)}.`,
+    `Counted by stretch, with the settings of this site: of ${events[software].events} wrong stretches of 15 seconds or more, the AI caught ${events[software].caught} and the alarm ${events[alarm].caught}. The AI also flagged more of the correct seconds by mistake, ${share(all.rates[software].false_flag)} against ${share(all.rates[alarm].false_flag)}.`,
   );
   await expect(page.locator('.evidence')).toContainText(
     'It is already ticked where the mother’s sensor was silent for most of the recording.',

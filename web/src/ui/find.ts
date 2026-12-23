@@ -47,7 +47,7 @@ export function find(
     stop = (at + 1) * 4,
     place = (k: Heart) => (flip ? 1 - PLACE[k] : PLACE[k]),
     other = (k: Heart): Heart => (k === 'baby' ? 'mother' : 'baby');
-  // The belt was silent before this stretch, which begins where a number came back. Only this stretch belongs to a place. It is drawn on a copy, because the software reads the recording.
+  // The belt was silent before this stretch, which begins where a number came back. Only this stretch belongs to a place. It is drawn on a copy, because the AI reads the recording.
   let back = stop - 1;
   for (let i = stop - 1, quiet = 0; i >= 0 && quiet < 8; i--) {
     if (belt[i] > 0) {

@@ -41,7 +41,7 @@ interface Tested {
     model: Record<'look again' | 'told apart' | 'not told apart', { blocks: number; with_a_mixup: number }>;
   };
 }
-/** A stretch of the record: one the software listed, or one the electrode shows to be wrong and the software did not list. */
+/** A stretch of the record: one the AI listed, or one the electrode shows to be wrong and the AI did not list. */
 interface Item extends Suspect {
   missed?: true;
 }
@@ -64,7 +64,7 @@ function reply(d: Decision, c: Check): string {
   const fit = fits(d, c),
     it = `The electrode ${fit === 'open' ? 'says' : fit}`,
     much = says === 'wrong' ? 'this' : 'most of this';
-  if (says === 'right') return `${it}: this was the baby. The software was wrong to doubt it.`;
+  if (says === 'right') return `${it}: this was the baby. The AI was wrong to doubt it.`;
   if (d === 'changed' && fit === 'agrees') return `${it}: partly the baby, partly not.`;
   if (c.wrong * 2 < c.read) return `${it}: partly the baby, partly not.`;
   return fit === 'agrees'
@@ -93,7 +93,7 @@ function counted(c: Check): string {
 const near = (c: Check) =>
   c.met >= 5 ? ` The screen was within 10 beats of the mother’s pulse in ${c.near} of ${c.met} seconds.` : '';
 
-/** One whole birth: the record in blocks of five minutes, and every doubtful stretch to decide on. The software's reasons and the electrode follow after the decision. */
+/** One whole birth: the record in blocks of five minutes, and every doubtful stretch to decide on. The AI's reasons and the electrode follow after the decision. */
 export async function reviewView(
   root: HTMLElement,
   store: Store,
@@ -206,7 +206,7 @@ export async function reviewView(
         if (decided.has(m.from) && ![...list, ...gaps].some((x) => x.from === m.from)) gaps.push(m);
     gaps.sort((a, b) => a.from - b.from);
   }
-  /** What the software did say inside a stretch it did not list. A few flagged seconds are not enough for a moment of its own. */
+  /** What the AI did say inside a stretch it did not list. A few flagged seconds are not enough for a moment of its own. */
   const drawn = session.drawn(),
     noted = (m: Item): [number, number] => {
       let flags = 0,
@@ -225,7 +225,7 @@ export async function reviewView(
   leftOut();
   const left = () => list.filter((m) => !decided.has(m.from)),
     leftOver = () => gaps.filter((m) => !decided.has(m.from));
-  /** A stretch the software left out shows the electrode, and may touch a moment that is still open. So these come when the list is done. */
+  /** A stretch the AI left out shows the electrode, and may touch a moment that is still open. So these come when the list is done. */
   const shown = (): Item[] => [...list, ...(left().length ? gaps.filter((m) => decided.has(m.from)) : gaps)];
 
   // An answer from the first page counts here too, and nobody is asked the same question twice.
@@ -487,7 +487,7 @@ export async function reviewView(
       key,
     ),
   );
-  /** The one way forward: the next open moment, then what the software left out, then the record. */
+  /** The one way forward: the next open moment, then what the AI left out, then the record. */
   function forward(cls = 'solid'): HTMLElement {
     const key = cls === 'solid' ? 'Enter' : undefined;
     const open = left(),
@@ -549,9 +549,9 @@ export async function reviewView(
       const b = blocks.find((x) => v.at >= x.from && v.at < x.to) ?? blocks.at(-1)!,
         k = dark.indexOf(b);
       where.textContent = `${clock(b.from)} to ${clock(b.to)}: ${STATES[b.state]}`;
-      what.textContent = `${why(b)}${list.length ? '' : unsure ? ` Without a number from the mother’s sensor the software is unsure. It has ${many(unsure, 'possible moment')}, see the box below.` : ' In this birth there is no moment to look at again.'}`;
+      what.textContent = `${why(b)}${list.length ? '' : unsure ? ` Without a number from the mother’s sensor the AI is unsure. It has ${many(unsure, 'possible moment')}, see the box below.` : ' In this birth there is no moment to look at again.'}`;
       if (k >= 0)
-        because.textContent = `Block ${k + 1} of ${dark.length} that the software can’t tell.${k === dark.length - 1 && dark.length > 1 ? ' That is the last one.' : ''}`;
+        because.textContent = `Block ${k + 1} of ${dark.length} that the AI can’t tell.${k === dark.length - 1 && dark.length > 1 ? ' That is the last one.' : ''}`;
       const more = k >= 0 && k < dark.length - 1;
       swap([
         more ? button('Next block', 'solid', () => peek(k + 1), 'Enter') : forward(),
@@ -564,7 +564,7 @@ export async function reviewView(
       weak = now.missed && all.some((m) => !list.includes(m) && m.from < now!.to && m.to > now!.from),
       [flags, doubts] = now.missed ? noted(now) : [0, 0];
     where.textContent = now.missed
-      ? `Not on the software’s list: ${long(now.to - now.from)} from ${clock(now.from)}`
+      ? `Not on the AI’s list: ${long(now.to - now.from)} from ${clock(now.from)}`
       : `Moment ${k + 1} of ${list.length}: ${long(now.to - now.from)} from ${clock(now.from)}`;
     if (!d || again) {
       talk.classList.add('open');
@@ -583,7 +583,7 @@ export async function reviewView(
                 h(
                   'span',
                   { class: 'routine' },
-                  `Decide first. Then the alarm${c.read >= LEAST ? ', the software and the electrode' : ' and the software'} answer.`,
+                  `Decide first. Then the alarm${c.read >= LEAST ? ', the AI and the electrode' : ' and the AI'} answer.`,
                 ),
               ]),
       );
@@ -602,8 +602,8 @@ export async function reviewView(
     because.textContent =
       counted(c) +
       (now.missed
-        ? `${weak ? 'The software flagged part of it, but without a number from the mother’s sensor. Such moments are in the box below.' : flags ? `The software flagged ${flags} of these ${now.to - now.from} seconds, too few for its list${doubts ? `, and was unsure in ${doubts}` : ''}.` : doubts ? `The software flagged nothing here and was unsure for ${long(doubts)}.` : 'The software noticed nothing here.'}${near(c)}`
-        : `${handed && now === seen ? `This was your answer on the first page.${order(now)} ` : ''}The software: ${said(session.at(now.at)).replace(/[^?]$/, '$&.')}${reason}`);
+        ? `${weak ? 'The AI flagged part of it, but without a number from the mother’s sensor. Such moments are in the box below.' : flags ? `The AI flagged ${flags} of these ${now.to - now.from} seconds, too few for its list${doubts ? `, and was unsure in ${doubts}` : ''}.` : doubts ? `The AI flagged nothing here and was unsure for ${long(doubts)}.` : 'The AI noticed nothing here.'}${near(c)}`
+        : `${handed && now === seen ? `This was your answer on the first page.${order(now)} ` : ''}The AI: ${said(session.at(now.at)).replace(/[^?]$/, '$&.')}${reason}`);
     swap([
       forward(),
       button('Change', 'plain', () => {
@@ -692,7 +692,7 @@ export async function reviewView(
         return {
           from: m.from,
           to: m.to,
-          software: !m.missed ? said(session.at(m.at)) : unlisted(noted(m)),
+          ai: !m.missed ? said(session.at(m.at)) : unlisted(noted(m)),
           decision: d?.decision,
           first: d?.first,
           example: d?.example,
@@ -755,11 +755,11 @@ export async function reviewView(
             ...(j.open || c.slow < LEAST ? [] : [`${brief(c.slow)}, about ${c.slowAt}`]),
           ),
           cell(
-            'Software',
+            'AI',
             '',
             ...(j.open
               ? []
-              : [j.software, (c.met >= LEAST && small(`like the mother ${c.near} of ${c.met} s`)) || null]),
+              : [j.ai, (c.met >= LEAST && small(`like the mother ${c.near} of ${c.met} s`)) || null]),
           ),
           cell(
             'You decided',
@@ -818,7 +818,7 @@ export async function reviewView(
     note.firstChild!.textContent = yours
       ? `${filledIn} of these ${decided.size} are example decisions. `
       : 'Example decisions. ';
-    sum.textContent = `${!filledIn ? 'You decided' : yours ? 'You and the example decided' : 'The example decides'} ${done.length} of ${many(list.length, 'moment')} the software listed${!gaps.length ? '' : left().length ? `. ${many(gaps.length, 'stretch')} it left out ${gaps.length === 1 ? 'follows' : 'follow'} at the end` : gaps.length === 1 ? `, ${over.length ? 'and' : 'but not'} the one stretch it left out` : `, and ${over.length} of ${many(gaps.length, 'stretch')} it left out`}.${!electrode ? ' The recording has no electrode signal, so nothing here was checked against the baby’s own heart.' : !done.length ? '' : can ? ` The electrode could check ${can === done.length ? (can === 1 ? 'it' : can === 2 ? 'both' : `all ${can}`) : can} of the listed ones: ${says}.`.replace('could check it of the listed ones', 'could check it') + ` ${agreed(fit, !own ? 'example' : own === judgedOnes.length ? 'yours' : 'both', changed)}` : ' The electrode could check none of the listed ones.'}`;
+    sum.textContent = `${!filledIn ? 'You decided' : yours ? 'You and the example decided' : 'The example decides'} ${done.length} of ${many(list.length, 'moment')} the AI listed${!gaps.length ? '' : left().length ? `. ${many(gaps.length, 'stretch')} it left out ${gaps.length === 1 ? 'follows' : 'follow'} at the end` : gaps.length === 1 ? `, ${over.length ? 'and' : 'but not'} the one stretch it left out` : `, and ${over.length} of ${many(gaps.length, 'stretch')} it left out`}.${!electrode ? ' The recording has no electrode signal, so nothing here was checked against the baby’s own heart.' : !done.length ? '' : can ? ` The electrode could check ${can === done.length ? (can === 1 ? 'it' : can === 2 ? 'both' : `all ${can}`) : can} of the listed ones: ${says}.`.replace('could check it of the listed ones', 'could check it') + ` ${agreed(fit, !own ? 'example' : own === judgedOnes.length ? 'yours' : 'both', changed)}` : ' The electrode could check none of the listed ones.'}`;
     const short = stray - kin.reduce((n, g) => n + check(g).wrong, 0),
       lacks = (['mother', 'monitor', 'numbers'] as const)
         .map((w) => [w, dark.filter((b) => missing(b) === w).length] as const)
@@ -946,7 +946,7 @@ export async function reviewView(
             'Electrode',
             'Electrode says',
             'Hidden slow heart',
-            'Software',
+            'AI',
             'You decided',
           ].map((t, k) => h('th', { scope: 'col', class: k > 1 && k < 5 ? 'number' : null }, t)),
         ),
@@ -1026,7 +1026,7 @@ export async function reviewView(
       h(
         'p',
         { class: 'intro' },
-        `The software lists the moments in which it doubts the monitor. You decide whose heartbeat it was. ${electrode ? `The electrode can check ${Math.round(on / 60)} of the ${minutes} minutes.` : 'There was no electrode, so nothing can check the answers.'}`,
+        `The AI lists the moments in which it doubts the monitor. You decide whose heartbeat it was. ${electrode ? `The electrode can check ${Math.round(on / 60)} of the ${minutes} minutes.` : 'There was no electrode, so nothing can check the answers.'}`,
       ),
       h('div', { class: 'strip' }, whole.root),
       plot.root,
@@ -1041,7 +1041,7 @@ export async function reviewView(
         h(
           'p',
           { class: 'quiet' },
-          'In the row of the software, a tall black mark means likely not the baby, a low grey one that it is unsure. The bracket is the time it waits before it answers. One black block can hold several moments. “Neither” is for noise, or for one heart counted twice or half. “It changed” is for a stretch in which the screen went over from one heart to the other.',
+          'In the row of the AI, a tall black mark means likely not the baby, a low grey one that it is unsure. The bracket is the time it waits before it answers. One black block can hold several moments. “Neither” is for noise, or for one heart counted twice or half. “It changed” is for a stretch in which the screen went over from one heart to the other.',
         ),
         h(
           'p',

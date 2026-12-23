@@ -73,7 +73,7 @@ function comparison(
       h('i', { class: 'point alarm', style: place(r.alarm) }),
       h('i', { class: 'point model', style: place(r.model) }),
     );
-  /** The dot of the line, so that nobody has to guess which one is the software. */
+  /** The dot of the line, so that nobody has to guess which one is the AI. */
   const dot = (who: 'alarm' | 'model') => h('i', { class: `dot ${who}`, 'aria-hidden': 'true' }),
     /** On a phone the head of the table is gone, and every number carries its name. */
     named = (who: 'alarm' | 'model', name: string) => h('span', { class: 'named' }, dot(who), name);
@@ -93,7 +93,7 @@ function comparison(
         {},
         h('th', { scope: 'col' }, 'Measured on'),
         h('th', { scope: 'col', class: 'number' }, dot('alarm'), against),
-        h('th', { scope: 'col', class: 'number' }, dot('model'), 'Software'),
+        h('th', { scope: 'col', class: 'number' }, dot('model'), 'AI'),
         h(
           'th',
           { scope: 'col', class: 'axis' },
@@ -114,7 +114,7 @@ function comparison(
           {},
           h('th', { scope: 'row' }, r.name, r.note && h('span', { class: 'note' }, r.note)),
           h('td', { class: 'number' }, named('alarm', against), ...said(r.alarm, r.alarmRange)),
-          h('td', { class: 'number model' }, named('model', 'Software'), ...said(r.model, r.modelRange)),
+          h('td', { class: 'number model' }, named('model', 'AI'), ...said(r.model, r.modelRange)),
           h('td', { class: 'axis' }, line(r)),
           h('td', { class: 'cost', 'data-name': cost }, r.cost),
         ),
@@ -149,7 +149,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
     (x.false_reassurance * x.minutes.wrong + (1 - x.false_flag - x.right_doubted) * x.minutes.right);
   const right = (x: Rates) =>
     (x.caught * x.minutes.wrong) / (x.caught * x.minutes.wrong + x.false_flag * x.minutes.right);
-  const both = (x: number, y: number) => `Alarm ${one(x)}, software ${one(y)}`,
+  const both = (x: number, y: number) => `Alarm ${one(x)}, AI ${one(y)}`,
     [now, late] = [extra.late_finger_clip[0], extra.late_finger_clip.at(-1)!];
   const gain = extra.where_the_gain_is,
     day = new Date(r.scored_at).toLocaleDateString('en-GB', {
@@ -181,27 +181,23 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
       h(
         'header',
         {},
-        h(
-          'h1',
-          {},
-          'The software noticed almost twice as many of the wrong seconds as a simulated monitor alarm.',
-        ),
+        h('h1', {}, 'The AI noticed almost twice as many of the wrong seconds as a simulated monitor alarm.'),
         h(
           'p',
           { class: 'lede' },
-          `Tested on ${r.births} births the software had never seen, scored once, on ${day}. The electrode on the baby’s head decided: wrong is more than 20 beats away from it, whatever the cause. The alarm is simulated. It rings at once, as soon as both sensors deliver new numbers within 5 beats of each other. For this comparison both raise a false flag in ${one(same.false_flag)} of the correct seconds.`,
+          `Tested on ${r.births} births the AI had never seen, scored once, on ${day}. The electrode on the baby’s head decided: wrong is more than 20 beats away from it, whatever the cause. The alarm is simulated. It rings at once, as soon as both sensors deliver new numbers within 5 beats of each other. For this comparison both raise a false flag in ${one(same.false_flag)} of the correct seconds.`,
         ),
       ),
       allWrong(r),
       h(
         'p',
         { class: 'under counted' },
-        `Counted by stretch, with the settings of this site: of ${events[1].events} wrong stretches of 15 seconds or more, the software caught ${events[1].caught} and the alarm ${events[0].caught}. The software also flagged more of the correct seconds by mistake, ${one(m.false_flag)} against ${one(a.false_flag)}.`,
+        `Counted by stretch, with the settings of this site: of ${events[1].events} wrong stretches of 15 seconds or more, the AI caught ${events[1].caught} and the alarm ${events[0].caught}. The AI also flagged more of the correct seconds by mistake, ${one(m.false_flag)} against ${one(a.false_flag)}.`,
       ),
       h(
         'p',
         { class: 'under' },
-        `The software noticed more in ${by.model} births, the alarm in ${by.alarm}, and in ${by.equal} they were equal. With other births the lead could be smaller or larger, most likely between ${Math.round(sure.difference[0] * 100)} and ${Math.round(sure.difference[1] * 100)} points. Harder tests ran on ${extra.births} other births, the ones used to choose the software and its settings. They are called design births here. On them the software noticed ${pct(dev.caught[MODEL])}, the best of ${tried.rules_tried.length} alarm settings ${pct(dev.caught['Patient rule'])}, and a simpler kind of AI ${pct(dev.caught['Decision trees'])}. `,
+        `The AI noticed more in ${by.model} births, the alarm in ${by.alarm}, and in ${by.equal} they were equal. With other births the lead could be smaller or larger, most likely between ${Math.round(sure.difference[0] * 100)} and ${Math.round(sure.difference[1] * 100)} points. Harder tests ran on ${extra.births} other births, the ones used to choose the AI and its settings. They are called design births here. On them the AI noticed ${pct(dev.caught[MODEL])}, the best of ${tried.rules_tried.length} alarm settings ${pct(dev.caught['Patient rule'])}, and a simpler kind of AI ${pct(dev.caught['Decision trees'])}. `,
         h(
           'a',
           {
@@ -265,12 +261,12 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         fates([
           ['Simulated alarm', a],
           ['Simulated alarm that also reminds staff of a silent sensor', reminder],
-          ['Software, as set on this site', m],
+          ['AI, as set on this site', m],
         ]),
         h(
           'p',
           { class: 'under' },
-          `The most misleading seconds look normal: 110 or more on the screen, the baby under 100. There were ${Math.round(m.minutes.danger)} minutes of them. Of these the software let ${pct(m.danger_missed)} pass as the baby’s, the alarm ${pct(a.danger_missed)}, or ${pct(reminder.danger_missed)} with the reminder. The price is a second look: of the correct seconds the software flagged ${one(m.false_flag)} by mistake, and in ${pct(m.right_doubted)} it said “can’t tell”. The settings of this site were fixed beforehand on the design births. Flagged here means every second above the software’s threshold, also a number under 110, where the site asks whose it is instead.`,
+          `The most misleading seconds look normal: 110 or more on the screen, the baby under 100. There were ${Math.round(m.minutes.danger)} minutes of them. Of these the AI let ${pct(m.danger_missed)} pass as the baby’s, the alarm ${pct(a.danger_missed)}, or ${pct(reminder.danger_missed)} with the reminder. The price is a second look: of the correct seconds the AI flagged ${one(m.false_flag)} by mistake, and in ${pct(m.right_doubted)} it said “can’t tell”. The settings of this site were fixed beforehand on the design births. Flagged here means every second above the AI’s threshold, also a number under 110, where the site asks whose it is instead.`,
         ),
       ),
 
@@ -283,7 +279,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
           '.',
         ),
         p(
-          `For ${Math.round(m.minutes.slow_baby)} minutes the baby’s heart really was under 110 and the screen said so. The software suspected the mother in ${pct(m.slow_baby_flagged)} of those seconds, as often as the alarm. So under 110 it never says “not the baby”. When it doubts such a number, it asks whose it is.`,
+          `For ${Math.round(m.minutes.slow_baby)} minutes the baby’s heart really was under 110 and the screen said so. The AI suspected the mother in ${pct(m.slow_baby_flagged)} of those seconds, as often as the alarm. So under 110 it never says “not the baby”. When it doubts such a number, it asks whose it is.`,
         ),
         p(
           `Of all flagged seconds, ${pct(right(on.rates[MODEL]))} were truly wrong while the mother’s sensor worked and ${pct(right(silent.rates[MODEL]))} while it was silent. In births with fewer wrong numbers it is less often. So the review lists the first kind, and a box adds the second. It is already ticked where the mother’s sensor was silent for most of the recording.`,
@@ -337,7 +333,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         h(
           'p',
           { class: 'under' },
-          `Light bars and small numbers show where 95 of 100 results land when the ${r.births} births are drawn again at random. For this table the software’s threshold was set so that its false flags match the alarm’s on the same births.`,
+          `Light bars and small numbers show where 95 of 100 results land when the ${r.births} births are drawn again at random. For this table the AI’s threshold was set so that its false flags match the alarm’s on the same births.`,
         ),
       ),
 
@@ -346,7 +342,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         {},
         rivals,
         p(
-          `The alarm also got the software’s waiting time and the best of ${tried.rules_tried.length} settings. A second kind of AI, boosted trees, learned from the same inputs. This ran on the ${extra.births} births used for design, never on the ${r.births} locked ones.`,
+          `The alarm also got the AI’s waiting time and the best of ${tried.rules_tried.length} settings. A second kind of AI, boosted trees, learned from the same inputs. This ran on the ${extra.births} births used for design, never on the ${r.births} locked ones.`,
         ),
         comparison(
           `Share of the wrong seconds noticed on ${extra.births} design births, at the alarm’s ${one(dev.false_flag)} false flags`,
@@ -383,7 +379,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         h(
           'p',
           { class: 'under' },
-          `A finger clip that reports late makes one heart look like two. The alarm then falls from ${pct(now.alarm_caught)} to ${pct(late.alarm_caught)}, the software from ${pct(now.model_caught)} to ${pct(late.model_caught)}. `,
+          `A finger clip that reports late makes one heart look like two. The alarm then falls from ${pct(now.alarm_caught)} to ${pct(late.alarm_caught)}, the AI from ${pct(now.model_caught)} to ${pct(late.model_caught)}. `,
           link(
             'https://www.mnsi.org.uk/publications/safety-spotlight-investigations-into-equipment-and-technology-used-for-continuous-fetal-heart-rate-monitoring/',
             'Read the investigators’ notice',
@@ -392,10 +388,10 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         ),
         h('h3', { class: 'also' }, 'The network from Lille'),
         p(
-          `The Lille team published a network for this problem in 2022. On births it had not seen, where experts could look at the electrode, its authors measured 53% of the false signals found, at about 1% false flags. At 1%, this software finds ${pct(gain.at_one_percent_false_flags)} on its design births. The births and the rules differ, so the two can’t be ranked, but the figures favour theirs. It reads a finished recording from both ends, and the answers of its test were not published.`,
+          `The Lille team published a network for this problem in 2022. On births it had not seen, where experts could look at the electrode, its authors measured 53% of the false signals found, at about 1% false flags. At 1%, this AI finds ${pct(gain.at_one_percent_false_flags)} on its design births. The births and the rules differ, so the two can’t be ranked, but the figures favour theirs. It reads a finished recording from both ends, and the answers of its test were not published.`,
         ),
         p(
-          `This software needs 18 seconds instead of the end of the recording, runs in the browser, and every answer of its test is open. On the ${extra.births} design births the Lille network found ${pct(lille.published_caught)}, but it had learned from them. Two experts who could not see the electrode found 16% and 61% in the Lille test. On 30 routine recordings, judged by experts without an electrode, the Lille network found 93%. `,
+          `This AI needs 18 seconds instead of the end of the recording, runs in the browser, and every answer of its test is open. On the ${extra.births} design births the Lille network found ${pct(lille.published_caught)}, but it had learned from them. Two experts who could not see the electrode found 16% and 61% in the Lille test. On 30 routine recordings, judged by experts without an electrode, the Lille network found 93%. `,
           link('https://doi.org/10.3390/bios12090691', 'Read the paper'),
           '.',
         ),
@@ -417,7 +413,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
             h(
               'tr',
               {},
-              ...['Mark', 'Software', 'Simulated alarm with reminder'].map((t, k) =>
+              ...['Mark', 'AI', 'Simulated alarm with reminder'].map((t, k) =>
                 h('th', { scope: 'col', class: k ? 'number' : null }, t),
               ),
             ),
@@ -445,7 +441,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         h(
           'p',
           { class: 'under' },
-          `The software’s black marks are right more often and hold more of the mix-ups. It also clears more blocks, ${ours.clear.blocks} against ${theirs.clear.blocks}.`,
+          `The AI’s black marks are right more often and hold more of the mix-ups. It also clears more blocks, ${ours.clear.blocks} against ${theirs.clear.blocks}.`,
         ),
       ),
 
@@ -486,10 +482,10 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
           },
         ]),
         p(
-          `Where the software found no mix-up, the number was wrong in ${one(quiet(m))} of the seconds. Where the alarm did not ring, in ${one(quiet(a))}. With the reminder, in ${one(quiet(reminder))}.`,
+          `Where the AI found no mix-up, the number was wrong in ${one(quiet(m))} of the seconds. Where the alarm did not ring, in ${one(quiet(a))}. With the reminder, in ${one(quiet(reminder))}.`,
         ),
         p(
-          `The software needs time. ${events[0].fresh} of these stretches began after 30 seconds without a wrong number. The software caught ${events[1].fresh_caught} of them, half within ${Math.round(events[1].median_delay_s)} seconds, counting the 18 it waits. The alarm caught ${events[0].fresh_caught}, half within ${Math.round(events[0].median_delay_s)}.`,
+          `The AI needs time. ${events[0].fresh} of these stretches began after 30 seconds without a wrong number. The AI caught ${events[1].fresh_caught} of them, half within ${Math.round(events[1].median_delay_s)} seconds, counting the 18 it waits. The alarm caught ${events[0].fresh_caught}, half within ${Math.round(events[0].median_delay_s)}.`,
         ),
       ),
 
@@ -533,7 +529,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
                 ],
               ],
               [
-                'What the software gets',
+                'What the AI gets',
                 'The belt, the mother’s pulse and the contractions. A test replaces the electrode with nonsense and reads the birth again: every answer stays the same.',
               ],
               [
