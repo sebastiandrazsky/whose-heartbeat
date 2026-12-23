@@ -1253,6 +1253,42 @@ test('review: where only most of a moment was wrong, the electrode does not agre
 const FINISHED = '/#review?birth=DopMHRTrain0157&example=1',
   stored = (page: Page) =>
     page.evaluate(() => Object.keys(sessionStorage).filter((k) => k.startsWith('review ')));
+test(
+  'review: on a phone the whole moment is on the chart before the question is answered',
+  { tag: '@phone' },
+  async ({ page }) => {
+    const seconds = async () => [
+      Number(await slider(page).getAttribute('min')),
+      Number(await slider(page).getAttribute('max')) + 1,
+    ];
+    for (const [width, height] of [
+      [390, 844],
+      [390, 664],
+      [360, 740],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.goto('about:blank');
+      // 1 min 57 s, more than the 75 seconds the chart usually shows there.
+      await page.goto('/#review?birth=DopMHRTrain0157&at=7300');
+      await expect(page.getByText(/^Moment 8 of 11: 1 min 57 s from 2:00:58/)).toBeVisible();
+      await expect(asks(page)).toBeVisible();
+      const [from, to] = await seconds();
+      expect(from).toBeLessThan(7258);
+      expect(to).toBeGreaterThan(7258 + 117);
+      const [a, z] = await shade(page),
+        chart = (await page.locator('.instrument').boundingBox())!;
+      expect(a).toBeGreaterThan(44);
+      expect(z).toBeLessThan(chart.width - 92);
+      expect(((z - a) / (chart.width - 44 - 92 - 16)) * (to - from)).toBeCloseTo(117, 0);
+      // A short one has the usual scale again.
+      await page.getByRole('button', { name: 'Previous' }).click();
+      await expect(page.getByText(/^Moment 7 of 11/)).toBeVisible();
+      const [b, y] = await seconds();
+      expect(y - b).toBe(75);
+    }
+  },
+);
+
 test('review: someone who is always wrong reads it, and the order of the moments is explained', async ({
   page,
   isMobile,

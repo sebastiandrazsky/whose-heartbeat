@@ -288,6 +288,7 @@ export async function reviewView(
   }
 
   const plot = new Instrument(session, (s) => player.seek(s), signal);
+  plot.whole = () => now && [now.from, now.to];
   plot.view = {
     from: 0,
     at: 0,
