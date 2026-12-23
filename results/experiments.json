@@ -91,6 +91,11 @@
    }
   }
  },
+ "marks_that_follow_the_list": {
+  "blocks": 3,
+  "from_no_mixup_found": 2,
+  "checked_by_the_electrode": 0
+ },
  "a_flag_is_right": {
   "her sensor gave a number within a minute": {
    "flagged": 2061,

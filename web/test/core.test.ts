@@ -7,7 +7,7 @@ import { beltSeconds, dropHolds, HZ, parseFhrm, type Recording } from '../src/co
 import { MixupNet } from '../src/core/net';
 import { checkAll } from '../src/core/run';
 import { Session } from '../src/core/session';
-import { record, why } from '../src/core/record';
+import { agree, record, why } from '../src/core/record';
 import { decide, headline, mark, type Policy, type Verdict } from '../src/core/verdict';
 import { parseTable, toTable } from '../src/core/table';
 
@@ -406,8 +406,8 @@ describe('moments to look at again', () => {
     // Shorter than one block, it is still one block.
     expect(end(100)).toEqual([[0, 100, 'look', 45, 55, 100, 100]]);
   });
-  test('a block with no mix-up found says what was counted, not that there was none', () => {
-    // 28 flagged seconds across the border of two blocks, then 100 while her sensor was silent. Every block is clear, and both stretches are moments.
+  test('no block says “no mix-up found” where a moment on the list reaches into it', () => {
+    // 28 flagged seconds across the border of two blocks, then 100 while her sensor was silent. Counted alone every block is clear, and both stretches are moments.
     const list = Array.from({ length: 900 }, (_, s) =>
         s >= 286 && s < 314
           ? reading('not-the-baby')
@@ -415,18 +415,41 @@ describe('moments to look at again', () => {
             ? reading('not-the-baby', 61)
             : reading('no-mixup-found'),
       ),
-      blocks = record(list, policy);
-    expect(blocks.map((b) => [b.state, b.likely])).toEqual([
+      counted = record(list, policy),
+      listed = suspects(list, policy, () => 140, 0, counted);
+    expect(counted.map((b) => [b.state, b.likely])).toEqual([
       ['clear', 14],
       ['clear', 14],
       ['clear', 0],
     ]);
-    expect(suspects(list, policy, () => 140, 0, blocks).map((m) => [m.from, m.to, m.sure])).toEqual([
+    expect(why(counted[0])).toBe(
+      'The AI flagged fewer than 15 seconds here while the mother’s sensor was working.',
+    );
+    expect(listed.map((m) => [m.from, m.to, m.sure])).toEqual([
       [286, 314, true],
       [750, 850, false],
     ]);
-    for (const b of blocks)
-      expect(why(b)).toBe('The AI flagged fewer than 15 seconds here while the mother’s sensor was working.');
+    expect(agree(counted, listed).map((b) => [b.state, why(b)])).toEqual([
+      ['look', 'A moment on the list reaches into these minutes.'],
+      ['look', 'A moment on the list reaches into these minutes.'],
+      ['open', 'A possible moment reaches into these minutes. The mother’s sensor gave no number then.'],
+    ]);
+    // The page takes its marks from the session. They have to be the ones that agree with its list.
+    const session = new Session(
+      made(
+        () => 140,
+        () => 90,
+        900,
+      ),
+      15,
+      policy,
+      list,
+    );
+    expect(session.record().map((b) => b.state)).toEqual(['look', 'look', 'open']);
+    expect(session.moments().map((m) => [m.from, m.to])).toEqual([
+      [286, 314],
+      [750, 850],
+    ]);
   });
   test('a block never says “not the baby” about a number under 110', () => {
     const list = Array.from({ length: 300 }, (_, s) => reading(s < 60 ? 'not-the-baby' : 'no-mixup-found')),

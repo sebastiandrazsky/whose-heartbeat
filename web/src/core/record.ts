@@ -21,6 +21,7 @@ export interface Block {
   shown: number;
   hers: number;
   /** Those of the first with a number under 110 on the screen, about which nothing is claimed. */ low: number;
+  /** Its mark comes from a listed moment that reaches into it, not from its own seconds. */ reached?: true;
 }
 
 export function record(
@@ -65,6 +66,17 @@ export function record(
   return out;
 }
 
+/**
+ * The marks and the list never contradict each other. A mix-up across the border of two blocks can leave fewer than 15 seconds in each,
+ * and one without her sensor counts in none. No block it reaches into may say that no mix-up was found.
+ */
+export const agree = (blocks: Block[], listed: { from: number; to: number; sure: boolean }[]): Block[] =>
+  blocks.map((b) => {
+    const here = listed.filter((m) => m.from < b.to && m.to > b.from),
+      state = here.some((m) => m.sure) ? 'look' : here.length && b.state === 'clear' ? 'open' : b.state;
+    return b.state === 'look' || state === b.state ? b : { ...b, state, reached: true };
+  });
+
 /** What a block that can't be judged lacks: a number on the monitor, one from the mother's sensor, or numbers that settle it. */
 export const missing = (b: Block): 'monitor' | 'mother' | 'numbers' =>
   b.shown < (b.to - b.from) / 2 ? 'monitor' : b.hers < (b.to - b.from) / 2 ? 'mother' : 'numbers';
@@ -73,13 +85,17 @@ export const missing = (b: Block): 'monitor' | 'mother' | 'numbers' =>
 export function why(b: Block): string {
   const high = b.likely - b.low,
     low = 'may be the mother’s pulse or a slow heart of the baby';
+  if (b.reached)
+    return b.state === 'look'
+      ? 'A moment on the list reaches into these minutes.'
+      : 'A possible moment reaches into these minutes. The mother’s sensor gave no number then.';
   if (b.state === 'look')
     return !b.low
       ? `For ${high} seconds the screen was likely not showing the baby.`
       : !high
         ? `For ${b.low} seconds the screen showed a low number that ${low}.`
         : `For ${high} seconds the screen was likely not showing the baby. For ${b.low} more it showed a low number that ${low}.`;
-  // Not "found no mix-up": one across the border of two blocks, or without her sensor, can still be on the list.
+  // Not "found no mix-up": shorter ones and those the AI missed are not on the list.
   if (b.state === 'clear')
     return 'The AI flagged fewer than 15 seconds here while the mother’s sensor was working.';
   return {
