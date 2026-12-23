@@ -141,7 +141,7 @@ uv run python -m heartbeat.evaluate --role test --check
 
 `uv run python -m heartbeat.pair` finds the matches between belt and electrode recordings again from the raw files, in one to two minutes.
 
-`node scripts/verify.mjs` runs every check of this repository (once, before it: `npx playwright install chromium webkit` in `web`), and `node scripts/verify.mjs --self-test` shows that those checks fail on broken input.
+`node scripts/verify.mjs` runs every check of this repository (once, before it: `npx playwright install chromium webkit` in `web`), and `node scripts/verify.mjs --self-test` shows that the checks on files, numbers and texts fail on broken input. The self-test needs ffmpeg.
 
 ## Scope
 

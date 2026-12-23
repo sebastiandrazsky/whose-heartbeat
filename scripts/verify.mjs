@@ -2,7 +2,7 @@
 // One command that says whether this release is complete and true to its evidence.
 //   node scripts/verify.mjs                      everything except the video
 //   node scripts/verify.mjs --video path.mp4     everything, as used for the final release
-//   node scripts/verify.mjs --self-test          proves that the checks fail on broken input
+//   node scripts/verify.mjs --self-test          proves that the checks on files, numbers, texts and video fail on broken input
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -391,7 +391,7 @@ async function selfTest() {
     rmSync(copy, { recursive: true });
   }
   const clip = join(mkdtempSync(join(tmpdir(), 'verify-')), 'long.mp4');
-  spawnSync('ffmpeg', [
+  const made = spawnSync('ffmpeg', [
     '-v',
     'error',
     '-f',
@@ -406,6 +406,11 @@ async function selfTest() {
     '181',
     clip,
   ]);
+  // Without them the long video is never made or never read, and that error would look like a catch.
+  need(
+    made.status === 0 && spawnSync('ffprobe', ['-version']).status === 0,
+    'the self-test needs ffmpeg and ffprobe',
+  );
   for (const [label, path] of [
     ['a video over the limit', clip],
     ['a missing video', 'no-such-file.mp4'],
