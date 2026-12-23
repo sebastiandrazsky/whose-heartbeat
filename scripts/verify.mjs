@@ -95,7 +95,15 @@ const files = {
       JSON.stringify(json(root, 'web/public/data/library.json').policy) === JSON.stringify(policy),
       'the demo uses other thresholds than policy.json',
     );
-    for (const f of ['test', 'opponents', 'experiments', 'published_network', 'counts', 'dev_short_memory'])
+    for (const f of [
+      'test',
+      'opponents',
+      'experiments',
+      'published_network',
+      'counts',
+      'ordinary',
+      'dev_short_memory',
+    ])
       need(
         readFileSync(join(root, `web/public/data/${f}.json`), 'utf8') ===
           readFileSync(join(root, `results/${f}.json`), 'utf8'),
@@ -152,7 +160,7 @@ const files = {
   },
   'every number in the texts matches the results': (root) => {
     const results = Object.fromEntries(
-        ['test', 'dev', 'opponents', 'experiments', 'published_network', 'counts'].map((n) => [
+        ['test', 'dev', 'opponents', 'experiments', 'published_network', 'counts', 'ordinary'].map((n) => [
           n,
           json(root, `results/${n}.json`),
         ]),

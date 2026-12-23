@@ -12,6 +12,10 @@ const { stride: parameters } = JSON.parse(
 const counts = JSON.parse(
   readFileSync(new URL('../public/data/counts.json', import.meta.url), 'utf8'),
 ) as Record<string, { wrong_seconds_near_the_mother: number; false_alarms_with_both_hearts_alike: number }>;
+const ordinary = JSON.parse(readFileSync(new URL('../public/data/ordinary.json', import.meta.url), 'utf8'));
+const { where_the_gain_is: gain } = JSON.parse(
+  readFileSync(new URL('../public/data/experiments.json', import.meta.url), 'utf8'),
+) as { where_the_gain_is: { false_flag: number } };
 const stats = JSON.parse(readFileSync(new URL('../public/data/test.json', import.meta.url), 'utf8')) as {
   events: Record<string, { events: number; caught: number }>;
   all: { rates: Record<string, { false_flag: number }> };
@@ -1111,6 +1115,11 @@ test('review: decide on a moment, then the electrode answers, then save', async 
   await expect(page.getByText(/^22 hours of recording read in \d+ seconds?, on this computer/)).toBeVisible({
     timeout: 40_000,
   });
+  // Before the first decision the visitor learns that not every moment on the list is real, where a birth is chosen and, if there is room, above the record.
+  const { all, 'under 5%': calm } = ordinary['design births, moments on the list'];
+  await expect(page.locator('.lede')).toContainText(
+    `in ${all.real} of ${all.checked} such moments, but only in ${calm.real} of ${calm.checked} where under 5% of the numbers were wrong.`,
+  );
   await expect(page.locator('.births tbody tr')).toHaveCount(library.clips.length);
   await expect(page.locator('.births tbody tr').first()).toContainText('11 moments, 3 can be checked');
   // Someone without a recording of their own finds one to try, next to the button that opens it.
@@ -1119,6 +1128,9 @@ test('review: decide on a moment, then the electrode answers, then save', async 
   expect(readFileSync((await (await sample).path())!, 'utf8')).toMatch(/^\S*belt,mother/);
   await page.goto('/#review?birth=DopMHRTrain0157&at=7160');
   await expect(page.getByText(/Whose heartbeat was on the screen\?/)).toBeVisible();
+  await expect(page.locator('.intro')).toContainText(
+    `${all.real} of ${all.checked} doubts were real, where few numbers were wrong only ${calm.real} of ${calm.checked}.`,
+  );
   // Neither the chart, the table nor the spoken text gives the answer away before the decision.
   const row = page.locator('.sheet tr[aria-current]');
   await expect(page.locator('.track').first()).toHaveText(/after you decide/);
@@ -1714,6 +1726,36 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
   );
   await expect(page.locator('.facts')).toContainText(
     `(${Math.round(counts['locked births'].false_alarms_with_both_hearts_alike * 100)}% on the 50 test births)`,
+  );
+  // Births with few wrong numbers, and how many moments on the list are real there. The unfavourable number comes first.
+  const lists = ordinary['design births, moments on the list'],
+    [few, every] = [lists['under 5%'], lists.all],
+    rare = ordinary['locked births']['under 5%'],
+    five = ordinary['locked births, up to 5% false flags'],
+    clear = ordinary['design births, without seconds with both hearts alike'],
+    gap = ordinary['design births, close to a line across a gap in her pulse'],
+    pct = (v: number) => `${Math.round(v * 100)}%`;
+  await expect(
+    page.locator('section', { hasText: 'And in a birth with few wrong numbers?' }).locator('p'),
+  ).toHaveText([
+    `Only ${few.real} of the ${few.checked} moments on the AI’s list that the electrode could check were real there: the screen was wrong for at least half of the checked time. In ${few.never_wrong} it was not wrong for a single second. That was in ${few.births} of the ${every.births} design births, on which the AI’s settings had been chosen. There the screen was wrong in under 5% of the checked seconds, and the list held ${few.moments} moments in ${Math.round(few.hours)} hours. On all ${every.births}, ${every.real} of ${every.checked} were real.`,
+    `Of the 50 test births, ${rare.births} had so few wrong numbers: with equal false flags over all 50, as in the comparison above, the AI noticed ${pct(rare.model_caught)} of the wrong seconds there and the simulated alarm ${pct(rare.alarm_caught)}, and they flagged ${share(rare.model_false)} and ${share(rare.alarm_false)} of the correct ones by mistake.`,
+  ]);
+  const row = page.getByRole('row', { name: 'With more false flags allowed' });
+  await expect(row).toContainText(`${five.alarm_tolerance} beats`);
+  await expect(row.locator('strong')).toHaveText([pct(five.alarm_caught), pct(five.model_caught)]);
+  await expect(page.locator('.facts')).toContainText(
+    `Leaving such seconds out helps the alarm, because that is where it makes its mistakes. Then it is wrong in only ${clear.alarm_false_seconds} of ${clear.right_seconds.toLocaleString('en-GB')} correct seconds on the 25 design births, and notices ${pct(clear.alarm_caught)} of the wrong ones. With as few false flags the AI notices only ${pct(clear.model_caught_at_the_alarms_share)}. To notice as many as the alarm, it is wrong in ${clear.model_false_seconds_for_as_much}. At 1% false flags it notices ${pct(clear.model_caught_at_one_percent)}.`,
+  );
+  // The heading holds only while both numbers are there. What lies in the gaps of her pulse is part of the last row, and its price stands beside it.
+  const pulse = page.locator('section', {
+    has: page.getByRole('heading', {
+      name: 'While both numbers are there and the screen follows the mother’s pulse, comparing them is just as good.',
+    }),
+  });
+  await expect(pulse.getByRole('row').last()).toContainText('Her sensor gives no number');
+  await expect(pulse).toContainText(
+    `Part of the last row: in ${pct(gap.share_of_wrong)} of the wrong seconds of these 25 births her sensor had dropped out for up to five minutes, and the screen stayed within 10 beats of a straight line across that gap in her pulse. The line is only an estimate, but there the simulated alarm can’t ring and the AI noticed ${pct(gap.model_caught)}. The AI also flagged ${pct(gap.model_false)} of the correct seconds that lay as close to the line, against ${share(gain.false_flag)} of all.`,
   );
   await expect(page.locator('.evidence')).toContainText(
     'It is already ticked where the mother’s sensor was silent for most of the recording.',

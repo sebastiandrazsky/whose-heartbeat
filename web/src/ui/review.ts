@@ -21,6 +21,7 @@ import { answer, carried, keep, review, whatStays } from './kept';
 import { Player } from './player';
 import { clock } from './plot';
 import { meanings, STATES, tally, Whole, trace } from './record';
+import { howManyReal } from './sum';
 import {
   agreed,
   beyond,
@@ -153,6 +154,7 @@ export async function reviewView(
           ];
         }),
       ) as Record<State, string>);
+  const proven = await howManyReal(store);
   if (signal.aborted) return;
 
   const key = own?.key ?? id;
@@ -1044,7 +1046,7 @@ export async function reviewView(
       h(
         'p',
         { class: 'intro' },
-        `The AI lists the moments in which it doubts the monitor. You decide whose heartbeat it was. ${electrode ? `The electrode can check ${Math.round(on / 60)} of the ${minutes} minutes.` : 'There was no electrode, so nothing can check the answers.'}`,
+        `${proven && list.length ? `On the ${proven.every.births} design births, ${proven.every.real} of ${proven.every.checked} doubts were real, where few numbers were wrong only ${proven.few.real} of ${proven.few.checked}. ` : 'The AI lists the moments it doubts. '}${electrode ? `The electrode can check ${Math.round(on / 60)} of ${minutes} minutes.` : 'Without an electrode nothing can check it here.'}`,
       ),
       h('div', { class: 'strip' }, whole.root),
       plot.root,

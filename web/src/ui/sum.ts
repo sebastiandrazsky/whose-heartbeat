@@ -1,3 +1,4 @@
+import type { Store } from '../core/store';
 import { h } from './dom';
 
 export interface Rates {
@@ -11,17 +12,33 @@ export interface Rates {
   minutes: { wrong: number; danger: number; right: number; slow_baby: number };
 }
 export type Pair = [number, number];
+interface Listed {
+  births: number;
+  checked: number;
+  real: number;
+}
+/** How many moments on the list were real, in births an electrode could check. Everybody should know that before the first decision. The total alone would promise too much for a recording with few wrong numbers, so the group with the fewest stands beside it. */
+export const howManyReal = (store: Store) =>
+  store
+    .json<{ 'design births, moments on the list': Record<string, Listed> }>('ordinary')
+    .then((t) => {
+      const groups = t['design births, moments on the list'];
+      const [share, few] = Object.entries(groups)[0];
+      return { every: groups.all, few, share };
+    })
+    .catch(() => null);
 interface Block {
   rates: Record<string, Rates>;
   interval_95: Record<string, Record<string, Pair>>;
 }
 interface Same {
   false_flag: number;
+  /** The limit of the alarm, in beats. */ alarm_tolerance: number;
   alarm_caught: number;
   model_caught: number;
   wrong_minutes: number;
 }
-interface Group {
+export interface Group {
   births: number;
   model_caught: number;
   alarm_caught: number;
