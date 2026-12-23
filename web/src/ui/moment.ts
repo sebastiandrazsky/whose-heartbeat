@@ -320,7 +320,7 @@ export async function momentView(
     FINDS =
       'Whose Heartbeat? is an AI that finds the minutes in which a birth monitor was not showing the baby.',
     MADE_FOR =
-      'It is made for midwives and doctors who go back through a birth to learn what happened. It has never been tried during one.',
+      'It is made for midwives and doctors who go back through a birth to learn what happened. It does not warn during one, and that has never been tried.',
     PURPOSE = `Whose Heartbeat? is an AI that finds minutes like this one without the blue line. ${MADE_FOR}`,
     // Before the answer there is no blue line, and in some of these minutes the screen was right.
     purpose = h('p', { class: 'purpose' }, `${FINDS} ${MADE_FOR}`),
@@ -462,7 +462,7 @@ export async function momentView(
     if (signal.aborted || job !== shown) return;
     await time(3000, word, clip.seconds);
     if (signal.aborted || job !== shown) return;
-    caption.textContent = `${again}. ${Math.floor(left / 60)} minutes and ${left % 60} seconds were still to come.`;
+    caption.textContent = `${again}. The recording ran on for ${Math.floor(left / 60)} minutes and ${left % 60} seconds.`;
     purpose.textContent = `This is a replay. The AI has read recordings only, it has never listened during a birth. From ${clock(late[0])} on, the screen was within 10 beats of the mother’s pulse in ${pct(n.near / n.met)} of the seconds in which both gave a number, before that in ${pct(before.near / before.met)}. At ${clock(silence(session))} the electrode falls silent. Whether the baby was already born by then, the recording does not say.`;
     minute[1] = clip.seconds;
     controls.replaceChildren(pull, back);
@@ -892,7 +892,7 @@ export async function momentView(
         ' starts with the belt.',
       ),
       p(
-        'It is common. In a hospital in Ottawa, the mother’s pulse was shown as the baby’s at least once in 721 of 1,313 monitored labours. In 35 of them this might have led to harm. ',
+        'It is not rare. In one hospital in Ottawa, the mother’s pulse was shown as the baby’s at least once in 721 of 1,313 monitored labours. In 35 of them this might have led to harm. ',
         h(
           'a',
           { href: 'https://doi.org/10.1016/S1701-2163(15)30408-4', rel: 'noreferrer' },

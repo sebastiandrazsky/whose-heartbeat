@@ -612,7 +612,7 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   );
   await expect(page.locator('.tail')).toContainText('7 min 28 s');
   await expect(page.locator('.caption')).toHaveText(
-    'It happened again a minute later. Had the AI been listening, it could have said so after 19 seconds. 7 minutes and 28 seconds were still to come.',
+    'It happened again a minute later. Had the AI been listening, it could have said so after 19 seconds. The recording ran on for 7 minutes and 28 seconds.',
   );
   await expect(
     page.getByText(

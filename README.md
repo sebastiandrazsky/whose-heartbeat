@@ -16,7 +16,7 @@ Why not simply compare the two numbers? In 50% of the wrong seconds the mother's
 
 During labour a belt sensor listens for the baby's heart through the mother's skin. It can slip onto the mother's own pulse. The number on the screen still looks normal, and the baby's own heart is nowhere on it. An electrode on the baby's head is far more reliable, though it too can pick up the mother's heart if the baby's has stopped. It can only be attached once the waters have broken, and it can pass on an infection, so [continuous monitoring starts with the belt](https://doi.org/10.1016/j.ijgo.2015.06.020).
 
-It is common. In a hospital in [Ottawa](https://doi.org/10.1016/S1701-2163%2815%2930408-4), the mother's pulse was shown as the baby's at least once in 721 of 1,313 monitored labours (55%). In 35 of them this might have led to harm.
+It is not rare. In one hospital in [Ottawa](https://doi.org/10.1016/S1701-2163%2815%2930408-4), the mother's pulse was shown as the baby's at least once in 721 of 1,313 monitored labours (55%). In 35 of them this might have led to harm. They looked for the mother's line on the baby's trace. This project checks with an electrode, so its figures can't be compared with theirs.
 
 Doctors in Canada reviewed 34 closed legal cases of babies who were harmed or died from a lack of oxygen around birth. In 13 of them, experts judged that this mix-up had delayed the birth, by about 44 minutes on average. The records showed no sign that staff had noticed. The authors conclude that training, and technology that detects this during a birth, may prevent such harm ([Oppenheimer et al., 2025](https://doi.org/10.1016/j.jogc.2025.103128)). This tool comes afterwards, when staff look at what happened and learn from it. [Could it warn during a birth?](#could-it-warn-during-a-birth)
 
@@ -101,9 +101,9 @@ In the first row the two are 18 to 38 points apart when the births are drawn aga
 
 ### Could it warn during a birth?
 
-It has never been tried. But it answers 18 seconds after each moment, and the test counted how that works out. 37 of the wrong stretches began after 30 seconds without a wrong number, at least 5 of them shown to be right. The AI caught 29 of them, half within 24 seconds. The simulated alarm is quicker, half within 9 seconds, but it caught 13. On the 25 design births it was 8 of 20 against 1 of 20. The price is the one above: 6.0% of the correct seconds flagged by mistake, against 3.3%.
+It has never been tried. But it answers 18 seconds after each moment, and the test counted how that works out. 37 of the wrong stretches began after 30 seconds without a wrong number, at least 5 of them shown to be right. The AI caught 29 of them, and half of those 29 within 24 seconds. The simulated alarm caught 13, but it is quicker: half of its 13 within 9 seconds. These are few cases, so other births could give other figures. On the 25 design births it was 8 of 20 against 1 of 20. The price is the one above: 6.0% of the correct seconds flagged by mistake, against 3.3%.
 
-In the birth of the first page the wrong number came back a second time. An AI that had been listening could have said so after 19 seconds, with 7 minutes and 28 seconds of the recording still to come. [The page replays it](https://sebastiandrazsky.github.io/whose-heartbeat/). The simulated alarm rang sooner there, on and off.
+In the birth of the first page the wrong number came back a second time. An AI that had been listening could have said so after 19 seconds, with 7 minutes and 28 seconds of the recording still to come. That is one example chosen for the page, not a typical delay, and nobody knows whether a warning would have changed anything. [The page replays it](https://sebastiandrazsky.github.io/whose-heartbeat/). The simulated alarm rang sooner there, on and off.
 
 All of this was read from recordings, never beside a monitor. There the mother's number may arrive late, and that costs the AI some of its lead (see *a slow finger clip* in [the protocol](docs/PROTOCOL.md)).
 

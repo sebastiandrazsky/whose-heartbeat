@@ -294,7 +294,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
       split(
         'Could it warn during a birth?',
         p(
-          `It has never been tried. But it answers 18 seconds after each moment, and the test counted how that works out. ${events[0].fresh} of the longer mix-ups began after 30 seconds without a wrong number, at least 5 of them shown to be right. The AI caught ${events[1].fresh_caught} of them, half within ${Math.round(events[1].median_delay_s)} seconds. The simulated alarm is quicker, half within ${Math.round(events[0].median_delay_s)} seconds, but it caught ${events[0].fresh_caught}.`,
+          `It has never been tried. But it answers 18 seconds after each moment, and the test counted how that works out. ${events[0].fresh} of the longer mix-ups began after 30 seconds without a wrong number, at least 5 of them shown to be right. The AI caught ${events[1].fresh_caught} of them, and half of those ${events[1].fresh_caught} within ${Math.round(events[1].median_delay_s)} seconds. The simulated alarm caught ${events[0].fresh_caught}, but it is quicker: half of its ${events[0].fresh_caught} within ${Math.round(events[0].median_delay_s)} seconds. These are few cases, so other births could give other figures.`,
         ),
         p(
           `The price: at this setting the AI flags ${one(m.false_flag)} of the correct seconds by mistake, the alarm ${one(a.false_flag)}. And all of this was read from recordings. Beside a monitor the mother’s number may arrive late. When it came ${late.late_by_s} seconds late on the design births, the AI noticed ${pct(late.model_caught)} of the wrong seconds and not ${pct(now.model_caught)}. `,
@@ -635,7 +635,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
             {},
             'How often it happens: ',
             link('https://doi.org/10.1016/S1701-2163(15)30408-4', 'Paquette and colleagues, 2014'),
-            '. One hospital in Ottawa, 1,313 labours. The mother’s pulse was shown as the baby’s at least once in 721 of them (55%). In 35 (2.7%) it might have led to harm, and in 33 of those it hid an abnormal curve.',
+            '. One hospital in Ottawa, 1,313 labours. The mother’s pulse was shown as the baby’s at least once in 721 of them (55%). In 35 (2.7%) it might have led to harm, and in 33 of those it hid an abnormal curve. They looked for the mother’s line on the baby’s trace. Here an electrode is the judge, so the two counts can’t be compared.',
           ),
           h(
             'li',

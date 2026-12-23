@@ -267,7 +267,7 @@ export class Tail {
       piece(
         'text',
         { class: 'to-come', x: (at + end) / 2, y: y + 5, 'text-anchor': 'middle' },
-        `${Math.floor(left / 60)} min ${left % 60} s${narrow ? '' : ' still to come'}`,
+        `${Math.floor(left / 60)} min ${left % 60} s${narrow ? '' : ' of the recording still to come'}`,
       ),
     );
   }
