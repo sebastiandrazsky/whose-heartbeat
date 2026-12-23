@@ -30,16 +30,17 @@ export const place = (root: HTMLElement): { left: number; width: number } => {
   return { left, width: root.clientWidth - left - edge };
 };
 
-/** Milliseconds in which the line turns grey where nothing is doubted, and in which all black marks fill after that. */
-const GREY = 450,
+/** Milliseconds in which the finished view stands still, and in which all black marks fill after that. */
+const STILL = 450,
   FILL = 600;
 
 /**
  * A whole birth on one line, and the way there from a single minute. `draw(0)` lies exactly on the chart above it, `draw(1)` shows every minute of the recording.
  * Only the minute that has been answered shows the baby's electrode.
  *
- * `data-marks` on the root says how far the marks are, and the style sheet moves them. Without it the line is black and the doubted marks are empty.
- * `settled`: the line turns grey except where the software doubts it. `filling`: the doubted marks turn black, from left to right. `filled`: done.
+ * `data-marks` on the root says how far the software has read, and the style sheet moves what changes. Before that the whole line is grey and the doubted marks are empty.
+ * `settled`: the view stands still. `filling`: from left to right, each doubted mark turns black, and the line above it with it.
+ * `filled`: done, and the baby's electrode fades in. The software never sees it, so it is not there while it reads.
  */
 export class Whole {
   readonly root = h('div', { class: 'whole-birth', 'aria-hidden': 'true' });
@@ -48,6 +49,9 @@ export class Whole {
   private readonly blocks: Block[];
   /** The belt in the blocks to look at again, and nothing elsewhere. */
   private readonly doubted: Float32Array;
+  /** The same as one path, and while the marks fill in its place a path for each block. */
+  private black: SVGElement | null = null;
+  private parts: SVGElement[] = [];
   private readonly watch: ResizeObserver;
   constructor(
     private readonly session: Session,
@@ -76,16 +80,20 @@ export class Whole {
       });
     }
   }
-  /** Once the view stands still: the line turns grey, then the marks fill. `begins` is called when the first mark starts. */
+  /** Once the view stands still, the marks fill. `begins` is called when the first one starts. */
   async mark(signal: AbortSignal, begins: () => void): Promise<void> {
     void this.root.offsetWidth; // the look before the change has to be known, or nothing would move
     this.root.dataset.marks = 'settled';
-    await run(GREY, () => {}, signal);
+    await run(STILL, () => {}, signal);
     if (signal.aborted) return;
     this.root.dataset.marks = 'filling';
     begins();
     await run(FILL, () => {}, signal);
     this.root.dataset.marks = 'filled';
+    // The black parts have done their turn. One path draws them without seams.
+    this.parts[0]?.before(this.black!);
+    for (const e of this.parts) e.remove();
+    this.parts = [];
   }
   /** The finished picture, without the way there. */
   finished(): void {
@@ -134,8 +142,15 @@ export class Whole {
       thick = mix(narrow ? 2.4 : 3, narrow ? 1.1 : 1.5, e),
       line = piece('path', { class: 'screen', d: belt, 'stroke-width': thick });
     // On the way back the grey goes before the picture opens, because the chart it returns to has a black line.
-    const grey = this.root.dataset.marks ? Math.max(0, (p - 0.75) / 0.25) : 0;
-    if (p < 1) line.style.stroke = `color-mix(in srgb, var(--pale) ${Math.round(grey * 100)}%, var(--ink))`;
+    const back = p < 1 && !!this.root.dataset.marks,
+      grey = Math.max(0, (p - 0.75) / 0.25);
+    if (back) line.style.stroke = `color-mix(in srgb, var(--pale) ${Math.round(grey * 100)}%, var(--ink))`;
+    this.black = piece('path', {
+      class: 'doubted',
+      d: overviewPath(this.doubted, over),
+      'stroke-width': thick,
+    });
+    this.parts = [];
     const x0 = Math.max(0, x(f, 0)),
       x1 = p >= 1 ? x(f, r.seconds) : plot,
       g: Element[] = [
@@ -146,9 +161,7 @@ export class Whole {
           'stroke-width': mix(narrow ? 8 : 11, narrow ? 4 : 5.5, e),
         }),
         line,
-        ...(p >= 1 || grey
-          ? [piece('path', { class: 'doubted', d: overviewPath(this.doubted, over), 'stroke-width': thick })]
-          : []),
+        ...((p >= 1 && this.root.dataset.marks === 'filled') || (back && grey) ? [this.black] : []),
       ];
     // The boxes grow out of the software's own mark under the chart.
     const row = mix(s0.foot, foot1, e),
@@ -156,6 +169,23 @@ export class Whole {
       dim = Math.min(1, p / 0.18),
       doubts = this.blocks.filter((b) => b.state === 'look'),
       each = Math.min(180, (FILL / Math.max(1, doubts.length)) * 1.6);
+    /** A mark and its part of the line turn black together, one pair after the other. */
+    const turn = (e: SVGElement, b: Block) => {
+      e.style.transitionDuration = `${each.toFixed()}ms`;
+      e.style.transitionDelay = `${((doubts.indexOf(b) / Math.max(1, doubts.length - 1)) * (FILL - each)).toFixed()}ms`;
+      return e;
+    };
+    if (p >= 1 && this.root.dataset.marks !== 'filled')
+      for (const b of doubts) {
+        // Two columns more than the block, so that the line has no gap where the next one is doubted too.
+        const part = new Float32Array(this.doubted.length),
+          to = Math.min(part.length, b.to * HZ + Math.ceil(2 * (HZ / scale)));
+        part.set(this.doubted.subarray(b.from * HZ, to), b.from * HZ);
+        this.parts.push(
+          turn(piece('path', { class: 'doubted', d: overviewPath(part, over), 'stroke-width': thick }), b),
+        );
+      }
+    g.push(...this.parts);
     for (const b of this.blocks) {
       const l = x(f, b.from) + 1.5,
         right = x(f, b.to) - 1.5;
@@ -172,10 +202,7 @@ export class Whole {
         });
       g.push(box(`five ${b.state}`));
       if (b.state !== 'look') continue;
-      const ink = box('ink');
-      ink.style.transitionDuration = `${each.toFixed()}ms`;
-      ink.style.transitionDelay = `${((doubts.indexOf(b) / Math.max(1, doubts.length - 1)) * (FILL - each)).toFixed()}ms`;
-      g.push(ink);
+      g.push(turn(box('ink'), b));
     }
     const label = row + height + 22,
       step =

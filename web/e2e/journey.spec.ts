@@ -606,51 +606,58 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   await expect(page.getByText(/^You decided 1 of/)).toBeVisible();
 });
 
-test('all minutes: the line turns grey where nothing is doubted, then the marks fill from left to right', async ({
+test('all minutes: the line is grey, each doubted part turns black with its mark, and the electrode comes last', async ({
   page,
 }) => {
   await page.goto('/#moment?case=1&shown=1');
   await page.getByRole('button', { name: 'See what came after' }).click({ timeout: 20_000 });
   const all = page.getByRole('button', { name: 'See all 129 minutes' });
   await expect(all).toBeVisible({ timeout: 20_000 });
-  type Seen = { state: string; full: number; line: string; said: string };
+  type Seen = { state: string; marks: number; lines: number; line: string; baby: string };
   await page.evaluate(() => {
     const w = window as unknown as { seen: Seen[] };
     w.seen = [];
+    const look = (root: HTMLElement) => {
+      const css = (e: Element | null) => getComputedStyle(e!);
+      w.seen.push({
+        state: root.dataset.marks ?? 'on the way',
+        marks: [...root.querySelectorAll('.ink')].filter((e) => css(e).transform === 'none').length,
+        lines: [...root.querySelectorAll('.doubted')].filter((e) => css(e).opacity !== '0').length,
+        line: css(root.querySelector('.screen')).stroke,
+        baby: css(root.querySelector('.baby')).opacity,
+      });
+    };
     new MutationObserver((list) => {
-      for (const { target } of list) {
-        const root = target as HTMLElement;
-        w.seen.push({
-          state: root.dataset.marks!,
-          full: [...root.querySelectorAll('.ink')].filter((e) => getComputedStyle(e).transform === 'none')
-            .length,
-          line: getComputedStyle(root.querySelector('.screen')!).stroke,
-          said: document.querySelector('.caption')!.textContent!,
-        });
-      }
+      const root = document.querySelector<HTMLElement>('.stage .whole-birth:not(.tail)');
+      if (root?.querySelector('.screen') && list.length) look(root);
     }).observe(document.querySelector('.stage')!, {
       subtree: true,
+      childList: true,
       attributes: true,
       attributeFilter: ['data-marks'],
     });
   });
   await all.click();
-  await expect(page.locator('.stage .whole-birth')).toHaveAttribute('data-marks', 'filled', {
-    timeout: 20_000,
-  });
-  const seen = await page.evaluate(() => (window as unknown as { seen: Seen[] }).seen);
-  expect(seen.map((s) => s.state)).toEqual(['settled', 'filling', 'filled']);
-  expect(seen.map((s) => s.full).slice(0, 2)).toEqual([0, 0]);
-  expect(seen[1]!.line).toBe('rgb(133, 119, 112)');
+  const root = page.locator('.stage .whole-birth');
+  await expect(root).toHaveAttribute('data-marks', 'filled', { timeout: 20_000 });
+  const seen = await page.evaluate(() => (window as unknown as { seen: Seen[] }).seen),
+    before = seen.filter((s) => s.state !== 'filled');
+  // From the first frame to the last mark: a grey line, and nothing of what the software never sees.
+  expect([...new Set(seen.map((s) => s.state))]).toEqual(['on the way', 'settled', 'filling', 'filled']);
+  expect(new Set(before.map((s) => s.line))).toEqual(new Set(['rgb(133, 119, 112)']));
+  expect(new Set(before.map((s) => s.baby))).toEqual(new Set(['0']));
+  expect(before.every((s) => !s.marks && !s.lines)).toBe(true);
+  // The end: black in the doubted blocks, the grey of the list of births elsewhere, and the electrode.
   await expect(page.locator('.caption')).toContainText('In the 7 black parts');
-  // Black is the line in the doubted blocks, and the same grey as in the list of births everywhere else.
-  await expect(page.locator('.stage .whole-birth .screen')).toHaveCSS('stroke', 'rgb(133, 119, 112)');
-  await expect(page.locator('.stage .doubted')).toHaveCSS('stroke', 'rgb(23, 19, 15)');
-  await expect(page.locator('.stage .ink')).toHaveCount(7);
-  for (const e of await page.locator('.stage .ink').all()) await expect(e).toHaveCSS('transform', 'none');
+  await expect(root.locator('.screen')).toHaveCSS('stroke', 'rgb(133, 119, 112)');
+  await expect(root.locator('.doubted')).toHaveCSS('stroke', 'rgb(23, 19, 15)');
+  await expect(root.locator('.doubted')).toHaveCSS('opacity', '1');
+  await expect(root.locator('.ink')).toHaveCount(7);
+  for (const e of await root.locator('.ink').all()) await expect(e).toHaveCSS('transform', 'none');
+  await expect(root.locator('.baby')).toHaveCSS('opacity', '1');
   // A look at the minutes before takes the place of this picture and does not lie over it.
   await page.getByRole('button', { name: 'See these minutes' }).click();
-  await expect(page.locator('.stage .whole-birth')).toHaveCount(1);
+  await expect(root).toHaveCount(1);
 });
 
 test('the moment, by keyboard alone', async ({ page }) => {

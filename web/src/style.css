@@ -988,7 +988,7 @@ h2.large {
   stroke-width: 1.5;
   fill: var(--lit);
 }
-/* the doubted marks are empty until the view stands still, then they fill one after the other */
+/* the doubted marks are empty until the view stands still, then they fill one after the other, each with its part of the line */
 .whole-birth .ink {
   fill: var(--ink);
   transform-box: fill-box;
@@ -996,14 +996,23 @@ h2.large {
   transform: scaleX(0);
   transition: transform linear;
 }
-.whole-birth:is([data-marks='filling'], [data-marks='filled']) .ink {
+.whole-birth .doubted {
+  opacity: 0;
+  transition: opacity linear;
+}
+.whole-birth:is([data-marks='filling'], [data-marks='filled']) :is(.ink, .doubted) {
+  opacity: 1;
   transform: none;
 }
-.whole-birth .screen {
-  transition: stroke 450ms ease;
-}
-.whole-birth[data-marks] .screen {
+.whole-birth:not(.tail) .screen {
   stroke: var(--pale);
+}
+/* the software never sees the electrode, so it comes when the reading is done */
+.whole-birth:not(.tail, [data-marks='filled']) .baby {
+  opacity: 0;
+}
+.whole-birth .baby {
+  transition: opacity 400ms ease;
 }
 .five.open {
   fill: url(#stripes);
