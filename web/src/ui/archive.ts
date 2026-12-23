@@ -12,12 +12,19 @@ import { hourMarks, meanings, Sheet } from './record';
 export interface Opened {
   id: string;
   name: string;
-  file: string;
   key: string;
   recording: Recording;
   session?: Session;
 }
 export const opened: Opened[] = [];
+const names = new Map<string, string>();
+/** The name of a birth: “good”, then “good (2)”. Until the page is loaded again no other birth gets it, also not after this one was taken off the list, because pages and tables may already carry it. */
+export function named(file: string, key: string): string {
+  let name = names.get(key) ?? file;
+  if (!names.has(key)) for (let k = 2; [...names.values()].includes(name); k++) name = `${file} (${k})`;
+  names.set(key, name);
+  return name;
+}
 let numbered = 0;
 /** Which list the page shows, and the file whose review waits after a reload. */
 export const list = { own: false, waiting: '' };
@@ -257,8 +264,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
           key = `${file} ${recording.seconds} ${fingerprint(recording)}`;
         good++;
         if (opened.some((o) => o.key === key)) continue;
-        const same = opened.filter((o) => o.file === file).length;
-        opened.push({ id, file, key, recording, name: same ? `${file} (${same + 1})` : file });
+        opened.push({ id, key, recording, name: named(file, key) });
         try {
           sessionStorage.setItem(`name ${id}`, file);
         } catch {
