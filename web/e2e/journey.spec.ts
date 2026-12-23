@@ -1289,6 +1289,44 @@ test(
   },
 );
 
+test(
+  'review: a letter answers the question from the page, but not from a link or the record',
+  { tag: '@laptop' },
+  async ({ page }) => {
+    // High enough that the chart and the record are both in view.
+    await page.setViewportSize({ width: 1440, height: 2000 });
+    await page.goto('/#review?birth=DopMHRTrain0157');
+    await expect(page.getByText(/^Moment 7 of 11/)).toBeVisible();
+    const none = page.getByText(/^You decided 0 of 11/);
+    for (const e of [
+      page.getByRole('link', { name: 'All births' }),
+      page.getByRole('link', { name: 'Evidence' }),
+      page.locator('.foot a').first(),
+      page.getByRole('button', { name: 'Print', exact: true }),
+      page.locator('.sheet tbody button').first(),
+    ]) {
+      await e.focus();
+      for (const key of ['b', 'm', 'x', 'c', 'u', 'n', 'p']) await page.keyboard.press(key);
+      await expect(e).toBeFocused();
+      await expect(asks(page)).toBeVisible();
+      await expect(page.getByText(/^Moment 7 of 11/)).toBeVisible();
+      await expect(none).toBeVisible();
+    }
+    // The buttons of the chart belong to the question. So does a moment that was opened from the record.
+    await page.getByRole('button', { name: 'Wider view' }).focus();
+    await page.keyboard.press('n');
+    await expect(page.getByText(/^Moment 8 of 11/)).toBeVisible();
+    await page.locator('.sheet tbody button', { hasText: '1:59:01' }).click();
+    await expect(page.getByText(/^Moment 7 of 11/)).toBeVisible();
+    await page.keyboard.press('b');
+    await expect(page.getByText(/^You decided: the baby’s\./)).toBeVisible();
+    await expect(page.getByText(/^You decided 1 of 11/)).toBeVisible();
+  },
+);
+
+const FINISHED = '/#review?birth=DopMHRTrain0157&example=1',
+  stored = (page: Page) =>
+    page.evaluate(() => Object.keys(sessionStorage).filter((k) => k.startsWith('review ')));
 test('review: someone who is always wrong reads it, and the order of the moments is explained', async ({
   page,
   isMobile,

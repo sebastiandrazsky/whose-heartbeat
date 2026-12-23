@@ -1088,6 +1088,8 @@ export async function reviewView(
         (e.target as HTMLElement).matches('select,textarea,input:not([type=range])')
       )
         return;
+      // Whoever has gone on to a link or to the record is not answering the question any more, and the first answer stays.
+      const elsewhere = (e.target as HTMLElement).closest('.sheet, a:not(.acts a)');
       const does = {
         m: () => {
           void decide('mother');
@@ -1108,6 +1110,7 @@ export async function reviewView(
         p: () => step(-1),
       }[e.key.toLowerCase()];
       if (does) {
+        if (elsewhere) return;
         e.preventDefault();
         if (inView()) does();
         else plot.root.scrollIntoView({ block: 'center' });
