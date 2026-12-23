@@ -1020,13 +1020,13 @@ export async function reviewView(
   );
   // Start where the electrode can answer, so that the first decision gets a reply.
   sheet();
-  if (example && first) {
+  const at = Number(asked.get('at'));
+  if (example && first && !(at > 0)) {
     go(first, undefined, false);
     record.scrollIntoView({ behavior: 'instant' });
     title.focus({ preventScroll: true });
     return;
   }
-  const at = Number(asked.get('at'));
   if (at > 0) look(at);
   else if (first) go(first, undefined, false);
   else show(75, true);

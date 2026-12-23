@@ -30,16 +30,18 @@ function sketch(belt: Float32Array, at: number): SVGSVGElement {
   return art;
 }
 
-/** What else the numbers around a moment show, as a heading and its text. For the first one: is 61 real, and was it the mother? */
-const LOOK_CLOSER: Record<string, Record<'before' | 'twice', [string, string]>> = {
+/** What else the numbers around a moment show, as a heading and its text. For the first one: is 61 real, and was it the mother? A number in the text is a second of the recording, and leads there. */
+const LOOK_CLOSER: Record<string, { before: [string, string]; twice: [string, ...(string | number)[]] }> = {
   DopMHRTrain0157: {
     before: [
       'A contraction set in. The baby’s heart fell, and the number on the screen rose.',
-      'Half a minute before this moment, belt and electrode agreed at about 130. With the contraction the baby’s heart fell to 92 within three seconds, and the belt lost its signal. When it came back it showed 115, and the mother’s pulse was 113. From there the screen climbed to 137, while the electrode measured the baby in the sixties.',
+      'Half a minute before this moment, belt and electrode agreed at about 130. With the contraction the baby’s heart fell to 92 within three seconds, and the belt lost its signal. It came back at 88 for a few seconds, close to the baby’s 92, and was lost again. Then it showed 115, and the mother’s pulse was 113. From there the screen climbed to 137, while the electrode measured the baby in the sixties.',
     ],
     twice: [
       'Could the belt have counted the slow heart twice?',
-      'Twice 61 is 122, so it is a fair question. But when the baby’s heart came back to about 100, the screen stayed near 130, and the mother’s pulse had just been 134. So it was most likely hers. Either way, a normal number hid a slow heart.',
+      'Twice 61 is 122, so it is a fair question, and this half minute alone does not settle it. The second mix-up says more. At ',
+      7360,
+      ' into the recording the baby’s heart climbed from 60 to 106 within 20 seconds. A belt that counts double would have climbed from 120 to 212. The screen stayed near 130, and so did the mother’s pulse. So it was most likely hers. Either way, a normal number hid a slow heart.',
     ],
   },
 };
@@ -454,7 +456,7 @@ export async function momentView(
       signal,
     );
     if (signal.aborted || job !== shown) return;
-    caption.textContent = `It happened again a minute later, and this time it went on. Until the recording ends, the screen stays within 10 beats of the mother’s pulse in ${pct(n.near / n.met)} of the seconds. Before that it was ${pct(before.near / before.met)}.`;
+    caption.textContent = `It happened again a minute later. From then on, the screen was within 10 beats of the mother’s pulse in ${pct(n.near / n.met)} of the seconds in which both gave a number. Before that it was ${pct(before.near / before.met)}.`;
     purpose.textContent = `At ${clock(silence(session))} into the recording, the electrode falls silent. Whether the baby was already born by then, the recording does not say.`;
     minute[1] = clip.seconds;
     controls.replaceChildren(pull, back);
@@ -844,7 +846,23 @@ export async function momentView(
               ' names this pattern as a sign that the belt may have found the mother.',
             ),
           ),
-          part(closer.twice[0], p(closer.twice[1])),
+          part(
+            closer.twice[0],
+            p(
+              ...closer.twice.slice(1).map((x) =>
+                typeof x === 'number'
+                  ? h(
+                      'a',
+                      {
+                        href: `#review?birth=${c.clip}&example=1&at=${x}`,
+                        'aria-label': `${clock(x)}: see these seconds`,
+                      },
+                      clock(x),
+                    )
+                  : x,
+              ),
+            ),
+          ),
         ]
       : []),
     again,

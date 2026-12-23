@@ -62,16 +62,28 @@ test('the slow heart was most likely not counted twice: the numbers the first pa
   const { belt, electrode, mother } = recorded('DopMHRTrain0157'),
     values = (line: Float32Array, from: number, to: number) =>
       [...line.slice(from * 4, to * 4)].filter((v) => v > 0);
+  const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
   expect(Math.round(values(electrode, 7160, 7161)[0]!)).toBe(61);
-  // The baby came back to about 100 at 1:59:26 and from 1:59:30 to 1:59:32. The screen stayed near 130.
-  const back = [...values(electrode, 7166, 7167), ...values(electrode, 7170, 7173)],
-    screen = [...values(belt, 7166, 7167), ...values(belt, 7170, 7173)];
-  expect(back.length).toBeGreaterThan(8);
-  expect(Math.min(...back)).toBeGreaterThan(91);
-  expect(Math.max(...back)).toBeLessThan(105);
-  expect(Math.min(...screen)).toBeGreaterThan(120);
-  expect(Math.max(...screen)).toBeLessThan(134);
-  expect(values(mother, 7165, 7166)[0]).toBe(134);
+  // The belt found the baby for a moment, at 1:58:59, between two silences. Then it came back with the mother's number.
+  expect(values(belt, 7136, 7139)).toEqual([]);
+  expect(values(belt, 7139, 7141)).toEqual(Array(8).fill(88));
+  expect(Math.round(mean(values(electrode, 7139, 7140)))).toBe(92);
+  expect(values(belt, 7143, 7144)).toEqual([]);
+  expect(Math.round(values(belt, 7144, 7145)[0]!)).toBe(115);
+  expect(Math.round(values(mother, 7144, 7145).at(-1)!)).toBe(113);
+  // At 2:02:40 the baby climbs without a gap. Counted twice, the screen would have had to climb with it.
+  const baby = values(electrode, 7360, 7381);
+  expect(baby).toHaveLength(21 * 4);
+  expect(Math.round(mean(baby.slice(0, 4)))).toBe(60);
+  expect(Math.round(mean(baby.slice(-4)))).toBe(106);
+  const second = (line: Float32Array) =>
+    Array.from({ length: 21 }, (_, k) => mean(values(line, 7360 + k, 7361 + k)));
+  const screen = second(belt),
+    hers = second(mother);
+  expect(Math.round(mean(screen))).toBe(132);
+  expect(Math.round(mean(hers))).toBe(133);
+  expect(Math.max(...screen) - Math.min(...screen)).toBeLessThan(20);
+  expect(Math.max(...hers) - Math.min(...hers)).toBeLessThan(8);
 });
 
 test('the example fills every stretch of its birth, and nothing someone has decided', () => {

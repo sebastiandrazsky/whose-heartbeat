@@ -559,7 +559,9 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   await expect(
     page.getByRole('heading', { name: 'Could the belt have counted the slow heart twice?' }),
   ).toBeVisible();
-  await expect(page.getByText(/^Twice 61 is 122, so it is a fair question\./)).toBeVisible();
+  await expect(
+    page.getByText(/^Twice 61 is 122, so it is a fair question, and this half minute/),
+  ).toBeVisible();
   await page.getByText('How this was counted').click();
   await expect(
     page.getByText('The screen was within 10 beats of the mother’s pulse in 23 of the 26 seconds'),
@@ -581,7 +583,7 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   // The answer given here stands in the record of the birth, and the review goes on with another moment.
   await page.getByRole('button', { name: 'See what came after' }).click();
   await expect(page.locator('.caption')).toHaveText(
-    'It happened again a minute later, and this time it went on. Until the recording ends, the screen stays within 10 beats of the mother’s pulse in 94% of the seconds. Before that it was 6%.',
+    'It happened again a minute later. From then on, the screen was within 10 beats of the mother’s pulse in 94% of the seconds in which both gave a number. Before that it was 6%.',
   );
   await expect(
     page.getByText('Whether the baby was already born by then, the recording does not say.').first(),
@@ -967,6 +969,25 @@ test('review: the example never replaces what someone decided, and says so once 
   await page.reload();
   await expect(page.getByText(/^You decided 2 of 11/)).toBeVisible();
   await expect(own).toContainText('neither');
+});
+
+test('the slow heart was not counted twice: the first page leads to the seconds that show it', async ({
+  page,
+}) => {
+  await page.goto('/#moment?case=1&shown=1');
+  const link = page.getByRole('link', { name: '2:02:40: see these seconds' });
+  await expect(link).toHaveText('2:02:40');
+  await link.click();
+  await expect(page).toHaveURL(/#review\?birth=DopMHRTrain0157&example=1&at=7360$/);
+  // The electrode answers there, although the visitor has not decided anything, and it says that this is an example.
+  await expect(page.getByText(/^The example says: the mother’s\./)).toBeVisible();
+  await expect(
+    page
+      .getByRole('status')
+      .filter({ hasText: /Monitor 13\d\..*Baby’s electrode 60\..*Mother’s pulse 13\d/ }),
+  ).toHaveCount(1);
+  await expect(page.locator('.instrument')).toBeInViewport();
+  expect(await stored(page)).toEqual([]);
 });
 
 test('the sheet of births: a click on a line opens the birth at that minute', async ({ page }) => {
