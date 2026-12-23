@@ -16,12 +16,17 @@ import sys
 
 import numpy as np
 
-from .dataset import RIGHT_BPM, load
+from .dataset import RIGHT_BPM, Second, load
 from .evaluate import ALARM_BPM, RESULTS, coincidence, mother_age, rate
 from .experiments import BLOCK, ENOUGH, LONG
 from .model import DELAY
 
 SILENT = 60  # seconds without her number until the reminder comes up
+
+
+def alike(o: Second) -> np.ndarray:
+    """Both hearts beat almost equally fast. Then a right number does not say whose it was."""
+    return (((o.electrode > 0) & (o.mother > 0)) & (np.abs(o.electrode - o.mother) < RIGHT_BPM)).sum(1) >= 2
 
 
 def count(role: str) -> dict:
@@ -32,7 +37,7 @@ def count(role: str) -> dict:
         right.append((o.truth == 0) & seen)
         near.append((((o.belt > 0) & (o.mother > 0)) & (np.abs(o.belt - o.mother) <= 10)).sum(1) >= 2)
         alarm.append(coincidence(o))
-        same.append((((o.electrode > 0) & (o.mother > 0)) & (np.abs(o.electrode - o.mother) < RIGHT_BPM)).sum(1) >= 2)
+        same.append(alike(o))
     w, r, n, a, s = map(np.concatenate, (wrong, right, near, alarm, same))
     return {
         "wrong_seconds": int(w.sum()),

@@ -1,0 +1,133 @@
+{
+ "what": "Counted on 23 December 2026, after the locked test. Locked births: only what results/test.json holds, added up in groups. Design births: the frozen networks and thresholds. The groups go by the share of the checked seconds of a birth in which the screen was wrong. A moment is checked if the electrode could judge at least 5 of its seconds, and real if the screen was wrong in at least half of these.",
+ "locked births": {
+  "under 5%": {
+   "births": 27,
+   "wrong_seconds": 479,
+   "right_seconds": 23327,
+   "model_caught": 0.2567849686847599,
+   "alarm_caught": 0.07306889352818371,
+   "model_false": 0.01436104085394607,
+   "alarm_false": 0.015818579328674927,
+   "share_of_all_wrong_seconds": 0.0962620578778135,
+   "share_of_all_the_model_caught": 0.04253112033195021
+  },
+  "5 to 30%": {
+   "births": 12,
+   "wrong_seconds": 1217,
+   "right_seconds": 7359,
+   "model_caught": 0.3196384552177486,
+   "alarm_caught": 0.16023007395234182,
+   "model_false": 0.014675907052588666,
+   "alarm_false": 0.035466775377089275,
+   "share_of_all_wrong_seconds": 0.24457395498392284,
+   "share_of_all_the_model_caught": 0.13450899031811894
+  },
+  "30% or more": {
+   "births": 11,
+   "wrong_seconds": 3280,
+   "right_seconds": 3549,
+   "model_caught": 0.725609756097561,
+   "alarm_caught": 0.39451219512195124,
+   "model_false": 0.1913214990138067,
+   "alarm_false": 0.1386306001690617,
+   "share_of_all_wrong_seconds": 0.6591639871382636,
+   "share_of_all_the_model_caught": 0.8229598893499308
+  },
+  "all": {
+   "births": 50,
+   "wrong_seconds": 4976,
+   "right_seconds": 34235,
+   "model_caught": 0.5811897106109325,
+   "alarm_caught": 0.3062700964630225,
+   "model_false": 0.032773477435373156,
+   "alarm_false": 0.032773477435373156,
+   "share_of_all_wrong_seconds": 1.0,
+   "share_of_all_the_model_caught": 1.0
+  }
+ },
+ "locked births, up to 5% false flags": {
+  "budget": "5%",
+  "false_flag": 0.05,
+  "alarm_caught": 0.3382234726688103,
+  "alarm_tolerance": 7,
+  "model_caught": 0.6607717041800643,
+  "slow_baby_flagged": 0.08766471449487555,
+  "wrong_minutes": 82.93333333333334
+ },
+ "design births, moments on the list": {
+  "under 5%": {
+   "births": 13,
+   "hours": 16.849444444444444,
+   "moments": 64,
+   "checked": 10,
+   "real": 2,
+   "never_wrong": 6,
+   "with_her_sensor": {
+    "moments": 59,
+    "checked": 7,
+    "real": 2,
+    "never_wrong": 3
+   }
+  },
+  "5 to 30%": {
+   "births": 8,
+   "hours": 12.279166666666665,
+   "moments": 85,
+   "checked": 22,
+   "real": 11,
+   "never_wrong": 9,
+   "with_her_sensor": {
+    "moments": 45,
+    "checked": 15,
+    "real": 9,
+    "never_wrong": 5
+   }
+  },
+  "30% or more": {
+   "births": 4,
+   "hours": 4.09,
+   "moments": 63,
+   "checked": 51,
+   "real": 39,
+   "never_wrong": 5,
+   "with_her_sensor": {
+    "moments": 52,
+    "checked": 42,
+    "real": 37,
+    "never_wrong": 2
+   }
+  },
+  "all": {
+   "births": 25,
+   "hours": 33.218611111111116,
+   "moments": 212,
+   "checked": 83,
+   "real": 52,
+   "never_wrong": 20,
+   "with_her_sensor": {
+    "moments": 156,
+    "checked": 64,
+    "real": 48,
+    "never_wrong": 10
+   }
+  }
+ },
+ "design births, without seconds with both hearts alike": {
+  "right_seconds": 20329,
+  "alarm_false_seconds": 9,
+  "alarm_false": 0.0004427173004082837,
+  "alarm_caught": 0.14562458249833,
+  "model_caught_at_the_alarms_share": 0.0781563126252505,
+  "model_false_seconds_for_as_much": 29,
+  "model_caught_at_one_percent": 0.3169672678690715
+ },
+ "design births, close to a line across a gap in her pulse": {
+  "wrong_seconds": 514,
+  "share_of_wrong": 0.17167668670674682,
+  "alarm_caught": 0.0,
+  "model_caught": 0.7023346303501945,
+  "right_seconds": 492,
+  "model_false": 0.17886178861788618
+ }
+}
