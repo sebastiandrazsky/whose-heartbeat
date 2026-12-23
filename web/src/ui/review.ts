@@ -1051,7 +1051,7 @@ export async function reviewView(
       h(
         'p',
         { class: 'intro' },
-        `The AI lists the moments in which it doubts the monitor. ${proven && list.length ? `Not every doubt is right: in a check on ${proven.births} other births, ${proven.real} of ${proven.checked} such moments were real. ` : ''}You decide whose heartbeat it was. ${electrode ? `The electrode can check ${Math.round(on / 60)} of the ${minutes} minutes.` : 'There was no electrode, so nothing can check the answers.'}`,
+        `The AI lists the moments it doubts. ${proven && list.length ? `In a check on ${proven.births} other births, ${proven.real} of ${proven.checked} such moments were real. ` : ''}${electrode ? `The electrode can check ${Math.round(on / 60)} of the ${minutes} minutes.` : 'There was no electrode, so nothing can check the answers.'}`,
       ),
       h('div', { class: 'strip' }, whole.root),
       plot.root,

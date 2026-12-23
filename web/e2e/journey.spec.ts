@@ -879,7 +879,7 @@ test('review: decide on a moment, then the electrode answers, then save', async 
   // Before the first decision the page says that not every moment on the list is real.
   const { births, real, checked } = ordinary['design births, moments on the list'].all;
   await expect(page.locator('.intro')).toContainText(
-    `Not every doubt is right: in a check on ${births} other births, ${real} of ${checked} such moments were real. You decide whose heartbeat it was.`,
+    `The AI lists the moments it doubts. In a check on ${births} other births, ${real} of ${checked} such moments were real.`,
   );
   await expect(page.getByText(/Whose heartbeat was on the screen\?/)).toBeVisible();
   // Neither the chart, the table nor the spoken text gives the answer away before the decision.
