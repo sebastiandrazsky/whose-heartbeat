@@ -23,7 +23,7 @@ These rules hold for the code, the page and every text about them. If code and r
 
 12. A second is wrong when screen and electrode are more than 20 beats a minute apart in at least three of its four samples, and right when they are less than 8 apart. Seconds in between are not scored.
 13. The alarm it is compared with is simulated: it rings at once, in every second in which both sensors give numbers within 5 beats of each other in at least three of four samples. Every text that names it says that it is simulated.
-14. A moment on the list needs 15 flagged seconds. Pauses of up to 10 seconds do not end it, and after 120 seconds a new one begins. No second is asked about twice, so one answer never decides two moments. Before the first decision the page says how many such moments were real in a check on other births.
+14. A moment on the list needs 15 flagged seconds. Pauses of up to 10 seconds do not end it, and after 120 seconds a new one begins. No second is asked about twice, so one answer never decides two moments. Where a birth is chosen, the page says how many such moments were real in a check on other births.
 15. The record has blocks of 300 seconds. *Look again*: at least 15 flagged seconds while the mother's sensor was working. *No mix-up found*: fewer than that, and at least 60 seconds without a doubt. Otherwise *can't tell*. The marks never contradict the list: a block into which a listed moment reaches is marked *look again*, and never *no mix-up found* if that moment is only a possible one, without the mother's sensor. A last piece of less than a minute joins the block before it. Every second of the recording is counted in its block.
 
 ## What may be claimed

@@ -7,6 +7,7 @@ import { parseTable, toTable } from '../core/table';
 import { h } from './dom';
 import { FINISHED } from './example';
 import { hourMarks, meanings, Sheet } from './record';
+import { howManyReal } from './sum';
 
 /** A recording the visitor opened. It lives only in this tab. `key` names its review: the file, its length and its content. */
 export interface Opened {
@@ -364,20 +365,23 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
     body,
   );
 
+  const lede = h(
+    'p',
+    { class: 'lede' },
+    'Every mark is five minutes long. Striped means it can’t tell. After a difficult birth, midwives and doctors go back through hours like these. The AI reads them first, and you decide each moment.',
+  );
+  void howManyReal(store).then((n) => {
+    if (n)
+      lede.append(
+        ` Not every doubt is right: in ${n.births} other births, ${n.real} of ${n.checked} such moments were real.`,
+      );
+  });
+
   root.replaceChildren(
     h(
       'div',
       { class: 'archive part' },
-      h(
-        'header',
-        {},
-        h('h1', {}, 'Where the line is black, the AI doubts whose heart it was.'),
-        h(
-          'p',
-          { class: 'lede' },
-          'Every mark is five minutes long. Striped means it can’t tell. After a difficult birth, midwives and doctors go back through hours like these. The AI reads them first, and you decide each moment.',
-        ),
-      ),
+      h('header', {}, h('h1', {}, 'Where the line is black, the AI doubts whose heart it was.'), lede),
       h(
         'div',
         { class: 'tools' },

@@ -1,3 +1,4 @@
+import type { Store } from '../core/store';
 import { h } from './dom';
 
 export interface Rates {
@@ -11,6 +12,14 @@ export interface Rates {
   minutes: { wrong: number; danger: number; right: number; slow_baby: number };
 }
 export type Pair = [number, number];
+/** How many moments on the list were real, in births an electrode could check. Everybody should know that before the first decision. */
+export const howManyReal = (store: Store) =>
+  store
+    .json<{
+      'design births, moments on the list': { all: { births: number; checked: number; real: number } };
+    }>('ordinary')
+    .then((t) => t['design births, moments on the list'].all)
+    .catch(() => null);
 interface Block {
   rates: Record<string, Rates>;
   interval_95: Record<string, Record<string, Pair>>;

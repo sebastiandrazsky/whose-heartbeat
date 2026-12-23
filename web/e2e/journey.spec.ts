@@ -869,6 +869,10 @@ test('review: decide on a moment, then the electrode answers, then save', async 
   await expect(page.getByText(/^22 hours of recording read in \d+ seconds?, on this computer/)).toBeVisible({
     timeout: 40_000,
   });
+  // Before the first decision the visitor learns that not every moment on the list is real, where a birth is chosen and, if there is room, above the record.
+  const { births, real, checked } = ordinary['design births, moments on the list'].all,
+    known = `in ${births} other births, ${real} of ${checked} such moments were real.`;
+  await expect(page.locator('.lede')).toContainText(known);
   await expect(page.locator('.births tbody tr')).toHaveCount(library.clips.length);
   await expect(page.locator('.births tbody tr').first()).toContainText('11 moments, 3 can be checked');
   // Someone without a recording of their own finds one to try, next to the button that opens it.
@@ -876,12 +880,8 @@ test('review: decide on a moment, then the electrode answers, then save', async 
   await page.locator('.tools').getByRole('button', { name: 'Save an example table' }).click();
   expect(readFileSync((await (await sample).path())!, 'utf8')).toMatch(/^\S*belt,mother/);
   await page.goto('/#review?birth=DopMHRTrain0157&at=7160');
-  // Before the first decision the page says that not every moment on the list is real.
-  const { births, real, checked } = ordinary['design births, moments on the list'].all;
-  await expect(page.locator('.intro')).toContainText(
-    `The AI lists the moments it doubts. In a check on ${births} other births, ${real} of ${checked} such moments were real.`,
-  );
   await expect(page.getByText(/Whose heartbeat was on the screen\?/)).toBeVisible();
+  await expect(page.locator('.intro')).toContainText(known.replace('in', 'In'));
   // Neither the chart, the table nor the spoken text gives the answer away before the decision.
   const row = page.locator('.sheet tr[aria-current]');
   await expect(page.locator('.track').first()).toHaveText(/after you decide/);
