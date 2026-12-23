@@ -40,7 +40,7 @@ export function slowThen(c: Check): string {
       ? `between ${c.slowLow} and ${c.slowHigh}`
       : `around ${c.slowAt}`;
   return whole(
-    `${c.slow >= c.wrong * 0.8 ? 'The baby’s heart was slow in these seconds' : `In ${long(c.slow)} the baby’s heart was slow`}: ${rate}.`,
+    `${c.slow < c.wrong * 0.8 ? `In ${long(c.slow)} the baby’s heart was slow` : c.wrong < c.read * 0.8 ? 'Where the number was wrong, the baby’s heart was slow' : 'The baby’s heart was slow in these seconds'}: ${rate}.`,
   );
 }
 /** How long the heart was slow in all, and how much of it a normal number hid. */

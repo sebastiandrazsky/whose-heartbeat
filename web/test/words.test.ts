@@ -134,6 +134,10 @@ test('how slow the heart was: a value for many seconds, and a lowest one only if
   expect(said([60, 60, 61, 65, 70, 74, 80, 88, 95, 99, 101, 103])).toBe(
     'The baby’s heart was slow in these seconds: between 60 and 103.',
   );
+  // The rest of the stretch was fast and shown right: the sentence speaks only of the wrong seconds.
+  expect(said([...Array(10).fill(135), 70, 70, 70, 71, 70, 69])).toBe(
+    'Where the number was wrong, the baby’s heart was slow: mostly around 70.',
+  );
   expect(said([70, 70, 70, 70])).toBe('');
 });
 

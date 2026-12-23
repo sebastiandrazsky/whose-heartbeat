@@ -71,7 +71,7 @@ The one scoring run is written to `results/scoring_log.txt`. Later runs with `--
 
 Before the lock, three separate attempts were made to break this test. None of them scored a locked birth. They led to these corrections:
 
-- The alarm compared the mother's number from 5 and 12 seconds later. In these files both numbers belong to the same moment. The alarm, the network's inputs and the artificial training examples now use that.
+- The alarm compared the mother's number from 5 and 12 seconds later. In these files both numbers belong to the same moment. The alarm, the network's inputs and the artificial training examples now use that. The Lille paper reports that on Philips monitors the mother's number arrives 5 or 12.5 seconds late. In the public files that seems to be evened out: on the design births, screen and mother were within 5 beats in 50% of the wrong seconds with both numbers, in 39% if her number is taken 5 seconds later and in 33% at 12 seconds ([results/counts.json](../results/counts.json)).
 - The electrode was shifted by half a second in one direction. It needed a quarter of a second in the other.
 - Four more copies were found, all without the mother's pulse, so the alarm could not have worked in them.
 - The first version of the main result had no range, and hid that a few births decide much of it.
@@ -84,7 +84,7 @@ The same evening the simulated alarm was counted once more on the 132 wrong stre
 
 On 23 December the lists of the 11 demo births were counted, from the answers of the frozen networks: they list 153 moments, leave out 34 stretches in which the electrode shows the screen wrong for 15 seconds or more, and call 421 of the 1,330 minutes impossible to judge from these numbers. Nothing was changed because of it.
 
-On the same day two counts were made from the recorded numbers of all 75 births, without a network (`python -m heartbeat.counts`, [results/counts.json](../results/counts.json)). While the screen was wrong, it was within 10 beats of the mother's pulse in 18% of the seconds of the design births and in 38% of those of the locked births. When the alarm rang although the screen was right, both hearts were beating almost equally fast in 99% and 97% of the seconds. Nothing was changed because of it.
+On the same day two counts were made from the recorded numbers of all 75 births, and a third on the design births, without a network (`python -m heartbeat.counts`, [results/counts.json](../results/counts.json)). While the screen was wrong, it was within 10 beats of the mother's pulse in 18% of the seconds of the design births and in 38% of those of the locked births. When the alarm rang although the screen was right, both hearts were beating almost equally fast in 99% and 97% of the seconds. Nothing was changed because of it.
 
 The questions below came up later. They were answered on the 25 design births only, with the frozen networks and thresholds.
 

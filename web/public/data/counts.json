@@ -11,5 +11,10 @@
   "wrong_seconds_near_the_mother": 0.37761254019292606,
   "false_alarm_seconds": 1122,
   "false_alarms_with_both_hearts_alike": 0.9705882352941176
+ },
+ "design births, screen within 5 beats of the mother": {
+  "0 seconds later": 0.5005614823133071,
+  "5 seconds later": 0.3866519580805295,
+  "12 seconds later": 0.32587682960508146
  }
 }
