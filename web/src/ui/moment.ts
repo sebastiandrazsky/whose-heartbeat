@@ -216,17 +216,33 @@ export async function momentView(
   const caption = h('p', { class: 'caption', role: 'status' }),
     trouble = h('p', { class: 'problems', role: 'alert' });
   type Line = Node | string;
-  let room = 0;
   /** The headline. Each thing it says has a line of its own, and they are read aloud in the same order. */
-  const say = (...lines: Line[]) => {
-      caption.replaceChildren(h('span', {}, ...lines.flatMap((l) => [h('span', {}, l), ' '])));
-    },
-    /** Keeps the room for the longest words to come, so that the chart below stands still while they change. */
-    hold = (...lines: Line[]) => {
-      caption.style.minHeight = '';
-      say(...lines);
-      caption.style.minHeight = `${Math.max(room, caption.offsetHeight)}px`;
-    };
+  const lined = (lines: Line[]) => h('span', {}, ...lines.flatMap((l) => [h('span', {}, l), ' '])),
+    say = (...lines: Line[]) => caption.replaceChildren(lined(lines));
+  let room = 0;
+  /**
+   * Keeps the room for the longest headline that can still come, from the question on, so that the chart below stands still.
+   * The AI may not have read this far, so there is room for all it could say. A copy is measured that nobody sees or hears.
+   */
+  const hold = () => {
+    if (page.classList.contains('seeking')) return;
+    const n = count(session, ...counted),
+      twin = h('p', { class: 'caption' }),
+      tall = (lines: Line[]) => {
+        twin.replaceChildren(lined(lines));
+        return twin.offsetHeight;
+      };
+    caption.before(twin);
+    const most = Math.max(
+      room,
+      ...replies().flatMap((r) =>
+        [0, n.seconds].map((flagged) => tall(told(r, { ...n, flagged, unsure: 0 }))),
+      ),
+      tail ? tall(end()) : 0,
+    );
+    twin.remove();
+    caption.style.minHeight = `${most}px`;
+  };
   if (!searching)
     say(
       index
@@ -321,7 +337,7 @@ export async function momentView(
       'is made for midwives and doctors who go back through a birth to learn what happened. It does not warn during one, and that has never been tried.',
     REPLAY = 'This is a replay. The AI has read recordings only, it has never listened during a birth.',
     purpose = h('p', { class: 'purpose' }, `${FINDS} It ${MADE_FOR}`),
-    /** After the answer the headline has said what the AI does. On a phone it leaves the electrode to this text. */
+    /** After the answer the headline has said what the AI does. On a narrow screen it leaves the blue line to this text. */
     serves = () =>
       purpose.replaceChildren(h('span', { class: 'source' }, `${BLUE} `), `Whose Heartbeat? ${MADE_FOR}`),
     rest = h('div', { class: 'rest', hidden: true });
@@ -339,7 +355,12 @@ export async function momentView(
   };
 
   let shown = 0;
-  const wrong = (({ screen, baby }) => Math.abs(screen - baby) > RIGHT)(session.at(c.at));
+  const { screen, mother, baby } = session.at(c.at),
+    wrong = Math.abs(screen - baby) > RIGHT,
+    hers = mother > 0 && Math.abs(screen - mother) <= 15,
+    mixup = wrong ? around(session, c.at) : null,
+    /** The seconds the headline counts: the mix-up, or the last minute where the monitor was right. */
+    counted = mixup ?? ([c.at - 59, c.at + 1] as const);
   // From the one minute to all of them: the same line, drawn further and further away.
   const open = (second: number) => {
       mark();
@@ -436,9 +457,8 @@ export async function momentView(
     upper();
     purpose.textContent = REPLAY;
     const { word } = tail,
-      left = clip.seconds - word,
-      end = stayed(n, word - late[0]);
-    hold(...end);
+      left = clip.seconds - word;
+    hold();
     say('A replay: the recording runs on, as if my AI had been listening.');
     tail.draw(0, c.at + 1);
     await run(
@@ -463,7 +483,7 @@ export async function momentView(
     if (signal.aborted || job !== shown) return;
     await time(3000, word, clip.seconds);
     if (signal.aborted || job !== shown) return;
-    say(...end);
+    say(...end());
     purpose.textContent = `${REPLAY} After its first flag the recording ran on for ${Math.floor(left / 60)} minutes and ${left % 60} seconds. That is how long it lasted, not time won. From ${clock(late[0])} on, the screen was within 10 beats of the mother’s pulse in ${pct(n.near / n.met)} of the seconds in which both gave a number, before that in ${pct(before.near / before.met)}. At ${clock(silence(session))} the electrode falls silent. Whether the baby was already born by then, the recording does not say.`;
     minute[1] = clip.seconds;
     controls.replaceChildren(pull, back);
@@ -510,7 +530,7 @@ export async function momentView(
     serves();
     minute[0] = plot.view.from;
     controls.replaceChildren();
-    hold(...told());
+    say(...told());
     // The way back is one move, whatever lay between.
     if (!over && whole) {
       minute[1] = c.at + 1;
@@ -530,6 +550,7 @@ export async function momentView(
     );
     if (signal.aborted || job !== shown) return;
     here();
+    plot.set({ moment: mixup });
     bar();
     rests();
     (controls.firstElementChild as HTMLElement | null)?.focus({ preventScroll: true });
@@ -542,12 +563,25 @@ export async function momentView(
   };
   let reply = '';
   /** The answer, and what the AI made of it without the electrode. The second line comes with the AI's readings. */
-  const told = (): Line[] => [
-    h('span', {}, `${reply} `, h('span', { class: 'source' }, BLUE)),
-    session.readings.length
-      ? without(wrong, count(session, ...(wrong ? around(session, c.at) : ([c.at - 59, c.at + 1] as const))))
-      : '\u00a0',
+  const told = (r = reply, n = session.readings.length ? count(session, ...counted) : null): Line[] => [
+    h('span', {}, `${r} `, h('span', { class: 'source' }, BLUE)),
+    n ? without(wrong, n) : '\u00a0',
   ];
+  /** The replay's last words. */
+  const end = () => stayed(count(session, ...late!), tail!.word - late![0]);
+  /** What the answer to the question gets to hear. */
+  const replyTo = (guess: Guess): string => {
+    const right =
+      guess === 'baby' ? !wrong : guess === 'mother' ? wrong && hers : guess === 'neither' && wrong && !hers;
+    if (wrong && guess === 'mother' && !hers) return 'It was not the baby’s, but not clearly the mother’s.';
+    return `${right ? 'You were right. ' : guess === 'baby' ? 'The monitor said so too. ' : ''}${
+      !wrong
+        ? `${guess && !right ? 'It was the baby’s. ' : ''}This time the monitor was right${right ? ' too' : ''}.`
+        : hers
+          ? 'It was most likely the mother’s.'
+          : 'The belt had lost the baby.'
+    }`;
+  };
   /** What someone took for the baby, and what the monitor had shown in this birth. */
   const ending = ({ took }: Found) =>
     took === 'mother'
@@ -555,6 +589,10 @@ export async function momentView(
       : took === 'baby'
         ? 'You found the baby. The monitor had not.'
         : 'The monitor most likely showed the mother.';
+  const replies = () =>
+    searching
+      ? (['mother', 'baby', null] as const).map((took) => ending({ took }))
+      : (['baby', 'mother', 'neither', null] as const).map(replyTo);
   /** The belly belongs to one second. While time runs, the chart takes its place. */
   const still = (yes: boolean) => {
     const was = stage.classList.contains('running');
@@ -583,25 +621,9 @@ export async function momentView(
     purpose.hidden = false;
     serves();
     if (guess || !carried.has(c.clip)) carried.set(c.clip, { at: c.at, decision: guess });
-    const i = session.at(c.at),
-      job = ++shown,
-      hers = i.mother > 0 && Math.abs(i.screen - i.mother) <= 15,
-      right =
-        guess === 'baby'
-          ? !wrong
-          : guess === 'mother'
-            ? wrong && hers
-            : guess === 'neither' && wrong && !hers;
-    if (found) reply = ending(found);
-    else {
-      reply = right ? 'You were right. ' : guess === 'baby' ? 'The monitor said so too. ' : '';
-      if (!wrong)
-        reply += `${guess && !right ? 'It was the baby’s. ' : ''}This time the monitor was right${right ? ' too' : ''}.`;
-      else if (guess === 'mother' && !hers)
-        reply += 'It was not the baby’s, but not clearly the mother’s either.';
-      else reply += hers ? 'It was most likely the mother’s.' : 'The belt had lost the baby.';
-    }
-    hold(...told());
+    const job = ++shown;
+    reply = found ? ending(found) : replyTo(guess);
+    hold();
     say('The electrode on the baby’s head answers.');
     plot.set({
       from: plot.around(c.at),
@@ -646,7 +668,7 @@ export async function momentView(
     say(...told());
     caption.firstElementChild!.lastElementChild!.classList.add('then');
     search?.tell();
-    plot.set({ line: 1, fall: 1 });
+    plot.set({ line: 1, fall: 1, moment: mixup });
     rest.hidden = false;
     bar();
     rests();
@@ -694,8 +716,8 @@ export async function momentView(
     still(false);
     play.className = 'solid';
     // Once everything is on view, the mix-up is shaded and named, so that the marks inside it can be told from those after it.
-    const mixup = wrong && !player.playing && !v.live ? around(session, c.at) : null;
-    if (`${v.moment ?? ''}` !== `${mixup ?? ''}`) plot.set({ moment: mixup });
+    const shade = player.playing || v.live ? null : mixup;
+    if (`${v.moment ?? ''}` !== `${shade ?? ''}`) plot.set({ moment: shade });
     play.textContent = player.playing ? 'Pause' : 'Play';
     if (!moving[1].isConnected) {
       const had = controls.contains(document.activeElement);
@@ -971,10 +993,25 @@ export async function momentView(
   );
   purpose.hidden = searching;
   root.replaceChildren(page);
+  hold();
   plot.redraw();
   void document.fonts.ready.then(() => {
-    if (!signal.aborted) plot.redraw();
+    if (signal.aborted) return;
+    hold();
+    plot.redraw();
   });
+  // Only a new width breaks the lines anew. A phone also reports its address bar coming and going.
+  let wide = innerWidth;
+  addEventListener(
+    'resize',
+    () => {
+      if (innerWidth === wide) return;
+      wide = innerWidth;
+      room = 0;
+      hold();
+    },
+    { signal },
+  );
   addEventListener(
     'keydown',
     (e) => {

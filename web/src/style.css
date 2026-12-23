@@ -657,6 +657,15 @@ select {
 .purpose .source {
   display: none;
 }
+/* three lines at most: here the text under the chart says what the blue line is */
+@media (max-width: 1179px) {
+  .caption .source {
+    display: none;
+  }
+  .purpose .source {
+    display: inline;
+  }
+}
 .stage {
   position: relative;
 }
@@ -1419,12 +1428,6 @@ h2.large {
     padding-bottom: 2px;
   }
   .caption > span > span {
-    display: inline;
-  }
-  .caption .source {
-    display: none;
-  }
-  .purpose .source {
     display: inline;
   }
   .instrument {

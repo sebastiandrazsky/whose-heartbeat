@@ -109,14 +109,23 @@ async function swipe(page: Page, [x, y]: [number, number], [a, b]: [number, numb
 const BLUE = ' The blue line is from an electrode on the baby’s head.',
   /** What the AI did without the electrode, in the five example moments. The test further down counts them again. */
   WITHOUT = [
-    'My AI never got the blue line. It flagged 29 of the mix-up’s 31 seconds. A simulated alarm rang in 3.',
-    'My AI never got the blue line. It flagged 25 of the mix-up’s 40 seconds. A simulated alarm rang in 5.',
-    'My AI found no mix-up in the last 60 seconds, without the blue line. A simulated alarm rang in 3, by mistake.',
+    'My AI never saw the electrode. It flagged 29 of the mix-up’s 31 seconds. A simulated alarm rang in 3.',
+    'My AI never saw the electrode. It flagged 25 of the mix-up’s 40 seconds. A simulated alarm rang in 5.',
+    'My AI found no mix-up in the last 60 seconds. A simulated alarm rang in 3, by mistake.',
     'My AI missed most of this mix-up. It flagged 3 of 65 seconds. A simulated alarm rang in 3.',
-    'My AI doubted the monitor all the same, in 56 of the last 60 seconds. A simulated alarm stayed quiet.',
+    'My AI still doubted the monitor in 56 of the last 60 seconds. A simulated alarm stayed quiet.',
+  ],
+  /** The row beside the marks speaks of the minute on view. The mix-up began in it and went on after it. */
+  RANG = [
+    'rang for 3 seconds in this minute, all in the mix-up',
+    'quiet in this minute',
+    'rang for 3 seconds in this minute',
+    'rang for 16 seconds in this minute, 2 in the mix-up so far',
+    'quiet in this minute',
   ];
+/** Without motion this is the only headline of the replay, so it names the event, and that it is a replay. */
 const STAYED =
-  'The simulated alarm rang first, but on and off: in 203 of 467 seconds. My AI would have needed 19 seconds, but then stayed on it. It flagged 448.';
+  'It happened again. In this replay the simulated alarm rang first, but on and off: in 203 of 467 seconds. My AI needed 19 seconds, but then stayed on it: in 448.';
 const ENDINGS: { name: string; path: ('baby' | 'mother')[]; press: string; told: string }[] = [
   {
     name: 'the first heart taken for the baby',
@@ -667,6 +676,24 @@ const frames = (page: Page) =>
     () => (window as unknown as { frames: { words: string; chart: number; over: boolean }[] }).frames,
   );
 
+/** Where the shaded part of the chart begins and ends, zeros if there is none. */
+const shade = (page: Page) =>
+  page.evaluate(() => {
+    const of = (n: string) => Number(document.querySelector('.art .moment')?.getAttribute(n) ?? 0);
+    return [of('x'), of('x') + of('width')] as const;
+  });
+/** How many lines the headline takes. */
+const lines = (page: Page) =>
+  page.locator('.caption').evaluate((e) => {
+    const range = document.createRange(),
+      all = new Set<number>();
+    for (const t = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); t.nextNode();) {
+      range.selectNodeContents(t.currentNode);
+      for (const q of range.getClientRects()) if (q.width > 6) all.add(Math.round(q.top / 6));
+    }
+    return all.size;
+  });
+
 test(
   'every example moment, by button: the headline counts what the AI did without the electrode',
   { tag: '@laptop' },
@@ -683,35 +710,55 @@ test(
         if (!(await page.locator('.caption').innerText()).includes('not clearly the mother’s'))
           expect((await page.locator('.caption').innerText()).startsWith('You were right.')).toBe(right);
       }
+      // The answer shows a minute that ends with this second. What of it belongs to the mix-up is shaded and named.
+      await expect(page.locator('.track').first()).toHaveText(`Simulated alarm: ${RANG[i]}`);
+      await expect(page.locator('.art text.later')).toHaveText(c.wrong ? ['the mix-up so far'] : []);
+      const early = await shade(page);
       // The same seconds, one by one, as the chart says them. The shaded part of the chart is the mix-up.
       await page.getByRole('button', { name: 'Play it second by second' }).click();
       await slider(page).press('End');
-      const said = await page.evaluate(
-        ([at, wrong]) => {
+      const [a, z] = await shade(page),
+        all = await page.evaluate(() => {
           const s = document.querySelector<HTMLInputElement>('input.time')!,
-            all: [number, number, string][] = [];
-          const shade = document.querySelector('.art .moment'),
-            a = Number(shade?.getAttribute('x')),
-            z = a + Number(shade?.getAttribute('width'));
+            all: { t: number; x: number; says: string }[] = [];
           for (let t = Number(s.min); t <= Number(s.max); t++) {
             s.value = String(t);
             s.dispatchEvent(new Event('input', { bubbles: true }));
-            all.push([
+            all.push({
               t,
-              Number(document.querySelector('.art .cursor')!.getAttribute('x1')),
-              s.getAttribute('aria-valuetext')!,
-            ]);
+              x: Number(document.querySelector('.art .cursor')!.getAttribute('x1')),
+              says: s.getAttribute('aria-valuetext')!,
+            });
           }
-          return all.filter(([t, x]) => (wrong ? x > a && x < z : t > at - 60 && t <= at)).map((e) => e[2]);
-        },
-        [c.at, c.wrong] as const,
+          return all;
+        }),
+        inside = all.filter(({ x }) => x > a && x < z),
+        minute = all.filter(({ t }) => t >= c.at - 60 && t < c.at),
+        n = (what: RegExp, among: typeof all) => among.filter((e) => what.test(e.says)).length,
+        numbers = (words: string) => (words.match(/\d+/g) ?? []).map(Number);
+      const said = c.wrong ? inside : all.filter(({ t }) => t > c.at - 60 && t <= c.at);
+      expect(numbers(WITHOUT[i]), c.clip).toEqual(
+        [
+          n(c.wrong ? /AI: likely not/ : /AI: (likely not|unsure|low number, unsure)/, said),
+          said.length,
+          n(/alarm ringing/, said),
+        ].filter((x) => c.wrong || x),
       );
-      const n = (what: RegExp) => said.filter((t) => what.test(t)).length,
-        numbers = WITHOUT[i].match(/\d+/g)!.map(Number),
-        doubts = n(/AI: (likely not|unsure|low number, unsure)/);
-      expect(numbers, c.clip).toEqual(
-        [c.wrong ? n(/AI: likely not/) : doubts, said.length, n(/alarm ringing/)].filter((x) => c.wrong || x),
-      );
+      const rang = n(/alarm ringing/, minute),
+        within = n(
+          /alarm ringing/,
+          minute.filter((e) => inside.includes(e)),
+        );
+      expect(numbers(RANG[i]), c.clip).toEqual([rang, within].filter((x, k) => x && (!k || x < rang)));
+      // The shade of the answer begins with the mix-up and ends with the second of the question, not before and not after it.
+      if (c.wrong) {
+        const second = all[1].x - all[0].x,
+          now = all.find((e) => e.t === c.at)!.x;
+        expect(Math.abs(early[0] - a), c.clip).toBeLessThan(1);
+        expect(early[1], c.clip).toBeGreaterThan(now);
+        expect(early[1], c.clip).toBeLessThan(now + second);
+        expect(z, c.clip).toBeGreaterThan(early[1] + second);
+      } else expect([...early, a, z]).toEqual([0, 0, 0, 0]);
     }
   },
 );
@@ -721,6 +768,9 @@ test('the replay, by button: no count shows before it has ended, and nothing mov
   const next = page.getByRole('button', { name: 'See what came after' });
   await expect(next).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('.caption')).toContainText(WITHOUT[0]);
+  const stood = await page.evaluate(() =>
+    Math.round(document.querySelector('.instrument')!.getBoundingClientRect().top + scrollY),
+  );
   await next.click();
   await watch(page);
   await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeVisible({ timeout: 20_000 });
@@ -730,7 +780,7 @@ test('the replay, by button: no count shows before it has ended, and nothing mov
   expect(during.filter((f) => /\d/.test(f.words)).map((f) => f.words)).toEqual([]);
   expect(during.every((f) => f.words.includes('it has never listened during a birth.'))).toBe(true);
   expect(during.at(-1)!.words).toMatch(/\| Simulated alarm AI$/);
-  expect(new Set(seen.map((f) => f.chart)).size).toBe(1);
+  expect([...new Set(seen.map((f) => f.chart))]).toEqual([stood]);
   // One thing after the other.
   expect([...new Set(seen.map((f) => f.words.split(' |')[0]))]).toEqual([
     'A replay: the recording runs on, as if my AI had been listening.',
@@ -741,15 +791,17 @@ test('the replay, by button: no count shows before it has ended, and nothing mov
   await expect(page.locator('.tail .row').first()).toHaveText(
     /^Simulated alarm: rang in 203 of (the )?467 (shaded )?seconds$/,
   );
+  // The AI's row is black from the first shaded second, although the alarm rang first. So it says that it looked back.
   await expect(page.locator('.tail .row').last()).toHaveText(
-    /^AI: flagged 448 of (the )?467 (shaded )?seconds$/,
+    /^AI: flagged 448 of (the )?467 (shaded )?seconds, (the first )?19 looking back$/,
   );
-  // Without motion the same words stand there at once.
+  // Without motion the last headline is the only one. It stands there at once and says what happened.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();
   await expect(page.locator('.caption')).toContainText(`${BLUE} ${WITHOUT[0]}`);
   await next.click();
   await expect(page.locator('.caption')).toHaveText(STAYED);
+  await expect(page.locator('.caption')).toHaveText(/^It happened again\. In this replay/);
 });
 
 test('two hearts: what the AI did stands on the first screen, and the chart stays where it is', async ({
@@ -781,21 +833,49 @@ test('two hearts: what the AI did stands on the first screen, and the chart stay
     await expect(next).toBeVisible();
     await expect(caption, at).toContainText(WITHOUT[0]);
     await expect(caption, at).toBeInViewport({ ratio: 1 });
+    // Whoever clicks once has to read there who knew it: the word electrode stands in the headline itself.
+    await expect(caption, at).toHaveText(/My AI never saw the electrode/, { useInnerText: true });
     // Three lines on a laptop, four on a phone, five on a small one, where the question is as high.
-    const lines = await caption.evaluate(
-      (e) =>
-        new Set(
-          [...e.querySelectorAll('span')]
-            .flatMap((x) => [...x.getClientRects()])
-            .filter((q) => q.height < 40)
-            .map((q) => Math.round(q.bottom / 4)),
-        ).size,
-    );
-    expect(lines, at).toBeLessThanOrEqual(isMobile ? (width < 375 ? 5 : 4) : 3);
+    expect(await lines(page), at).toBeLessThanOrEqual(isMobile ? (width < 375 ? 5 : 4) : 3);
     if (!isMobile) await expect(next, at).toBeInViewport({ ratio: 1 });
     // The chart may give way by a hair, from the question to the end of the answer.
     const tops = (await frames(page)).map((f) => f.chart);
     expect(Math.max(...tops) - Math.min(...tops), at).toBeLessThan(5);
+  }
+});
+
+test('every example moment, by button: the room for the answer is there before the question is answered', async ({
+  page,
+  isMobile,
+}) => {
+  test.slow();
+  await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1024, height: 768 });
+  for (const [i, c] of library.cases.entries()) {
+    // In one of them the AI is still reading when the electrode answers. Its words come later and find their room.
+    let send = () => {};
+    if (i === 1) {
+      const wait = new Promise<void>((done) => (send = done));
+      await page.route('**/data/model.bin', async (r) => {
+        await wait;
+        await r.continue();
+      });
+    }
+    await page.goto('about:blank');
+    await page.goto(`/#moment?case=${i + 1}`);
+    const answer = page.getByRole('button', { name: c.wrong ? 'The mother’s' : 'The baby’s', exact: true });
+    await expect(answer).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await watch(page);
+    await answer.click();
+    await expect(page.getByRole('button', { name: 'Play it second by second' })).toBeVisible();
+    if (i === 1) {
+      await expect(page.locator('.caption')).not.toContainText('My AI');
+      send();
+    }
+    await expect(page.locator('.caption')).toContainText(WITHOUT[i]);
+    expect(await lines(page), c.clip).toBeLessThanOrEqual(isMobile ? 4 : 3);
+    expect(new Set((await frames(page)).map((f) => f.chart)).size, c.clip).toBe(1);
+    expect(await collisions(page), c.clip).toEqual([]);
   }
 });
 
@@ -886,7 +966,11 @@ test('the moment, by keyboard alone', async ({ page }) => {
 /** Words of the chart that overlap each other or leave the screen. */
 const collisions = (page: Page) =>
   page.evaluate(() => {
-    const r = [...document.querySelectorAll('.sentence .aside, .sentence .n, .sentence .phrase, .track')]
+    const r = [
+      ...document.querySelectorAll(
+        '.sentence .aside, .sentence .n, .sentence .phrase, .track, .art text.later',
+      ),
+    ]
       .filter((e) => getComputedStyle(e).opacity !== '0' && e.textContent !== ',')
       .map((e) => {
         const b = e.getBoundingClientRect(),
@@ -900,7 +984,7 @@ const collisions = (page: Page) =>
         };
       });
     return [
-      ...r.filter((e) => e.r > innerWidth).map((e) => `${e.t} | the edge`),
+      ...r.filter((e) => e.r > innerWidth || e.x < 0).map((e) => `${e.t} | the edge`),
       ...r.flatMap((p, i) =>
         r
           .slice(i + 1)
@@ -967,9 +1051,11 @@ test('a grey mark is a doubt and no flag, and the player names the mix-up', asyn
     }),
   ).toBeVisible();
   await expect(page.locator('.track').last()).toHaveText('AI: unsure, possibly not the baby');
-  // The rows under the chart speak of one second. The mix-up is counted in the headline and in the block below, with the same numbers.
+  // The row under the chart counts the time on view, a phone shows half of it. The mix-up is counted in the headline and in the block below, with the same numbers.
   await page.goto('/#moment?case=4&shown=1');
-  await expect(page.locator('.track').first()).toHaveText('Simulated alarm: not ringing at this second');
+  await expect(page.locator('.track').first()).toHaveText(
+    `Simulated alarm: ${isMobile ? 'rang 8 s, 2 in the mix-up so far' : RANG[3]}`,
+  );
   await expect(page.locator('.caption')).toContainText(WITHOUT[3]);
   await expect(page.getByText('3 seconds of the mix-up in which the simulated alarm rang')).toBeVisible();
   for (const width of isMobile ? [390, 320] : [1440, 1024]) {

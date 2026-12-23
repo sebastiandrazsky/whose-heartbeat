@@ -208,7 +208,7 @@ test('the headline: what the AI did without the electrode, as plainly when it mi
     ...{ alarm: 0, falsely: 0, flagged: 20, unsure: 15 },
   };
   expect(without(true, { ...n, alarm: 5 })).toBe(
-    'My AI never got the blue line. It flagged 20 of the mix-up’s 40 seconds. A simulated alarm rang in 5.',
+    'My AI never saw the electrode. It flagged 20 of the mix-up’s 40 seconds. A simulated alarm rang in 5.',
   );
   // Less than half is a miss, also with many unsure seconds.
   expect(without(true, { ...n, flagged: 19 })).toBe(
@@ -219,14 +219,14 @@ test('the headline: what the AI did without the electrode, as plainly when it mi
   );
   // The monitor was right. Then every doubt speaks against the AI, and an alarm was a mistake if the electrode agreed in all its seconds.
   expect(without(false, { ...n, flagged: 1, alarm: 3, falsely: 3 })).toBe(
-    'My AI doubted the monitor all the same, in 16 of the last 40 seconds. A simulated alarm rang in 3, by mistake.',
+    'My AI still doubted the monitor in 16 of the last 40 seconds. A simulated alarm rang in 3, by mistake.',
   );
   expect(without(false, { ...n, flagged: 0, unsure: 0, alarm: 3, falsely: 2 })).toBe(
-    'My AI found no mix-up in the last 40 seconds, without the blue line. A simulated alarm rang in 3.',
+    'My AI found no mix-up in the last 40 seconds. A simulated alarm rang in 3.',
   );
   expect(stayed({ ...n, alarm: 7 }, 12)).toEqual([
-    'The simulated alarm rang first, but on and off: in 7 of 40 seconds.',
-    'My AI would have needed 12 seconds, but then stayed on it. It flagged 20.',
+    'It happened again. In this replay the simulated alarm rang first, but on and off: in 7 of 40 seconds.',
+    'My AI needed 12 seconds, but then stayed on it: in 20.',
   ]);
 });
 

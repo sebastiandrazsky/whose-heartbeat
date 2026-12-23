@@ -106,6 +106,8 @@ test('the replay on the first page: at 2:01:17 the AI could have doubted the num
   // The headline says that the simulated alarm rang first, on and off, and that the AI stayed on it.
   expect(s.alarm.indexOf(1, from)).toBeLessThan(word);
   expect(count(s, from, to)).toMatchObject({ seconds: 467, alarm: 203, flagged: 448 });
+  // Its row says that it marked the seconds up to its first flag looking back: all of them are black.
+  expect(count(s, from, word)).toMatchObject({ seconds: 19, flagged: 19 });
   // Before this second the monitor had shown nothing for a while. The first number was already wrong.
   expect(s.numbers(from - 1).screen).toBe(0);
   const { screen, baby } = s.numbers(from);

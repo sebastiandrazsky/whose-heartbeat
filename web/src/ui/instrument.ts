@@ -489,8 +489,10 @@ export class Instrument {
           this.tracks,
         );
       if (v.moment) {
-        const a = Math.max(v.from, v.moment[0]),
-          z = Math.min(this.end, v.moment[1]);
+        // Beside a sentence the chart ends at the cursor, and so does the shade.
+        const told = v.words === 'sentence',
+          a = Math.max(v.from, v.moment[0]),
+          z = Math.min(told ? pen : this.end, v.moment[1]);
         if (z > a)
           svg(
             'rect',
@@ -503,16 +505,18 @@ export class Instrument {
             },
             this.tracks,
           );
-        // On a phone the upper edge belongs to the label of the band, so the name stands at the foot.
+        // On a phone the upper edge belongs to the label of the band, so the name stands at the foot. There it also stands beside a sentence, right above the marks it explains, and says “so far” where that fits.
         const wide = this.X(z) - this.X(a);
-        if (this.named && wide > (narrow ? 60 : 76))
+        if (this.named && (told ? z > a : wide > (narrow ? 60 : 76)))
           svg(
             'text',
-            narrow
-              ? { class: 'later mid', x: this.X(a) + wide / 2, y: y0 - 44 }
-              : { class: 'later', x: this.X(a) + 6, y: top + 10 },
+            told
+              ? { class: 'later', x: cx - 7, y: y0 - (narrow ? 44 : 20), 'text-anchor': 'end' }
+              : narrow
+                ? { class: 'later mid', x: this.X(a) + wide / 2, y: y0 - 44 }
+                : { class: 'later', x: this.X(a) + 6, y: top + 10 },
             this.tracks,
-          ).textContent = this.named;
+          ).textContent = `${this.named}${told && z < v.moment[1] && cx > 140 ? ' so far' : ''}`;
       }
       for (const [p, q] of later) {
         const w = this.X(q) - this.X(p);
@@ -847,12 +851,15 @@ export class Instrument {
     const [answer, note] = this.rows.ai.querySelectorAll<HTMLElement>('span,em');
     const [ring, before] = this.rows.alarm.querySelectorAll<HTMLElement>('span,em'),
       told = v.words === 'sentence';
-    // The words name the second they are about, or an alarm that is not ringing beside black marks looks like a contradiction.
     text(
       ring,
       v.asking
         ? 'after you decide'
-        : `${i.alarm ? '' : 'not '}ringing${told && !i.alarm ? (this.box.width < 340 ? ' now' : ' at this second') : ''}`,
+        : i.alarm
+          ? 'ringing'
+          : told
+            ? this.rang(v.from, v.at, v.moment)
+            : 'not ringing',
     );
     text(before, !v.asking && !told && !i.alarm && this.box.column >= 280 ? ` at ${clock(v.at)}` : '');
     const quiet = v.asking || this.hides(about.second);
@@ -886,6 +893,27 @@ export class Instrument {
       if (v.live && isLow(i.screen) && about.verdict === 'no-mixup-found')
         text(answer, this.says(this.session.unanswered(v.at)));
     }
+  }
+
+  /** The alarm over the marks beside the sentence. An alarm that is not ringing beside black marks looks like a contradiction, and the headline counts the mix-up alone, so the words say how many of the marks belong to it. */
+  private rang(from: number, to: number, mixup: View['moment']): string {
+    const { narrow, width } = this.box,
+      tight = width < (narrow ? 350 : 900),
+      seconds = (a: number) => this.session.alarm.subarray(a, to).filter((on) => on === 1).length,
+      all = seconds(from),
+      inside = mixup ? seconds(Math.max(from, mixup[0])) : 0,
+      share = !mixup
+        ? ''
+        : inside === all
+          ? `${narrow && tight ? '' : ', all'} in the mix-up`
+          : `, ${inside || 'none'} in the mix-up${tight ? '' : ' so far'}`;
+    if (narrow)
+      return !all
+        ? `quiet in these ${to - from} s`
+        : `rang ${all} ${share ? '' : `of these ${to - from} `}s${share}`;
+    return !all
+      ? 'quiet in this minute'
+      : `rang for ${all} ${tight ? 's' : all === 1 ? 'second' : 'seconds'} in this minute${share}`;
   }
 
   /** The same second in words, for a screen reader. */

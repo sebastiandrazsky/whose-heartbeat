@@ -206,18 +206,22 @@ export class Tail {
           narrow ? { x: 0, y: y(172) - 28 } : { x: x1, y: y(172) - 8, 'text-anchor': 'end' },
         ),
       );
-      const lanes: [string, string][] = [
-        ['Simulated alarm', c ? `rang in ${c.alarm}` : ''],
-        ['AI', c ? `flagged ${c.flagged}` : ''],
-      ];
-      lanes.forEach(([who, did], k) => {
+      // The alarm rang first, but the AI's row begins further left. So it says that it marked these seconds looking back.
+      const back = this.word - a,
+        lanes: [string, string, string][] = [
+          ['Simulated alarm', c ? `rang in ${c.alarm}` : '', ''],
+          ['AI', c ? `flagged ${c.flagged}` : '', `, ${narrow ? '' : 'the first '}${back} looking back`],
+        ];
+      lanes.forEach(([who, did, note], k) => {
         const t = words('', { class: 'row', x: 0, y: rows[k] - 7 }),
           b = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
         b.setAttribute('class', 'who');
         b.textContent = c ? `${who}: ` : who;
         t.append(
           b,
-          c ? `${did} of ${narrow ? '' : 'the '}${c.seconds}${narrow ? '' : ' shaded'} seconds` : '',
+          c
+            ? `${did} of ${narrow ? '' : 'the '}${c.seconds}${narrow ? '' : ' shaded'} ${w < 350 ? 's' : 'seconds'}${note}`
+            : '',
         );
         g.push(t);
       });

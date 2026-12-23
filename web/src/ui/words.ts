@@ -134,15 +134,15 @@ export function without(wrong: boolean, n: Count): string {
     doubts = n.flagged + n.unsure,
     did = !wrong
       ? doubts
-        ? `My AI doubted the monitor all the same, in ${doubts} of the last ${n.seconds} seconds.`
-        : `My AI found no mix-up in the last ${n.seconds} seconds, without the blue line.`
+        ? `My AI still doubted the monitor in ${doubts} of the last ${n.seconds} seconds.`
+        : `My AI found no mix-up in the last ${n.seconds} seconds.`
       : n.flagged * 2 < n.seconds
         ? `My AI missed most of this mix-up. It flagged ${n.flagged || 'none'} of ${n.seconds} seconds.`
-        : `My AI never got the blue line. It flagged ${n.flagged} of the mix-up’s ${n.seconds} seconds.`;
+        : `My AI never saw the electrode. It flagged ${n.flagged} of the mix-up’s ${n.seconds} seconds.`;
   return `${did} A simulated alarm ${rang}.`;
 }
-/** The end of the replay: who noticed first, and who stayed on it. `took` is how long the AI would have needed for its first flag. */
+/** The end of the replay: what happened, who noticed first, and who stayed on it. Without motion nothing else of the replay is read, so it stands alone. `took` is how long the AI needed for its first flag. */
 export const stayed = (n: Count, took: number): [string, string] => [
-  `The simulated alarm rang first, but on and off: in ${n.alarm} of ${n.seconds} seconds.`,
-  `My AI would have needed ${took} seconds, but then stayed on it. It flagged ${n.flagged}.`,
+  `It happened again. In this replay the simulated alarm rang first, but on and off: in ${n.alarm} of ${n.seconds} seconds.`,
+  `My AI needed ${took} seconds, but then stayed on it: in ${n.flagged}.`,
 ];
