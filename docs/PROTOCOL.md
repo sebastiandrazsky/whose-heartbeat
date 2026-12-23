@@ -82,7 +82,7 @@ On 22 December, while the texts were being checked, the locked scoring was repea
 
 The same evening the simulated alarm was counted once more on the 132 wrong stretches, because a review asked how often it had rung at all. It rang for at least one second in 76 of them, and for five seconds in a row in 53, as reported. No network was run for this.
 
-On 23 December the lists of the 11 demo births were counted, from the answers of the frozen software: it lists 153 moments, leaves out 34 stretches in which the electrode shows the screen wrong for 15 seconds or more, and calls 421 of the 1,330 minutes impossible to judge from these numbers. Nothing was changed because of it.
+On 23 December the lists of the 11 demo births were counted, from the answers of the frozen networks: they list 153 moments, leave out 34 stretches in which the electrode shows the screen wrong for 15 seconds or more, and call 421 of the 1,330 minutes impossible to judge from these numbers. Nothing was changed because of it.
 
 On the same day two counts were made from the recorded numbers of all 75 births, without a network (`python -m heartbeat.counts`, [results/counts.json](../results/counts.json)). While the screen was wrong, it was within 10 beats of the mother's pulse in 18% of the seconds of the design births and in 38% of those of the locked births. When the alarm rang although the screen was right, both hearts were beating almost equally fast in 99% and 97% of the seconds. Nothing was changed because of it.
 
