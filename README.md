@@ -146,7 +146,7 @@ npm run build
 npm run preview
 ```
 
-To repeat the scoring you also need [uv](https://docs.astral.sh/uv/), Git and about 1 GB of disk space, most of it for PyTorch. No graphics card.
+To repeat the scoring you also need [uv](https://docs.astral.sh/uv/), Git and disk space: about 1 GB on a Mac with an Apple chip, about 6 GB on Linux, where PyTorch brings its graphics libraries along. No graphics card is needed.
 
 ```bash
 cd pipeline
