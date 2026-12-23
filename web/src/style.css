@@ -2060,8 +2060,18 @@ kbd {
   margin-top: 18px;
   max-width: 1304px;
 }
+@media screen and (min-width: 1180px) {
+  .sheet td[data-name^='Hidden'] {
+    min-width: 100px;
+  }
+}
 @media screen and (min-width: 1240px) {
-  .sheet :is(td[data-name^='Hidden'], thead th) {
+  .sheet td[data-name^='Hidden'] {
+    white-space: nowrap;
+  }
+}
+@media screen and (min-width: 1380px) {
+  .sheet thead th {
     white-space: nowrap;
   }
 }
@@ -2101,6 +2111,10 @@ kbd {
   display: block;
   font-weight: 400;
   white-space: nowrap;
+}
+/* "the electrode disagrees" may take two lines */
+.sheet td[data-name^='You'] > .quiet {
+  white-space: normal;
 }
 .bare :is(th, td):nth-child(n + 5):nth-child(-n + 7) {
   display: none;

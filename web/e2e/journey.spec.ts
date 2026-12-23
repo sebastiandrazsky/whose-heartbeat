@@ -999,6 +999,13 @@ test('review: someone who is always wrong reads it, and the order of the moments
     });
   await expect.poll(gap).toBeLessThan(8);
   expect(await gap()).toBeGreaterThanOrEqual(0);
+  // With that line in it, the table still fits into the page.
+  for (const width of isMobile ? [390, 320] : [1180, 1240, 1280, 1300, 1380]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect
+      .soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `at ${width}`)
+      .toBeLessThanOrEqual(0);
+  }
 });
 
 test(
