@@ -129,7 +129,7 @@ const BLUE = ' The blue line is from an electrode on the baby’s head.',
   ];
 /** Without motion this is the only headline of the replay, so it names the event, and that it is a replay. */
 const STAYED =
-  'It happened again. In this replay the simulated alarm rang first, but on and off: in 203 of 467 seconds. My AI needed 19 seconds, but then stayed on it: in 448.';
+  'It happened again. In this replay the simulated alarm rang first, but on and off: in 203 of 467 seconds. My AI needed 19 seconds, but then stayed on it. It flagged 448, the first 19 looking back.';
 const ENDINGS: { name: string; path: ('baby' | 'mother')[]; press: string; told: string }[] = [
   {
     name: 'the first heart taken for the baby',
@@ -195,7 +195,10 @@ for (const way of ['mouse', 'touch', 'keys'] as const)
         await expect(page.locator('.belly input')).toBeDisabled();
         await expect(page.locator('.bar button').first()).toBeFocused();
         await expect(page.locator('main h1')).toHaveCount(1);
-        await expect(page.getByText(/^Real recorded heart rates, made-up places\.$/)).toBeVisible();
+        await expect(page.locator('.made-up')).toHaveText(
+          'Real recorded heart rates, made-up places. One moment picked by hand, not the average.',
+        );
+        await expect(page.locator('.picked')).toHaveCSS('opacity', '1');
       },
     );
 
@@ -778,6 +781,16 @@ test('the replay, by button: no count shows before it has ended, and nothing mov
   await next.click();
   await watch(page);
   await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeVisible({ timeout: 20_000 });
+  // What belongs to the drawn belly has gone with it, down to the last word.
+  expect(
+    await page
+      .locator('.made-up')
+      .evaluate((e) =>
+        [e, ...e.querySelectorAll('*')].some((x) =>
+          x.checkVisibility({ visibilityProperty: true, opacityProperty: true }),
+        ),
+      ),
+  ).toBe(false);
   const seen = await frames(page),
     during = seen.filter((f) => !f.over);
   expect(during.length).toBeGreaterThan(2);
@@ -1009,7 +1022,9 @@ test('every case tells the truth about its second, and no words overlap', async 
     await expect(page.getByText(/blue line/)).toHaveCount(0);
     await page.getByRole('button', { name: c.wrong ? 'The mother’s' : 'The baby’s', exact: true }).click();
     await expect(page.getByText(/^(You were right|It was not the baby’s, but)/)).toBeVisible();
-    await expect(page.locator('.purpose')).toContainText('is made for midwives and doctors');
+    await expect(page.locator('.purpose')).toContainText(
+      'picked by hand, not the average. Whose Heartbeat? is made for midwives and doctors',
+    );
     await expect(page.locator('.sentence')).toContainText(
       c.wrong ? / (below|above) the monitor/ : /lectrode agrees/,
     );

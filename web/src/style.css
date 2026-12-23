@@ -1263,6 +1263,13 @@ h2.large {
 .names .left {
   transform: translate(-100%, -100%);
 }
+/* The count it speaks of comes with the answer. Hidden by opacity, because a visible child would show through a line that is hidden. */
+.picked {
+  opacity: 0;
+}
+.settled ~ .made-up .picked {
+  opacity: 1;
+}
 .made-up {
   height: 24px;
   padding: 0 var(--edge) 0 var(--inset);
@@ -1579,7 +1586,7 @@ h2.large {
     font-size: 14px;
   }
   /* the button for the sound stands beside it */
-  .made-up span {
+  .made-up .long {
     display: none;
   }
   .sought .running .instrument {
@@ -1633,7 +1640,7 @@ h2.large {
     max-width: none;
     line-height: 1.3;
   }
-  .made-up span {
+  .made-up .long {
     display: inline;
   }
   .hands {
