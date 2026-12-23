@@ -1279,6 +1279,25 @@ test('blocks the AI can’t judge can be walked through one by one', { tag: '@la
   await expect(page.getByText(`You looked at ${of} of ${of} block`)).toBeVisible();
 });
 
+test('a block counts as looked at, whichever way led there', { tag: '@laptop' }, async ({ page }) => {
+  await page.goto('/#review?birth=DopMHRTrain0140');
+  const label = page.getByText(/^Block \d+ of \d+ that the AI can’t tell\./),
+    next = page.getByRole('button', { name: /^Next block/ });
+  await expect(page.getByRole('button', { name: /^Go through the \d+ blocks$/ })).toBeVisible();
+  // The first striped box is opened with a click on the whole recording, and only the rest with the button.
+  const strip = (await page.locator('.whole svg.over').boundingBox())!;
+  for (let x = 4; x < strip.width && !(await label.isVisible()); x += 12)
+    await page.mouse.click(strip.x + x, strip.y + strip.height / 2);
+  const [, first, of] = /^Block (\d+) of (\d+)/.exec(await label.innerText())!.map(Number);
+  expect(first).toBe(1);
+  await expect(page.getByText(`You looked at 1 of ${of} blocks`)).toBeVisible();
+  for (let k = 2; k <= of; k++) {
+    await next.click();
+    await expect(page.getByText(new RegExp(`^Block ${k} of ${of} `))).toBeVisible();
+  }
+  await expect(page.getByText(`You looked at ${of} of ${of} blocks`)).toBeVisible();
+});
+
 test('own file: a real recording, a table, and files that do not work', async ({ page }) => {
   await page.goto('/#review');
   const input = page.locator('#files'),

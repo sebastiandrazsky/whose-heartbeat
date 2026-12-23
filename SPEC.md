@@ -6,7 +6,7 @@ These rules hold for the code, the page and every text about them. If code and r
 
 1. For every second it gives one of four answers: *likely not the baby*, *can't tell*, *no mix-up found*, *no reading*. While the mother's sensor has been silent for more than 60 seconds, *likely* becomes *possibly*.
 2. It never says that the baby is fine, and it never shows a corrected heart rate. The number on the screen is always the monitor's own.
-3. When the screen shows less than 110, it never answers "not the baby", in words, marks, lists, tables or print. When in doubt, it asks whose number it is.
+3. When the screen shows less than 110, it never answers "not the baby", in words, marks, lists, tables or print. When in doubt, it asks whose number it is. In the chart, the list, the table and the print the number beside the answer decides: a low number never stands beside an answer about another, normal one. While a recording plays, a low number without an answer of its own gets the question.
 4. When the mother's sensor has given no number for more than 60 seconds, it confirms nothing: no second counts as *no mix-up found*.
 5. The person decides first. The alarm, the AI and the electrode answer after that. What nobody has decided is printed and saved without the answers of the AI and the electrode.
 6. It describes recordings. It gives no instructions for the bedside and never claims to have been used during a birth.
@@ -23,7 +23,7 @@ These rules hold for the code, the page and every text about them. If code and r
 
 12. A second is wrong when screen and electrode are more than 20 beats a minute apart in at least three of its four samples, and right when they are less than 8 apart. Seconds in between are not scored.
 13. The alarm it is compared with is simulated: it rings at once, in every second in which both sensors give numbers within 5 beats of each other in at least three of four samples. Every text that names it says that it is simulated.
-14. A moment on the list needs 15 flagged seconds. Pauses of up to 10 seconds do not end it, and after 120 seconds a new one begins.
+14. A moment on the list needs 15 flagged seconds. Pauses of up to 10 seconds do not end it, and after 120 seconds a new one begins. No second is asked about twice, so one answer never decides two moments.
 15. The record has blocks of 300 seconds. *Look again*: at least 15 flagged seconds while the mother's sensor was working. *No mix-up found*: fewer than that, and at least 60 seconds without a doubt. Otherwise *can't tell*. The marks never contradict the list: a block into which a listed moment reaches is marked *look again*, and never *no mix-up found* if that moment is only a possible one, without the mother's sensor. A last piece of less than a minute joins the block before it. Every second of the recording is counted in its block.
 
 ## What may be claimed
