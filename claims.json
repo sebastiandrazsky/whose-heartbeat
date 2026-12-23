@@ -181,7 +181,7 @@
   ]
  },
  {
-  "as": "**The five-minute record**, measured on the {n} design births: {n} blocks were marked *look again*, and {n} of them held a wrong stretch of 15 seconds or more. {n} were marked *no mix-up found*, and {n} of them held one. The alarm with the reminder: {n} of {n}, and {n} of {n}.",
+  "as": "**The five-minute record**, measured on the {n} design births: {n} blocks were marked *look again*, and {n} of them held 15 or more wrong seconds. {n} were marked *no mix-up found*, and {n} of them held as many. The alarm with the reminder: {n} of {n}, and {n} of {n}.",
   "from": [
    "experiments/births",
    "experiments/five_minute_record/model/look again/blocks",
@@ -195,6 +195,42 @@
   ],
   "in": [
    "README.md"
+  ]
+ },
+ {
+  "as": "If it counted until the mother's sensor had been silent for a minute, the {n} of {n} would be [{n} of {n}](results/counts.json).",
+  "from": [
+   "counts/design births, blocks the alarm clears/as scored/with_a_mixup",
+   "counts/design births, blocks the alarm clears/as scored/blocks",
+   "counts/design births, blocks the alarm clears/until her sensor was silent for a minute/with_a_mixup",
+   "counts/design births, blocks the alarm clears/until her sensor was silent for a minute/blocks"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "On the design births the alarm with this reminder lets {%}% of the most misleading seconds pass (110 or more on the screen, the baby under 100), and the reminder comes up in {%}% of the correct ones. If it stayed on until her sensor returns, these would be {%}% and {%}%.",
+  "from": [
+   "counts/design births, alarm with reminder/as scored/passed",
+   "counts/design births, alarm with reminder/as scored/reminded_beside_a_right_number",
+   "counts/design births, alarm with reminder/on until her sensor returns/passed",
+   "counts/design births, alarm with reminder/on until her sensor returns/reminded_beside_a_right_number"
+  ],
+  "in": [
+   "docs/PROTOCOL.md"
+  ]
+ },
+ {
+  "as": "the alarm would clear {n} blocks instead of {n}, and {n} of them instead of {n} would hold at least 15 wrong seconds.",
+  "from": [
+   "counts/design births, blocks the alarm clears/until her sensor was silent for a minute/blocks",
+   "counts/design births, blocks the alarm clears/as scored/blocks",
+   "counts/design births, blocks the alarm clears/until her sensor was silent for a minute/with_a_mixup",
+   "counts/design births, blocks the alarm clears/as scored/with_a_mixup"
+  ],
+  "in": [
+   "docs/PROTOCOL.md"
   ]
  },
  {

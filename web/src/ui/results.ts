@@ -126,6 +126,10 @@ function comparison(
 /** Counted from the recorded numbers after the test. No network was run for it. */
 interface Counts {
   'locked births': { wrong_seconds_near_the_mother: number; false_alarms_with_both_hearts_alike: number };
+  'design births, blocks the alarm clears': Record<
+    'until her sensor was silent for a minute',
+    { blocks: number; with_a_mixup: number }
+  >;
 }
 
 export async function resultsView(root: HTMLElement, store: Store, signal: AbortSignal): Promise<void> {
@@ -416,7 +420,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         {},
         h('h2', {}, 'How often a five-minute mark is right'),
         p(
-          `On the ${extra.births} design births the electrode could check ${ours.look.blocks + ours.open.blocks + ours.clear.blocks} blocks. This many of them held a wrong stretch of 15 seconds or more:`,
+          `On the ${extra.births} design births the electrode could check ${ours.look.blocks + ours.open.blocks + ours.clear.blocks} blocks. This many of them held 15 or more wrong seconds:`,
         ),
         h(
           'table',
@@ -455,7 +459,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         h(
           'p',
           { class: 'under' },
-          `The AI’s black marks are right more often and hold more of the mix-ups. It also clears more blocks, ${ours.clear.blocks} against ${theirs.clear.blocks}.`,
+          `The AI’s black marks are right more often and hold more of the mix-ups. For the alarm, a second is clear only if both sensors gave a number in it. If it counted until the mother’s sensor had been silent for a minute, the alarm’s ${of(theirs.clear)} would be ${of(recorded['design births, blocks the alarm clears']['until her sensor was silent for a minute'])}.`,
         ),
       ),
 
@@ -499,7 +503,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
           `Where the AI found no mix-up, the number was wrong in ${one(quiet(m))} of the seconds. Where the alarm did not ring, in ${one(quiet(a))}. With the reminder, in ${one(quiet(reminder))}.`,
         ),
         p(
-          `The AI needs time. ${events[0].fresh} of these stretches began after 30 seconds without a wrong number. The AI caught ${events[1].fresh_caught} of them, half within ${Math.round(events[1].median_delay_s)} seconds, counting the 18 it waits. The alarm caught ${events[0].fresh_caught}, half within ${Math.round(events[0].median_delay_s)}.`,
+          `The AI needs time. ${events[0].fresh} of these stretches began after 30 seconds without a wrong number, at least 5 of them shown to be right. The AI caught ${events[1].fresh_caught} of them, half within ${Math.round(events[1].median_delay_s)} seconds, counting the 18 it waits. The alarm caught ${events[0].fresh_caught}, half within ${Math.round(events[0].median_delay_s)}.`,
         ),
       ),
 
@@ -524,7 +528,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
               ],
               [
                 'When the electrode errs',
-                'Pieces of its signal shorter than 5 seconds do not count, because they are often its own fault. Its curve is laid over the belt’s by the contractions, to a quarter of a second. An electrode can in rare cases pick up the mother too. The Lille team looked at its recordings and found no example.',
+                'In the test, pieces of its signal shorter than 5 seconds do not count, because they are often its own fault. On the first page and in the record of a birth they do. Its curve is laid over the belt’s by the contractions, to a quarter of a second. An electrode can in rare cases pick up the mother too. The Lille team looked at its recordings and found no example.',
               ],
               [
                 'When the electrode falls silent',

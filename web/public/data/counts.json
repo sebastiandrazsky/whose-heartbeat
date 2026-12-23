@@ -16,5 +16,29 @@
   "0 seconds later": 0.5005614823133071,
   "5 seconds later": 0.3866519580805295,
   "12 seconds later": 0.32587682960508146
+ },
+ "design births, alarm with reminder": {
+  "as scored": {
+   "misleading_seconds": 814,
+   "passed": 0.6216216216216216,
+   "right_seconds": 21609,
+   "reminded_beside_a_right_number": 0.21125456985515295
+  },
+  "on until her sensor returns": {
+   "misleading_seconds": 814,
+   "passed": 0.5601965601965602,
+   "right_seconds": 21609,
+   "reminded_beside_a_right_number": 0.21805729094358833
+  }
+ },
+ "design births, blocks the alarm clears": {
+  "as scored": {
+   "blocks": 48,
+   "with_a_mixup": 2
+  },
+  "until her sensor was silent for a minute": {
+   "blocks": 58,
+   "with_a_mixup": 11
+  }
  }
 }

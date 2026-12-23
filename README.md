@@ -106,7 +106,7 @@ In the first row the two are 18 to 38 points apart when the births are drawn aga
 | The middle of the 28 births with half a minute or more of wrong numbers | 21% | **55%** | 3.3% for both |
 | Without the birth that was wrong the longest | 29% | **56%** | 3.1% and 3.1% |
 
-**The five-minute record**, measured on the 25 design births: 35 blocks were marked *look again*, and 24 of them held a wrong stretch of 15 seconds or more. 59 were marked *no mix-up found*, and 3 of them held one. The alarm with the reminder: 17 of 37, and 2 of 48.
+**The five-minute record**, measured on the 25 design births: 35 blocks were marked *look again*, and 24 of them held 15 or more wrong seconds. 59 were marked *no mix-up found*, and 3 of them held as many. The alarm with the reminder: 17 of 37, and 2 of 48. For the alarm, a second is clear only if both sensors gave a number in it. If it counted until the mother's sensor had been silent for a minute, the 2 of 48 would be [11 of 58](results/counts.json).
 
 **Stronger opponents**, tested on the 25 design births and not on the 50: with the AI's waiting time and the best of 72 settings the alarm reached 26%, boosted trees on the same inputs 42% and the network 48%, so trees and network are too close to call on so few births ([`results/opponents.json`](results/opponents.json)). When the mother's pulse arrives 12 seconds late, the alarm drops from 15% to 8% and the network from 48% to 36% ([`results/experiments.json`](results/experiments.json)).
 
@@ -121,7 +121,7 @@ The numbers of the 50 births are in [`results/test.json`](results/test.json). Th
 
 ## Run it
 
-You need Node 22 or newer.
+You need Node 22.12 or newer.
 
 ```bash
 cd web
@@ -141,7 +141,7 @@ uv run python -m heartbeat.evaluate --role test --check
 
 `uv run python -m heartbeat.pair` finds the matches between belt and electrode recordings again from the raw files, in one to two minutes.
 
-`node scripts/verify.mjs` runs every check of this repository (once, before it: `npx playwright install chromium webkit` in `web`), and `node scripts/verify.mjs --self-test` shows that those checks fail on broken input.
+`node scripts/verify.mjs` runs every check of this repository (once, before it: `npx playwright install chromium webkit` in `web`), and `node scripts/verify.mjs --self-test` shows that the checks on files, numbers and texts fail on broken input. The self-test needs ffmpeg.
 
 ## Scope
 
