@@ -334,13 +334,7 @@ export async function momentView(
           'Real ',
           h('span', { class: 'long' }, 'recorded '),
           'heart rates, made-up places.',
-          h(
-            'span',
-            { class: 'picked' },
-            ' One moment picked by hand',
-            h('span', { class: 'long' }, ', not the average'),
-            '.',
-          ),
+          h('span', { class: 'picked' }, ' One moment picked by hand, not the average.'),
         ),
     ),
     controls = h('div', { class: 'bar', hidden: true }),
@@ -348,7 +342,7 @@ export async function momentView(
       'Whose Heartbeat? is an AI that finds the minutes in which a birth monitor was not showing the baby.',
     MADE_FOR =
       'is made for midwives and doctors who go back through a birth to learn what happened. It does not warn during one, and that has never been tried.',
-    /** Beside a count like “29 of 31”, or it would be read as the usual result. On the first page it stands under the belly. */
+    /** Beside a count like “29 of 31”, or it would be read as the usual result. On the first page it stands under the belly, where the screen is wide enough. */
     PICKED = 'This is one of five moments picked by hand, not the average.',
     REPLAY = 'This is a replay. The AI has read recordings only, it has never listened during a birth.',
     purpose = h('p', { class: 'purpose' }, `${FINDS} It ${MADE_FOR}`),
@@ -356,7 +350,8 @@ export async function momentView(
     serves = () =>
       purpose.replaceChildren(
         h('span', { class: 'source' }, `${BLUE} `),
-        `${searching ? '' : `${PICKED} `}Whose Heartbeat? ${MADE_FOR}`,
+        h('span', { class: searching ? 'by-hand' : '' }, `${PICKED} `),
+        `Whose Heartbeat? ${MADE_FOR}`,
       ),
     rest = h('div', { class: 'rest', hidden: true });
   search?.hands.append(h('p', { class: 'about' }, FINDS));

@@ -199,6 +199,9 @@ for (const way of ['mouse', 'touch', 'keys'] as const)
           'Real recorded heart rates, made-up places. One moment picked by hand, not the average.',
         );
         await expect(page.locator('.picked')).toHaveCSS('opacity', '1');
+        // On a phone the same is said below the buttons.
+        await expect(page.locator('.picked')).toBeVisible({ visible: !isMobile });
+        await expect(page.locator('.purpose .by-hand')).toBeVisible({ visible: isMobile });
       },
     );
 
@@ -785,9 +788,11 @@ test('the replay, by button: no count shows before it has ended, and nothing mov
   expect(
     await page
       .locator('.made-up')
-      .evaluate((e) =>
-        [e, ...e.querySelectorAll('*')].some((x) =>
-          x.checkVisibility({ visibilityProperty: true, opacityProperty: true }),
+      .evaluateAll((all) =>
+        all.some((e) =>
+          [e, ...e.querySelectorAll('*')].some((x) =>
+            x.checkVisibility({ visibilityProperty: true, opacityProperty: true }),
+          ),
         ),
       ),
   ).toBe(false);

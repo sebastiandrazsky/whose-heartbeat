@@ -41,3 +41,5 @@ Everything was built from 22 December 2026 on. Decisions are in `docs/decisions`
 | The published network of 2022 only among the sources | A stronger rival is being kept quiet | It stands in the table of opponents with its 90% and what it had learned from |
 | A record with one row per moment and many numbers | Someone else has to find out what matters | Its first sentence says how often and how long the baby's heart was slow behind a normal number |
 | The stretches the software had left out, in the list from the start | The answer for the moments around them is given away | They come after the last listed moment is decided |
+| "52 of 83 such moments were real", before the first decision | The list is right more often than not, in every birth. A few very wrong births pull the count up. Found by Prelint | Beside it stands the count where few numbers were wrong: 2 of 10 |
+| "Stayed on it: in 448" of 467 seconds, after the replay | The AI had been there from the first second. It marks the first 19 looking back. Found by Prelint | The sentence says so, and that the alarm rang first |

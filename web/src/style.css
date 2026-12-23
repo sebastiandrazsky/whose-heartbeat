@@ -1270,6 +1270,10 @@ h2.large {
 .settled ~ .made-up .picked {
   opacity: 1;
 }
+/* On a phone it stands below the buttons: a second line here would push them off the screen. */
+.purpose .by-hand {
+  display: none;
+}
 .made-up {
   height: 24px;
   padding: 0 var(--edge) 0 var(--inset);
@@ -1586,8 +1590,12 @@ h2.large {
     font-size: 14px;
   }
   /* the button for the sound stands beside it */
-  .made-up .long {
+  .made-up .long,
+  .made-up .picked {
     display: none;
+  }
+  .purpose .by-hand {
+    display: inline;
   }
   .sought .running .instrument {
     height: var(--chart);

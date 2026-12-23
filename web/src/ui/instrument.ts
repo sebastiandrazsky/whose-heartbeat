@@ -898,7 +898,7 @@ export class Instrument {
   /** The alarm over the marks beside the sentence. An alarm that is not ringing beside black marks looks like a contradiction, and the headline counts the mix-up alone, so the words say how many of the marks belong to it. */
   private rang(from: number, to: number, mixup: View['moment']): string {
     const { narrow, width } = this.box,
-      tight = width < (narrow ? 350 : 900),
+      tight = width < (narrow ? 370 : 900),
       seconds = (a: number) => this.session.alarm.subarray(a, to).filter((on) => on === 1).length,
       all = seconds(from),
       inside = mixup ? seconds(Math.max(from, mixup[0])) : 0,
