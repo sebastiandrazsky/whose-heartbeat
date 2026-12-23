@@ -773,7 +773,10 @@ test(
   },
 );
 
-test('the replay, by button: no count shows before it has ended, and nothing moves', async ({ page }) => {
+test('the replay, by button: no count shows before it has ended, and nothing moves', async ({
+  page,
+  isMobile,
+}) => {
   await page.goto('/#moment?case=1&shown=1');
   const next = page.getByRole('button', { name: 'See what came after' });
   await expect(next).toBeVisible({ timeout: 20_000 });
@@ -807,7 +810,8 @@ test('the replay, by button: no count shows before it has ended, and nothing mov
   expect([...new Set(seen.map((f) => f.words.split(' |')[0]))]).toEqual([
     'A replay: the recording runs on, as if my AI had been listening.',
     'It happened again a minute later. The simulated alarm rang first. Now my AI flags it too.',
-    STAYED,
+    // On a phone the row below says what is left out here.
+    isMobile ? STAYED.replace(/ It flagged 448.*/, '') : STAYED,
   ]);
   // The lanes say the same numbers.
   await expect(page.locator('.tail .row').first()).toHaveText(

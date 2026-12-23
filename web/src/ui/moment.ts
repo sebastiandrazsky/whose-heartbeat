@@ -581,7 +581,11 @@ export async function momentView(
     n ? without(wrong, n) : '\u00a0',
   ];
   /** The replay's last words. */
-  const end = () => stayed(count(session, ...late!), tail!.word - late![0]);
+  const end = (): Line[] => {
+    const [happened, took, flagged] = stayed(count(session, ...late!), tail!.word - late![0]);
+    // A phone has no fifth line for the count. The AI's row in the chart below says the same.
+    return [happened, h('span', {}, `${took} `, h('span', { class: 'counted' }, flagged))];
+  };
   /** What the answer to the question gets to hear. */
   const replyTo = (guess: Guess): string => {
     const right =

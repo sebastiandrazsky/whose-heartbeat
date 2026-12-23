@@ -1591,7 +1591,8 @@ h2.large {
   }
   /* the button for the sound stands beside it */
   .made-up .long,
-  .made-up .picked {
+  .made-up .picked,
+  .caption .counted {
     display: none;
   }
   .purpose .by-hand {

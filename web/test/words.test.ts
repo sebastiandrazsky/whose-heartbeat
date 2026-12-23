@@ -226,7 +226,8 @@ test('the headline: what the AI did without the electrode, as plainly when it mi
   );
   expect(stayed({ ...n, alarm: 7 }, 12)).toEqual([
     'It happened again. In this replay the simulated alarm rang first, but on and off: in 7 of 40 seconds.',
-    'My AI needed 12 seconds, but then stayed on it. It flagged 20, the first 12 looking back.',
+    'My AI needed 12 seconds, but then stayed on it.',
+    'It flagged 20, the first 12 looking back.',
   ]);
 });
 
