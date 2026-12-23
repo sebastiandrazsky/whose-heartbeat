@@ -2,15 +2,16 @@
 
 | Word | Meaning here |
 |---|---|
-| Screen, monitor | The number a birth monitor shows as the baby's heart rate. It comes from the belt. |
-| Belt | The sensor on the mother's belly that listens for the baby's heart through her skin. |
+| Screen, monitor | The number a birth monitor shows as the baby's heart rate. It comes from the belt. Professionals call the monitor a cardiotocograph, and its recording a CTG. |
+| Belt | The sensor on the mother's belly that listens for the baby's heart through her skin. Professionals call it the external ultrasound transducer. |
 | Mother's pulse, her sensor | The pulse from the mother's own sensor, in the same recording. |
-| Electrode | A small sensor attached to the baby's head during some births. The judge of every comparison, never an input. |
-| Mix-up | The screen follows the mother's heart and calls it the baby's. The electrode shows that a number is wrong, not why, so the texts say "most likely the mother". |
+| Electrode | A small sensor attached to the baby's head during some births. The judge of every comparison, never an input. Professionals call it the fetal scalp electrode. |
+| Mix-up | The screen follows the mother's heart and calls it the baby's. The electrode shows that a number is wrong, not why, so the texts say "most likely the mother". Professionals call it maternal heart rate artefact, or signal ambiguity. |
 | Wrong, right | A second in which screen and electrode are more than 20 beats apart, or less than 8. |
 | The AI | The small neural network of this project. The only name for it in the texts. |
 | Flag | A second in which the AI's probability is above 0.416. |
 | Doubt | A second above 0.036. The answer is then at most *can't tell*. |
+| Noticed, caught | A wrong second is noticed when it is flagged, also under a low number. A wrong stretch is caught when five seconds in a row are flagged in the finished recording. |
 | Alarm | A simulated stand-in for the check in today's monitors: it rings while belt and mother's pulse are within 5 beats. |
 | Reminder | An addition to the simulated alarm: it also comes up when her sensor has been silent for a minute. |
 | Moment | A stretch on the review list, 15 to 120 seconds long. |

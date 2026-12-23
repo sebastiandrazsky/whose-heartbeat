@@ -159,6 +159,14 @@ interface Ordinary {
     model_caught: number;
     model_false: number;
   };
+  'design births, wrong seconds by the number on the screen': Record<
+    'under 110' | '110 or more',
+    { share_of_wrong: number; alarm_caught: number; model_caught: number }
+  >;
+  'design births, when the answer to a caught stretch came': {
+    shortest_delay_s: number;
+    'after 30 seconds without a wrong number': { caught: number; answered_after_the_end: number };
+  };
 }
 
 export async function resultsView(root: HTMLElement, store: Store, signal: AbortSignal): Promise<void> {
@@ -199,7 +207,10 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
     [few, every] = [lists[least], lists.all],
     rare = ordinary['locked births'][least],
     clear = ordinary['design births, without seconds with both hearts alike'],
-    gap = ordinary['design births, close to a line across a gap in her pulse'];
+    gap = ordinary['design births, close to a line across a gap in her pulse'],
+    shown = ordinary['design births, wrong seconds by the number on the screen'],
+    came = ordinary['design births, when the answer to a caught stretch came'],
+    fresh = came['after 30 seconds without a wrong number'];
   const gain = extra.where_the_gain_is,
     day = new Date(r.scored_at).toLocaleDateString('en-GB', {
       day: 'numeric',
@@ -265,6 +276,11 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
           'See them all',
         ),
         '.',
+      ),
+      h(
+        'p',
+        { class: 'under' },
+        `Every flagged second counts as noticed, also one with a number under 110. There the site never says “not the baby”, it asks whose number it is. On the design births, ${pct(shown['under 110'].share_of_wrong)} of the wrong seconds showed such a low number. Of the others, the AI noticed ${pct(shown['110 or more'].model_caught)} and the alarm ${pct(shown['110 or more'].alarm_caught)}, with equally many false flags overall. A stretch counts as caught when five seconds in a row are flagged in the finished recording. If it is shorter than ${came.shortest_delay_s} seconds, the AI’s answer comes after its end.`,
       ),
 
       split(
@@ -338,14 +354,14 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         h(
           'p',
           { class: 'under' },
-          `The most misleading seconds look normal: 110 or more on the screen, the baby under 100. There were ${Math.round(m.minutes.danger)} minutes of them. Of these the AI let ${pct(m.danger_missed)} pass as the baby’s, the alarm ${pct(a.danger_missed)}, or ${pct(reminder.danger_missed)} with the reminder. The price is a second look: of the correct seconds the AI flagged ${one(m.false_flag)} by mistake, and in ${pct(m.right_doubted)} it said “can’t tell”. The settings of this site were fixed beforehand on the design births. Flagged here means every second above the AI’s threshold, also a number under 110, where the site asks whose it is instead.`,
+          `The most misleading seconds look normal: 110 or more on the screen, the baby under 100. There were ${Math.round(m.minutes.danger)} minutes of them. Of these the AI let ${pct(m.danger_missed)} pass as the baby’s, the alarm ${pct(a.danger_missed)}, or ${pct(reminder.danger_missed)} with the reminder. The price is a second look: of the correct seconds the AI flagged ${one(m.false_flag)} by mistake, and in ${pct(m.right_doubted)} it said “can’t tell”. The settings of this site were fixed beforehand on the design births.`,
         ),
       ),
 
       split(
         'Could it warn during a birth?',
         p(
-          `It has never been tried. But it answers 18 seconds after each moment, and the test counted how that works out. ${events[0].fresh} of the longer mix-ups began after 30 seconds without a wrong number, at least 5 of them shown to be right. The AI caught ${events[1].fresh_caught} of them, and half of those ${events[1].fresh_caught} within ${Math.round(events[1].median_delay_s)} seconds. The simulated alarm caught ${events[0].fresh_caught}, but it is quicker: half of its ${events[0].fresh_caught} within ${Math.round(events[0].median_delay_s)} seconds. These are few cases, so other births could give other figures.`,
+          `It has never been tried. But it answers 18 seconds after each moment, and the test counted how that works out. ${events[0].fresh} of the longer mix-ups began after 30 seconds without a wrong number, at least 5 of them shown to be right. The AI caught ${events[1].fresh_caught} of them, half of those ${events[1].fresh_caught} after ${Math.round(events[1].median_delay_s)} seconds, the shortest delay possible. When a mix-up is over sooner, the answer comes after its end. On the design births this was so in ${fresh.answered_after_the_end} of the ${fresh.caught} it caught. The simulated alarm caught ${events[0].fresh_caught}, but it is quicker: half of its ${events[0].fresh_caught} within ${Math.round(events[0].median_delay_s)} seconds. These are few cases, so other births could give other figures.`,
         ),
         p(
           `The price: at this setting the AI flags ${one(m.false_flag)} of the correct seconds by mistake, the alarm ${one(a.false_flag)}. And all of this was read from recordings. Beside a monitor the mother’s number may arrive late. When it came ${late.late_by_s} seconds late on the design births, the AI noticed ${pct(late.model_caught)} of the wrong seconds and not ${pct(now.model_caught)}. `,
@@ -669,6 +685,9 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
 
       split(
         'Sources',
+        p(
+          'Professionals call this mix-up maternal heart rate artefact, or signal ambiguity, on the cardiotocograph (CTG). The belt is the external ultrasound transducer, the electrode the fetal scalp electrode.',
+        ),
         h(
           'ul',
           {},
@@ -705,9 +724,9 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
           h(
             'li',
             {},
-            'What staff should do in doubt: ',
+            'How often staff should tell the two hearts apart: ',
             link('https://www.nice.org.uk/guidance/ng229/chapter/Recommendations', 'NICE guideline NG229'),
-            ', recommendation 1.4.35 for the second stage of labour, 1.4.5 for the time before.',
+            ', at least every five minutes in the second stage of labour (1.4.35), and every hour before that (1.4.5).',
           ),
         ),
       ),

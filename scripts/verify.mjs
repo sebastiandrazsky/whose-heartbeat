@@ -160,10 +160,16 @@ const files = {
   },
   'every number in the texts matches the results': (root) => {
     const results = Object.fromEntries(
-        ['test', 'dev', 'opponents', 'experiments', 'published_network', 'counts', 'ordinary'].map((n) => [
-          n,
-          json(root, `results/${n}.json`),
-        ]),
+        [
+          'test',
+          'dev',
+          'opponents',
+          'experiments',
+          'published_network',
+          'counts',
+          'ordinary',
+          'demo_list',
+        ].map((n) => [n, json(root, `results/${n}.json`)]),
       ),
       claims = json(root, 'claims.json'),
       covered = new Set();
@@ -181,7 +187,7 @@ const files = {
         return m === '{%}'
           ? String(Math.round(v * 100))
           : m === '{n}'
-            ? String(Math.round(v))
+            ? Math.round(v).toLocaleString('en-GB')
             : (v * 100).toFixed(1);
       });
       need(k === values.length, `the claim "${c.as}" has ${values.length} numbers and ${k} places for them`);
@@ -221,7 +227,7 @@ const files = {
       '10.3390/bios12090691',
       'not a medical device',
       'one hospital',
-      'no hardware',
+      'nothing to connect',
     ])
       need(readme.toLowerCase().includes(word.toLowerCase()), `README.md does not mention "${word}"`);
     const open = readme.match(/LINK_[A-Z]+|[A-Z]+_BLOCK|\d?XX\b/);

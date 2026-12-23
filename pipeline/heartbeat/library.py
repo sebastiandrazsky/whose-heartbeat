@@ -14,13 +14,12 @@ from pathlib import Path
 import numpy as np
 
 from .dataset import SPLITS, Second, aligned_electrode, belt_path, load
-from .export import WEB, pack
+from .export import SHIPPED, WEB, pack
 from .reader import HZ, runs
 from .train import saved
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = WEB / "public" / "data"
-FOLDS = 5
 SHORTEST = 20
 
 
@@ -88,7 +87,7 @@ def build(out: Path) -> str:
         entries.append({"id": clip, "file": o.name, "model": o.fold, "birth": o.birth, "source": {"belt": o.name, "electrode": ", ".join(e[0] for e in links)}, "seconds": len(o.belt.ravel()) // HZ})
     policy = json.loads((ROOT / "policy.json").read_text())
     (out / "library.json").write_text(json.dumps({"policy": policy, "births": len(births), "chosen": picks["chosen"], "cases": picks["cases"], "clips": entries}, indent=1, ensure_ascii=False))
-    manifest, weights = pack([*(saved(f"test{f}s0")[0] for f in range(FOLDS)), saved("alls0")[0]])
+    manifest, weights = pack([saved(name)[0] for name in SHIPPED])
     (out / "model.json").write_text(json.dumps(manifest))
     (out / "model.bin").write_bytes(weights)
     for name in ("test", "opponents", "experiments", "published_network", "counts", "ordinary", "dev_short_memory"):

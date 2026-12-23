@@ -2,7 +2,7 @@
 
 A birth monitor can show the mother's pulse as the baby's, and the number looks normal. Whose Heartbeat? is an AI that goes back through the recording and asks, for every five minutes: whose heart was that?
 
-**[Open it in your browser](https://sebastiandrazsky.github.io/whose-heartbeat/)**. No login, nothing to install, no hardware.
+**[Open it in your browser](https://sebastiandrazsky.github.io/whose-heartbeat/)**. No login, nothing to install, nothing to connect.
 
 ![A recorded birth at 1:59:20. The monitor says 137. The mother's pulse was 127 just before and 134 just after. The electrode on the baby's head says 61. The headline says that the AI flagged nearly all of these seconds without the electrode, and that a simulated alarm rang in few of them.](docs/images/reveal.png)
 
@@ -16,6 +16,8 @@ Why not simply compare the two numbers? In 50% of the wrong seconds the mother's
 
 During labour a belt sensor listens for the baby's heart through the mother's skin. It can slip onto the mother's own pulse. The number on the screen still looks normal, and the baby's own heart is nowhere on it. An electrode on the baby's head is far more reliable, though it too can pick up the mother's heart if the baby's has stopped. It can only be attached once the waters have broken, and it can pass on an infection, so [continuous monitoring starts with the belt](https://doi.org/10.1016/j.ijgo.2015.06.020).
 
+Professionals call this mix-up maternal heart rate artefact, or signal ambiguity, on the cardiotocograph (CTG). The belt is the external ultrasound transducer, the electrode the fetal scalp electrode.
+
 It is not rare. In one hospital in [Ottawa](https://doi.org/10.1016/S1701-2163%2815%2930408-4), the mother's pulse was shown as the baby's at least once in 721 of 1,313 monitored labours (55%). In 35 of them this might have led to harm. They looked for the mother's line on the baby's trace. This project checks with an electrode, so its figures can't be compared with theirs.
 
 Doctors in Canada reviewed 34 closed legal cases of babies who were harmed or died from a lack of oxygen around birth. In 13 of them, experts judged that this mix-up had delayed the birth, by about 44 minutes on average. The records showed no sign that staff had noticed. The authors conclude that training, and technology that detects this during a birth, may prevent such harm ([Oppenheimer et al., 2025](https://doi.org/10.1016/j.jogc.2025.103128)). This tool comes afterwards, when staff look at what happened and learn from it. [Could it warn during a birth?](#could-it-warn-during-a-birth)
@@ -27,13 +29,13 @@ British guidance asks staff to tell the two hearts apart at least every five min
 It is made for the people who go back through a birth: midwives and doctors in a case review, and the lead midwife for fetal monitoring who prepares it.
 
 - **It starts with two hearts.** The first page puts the monitor's sensor in your hand, in one second of a real birth. You choose a heart, and the electrode on the baby's head answers. The headline then counts how many seconds of the mix-up the AI flagged without that electrode, and in how many a simulated alarm rang. A replay shows what came after: a minute later it happened again, and the number stayed close to the mother's pulse until the recording ended. By then the baby may already have been born. The recording does not say. In that replay the simulated alarm rings first, but on and off. The AI is later, and then doubts the number almost all the time. Of the 467 seconds from there to the end, the electrode could check 110: the screen was wrong in 59 and right in 25.
-- **It reads the whole recording.** The 11 births of the demo, 22 hours together, take a few seconds inside the browser. They are not typical births: they are all the test births in which the electrode shows the screen wrong for at least 20 seconds in a row, and also right for as long, not counting the first two minutes of a recording. That last rule leaves out one birth (b186 in [test.json](results/test.json)). In it the AI noticed 302 of 327 wrong seconds, but also flagged 71 of 119 right ones.
+- **It reads the whole recording.** The 11 births of the demo, 22 hours together, take a few seconds inside the browser. They are not typical births: they are all the test births in which the electrode shows the screen wrong for at least 20 seconds in a row, and also right for as long, not counting stretches that begin in the first two minutes or reach into the last 20 seconds of a recording. The rule about the first two minutes leaves out one birth (b186 in [test.json](results/test.json)). In it the AI noticed 302 of 327 wrong seconds, but also flagged 71 of 119 right ones.
 - **It keeps the five-minute record.** Each block gets one of three marks: *look again*, *can't tell*, or *no mix-up found*, with the reason. No block says *no mix-up found* where a moment on the list reaches into it.
 - **It brings you to the moments it doubts.** You see the screen and the mother's pulse, and you decide.
 - **Only then do the alarm, the AI and the electrode answer.** The AI gives its reason. Where an electrode was attached, it shows whether the screen was right. At the end you also decide on the stretches the AI left off its list.
 - **It hands you a record.** One row per moment with the numbers behind it, your decision and the time of day, plus your remarks, to print or save as a table. Its first sentence says for how long you decided that the number was the mother's. Where an electrode was attached, it says how long a normal number hid a slow heart.
 
-The list is a place to start, not a complete one. As a rule a moment needs 15 flagged seconds to get on it. In the 11 births of the demo the electrode shows 34 more wrong stretches of 15 seconds or longer, and the page asks about them at the end. That is more than the 24 missed in the whole test below, because the rules differ: in the test, five flagged seconds in a row are enough.
+The list is a place to start, not a complete one. As a rule a moment needs 15 flagged seconds to get on it. In the 11 births of the demo the electrode shows [34 more](results/demo_list.json) wrong stretches of 15 seconds or longer, and the page asks about them at the end. That is more than the 24 missed in the whole test below, because the rules differ: in the test, five flagged seconds in a row are enough.
 
 It needs no new hardware. It works with the numbers the monitor already stores: the belt, the mother's pulse and the contractions. The mother's pulse has to be in the recording. Where it is missing, the AI mostly says *can't tell*. In the demo that is the answer for almost a third of the five-minute marks. It opens files in the hospital's research format (`.fhrm`) and tables (`.csv`, four rows a second, columns `belt` and `mother`, and `contractions` and `electrode` if there are any). Your own files never leave your computer.
 
@@ -66,7 +68,7 @@ Judging? [This three-minute tour](docs/JUDGING.md) says where to click and which
 
 The heart rates are from the birth on the first page. The places on the body are made up.
 
-My AI is a small neural network trained for this one question, not a chatbot. For every second it looks back over about eleven minutes of three signals and says how likely it is that the number on the screen is not the baby's. The network was written for this project in PyTorch and trained on a laptop with about 700 recordings. In the browser it is plain TypeScript without a server, and a test compares both versions.
+My AI is a small neural network trained for this one question, not a chatbot. For every second it looks back over about eleven minutes of three signals and says how likely it is that the number on the screen is not the baby's. The network was written for this project in PyTorch and trained on a laptop with about 700 recordings. In the browser it is plain TypeScript without a server. [A test](web/test/parity.test.ts) lets the networks of the site read 25 minutes of a real birth in both versions and compares the answers.
 
 **A network that tells a slow baby from a mother.** The final version learned from the electrode where a birth has one and from the experts' labels elsewhere, from real stretches of a mother's pulse spliced into her baby's recording, and from smooth slow-downs added to babies shown correctly.
 
@@ -97,7 +99,9 @@ The test covers 50 births the AI had never seen. The result comes from one scori
 | Only seconds with a number from the mother's sensor, false flags matched again | 62% | **85%** | 4.8% for both |
 | Settings of the demo, fixed in advance on other births | 31% | **70%** | 3.3% and 6.0% |
 
-In the first row the two are 18 to 38 points apart when the births are drawn again. The AI noticed more in 29 births, the alarm in 4, and in 12 they were equal. To compare at equal false flags, the AI's threshold was set on these births, as the protocol had said before the scoring. The settings of the demo were fixed before, on the design births. With them the AI caught 108 of 132 wrong stretches of 15 seconds or more, the alarm 53. Caught means flagged for five seconds in a row.
+In the first row the two are 18 to 38 points apart when the births are drawn again. The AI noticed more in 29 births, the alarm in 4, and in 12 they were equal. To compare at equal false flags, the AI's threshold was set on these births, as the protocol had said before the scoring. The settings of the demo were fixed before, on the design births. With them the AI caught 108 of 132 wrong stretches of 15 seconds or more, the alarm 53.
+
+**What noticed and caught mean.** Every flagged second counts as noticed, also one with a number under 110, where the AI only asks whose it is. On the 25 design births, 53% of the wrong seconds showed such a low number. Of the others, the AI noticed 33% and the alarm 3%, with equally many false flags overall. A stretch is caught when five seconds in a row are flagged in the finished recording. The AI's answer to that comes 24 seconds after the start at the earliest, so in a shorter stretch it comes after the end. On the design births this was so in 23 of the 57 it caught.
 
 **The list in a birth with few wrong numbers.** In the 13 design births with under 5% of the checked seconds wrong, the list held 64 moments in 17 hours, the electrode could check 10 of them, and only 2 were real: the screen was wrong for at least half of the checked time. In 6 it was not wrong for a single second. On all 25 design births, [52 of 83](results/ordinary.json) were real. The AI's settings had been chosen on these births. The page on which you choose a birth says so too.
 
@@ -109,7 +113,7 @@ In the first row the two are 18 to 38 points apart when the births are drawn aga
 
 ### Could it warn during a birth?
 
-It has never been tried. But it answers 18 seconds after each moment, and the test counted how that works out. 37 of the wrong stretches began after 30 seconds without a wrong number, at least 5 of them shown to be right. The AI caught 29 of them, and half of those 29 within 24 seconds. The simulated alarm caught 13, but it is quicker: half of its 13 within 9 seconds. These are few cases, so other births could give other figures. On the 25 design births it was 8 of 20 against 1 of 20. The price is the one above: 6.0% of the correct seconds flagged by mistake, against 3.3%.
+It has never been tried. But it answers 18 seconds after each moment, and the test counted how that works out. 37 of the wrong stretches began after 30 seconds without a wrong number, at least 5 of them shown to be right. The AI caught 29 of them, half of those 29 after 24 seconds, the shortest delay possible. The simulated alarm caught 13, but it is quicker: half of its 13 within 9 seconds. On the 25 design births the AI caught 8 of 20 and the alarm 1 of 20, and in 4 of these 8 the mix-up was over before the AI's answer came. These are few cases, so other births could give other figures. The price is the one above: 6.0% of the correct seconds flagged by mistake, against 3.3%.
 
 In the birth of the first page the wrong number came back a second time. The simulated alarm rang first, but on and off. An AI that had been listening would have needed 19 seconds. After that the recording ran on for 7 minutes and 28 seconds. That is how long it lasted, not time won. It is one example chosen for the page, not a typical delay, and nobody knows whether a warning would have changed anything. [The page replays it](https://sebastiandrazsky.github.io/whose-heartbeat/).
 
@@ -148,7 +152,7 @@ npm run build
 npm run preview
 ```
 
-To repeat the scoring you also need [uv](https://docs.astral.sh/uv/), Git and about 1 GB of disk space, most of it for PyTorch. No graphics card.
+To repeat the scoring you also need [uv](https://docs.astral.sh/uv/), Git and disk space: about 1 GB on a Mac with an Apple chip, about 6 GB on Linux, where PyTorch brings its graphics libraries along. No graphics card is needed.
 
 ```bash
 cd pipeline

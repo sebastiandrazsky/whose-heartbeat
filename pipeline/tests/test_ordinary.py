@@ -8,7 +8,7 @@ import pytest
 
 from heartbeat import dataset, ordinary
 from heartbeat.dataset import FS, SPLITS
-from heartbeat.evaluate import RESULTS, compare, plain
+from heartbeat.evaluate import ANSWER, RESULTS, compare, plain
 
 needs_data = pytest.mark.skipif(not FS.exists(), reason="run `python -m heartbeat.fetch` first")
 
@@ -34,6 +34,27 @@ def test_the_groups_of_the_locked_births_come_from_the_stored_result():
     main, second = test["same_false_flags"]
     assert [groups["all"][k] for k in ("births", "model_caught", "alarm_caught")] == [test["births"], main["model_caught"], main["alarm_caught"]]
     assert kept["locked births, up to 5% false flags"] == second and second["false_flag"] == 0.05
+
+
+def test_the_stretches_and_the_seconds_are_those_of_the_scored_design_births():
+    kept, dev = stored("ordinary"), stored("dev")
+    came, mine = kept["design births, when the answer to a caught stretch came"], dev["events"]["This model"]
+    every, fresh = came["all"], came["after 30 seconds without a wrong number"]
+    assert [every["stretches"], every["caught"], fresh["stretches"], fresh["caught"]] == [mine[k] for k in ("events", "caught", "fresh", "fresh_caught")]
+    assert fresh["answered_after_the_end"] <= every["answered_after_the_end"] <= every["caught"]
+    # No delay in the stored results can be shorter than this one, and half of them are not longer.
+    assert came["shortest_delay_s"] == ordinary.ROW + ANSWER == stored("test")["events"]["This model"]["median_delay_s"]
+    low, high = kept["design births, wrong seconds by the number on the screen"].values()
+    main, seconds = dev["same_false_flags"][0], low["wrong_seconds"] + high["wrong_seconds"]
+    assert seconds == round(main["wrong_minutes"] * 60) and low["share_of_wrong"] + high["share_of_wrong"] == pytest.approx(1)
+    for who in ("model_caught", "alarm_caught"):
+        assert (low[who] * low["wrong_seconds"] + high[who] * high["wrong_seconds"]) / seconds == pytest.approx(main[who])
+
+
+def test_an_answer_that_comes_after_a_short_stretch_is_counted_as_late():
+    late = lambda length: ordinary.in_time([SimpleNamespace(name="x", truth=np.r_[np.zeros(40), np.ones(length), np.zeros(40)])], {"x": np.ones(length + 80)}, {"flag": 0.5})["all"]
+    assert late(23) == {"stretches": 1, "caught": 1, "answered_after_the_end": 1}
+    assert late(24) == {"stretches": 1, "caught": 1, "answered_after_the_end": 0}
 
 
 def test_the_line_across_a_gap_covers_only_seconds_without_a_number_from_her_sensor():

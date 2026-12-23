@@ -292,7 +292,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
     table.classList.toggle('own', list.own);
     about.textContent = list.own
       ? `These are your recordings. They are read by a sixth network, which learned from all ${store.library.births} public recordings.`
-      : `These are ${clips.length} recordings from the 50 births of the test: every one in which the electrode shows the monitor wrong for 20 seconds in a row, and right for 20 seconds in a row, not counting the first two minutes of a recording. Each is read by a network that never met that birth.`;
+      : `These are ${clips.length} recordings from the 50 births of the test: every one in which the electrode shows the monitor wrong for 20 seconds in a row, and right for 20 seconds in a row, not counting stretches that begin in the first two minutes or reach into the last 20 seconds of a recording. Each is read by a network that never met that birth.`;
     other.hidden = !opened.length;
     other.textContent = list.own
       ? `Show the ${clips.length} public births`
