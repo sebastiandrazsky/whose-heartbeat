@@ -227,7 +227,7 @@ const files = {
       '10.3390/bios12090691',
       'not a medical device',
       'one hospital',
-      'no hardware',
+      'nothing to connect',
     ])
       need(readme.toLowerCase().includes(word.toLowerCase()), `README.md does not mention "${word}"`);
     const open = readme.match(/LINK_[A-Z]+|[A-Z]+_BLOCK|\d?XX\b/);

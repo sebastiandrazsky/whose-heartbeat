@@ -2,7 +2,7 @@
 
 A birth monitor can show the mother's pulse as the baby's, and the number looks normal. Whose Heartbeat? is an AI that goes back through the recording and asks, for every five minutes: whose heart was that?
 
-**[Open it in your browser](https://sebastiandrazsky.github.io/whose-heartbeat/)**. No login, nothing to install, no hardware.
+**[Open it in your browser](https://sebastiandrazsky.github.io/whose-heartbeat/)**. No login, nothing to install, nothing to connect.
 
 ![A recorded birth at 1:59:20. The monitor says 137. The mother's pulse was 127 just before and 134 just after. The electrode on the baby's head says 61. The headline says that the AI flagged nearly all of these seconds without the electrode, and that a simulated alarm rang in few of them.](docs/images/reveal.png)
 
