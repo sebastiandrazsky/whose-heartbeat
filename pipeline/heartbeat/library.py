@@ -91,7 +91,7 @@ def build(out: Path) -> str:
     manifest, weights = pack([*(saved(f"test{f}s0")[0] for f in range(FOLDS)), saved("alls0")[0]])
     (out / "model.json").write_text(json.dumps(manifest))
     (out / "model.bin").write_bytes(weights)
-    for name in ("test", "opponents", "experiments", "published_network", "counts", "dev_short_memory"):
+    for name in ("test", "opponents", "experiments", "published_network", "counts", "ordinary", "dev_short_memory"):
         (out / f"{name}.json").write_bytes((ROOT.parent / "results" / f"{name}.json").read_bytes())
     hours = sum(e["seconds"] for e in entries) / 3600
     return f"{len(entries)} recordings, {hours:.1f} hours, {len(picks['cases'])} cases, {len(weights) // 1024} KB of weights"
