@@ -133,12 +133,13 @@ interface Counts {
 }
 
 export async function resultsView(root: HTMLElement, store: Store, signal: AbortSignal): Promise<void> {
-  const [r, tried, extra, lille, recorded] = await Promise.all([
+  const [r, tried, extra, lille, recorded, short] = await Promise.all([
     store.json<Results>('test'),
     store.json<Opponents>('opponents'),
     store.json<Experiments>('experiments'),
     store.json<{ published_caught: number }>('published_network'),
     store.json<Counts>('counts'),
+    store.json<Pick<Results, 'same_false_flags'>>('dev_short_memory'),
   ]);
   if (signal.aborted) return;
   const same = r.same_false_flags[0],
@@ -266,7 +267,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         h(
           'p',
           { class: 'under' },
-          'That is why this takes a network and not a rule: it also learns from how the number moves and from what came minutes before. The same network with only 22 seconds of memory noticed 31% on the design births, with eleven minutes 48%.',
+          `That is why this takes a network and not a rule: it also learns from how the number moves and from what came minutes before. The same network with only 22 seconds of memory noticed ${pct(short.same_false_flags[0].model_caught)} on the design births, with eleven minutes ${pct(extra.late_finger_clip[0].model_caught)}.`,
         ),
       ),
 
