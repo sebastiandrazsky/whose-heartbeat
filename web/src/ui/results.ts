@@ -455,7 +455,8 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         h(
           'p',
           { class: 'under' },
-          `The AI’s black marks are right more often and hold more of the mix-ups. It also clears more blocks, ${ours.clear.blocks} against ${theirs.clear.blocks}.`,
+          // 11 of 58: counted from the recorded numbers, see docs/PROTOCOL.md. With 59 blocks against 58 the page can no longer say that the AI clears more.
+          `The AI’s black marks are right more often and hold more of the mix-ups. For the alarm, a second is clear only if both sensors gave a number in it. If it counted until the mother’s sensor had been silent for a minute, the alarm’s ${of(theirs.clear)} would be 11 of 58.`,
         ),
       ),
 
