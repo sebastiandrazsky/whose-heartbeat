@@ -11,7 +11,7 @@
   ]
  },
  {
-  "as": "In {%}% of the wrong seconds the mother's sensor gave no number, so there was nothing to compare the screen with. After more than a minute without one, the alarm noticed {%}% and the software {%}%, while it also flagged {%}% of the correct seconds.",
+  "as": "In {%}% of the wrong seconds the mother's sensor gave no number, so there was nothing to compare the screen with. After more than a minute without one, the alarm noticed {%}% and the software {%}%. In this silent time it also flagged {%}% of the correct seconds.",
   "from": [
    "test/by_birth/her_sensor_gave_no_number",
    "test/sensor off/rates/Simulated monitor alarm/caught",
@@ -82,7 +82,7 @@
   ]
  },
  {
-  "as": "In the first row the two are {%} to {%} points apart when the births are drawn again. The software noticed more in {n} births, the alarm in {n}, and in {n} they were equal. To compare at equal false flags, the software's threshold was set on these births, as the protocol had said before the scoring. The settings of the demo were fixed before, on the design births. With them the software caught {n} of {n} wrong stretches of 15 seconds or more, the alarm {n}.",
+  "as": "In the first row the two are {%} to {%} points apart when the births are drawn again. The software noticed more in {n} births, the alarm in {n}, and in {n} they were equal. To compare at equal false flags, the software's threshold was set on these births, as the protocol had said before the scoring. The settings of the demo were fixed before, on the design births. With them the software caught {n} of {n} wrong stretches of 15 seconds or more, the alarm {n}. Caught means flagged for five seconds in a row.",
   "from": [
    "test/same_false_flags_interval_95/difference/0",
    "test/same_false_flags_interval_95/difference/1",

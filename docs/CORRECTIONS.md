@@ -4,7 +4,7 @@ Everything was built from 22 December 2026 on. Decisions are in `docs/decisions`
 
 | What we saw | What it was | What changed |
 |---|---|---|
-| The first network found 90% of what the hospital's experts had marked, then said "the mother" in 80% of the time in which the baby's heart really was slow | Expert labels are not the same as a measurement | The electrode is the judge. Training uses it too |
+| The first network found 90% of what the hospital's experts had marked, then said "the mother" in 80% of the time in which the baby's heart really was slow | A good score on experts' labels did not show what happens when a baby's heart is slow | The electrode is the judge. Training uses it too |
 | The second network caught four times more than the simulated alarm but still dismissed 23% of slow baby minutes | It had seen too few slowing babies | Correct slow readings weigh more in training, and smooth slow-downs are added to correct stretches. 14% on the same births ([stored figures](../results/early_networks.json)) |
 | Two recordings failed in exactly the same way | The public set contains recordings twice under other names. First six were found, then ten | Copies are left out. A test compares all recordings at every time shift |
 | A tenth of the mother's readings vanished in the cleaned-up code | A steady finger-clip value was treated as a frozen one | Her channel is kept as recorded, with a test |

@@ -10,7 +10,7 @@ Could the belt have counted the baby's slow heart twice? It is a fair question, 
 
 On 50 births it had never seen, the AI noticed **58% of the wrong seconds**. A simulated monitor alarm with the same share of false flags noticed 31%.
 
-Why not simply compare the two numbers? In 50% of the wrong seconds the mother's sensor gave no number, so there was nothing to compare the screen with. After more than a minute without one, the alarm noticed 0% and the software 44%, while it also flagged 12% of the correct seconds.
+Why not simply compare the two numbers? In 50% of the wrong seconds the mother's sensor gave no number, so there was nothing to compare the screen with. After more than a minute without one, the alarm noticed 0% and the software 44%. In this silent time it also flagged 12% of the correct seconds.
 
 ## The problem
 
@@ -31,7 +31,7 @@ It is made for the people who go back through a birth: midwives and doctors in a
 - **Only then do the alarm, the software and the electrode answer.** The software gives its reason. Where an electrode was attached, it shows whether the screen was right. At the end you also decide on the stretches the software left off its list.
 - **It hands you a record.** One row per moment with the numbers behind it, your decision and the time of day, plus your remarks, to print or save as a table. Its first sentence says for how long you decided that the number was the mother's. Where an electrode was attached, it says how long a normal number hid a slow heart.
 
-The list is a place to start, not a complete one. As a rule a moment needs 15 flagged seconds to get on it. In the 11 births of the demo the electrode shows 34 more wrong stretches of 15 seconds or longer, and the page asks about them at the end.
+The list is a place to start, not a complete one. As a rule a moment needs 15 flagged seconds to get on it. In the 11 births of the demo the electrode shows 34 more wrong stretches of 15 seconds or longer, and the page asks about them at the end. That is more than the 24 missed in the whole test below, because the rules differ: in the test, five flagged seconds in a row are enough.
 
 It needs no new hardware. It works with the numbers the monitor already stores: the belt, the mother's pulse and the contractions. The mother's pulse has to be in the recording. Where it is missing, the software mostly says *can't tell*. In the demo that is the answer for almost a third of the five-minute marks. It opens files in the hospital's research format (`.fhrm`) and tables (`.csv`, four rows a second, columns `belt` and `mother`, and `contractions` and `electrode` if there are any). Your own files never leave your computer.
 
@@ -39,9 +39,9 @@ Judging? [This three-minute tour](docs/JUDGING.md) says where to click and which
 
 ## What is new here
 
-**An open test in which the baby's own electrode answers.** Public recordings come with experts' opinions about what the belt was following. For some births the belt and the electrode on the baby's head were both published, as separate files with nothing to link them. Both files contain the same contraction curve. Matching those curves joined 75 belt recordings to 89 electrode recordings, and [one command](#run-it) finds every match again.
+**An open test in which the baby's own electrode answers.** Public recordings come with experts' opinions about what the belt was following. The Lille team that published them had judged its own test with the electrode too, but the answers of that test are not public. For some births the belt and the electrode on the baby's head were both published, as separate files with nothing to link them. Both files contain the same contraction curve. Matching those curves joined 75 belt recordings to 89 electrode recordings, and [one command](#run-it) finds every match again.
 
-**An AI that learned from the electrode.** The first version learned from experts' labels. In four of every five minutes in which a baby's heart really was slow, it said "the mother". Experts miss mix-ups too: in a test by a hospital team in Lille, two of them who could not see the electrode found 16% and 61% of the false signals ([paper, 2022](https://doi.org/10.3390/bios12090691)). That team also published [a network for this problem](docs/PROTOCOL.md#the-published-network-for-reference). The [results](#results) say how the two compare.
+**An AI that learned from the electrode.** The first version learned from experts' labels. In four of every five minutes in which a baby's heart really was slow, it said "the mother", and its score on those labels had not shown it. Experts miss mix-ups too: in a test by a hospital team in Lille, two of them who could not see the electrode found 16% and 61% of the false signals ([paper, 2022](https://doi.org/10.3390/bios12090691)). That team also published [a network for this problem](docs/PROTOCOL.md#the-published-network-for-reference). The [results](#results) say how the two compare.
 
 **A review in which a person decides.** The software brings the moments, asks first and answers after. What is left at the end is a record.
 
@@ -49,8 +49,8 @@ Judging? [This three-minute tour](docs/JUDGING.md) says where to click and which
 
 | Answer | Meaning |
 |---|---|
-| Likely not the baby | The mother's sensor works, and the number on the screen is probably not the baby's. True for about seven of ten flagged seconds on the design births, where one second in eight was wrong. In births with fewer wrong numbers it is true less often. |
-| Possibly not the baby | The same without a number from the mother's sensor. True for about one in three there. |
+| Likely not the baby | The mother's sensor works, and the number on the screen is probably not the baby's. True for about seven of ten flagged seconds, on the 25 design births and on the 50 test births. In both, one second in eight was wrong. In births with fewer wrong numbers it is true less often. |
+| Possibly not the baby | The same without a number from the mother's sensor. True for about one in three. |
 | Can't tell | The reading can't be trusted at this second. |
 | No mix-up found | The software found no mix-up. It says nothing about the baby's health. |
 | Low number. No mix-up found | Under 110, and nothing in the numbers points to the mother. This is not a check of the baby's health. |
@@ -89,7 +89,7 @@ The test covers 50 births the software had never seen. The result comes from one
 | Only seconds with a number from the mother's sensor, false flags matched again | 62% | **85%** | 4.8% for both |
 | Settings of the demo, fixed in advance on other births | 31% | **70%** | 3.3% and 6.0% |
 
-In the first row the two are 18 to 38 points apart when the births are drawn again. The software noticed more in 29 births, the alarm in 4, and in 12 they were equal. To compare at equal false flags, the software's threshold was set on these births, as the protocol had said before the scoring. The settings of the demo were fixed before, on the design births. With them the software caught 108 of 132 wrong stretches of 15 seconds or more, the alarm 53.
+In the first row the two are 18 to 38 points apart when the births are drawn again. The software noticed more in 29 births, the alarm in 4, and in 12 they were equal. To compare at equal false flags, the software's threshold was set on these births, as the protocol had said before the scoring. The settings of the demo were fixed before, on the design births. With them the software caught 108 of 132 wrong stretches of 15 seconds or more, the alarm 53. Caught means flagged for five seconds in a row.
 
 **What slips through.** With the settings of the demo the software flagged 70% of the wrong seconds, said "can't tell" in 25% and let 5% pass as the baby's. The alarm let 69% pass. The most misleading seconds look normal: 110 or more on the screen, the baby under 100. Of those the software let 8% pass and the alarm 82%, or 58% with an extra reminder to put the mother's sensor back on.
 
