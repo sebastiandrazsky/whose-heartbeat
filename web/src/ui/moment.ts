@@ -112,7 +112,7 @@ function twice(s: Session, i: Instant, from: number, to: number): string[] {
 function noticed(
   s: Session,
   i: Instant,
-): { title: string; said: string[]; rows?: [number, string, string[]][] } {
+): { title: string; checked: string; said: string[]; rows?: [number, string, string[]][] } {
   const wrong = Math.abs(i.screen - i.baby) > RIGHT,
     minute = count(s, i.second - 60, i.second),
     rang = minute.alarm,
@@ -141,9 +141,8 @@ function noticed(
   const [from, to] = around(s, i.second),
     c = s.check({ from, to, at: i.second }),
     { alarm: rung, flagged: kept, unsure } = count(s, from, to);
-  const checked = wrong
-    ? `The electrode gave a number in ${c.read} of these seconds, and ${c.wrong === c.read ? 'every time' : `in ${c.wrong}`} the screen was more than 20 beats away. When the electrode falls silent, its last number counts for up to three more seconds. The recording does not say whether staff noticed, or how the baby did.`
-    : '';
+  // Stands above the counts: not every second they speak of could be checked.
+  const checked = `The electrode gave a number in ${c.read} of them, and ${c.wrong === c.read ? 'every time' : `in ${c.wrong}`} the screen was more than 20 beats away.`;
   const every = (is: (t: number) => string) => Array.from({ length: to - from }, (_, k) => is(from + k)),
     seconds = (n: number) => (n === 1 ? 'second' : 'seconds');
   return {
@@ -166,8 +165,13 @@ function noticed(
           ] as [number, string, string[]][],
         }
       : {}),
+    checked,
     said: [
-      ...(checked ? [checked] : []),
+      ...(wrong
+        ? [
+            'When the electrode falls silent, its last number counts for up to three more seconds. The recording does not say whether staff noticed, or how the baby did.',
+          ]
+        : []),
       ...twice(s, i, from, to),
       `Monitors can warn when their number and the mother’s pulse coincide. Makers use different rules: in the manuals I found, one warns at once and the others after one to three minutes. The alarm here is simulated and speaks up at once: it rings while both sensors deliver new numbers and these are within 5 beats of each other.${reason}${!wrong && !i.alarm && rang ? ` In the minute before, it had rung for ${rang} ${rang === 1 ? 'second' : 'seconds'}${falsely ? ', although the screen was right then too' : ' in all'}.` : ''}`,
       `The AI is a small neural network that runs in your browser. It gets the belt, the mother’s pulse and the contractions, never the electrode. ${s.late} seconds after this moment it answered: ${hedged(i).replace(/[^?]$/, '$&.')} Under the chart, a tall black mark means flagged, a low grey one unsure.`,
@@ -794,7 +798,7 @@ export async function momentView(
     tested = h('section', { class: 'part split' });
   function after(): void {
     if (rest.hidden || !session.readings.length || who.childElementCount) return;
-    const { title, said, rows } = noticed(session, session.at(c.at)),
+    const { title, checked, said, rows } = noticed(session, session.at(c.at)),
       blocks = session.record(),
       n = (state: string) => blocks.filter((b) => b.state === state).length;
     if (rows)
@@ -803,6 +807,7 @@ export async function momentView(
           'section',
           { class: 'part' },
           h('h2', { class: 'large' }, title),
+          p(checked),
           h(
             'div',
             { class: 'seconds' },

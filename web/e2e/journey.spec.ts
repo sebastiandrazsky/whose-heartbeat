@@ -613,6 +613,12 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   await expect(
     steps.getByText(/^Twice 61 is 122, so it is a fair question, and this half minute/),
   ).toBeVisible();
+  // Not every second the headline counts could be checked, and that is not folded away.
+  await expect(
+    page.getByText(
+      'The electrode gave a number in 27 of them, and every time the screen was more than 20 beats away.',
+    ),
+  ).toBeVisible();
   await page.getByText('How this was counted').click();
   await expect(
     page.getByText('The screen was within 10 beats of the mother’s pulse in 23 of the 26 seconds'),
