@@ -1,13 +1,34 @@
 # What this software must do
 
-1. Read the belt heart rate, the mother's pulse and the contractions at four samples a second, from a `.fhrm` file.
-2. For every second, answer one of: likely not the baby (possibly, while the mother's sensor is silent), can't tell, no mix-up found, no reading.
-3. Never answer that the baby is fine, and never show a corrected heart rate.
-4. When the screen shows less than 110, never answer "not the baby". When in doubt, ask whose number it is.
-5. Confirm nothing when the mother's sensor has been silent for a minute.
-6. Use nothing recorded later than 18 seconds after the second in question. The electrode is never an input.
-7. Run completely in the browser. Send nothing to any other server.
-8. In the moments and the review, only use networks that were trained without the birth being shown. Your own files are read by a network trained on all births.
-9. Show the measured error rates next to the claims.
+These rules hold for the code, the page and every text about them. If code and rule disagree, one of the two is a mistake and has to be corrected. The words are explained in the [glossary](docs/GLOSSARY.md), the reasons stand in [docs/decisions](docs/decisions).
 
-Each point has a test in `web/test`, `web/e2e`, `pipeline/tests` or `scripts/verify.mjs`.
+## What it says
+
+1. For every second it gives one of four answers: *likely not the baby*, *can't tell*, *no mix-up found*, *no reading*. While the mother's sensor has been silent for more than 60 seconds, *likely* becomes *possibly*.
+2. It never says that the baby is fine, and it never shows a corrected heart rate. The number on the screen is always the monitor's own.
+3. When the screen shows less than 110, it never answers "not the baby", in words, marks, lists, tables or print. When in doubt, it asks whose number it is.
+4. When the mother's sensor has given no number for more than 60 seconds, it confirms nothing: no second counts as *no mix-up found*.
+5. The person decides first. The alarm, the AI and the electrode answer after that. What nobody has decided is printed and saved without the answers of the AI and the electrode.
+6. It describes recordings. It gives no instructions for the bedside and never claims to have been used during a birth.
+
+## What it may know
+
+7. An answer uses nothing recorded later than 18 seconds after the second it is about.
+8. The electrode on the baby's head is the judge and never an input. It is shown only after the person has decided.
+9. It reads the belt, the mother's pulse and the contractions, four samples a second. Three seconds without any change in the belt or the electrode count as no signal. A steady pulse of the mother does not.
+10. A birth in the demo is only read by a network that was trained without it. A visitor's own file is read by the network trained on all births.
+11. It runs completely in the browser. Nothing is sent to another server, and an opened recording never leaves the computer. A review stays in the tab.
+
+## How it counts
+
+12. A second is wrong when screen and electrode are more than 20 beats a minute apart in at least three of its four samples, and right when they are less than 8 apart. Seconds in between are not scored.
+13. The alarm it is compared with is simulated: it rings at once, in every second in which both sensors give numbers within 5 beats of each other in at least three of four samples. Every text that names it says that it is simulated.
+14. A moment on the list needs 15 flagged seconds. Pauses of up to 10 seconds do not end it, and after 120 seconds a new one begins.
+15. The record has blocks of 300 seconds. *Look again*: at least 15 flagged seconds while the mother's sensor was working. *No mix-up found*: fewer than that, and at least 60 seconds without a doubt. Otherwise *can't tell*. A last piece of less than a minute joins the block before it.
+
+## What may be claimed
+
+16. The 50 locked births were scored once. The settings, 0.416 for a flag and 0.036 for a doubt, were chosen on the 25 design births and stay as they are.
+17. Every number in a text comes from a stored result or a named source. The measured error rates stand next to the claims.
+
+Each rule has a test in `web/test`, `web/e2e`, `pipeline/tests` or `scripts/verify.mjs`, or is checked by reading.

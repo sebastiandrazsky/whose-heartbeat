@@ -1,6 +1,6 @@
 # What went wrong, and what changed
 
-Everything was built from 22 December 2026 on. Decisions are in `docs/decisions`, the test plan is in `docs/PROTOCOL.md`.
+Everything was built from 22 December 2026 on. Decisions are in `docs/decisions`, the test plan is in `docs/PROTOCOL.md`. The first two columns are history. What holds today stands in the last column and in [SPEC.md](../SPEC.md).
 
 | What we saw | What it was | What changed |
 |---|---|---|
