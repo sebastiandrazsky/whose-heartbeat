@@ -62,7 +62,7 @@ Judging? [This three-minute tour](docs/JUDGING.md) says where to click and which
 
 ## How the AI works
 
-It is a small neural network trained for this one question, not a chatbot. For every second it looks back over about eleven minutes of three signals and says how likely it is that the number on the screen is not the baby's. The network was written for this project in PyTorch and trained on a laptop with about 700 recordings. In the browser it is plain TypeScript without a server, and a test compares both versions.
+It is a small neural network trained for this one question, not a chatbot. For every second it looks back over about eleven minutes of three signals and says how likely it is that the number on the screen is not the baby's. The network was written for this project in PyTorch and trained on a laptop with about 700 recordings. In the browser it is plain TypeScript without a server. [A test](web/test/parity.test.ts) lets the networks of the site read 25 minutes of a real birth in both versions and compares the answers.
 
 **A network that tells a slow baby from a mother.** The final version learned from the electrode where a birth has one and from the experts' labels elsewhere, from real stretches of a mother's pulse spliced into her baby's recording, and from smooth slow-downs added to babies shown correctly.
 
