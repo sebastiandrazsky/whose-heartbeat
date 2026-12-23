@@ -73,6 +73,10 @@ function comparison(
       h('i', { class: 'point alarm', style: place(r.alarm) }),
       h('i', { class: 'point model', style: place(r.model) }),
     );
+  /** The dot of the line, so that nobody has to guess which one is the software. */
+  const dot = (who: 'alarm' | 'model') => h('i', { class: `dot ${who}`, 'aria-hidden': 'true' }),
+    /** On a phone the head of the table is gone, and every number carries its name. */
+    named = (who: 'alarm' | 'model', name: string) => h('span', { class: 'named' }, dot(who), name);
   const said = (v: number, r?: Pair) => [
     h('strong', {}, pct(v)),
     r && h('span', { class: 'between' }, ` ${Math.round(r[0] * 100)} to ${Math.round(r[1] * 100)}`),
@@ -88,8 +92,8 @@ function comparison(
         'tr',
         {},
         h('th', { scope: 'col' }, 'Measured on'),
-        h('th', { scope: 'col', class: 'number' }, against),
-        h('th', { scope: 'col', class: 'number' }, 'Software'),
+        h('th', { scope: 'col', class: 'number' }, dot('alarm'), against),
+        h('th', { scope: 'col', class: 'number' }, dot('model'), 'Software'),
         h(
           'th',
           { scope: 'col', class: 'axis' },
@@ -109,8 +113,8 @@ function comparison(
           'tr',
           {},
           h('th', { scope: 'row' }, r.name, r.note && h('span', { class: 'note' }, r.note)),
-          h('td', { class: 'number', 'data-name': against }, ...said(r.alarm, r.alarmRange)),
-          h('td', { class: 'number model', 'data-name': 'Software' }, ...said(r.model, r.modelRange)),
+          h('td', { class: 'number' }, named('alarm', against), ...said(r.alarm, r.alarmRange)),
+          h('td', { class: 'number model' }, named('model', 'Software'), ...said(r.model, r.modelRange)),
           h('td', { class: 'axis' }, line(r)),
           h('td', { class: 'cost', 'data-name': cost }, r.cost),
         ),
@@ -191,8 +195,13 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
       allWrong(r),
       h(
         'p',
+        { class: 'under counted' },
+        `Counted by stretch, with the settings of this site: of ${events[1].events} wrong stretches of 15 seconds or more, the software caught ${events[1].caught} and the alarm ${events[0].caught}. The software also flagged more of the correct seconds by mistake, ${one(m.false_flag)} against ${one(a.false_flag)}.`,
+      ),
+      h(
+        'p',
         { class: 'under' },
-        `The software noticed more in ${by.model} births, the alarm in ${by.alarm}, and in ${by.equal} they were equal. Drawn again at random, 95 of 100 sets of ${r.births} births put the software ${Math.round(sure.difference[0] * 100)} to ${Math.round(sure.difference[1] * 100)} points ahead. Stronger opponents had to be tried on the ${extra.births} design births, where the software reached ${pct(dev.caught[MODEL])}: the best of ${tried.rules_tried.length} alarm settings came to ${pct(dev.caught['Patient rule'])}, and a simpler kind of AI to ${pct(dev.caught['Decision trees'])}. `,
+        `The software noticed more in ${by.model} births, the alarm in ${by.alarm}, and in ${by.equal} they were equal. With other births the lead could be smaller or larger, most likely between ${Math.round(sure.difference[0] * 100)} and ${Math.round(sure.difference[1] * 100)} points. Harder tests ran on ${extra.births} other births, the ones used to choose the software and its settings. They are called design births here. On them the software noticed ${pct(dev.caught[MODEL])}, the best of ${tried.rules_tried.length} alarm settings ${pct(dev.caught['Patient rule'])}, and a simpler kind of AI ${pct(dev.caught['Decision trees'])}. `,
         h(
           'a',
           {
@@ -251,7 +260,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         h(
           'h2',
           {},
-          'This site also says when it can’t tell. That leaves few wrong numbers unquestioned, and costs a second look.',
+          'This site also says when it can’t tell. So it lets few wrong numbers pass, and costs a second look.',
         ),
         fates([
           ['Simulated alarm', a],
@@ -261,7 +270,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         h(
           'p',
           { class: 'under' },
-          `The most misleading seconds look normal: 110 or more on the screen, the baby under 100. There were ${Math.round(m.minutes.danger)} minutes of them. The alarm questioned ${pct(1 - a.danger_missed)}, with the reminder ${pct(1 - reminder.danger_missed)}. The software questioned ${pct(1 - m.danger_missed)}: it flagged the number or answered “can’t tell”. The price: it also questioned ${pct(m.false_flag + m.right_doubted)} of the seconds in which the screen was right. The settings of this site were fixed beforehand on other births. Flagged here means every second above the software’s threshold, also a number under 110, where the site asks whose it is instead.`,
+          `The most misleading seconds look normal: 110 or more on the screen, the baby under 100. There were ${Math.round(m.minutes.danger)} minutes of them. Of these the software let ${pct(m.danger_missed)} pass as the baby’s, the alarm ${pct(a.danger_missed)}, or ${pct(reminder.danger_missed)} with the reminder. The price is a second look: of the correct seconds the software flagged ${one(m.false_flag)} by mistake, and in ${pct(m.right_doubted)} it said “can’t tell”. The settings of this site were fixed beforehand on the design births. Flagged here means every second above the software’s threshold, also a number under 110, where the site asks whose it is instead.`,
         ),
       ),
 
@@ -277,7 +286,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
           `For ${Math.round(m.minutes.slow_baby)} minutes the baby’s heart really was under 110 and the screen said so. The software suspected the mother in ${pct(m.slow_baby_flagged)} of those seconds, as often as the alarm. So under 110 it never says “not the baby”. When it doubts such a number, it asks whose it is.`,
         ),
         p(
-          `Of all flagged seconds, ${pct(right(on.rates[MODEL]))} were truly wrong while the mother’s sensor worked and ${pct(right(silent.rates[MODEL]))} while it was silent. In births with fewer wrong numbers it is less often. So the review lists the first kind and keeps the second behind a box to tick.`,
+          `Of all flagged seconds, ${pct(right(on.rates[MODEL]))} were truly wrong while the mother’s sensor worked and ${pct(right(silent.rates[MODEL]))} while it was silent. In births with fewer wrong numbers it is less often. So the review lists the first kind, and a box adds the second. It is already ticked where the mother’s sensor was silent for most of the recording.`,
         ),
         p(
           'All recordings come from one hospital and one brand of monitor, from births in which staff had attached the electrode. Next come a second hospital and a review by midwives.',
@@ -441,8 +450,8 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
       ),
 
       fold(
-        'With the settings of this site, sensor by sensor and mix-up by mix-up',
-        comparison('Settings fixed beforehand on other births', [
+        'How many wrong stretches it caught, and what happens when the mother’s sensor is silent',
+        comparison('With the settings of this site, fixed beforehand on the design births', [
           {
             name: `All ${r.births} births`,
             alarm: a.caught,
@@ -469,8 +478,8 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
             cost: both(silent.rates[ALARM].false_flag, silent.rates[MODEL].false_flag),
           },
           {
-            name: 'Mix-ups of 15 seconds or more',
-            note: `counts mix-ups flagged for five seconds in a row: ${events[0].caught} and ${events[1].caught} of ${events[0].events}`,
+            name: 'Wrong stretches of 15 seconds or more',
+            note: `caught means flagged for five seconds in a row: ${events[0].caught} and ${events[1].caught} of ${events[0].events}`,
             alarm: events[0].caught / events[0].events,
             model: events[1].caught / events[1].events,
             cost: both(a.false_flag, m.false_flag),
@@ -480,7 +489,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
           `Where the software found no mix-up, the number was wrong in ${one(quiet(m))} of the seconds. Where the alarm did not ring, in ${one(quiet(a))}. With the reminder, in ${one(quiet(reminder))}.`,
         ),
         p(
-          `The software needs time. ${events[0].fresh} mix-ups began after 30 seconds without a wrong number. The software caught ${events[1].fresh_caught} of them, half within ${Math.round(events[1].median_delay_s)} seconds, counting the 18 it waits. The alarm caught ${events[0].fresh_caught}, half within ${Math.round(events[0].median_delay_s)}.`,
+          `The software needs time. ${events[0].fresh} of these stretches began after 30 seconds without a wrong number. The software caught ${events[1].fresh_caught} of them, half within ${Math.round(events[1].median_delay_s)} seconds, counting the 18 it waits. The alarm caught ${events[0].fresh_caught}, half within ${Math.round(events[0].median_delay_s)}.`,
         ),
       ),
 

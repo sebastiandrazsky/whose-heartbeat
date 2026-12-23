@@ -6,6 +6,10 @@ const clips = new URL('../public/data/clips/', import.meta.url),
     cases: { clip: string; at: number; wrong: boolean }[];
     clips: { id: string }[];
   };
+const stats = JSON.parse(readFileSync(new URL('../public/data/test.json', import.meta.url), 'utf8')) as {
+  events: Record<string, { events: number; caught: number }>;
+  all: { rates: Record<string, { false_flag: number }> };
+};
 const outside = new WeakMap<Page, string[]>();
 
 /** Every page must work without another server, a microphone, a camera or any attached device. */
@@ -1388,6 +1392,15 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
   await expect(page.getByRole('heading', { level: 1 })).toContainText('almost twice as many');
   await expect(page.locator('.all-wrong')).toContainText('58%');
   await expect(page.locator('.all-wrong')).toContainText('31%');
+  const { events, all } = stats,
+    [alarm, , software] = Object.keys(events),
+    share = (v: number) => `${(v * 100).toFixed(1)}%`;
+  await expect(page.locator('.counted')).toHaveText(
+    `Counted by stretch, with the settings of this site: of ${events[software].events} wrong stretches of 15 seconds or more, the software caught ${events[software].caught} and the alarm ${events[alarm].caught}. The software also flagged more of the correct seconds by mistake, ${share(all.rates[software].false_flag)} against ${share(all.rates[alarm].false_flag)}.`,
+  );
+  await expect(page.locator('.evidence')).toContainText(
+    'It is already ticked where the mother’s sensor was silent for most of the recording.',
+  );
   await page.getByRole('link', { name: 'Here it misses a mix-up' }).click();
   await expect(page.getByRole('heading', { name: 'Whose heartbeat is on that screen?' })).toBeVisible();
 });

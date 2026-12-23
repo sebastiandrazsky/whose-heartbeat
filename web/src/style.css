@@ -887,6 +887,8 @@ select {
 }
 .part .all-wrong + p {
   margin-top: 22px;
+}
+.part .all-wrong ~ p {
   max-width: 46em;
 }
 
@@ -2254,6 +2256,13 @@ kbd {
 .evidence h2 {
   max-width: 28em;
 }
+/* the result in whole stretches: read as text, not as a note */
+.evidence .under.counted {
+  max-width: 41em;
+  margin-top: 34px;
+  color: var(--ink);
+  font-size: 18px;
+}
 .under {
   max-width: 46em;
   margin-top: 14px;
@@ -2335,6 +2344,21 @@ thead .axis span:nth-child(3) {
 }
 .point.model {
   background: var(--ink);
+}
+/* the same two dots in front of the words that name them */
+.compare .dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 7px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.compare .dot.model {
+  background: var(--ink);
+}
+.compare .named {
+  display: none;
 }
 .facts > div {
   display: grid;
@@ -2479,8 +2503,7 @@ thead .axis span:nth-child(3) {
     text-align: left;
     margin-top: 8px;
   }
-  .compare td.number::before {
-    content: attr(data-name);
+  .compare .named {
     display: block;
     color: var(--soft);
     font-size: 15px;
