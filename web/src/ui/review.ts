@@ -298,7 +298,14 @@ export async function reviewView(
     fall: 1,
     toco: true,
   };
-  const player = new Player(plot, () => refresh(), signal);
+  const player = new Player(
+    plot,
+    () => {
+      refresh();
+      if (lookedAt()) sheet();
+    },
+    signal,
+  );
   const whole = new Whole(
     session,
     blocks,
@@ -331,17 +338,26 @@ export async function reviewView(
     if (near) return go(near);
     now = null;
     show(second, true);
+    if (lookedAt()) sheet();
   }
   function peek(k: number): void {
     const b = dark[k];
+    lookedAt(); // the block that is on the chart until now
     now = null;
     player.pause();
     job++;
+    show(Math.floor((b.from + b.to) / 2), true);
+    lookedAt();
+    sheet();
+  }
+  /** A block the AI can’t tell counts as looked at, whether a button, a click or the slider led there. Tells if it is a new one. */
+  function lookedAt(): boolean {
+    const b = dark.find((x) => plot.view.at >= x.from && plot.view.at < x.to);
+    if (now || !b || kept.looked.has(b.from)) return false;
     // A look is no change to the example. The visitor's own review shares this list and is stored without the rest.
     kept.looked.add(b.from);
     keep(key, review(key));
-    show(Math.floor((b.from + b.to) / 2), true);
-    sheet();
+    return true;
   }
   function show(wanted: number, answered: boolean, from = plot.around(wanted)): void {
     const second = Math.max(0, Math.min(seconds - 1, wanted));
