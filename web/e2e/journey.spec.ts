@@ -660,7 +660,7 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   // The flags are no confirmed hits. What the electrode could check stands in the chart and below the buttons, not in a fold.
   await expect(
     page.getByText(
-      'The shaded part is where the AI doubted the number. The electrode could check 110 of its 467 seconds: the screen was wrong in 59 and right in 25. In the other 26 the two numbers were 8 to 20 beats apart.',
+      'The shaded part is where the AI doubted the number. The electrode could check 110 of its 467 seconds: the screen was wrong in 59 and right in 25. The AI doubted 21 of these 25 too. In the other 26 the two numbers were 8 to 20 beats apart.',
     ),
   ).toBeVisible();
   await page.getByRole('button', { name: 'See all 129 minutes' }).click();
@@ -1346,7 +1346,9 @@ test('review after the replay: it says what was seen before, marks it in the rec
   await expect(because).toHaveText('You have seen the answer before. The record will say so.');
   await page.getByRole('button', { name: /^The mother’s/ }).click();
   await expect(row('2:00:58')).toContainText('the mother’sanswer seen before');
-  await expect(sum).toContainText('You had seen the answer to one of these moments before you decided.');
+  await expect(sum).toContainText(
+    'You had seen the answer to one of these moments before you decided, so one answer is not compared with the electrode.',
+  );
   await expect(page.locator('.sheet .notes')).toContainText('“Answer seen before” means');
   // A new moment is still asked about first, and its answer carries no mark.
   await row('30:14').getByRole('button').click();

@@ -817,10 +817,12 @@ export async function reviewView(
     // What someone said before the electrode answered is their answer, also when they changed it later.
     const fit: Record<Fit, number> = { agrees: 0, disagrees: 0, open: 0 },
       judgedOnes = done.filter(canCheck);
-    const known = done.filter((m) => decided.get(m.from)!.seen).length;
+    const known = done.filter((m) => decided.get(m.from)!.seen).length,
+      // Agreeing with an answer that was on the screen before says nothing about the person's own judgement.
+      blind = judgedOnes.filter((m) => !decided.get(m.from)!.seen);
     let own = 0,
       changed = false;
-    for (const m of judgedOnes) {
+    for (const m of blind) {
       const k = decided.get(m.from)!;
       fit[fits(k.first ?? k.decision, check(m))]++;
       if (!k.example) own++;
@@ -834,7 +836,7 @@ export async function reviewView(
     note.firstChild!.textContent = yours
       ? `${filledIn} of these ${decided.size} are example decisions. `
       : 'Example decisions. ';
-    sum.textContent = `${!filledIn ? 'You decided' : yours ? 'You and the example decided' : 'The example decides'} ${done.length} of ${many(list.length, 'moment')} the AI listed${!gaps.length ? '' : left().length ? `. ${many(gaps.length, 'stretch')} it left out ${gaps.length === 1 ? 'follows' : 'follow'} at the end` : gaps.length === 1 ? `, ${over.length ? 'and' : 'but not'} the one stretch it left out` : `, and ${over.length} of ${many(gaps.length, 'stretch')} it left out`}.${!electrode ? ' The recording has no electrode signal, so nothing here was checked against the baby’s own heart.' : !done.length ? '' : can ? ` The electrode could check ${can === done.length ? (can === 1 ? 'it' : can === 2 ? 'both' : `all ${can}`) : can} of the listed ones: ${says}.`.replace('could check it of the listed ones', 'could check it') + ` ${agreed(fit, !own ? 'example' : own === judgedOnes.length ? 'yours' : 'both', changed)}` : ' The electrode could check none of the listed ones.'}${known ? ` ${seenBefore(known, done.length)}` : ''}`;
+    sum.textContent = `${!filledIn ? 'You decided' : yours ? 'You and the example decided' : 'The example decides'} ${done.length} of ${many(list.length, 'moment')} the AI listed${!gaps.length ? '' : left().length ? `. ${many(gaps.length, 'stretch')} it left out ${gaps.length === 1 ? 'follows' : 'follow'} at the end` : gaps.length === 1 ? `, ${over.length ? 'and' : 'but not'} the one stretch it left out` : `, and ${over.length} of ${many(gaps.length, 'stretch')} it left out`}.${!electrode ? ' The recording has no electrode signal, so nothing here was checked against the baby’s own heart.' : !done.length ? '' : can ? ` The electrode could check ${can === done.length ? (can === 1 ? 'it' : can === 2 ? 'both' : `all ${can}`) : can} of the listed ones: ${says}.`.replace('could check it of the listed ones', 'could check it') + ` ${agreed(fit, !own ? 'example' : own === blind.length ? 'yours' : 'both', changed)}` : ' The electrode could check none of the listed ones.'}${known ? ` ${seenBefore(known, done.length, judgedOnes.length - blind.length)}` : ''}`;
     const short = stray - kin.reduce((n, g) => n + check(g).wrong, 0),
       lacks = (['mother', 'monitor', 'numbers'] as const)
         .map((w) => [w, dark.filter((b) => missing(b) === w).length] as const)
@@ -846,6 +848,9 @@ export async function reviewView(
         'Times count from the start of the recording. The numbers belong to the second marked in the picture. “Not the baby” means that the screen was more than 20 beats away from the electrode in at least 80% of the seconds it could check, “partly” in at least 15 seconds or half of them. “Hidden slow heart” means that the electrode was under 110 while the screen showed 110 or more, and more than 20 beats away. The number is the middle value. “Like the mother” means within 10 beats of her pulse. When the electrode falls silent, its last number counts for up to three more seconds. An electrode can slip, miscount or pick up the mother’s heart too: where the blue line jumps, look twice.',
         known
           ? ' “Answer seen before” means that the first page or the finished record had already shown what the AI and the electrode say there.'
+          : '',
+        over.length
+          ? ' At the stretches the AI left out, the electrode’s number was on the screen while the question was asked.'
           : '',
       ),
       ...(electrode

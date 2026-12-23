@@ -302,11 +302,17 @@ test('where a review opens, it says which answers were seen before and which mom
   );
   expect(said(list(3, [], [1, 3]), 1)).toBe('');
   expect(said(list(3, [], []), 1)).toBe('');
-  expect([seenBefore(0, 3), seenBefore(1, 1), seenBefore(1, 3), seenBefore(2, 3), seenBefore(3, 3)]).toEqual([
+  expect([
+    seenBefore(0, 3, 0),
+    seenBefore(1, 1, 0),
+    seenBefore(1, 3, 1),
+    seenBefore(2, 3, 2),
+    seenBefore(3, 3, 0),
+  ]).toEqual([
     '',
     'You had seen the answer before you decided.',
-    'You had seen the answer to one of these moments before you decided.',
-    'You had seen the answers to 2 of these moments before you decided.',
+    'You had seen the answer to one of these moments before you decided, so one answer is not compared with the electrode.',
+    'You had seen the answers to 2 of these moments before you decided, so 2 answers are not compared with the electrode.',
     'You had seen the answers to all of these moments before you decided.',
   ]);
 });
@@ -341,7 +347,7 @@ test('how the answers fit the electrode: whoever is always wrong reads it, and w
 
 test('the headline: what the AI did without the electrode, as plainly when it missed as when it noticed', () => {
   const n = {
-    ...{ seconds: 40, met: 0, near: 0, read: 0, off: 0, right: 0 },
+    ...{ seconds: 40, met: 0, near: 0, read: 0, off: 0, right: 0, doubted: 0 },
     ...{ alarm: 0, falsely: 0, flagged: 20, unsure: 15 },
   };
   expect(without(true, { ...n, alarm: 5 })).toBe(

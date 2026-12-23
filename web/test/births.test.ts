@@ -147,7 +147,7 @@ test('the replay on the first page: at 2:01:17 the AI could have doubted the num
   expect(count(s, from, to)).toMatchObject({ seconds: 467, alarm: 203, flagged: 448 });
   // In how many of these seconds the electrode could check the screen, and what it found.
   expect(silence(s)).toBe(7523);
-  expect(count(s, from, silence(s))).toMatchObject({ read: 110, off: 59, right: 25 });
+  expect(count(s, from, silence(s))).toMatchObject({ read: 110, off: 59, right: 25, doubted: 21 });
   // Its row says that it marked the seconds up to its first flag looking back: all of them are black.
   expect(count(s, from, word)).toMatchObject({ seconds: 19, flagged: 19 });
   // Before this second the monitor had shown nothing for a while. The first number was already wrong.

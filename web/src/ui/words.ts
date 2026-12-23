@@ -154,13 +154,11 @@ export function opens(now: Open, mine: boolean, open: Open[]): string {
   if (seen) return `${seen}${end ? `, so we start with moment ${now.n}. ${end}` : ''}.`;
   return end ? `We start with moment ${now.n}, because the electrode can check it. ${end}.` : '';
 }
-/** How many of the decided moments someone had seen the answers to. Their answers are no independent ones, and the record says so. */
-export const seenBefore = (n: number, of: number): string =>
+/** How many of the decided moments someone had seen the answers to. Their answers are no independent ones: `left` of them would have been compared with the electrode, and the record says that they are not. */
+export const seenBefore = (n: number, of: number, left: number): string =>
   !n
     ? ''
-    : of === 1
-      ? 'You had seen the answer before you decided.'
-      : `You had seen the ${n === 1 ? 'answer to one' : `answers to ${n === of ? 'all' : n}`} of these moments before you decided.`;
+    : `You had seen the ${of === 1 ? 'answer' : n === 1 ? 'answer to one of these moments' : `answers to ${n === of ? 'all' : n} of these moments`} before you decided${!left ? '' : left === 1 ? ', so one answer is not compared with the electrode' : `, so ${left} answers are not compared with the electrode`}.`;
 /** How the answers fit the electrode, so that nobody has to work it out from the table. An answer the electrode leaves open is not counted as wrong. */
 export function agreed(
   { agrees, disagrees, open }: Record<Fit, number>,

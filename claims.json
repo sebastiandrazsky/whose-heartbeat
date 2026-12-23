@@ -11,6 +11,17 @@
   ]
  },
  {
+  "as": "where it was 110 or more, the AI noticed {%}% and the alarm {%}%, counted on the {n} births it was designed with.",
+  "from": [
+   "ordinary/design births, wrong seconds by the number on the screen/110 or more/model_caught",
+   "ordinary/design births, wrong seconds by the number on the screen/110 or more/alarm_caught",
+   "dev/births"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
   "as": "In {%}% of the wrong seconds the mother's sensor gave no number, so there was nothing to compare the screen with. After more than a minute without one, the alarm noticed {%}% and the AI {%}%. In this silent time it also flagged {%}% of the correct seconds.",
   "from": [
    "test/by_birth/her_sensor_gave_no_number",

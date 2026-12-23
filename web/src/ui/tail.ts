@@ -16,6 +16,7 @@ export interface Count {
   /** Monitor and electrode both gave a number, how often they were more than 20 beats apart, and how often less than 8. */ read: number;
   off: number;
   right: number;
+  /** Of those, the seconds the AI flagged all the same. */ doubted: number;
 }
 export function count(s: Session, from: number, to: number): Count {
   const c: Count = {
@@ -29,6 +30,7 @@ export function count(s: Session, from: number, to: number): Count {
       read: 0,
       off: 0,
       right: 0,
+      doubted: 0,
     },
     drawn = s.drawn();
   for (let t = from; t < to; t++) {
@@ -48,7 +50,10 @@ export function count(s: Session, from: number, to: number): Count {
       c.read++;
       const apart = Math.abs(n.screen - n.baby);
       if (apart > 20) c.off++;
-      else if (apart < 8) c.right++;
+      else if (apart < 8) {
+        c.right++;
+        if (drawn[t] === 'likely') c.doubted++;
+      }
     }
   }
   return c;
