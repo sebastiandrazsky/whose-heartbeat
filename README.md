@@ -16,7 +16,9 @@ Why not simply compare the two numbers? In 50% of the wrong seconds the mother's
 
 During labour a belt sensor listens for the baby's heart through the mother's skin. It can slip onto the mother's own pulse. The number on the screen still looks normal, and the baby's own heart is nowhere on it. An electrode on the baby's head is far more reliable, though it too can pick up the mother's heart if the baby's has stopped. It can only be attached once the waters have broken, and it can pass on an infection, so [continuous monitoring starts with the belt](https://doi.org/10.1016/j.ijgo.2015.06.020).
 
-Doctors in Canada reviewed 34 closed legal cases of babies who were harmed or died from a lack of oxygen around birth. In 13 of them, experts judged that this mix-up had delayed the birth, by about 44 minutes on average. The records showed no sign that staff had noticed. Legal cases do not show how often this happens. The authors conclude that training, and technology that detects this during a birth, may prevent such harm ([Oppenheimer et al., 2025](https://doi.org/10.1016/j.jogc.2025.103128)). This tool comes afterwards, when staff look at what happened and learn from it.
+It is common. In a hospital in [Ottawa](https://doi.org/10.1016/S1701-2163%2815%2930408-4), the mother's pulse was shown as the baby's at least once in 721 of 1,313 monitored labours (55%). In 35 of them (2.7%) this might have led to harm.
+
+Doctors in Canada reviewed 34 closed legal cases of babies who were harmed or died from a lack of oxygen around birth. In 13 of them, experts judged that this mix-up had delayed the birth, by about 44 minutes on average. The records showed no sign that staff had noticed. The authors conclude that training, and technology that detects this during a birth, may prevent such harm ([Oppenheimer et al., 2025](https://doi.org/10.1016/j.jogc.2025.103128)). This tool comes afterwards, when staff look at what happened and learn from it. [Could it warn during a birth?](#could-it-warn-during-a-birth)
 
 British guidance asks staff to tell the two hearts apart at least every five minutes in the second stage of labour, and every hour before that ([NICE NG229, 1.4.35 and 1.4.5](https://www.nice.org.uk/guidance/ng229/chapter/Recommendations)). Whether that happened, and what the monitor was following in between, has to be found in hours of recording afterwards.
 
@@ -96,6 +98,14 @@ In the first row the two are 18 to 38 points apart when the births are drawn aga
 **The price is a second look.** With the same settings the AI flagged 6.0% of the correct seconds by mistake and said "can't tell" in 28%, mostly while the mother's sensor was silent. The alarm flagged 3.3%, and its reminder came up in another 22%.
 
 **Slow hearts.** When a baby's heart really was under 110 and the screen said so, the AI suspected the mother in 11% of the seconds, as often as the alarm (11%). So under 110 it asks whose number it is and never says "not the baby".
+
+### Could it warn during a birth?
+
+It has never been tried. But it answers 18 seconds after each moment, and the test counted how that works out. 37 of the wrong stretches began after 30 seconds without a wrong number, at least 5 of them shown to be right. The AI caught 29 of them, half within 24 seconds. The simulated alarm is quicker, half within 9 seconds, but it caught 13. On the 25 design births it was 8 of 20 against 1 of 20. The price is the one above: 6.0% of the correct seconds flagged by mistake, against 3.3%.
+
+In the birth of the first page the wrong number came back a second time. An AI that had been listening could have said so after 19 seconds, with 7 minutes and 28 seconds of the recording still to come. [The page replays it](https://sebastiandrazsky.github.io/whose-heartbeat/). The simulated alarm rang sooner there, on and off.
+
+All of this was read from recordings, never beside a monitor. There the mother's number may arrive late, and that costs the AI some of its lead (see *a slow finger clip* in [the protocol](docs/PROTOCOL.md)).
 
 <details>
 <summary>More tests: the five-minute marks, stronger opponents, where the gain comes from, the network from Lille</summary>

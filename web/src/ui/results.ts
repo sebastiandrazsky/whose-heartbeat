@@ -161,6 +161,8 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
     (x.caught * x.minutes.wrong) / (x.caught * x.minutes.wrong + x.false_flag * x.minutes.right);
   const both = (x: number, y: number) => `Alarm ${one(x)}, AI ${one(y)}`,
     [now, late] = [extra.late_finger_clip[0], extra.late_finger_clip.at(-1)!];
+  // The birth in the demo in which the AI missed the largest share of a long mix-up.
+  const mute = r.by_birth.births.find((b) => b.birth === 'b128')!;
   const gain = extra.where_the_gain_is,
     day = new Date(r.scored_at).toLocaleDateString('en-GB', {
       day: 'numeric',
@@ -264,7 +266,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         h(
           'p',
           { class: 'under' },
-          'That is why this takes a network and not a rule: it also learns from how the number moves, from the contractions and from what came minutes before.',
+          'That is why this takes a network and not a rule: it also learns from how the number moves and from what came minutes before. The same network with only 22 seconds of memory noticed 31% on the design births, with eleven minutes 48%.',
         ),
       ),
 
@@ -289,6 +291,18 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
       ),
 
       split(
+        'Could it warn during a birth?',
+        p(
+          `It has never been tried. But it answers 18 seconds after each moment, and the test counted how that works out. ${events[0].fresh} of the longer mix-ups began after 30 seconds without a wrong number, at least 5 of them shown to be right. The AI caught ${events[1].fresh_caught} of them, half within ${Math.round(events[1].median_delay_s)} seconds. The simulated alarm is quicker, half within ${Math.round(events[0].median_delay_s)} seconds, but it caught ${events[0].fresh_caught}.`,
+        ),
+        p(
+          `The price: at this setting the AI flags ${one(m.false_flag)} of the correct seconds by mistake, the alarm ${one(a.false_flag)}. And all of this was read from recordings. Beside a monitor the mother’s number may arrive late. When it came ${late.late_by_s} seconds late on the design births, the AI noticed ${pct(late.model_caught)} of the wrong seconds and not ${pct(now.model_caught)}. `,
+          link('#moment', 'The first page'),
+          ' replays one birth as if the AI had been listening.',
+        ),
+      ),
+
+      split(
         'Where it goes wrong',
         p(
           link('#moment?case=4', 'Here it misses a mix-up'),
@@ -301,6 +315,10 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         ),
         p(
           `Of all flagged seconds, ${pct(right(on.rates[MODEL]))} were truly wrong while the mother’s sensor worked and ${pct(right(silent.rates[MODEL]))} while it was silent. In births with fewer wrong numbers it is less often. So the review lists the first kind, and a box adds the second. It is already ticked where the mother’s sensor was silent for most of the recording.`,
+        ),
+        p(
+          link('#review?birth=DopMHRTrain0129', 'In one birth'),
+          ` it missed almost everything, ${mute.wrong_s - mute.model_caught_s} of ${mute.wrong_s} wrong seconds. The mother’s sensor had fallen silent more than an hour before the first of them and never came back.`,
         ),
         p(
           'All recordings come from one hospital and one brand of monitor, from births in which staff had attached the electrode. Next come a second hospital and a review by midwives.',
@@ -502,9 +520,6 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         p(
           `Where the AI found no mix-up, the number was wrong in ${one(quiet(m))} of the seconds. Where the alarm did not ring, in ${one(quiet(a))}. With the reminder, in ${one(quiet(reminder))}.`,
         ),
-        p(
-          `The AI needs time. ${events[0].fresh} of these stretches began after 30 seconds without a wrong number, at least 5 of them shown to be right. The AI caught ${events[1].fresh_caught} of them, half within ${Math.round(events[1].median_delay_s)} seconds, counting the 18 it waits. The alarm caught ${events[0].fresh_caught}, half within ${Math.round(events[0].median_delay_s)}.`,
-        ),
       ),
 
       fold(
@@ -612,7 +627,14 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
             {},
             'Harm from mix-ups: ',
             link('https://doi.org/10.1016/j.jogc.2025.103128', 'Oppenheimer and colleagues, 2025'),
-            '. In 13 of 34 closed Canadian legal cases of babies who were harmed or died, experts judged that the mother’s pulse on the monitor had delayed the birth, by about 44 minutes on average. Legal cases do not show how often this happens. The authors conclude that training, and technology that detects this, may prevent such harm. They mean during the birth. This tool comes afterwards.',
+            '. In 13 of 34 closed Canadian legal cases of babies who were harmed or died, experts judged that the mother’s pulse on the monitor had delayed the birth, by about 44 minutes on average. The authors conclude that training, and technology that detects this, may prevent such harm. They mean during the birth. This tool comes afterwards.',
+          ),
+          h(
+            'li',
+            {},
+            'How often it happens: ',
+            link('https://doi.org/10.1016/S1701-2163(15)30408-4', 'Paquette and colleagues, 2014'),
+            '. One hospital in Ottawa, 1,313 labours. The mother’s pulse was shown as the baby’s at least once in 721 of them (55%). In 35 (2.7%) it might have led to harm, and in 33 of those it hid an abnormal curve.',
           ),
           h(
             'li',

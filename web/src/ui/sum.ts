@@ -29,6 +29,7 @@ interface Group {
   alarm_false: number;
 }
 interface Birth {
+  birth: string;
   wrong_s: number;
   model_caught_s: number;
   alarm_caught_s: number;

@@ -106,7 +106,7 @@ export class Tail {
     const scale = s0.perSecond * (end.width / (r.seconds - from) / s0.perSecond) ** e,
       left = mix(s0.left, end.left, e),
       bar = 14,
-      step = narrow ? 50 : 56,
+      step = narrow ? 58 : 60,
       foot = tall - 34 - bar - step,
       top = narrow ? 74 : 62;
     const unit1 = (foot - (narrow ? 34 : 38) - top) / (172 - 52),
@@ -176,8 +176,10 @@ export class Tail {
     for (const [t0, t1] of stretches(from, stop, (s) => this.session.alarm[s] === 1))
       block(t0, t1, 0, bar, 'full');
     for (const [t0, t1] of stretches(from, heard, (s) => drawn[s] === 'unclear')) block(t0, t1, 1, 5, 'half');
-    for (const [t0, t1] of stretches(from, heard, (s) => drawn[s] === 'likely')) block(t0, t1, 1, bar, 'full');
+    for (const [t0, t1] of stretches(from, heard, (s) => drawn[s] === 'likely'))
+      block(t0, t1, 1, bar, 'full');
     if (say) {
+      if (stop >= this.word) this.speaks(g, f, y(172), rows[1], bar, x1, narrow);
       g.push(
         words('Usual for a baby: 110 to 160', { x: 0, y: y(172) - 8 }),
         words(
@@ -204,7 +206,6 @@ export class Tail {
         );
         g.push(t);
       });
-      if (stop >= this.word) this.speaks(g, f, y(172), rows[1], bar, x1, narrow);
       if (stop > this.silent + 25) {
         const px = x(f, this.silent),
           py = Math.min(y(Math.min(this.deepest, 70)) + 6, y110 + (rows[0] - y110) * 0.55);
@@ -247,10 +248,18 @@ export class Tail {
   }
 
   /** The line at which the AI could have spoken, and how much of the recording was still to come. */
-  private speaks(g: Element[], f: Frame, top: number, row: number, bar: number, end: number, narrow: boolean): void {
+  private speaks(
+    g: Element[],
+    f: Frame,
+    top: number,
+    row: number,
+    bar: number,
+    end: number,
+    narrow: boolean,
+  ): void {
     const at = x(f, this.word),
       left = this.session.recording.seconds - this.word,
-      y = row - (narrow ? 26 : 30);
+      y = row - (narrow ? 33 : 32);
     g.push(
       piece('line', { class: 'word', x1: at, x2: at, y1: top, y2: row + bar }),
       piece('circle', { class: 'word', cx: at, cy: y, r: narrow ? 4.5 : 6 }),
