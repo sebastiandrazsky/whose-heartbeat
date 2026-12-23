@@ -6,13 +6,15 @@ import { find, type Found } from './find';
 import { hedged, Instrument, RIGHT } from './instrument';
 import { carried } from './kept';
 import { Player } from './player';
-import { clock, linePath, stretches, type Frame } from './plot';
+import { clock, linePath, type Frame } from './plot';
 import { pct, type Results } from './sum';
 import { count, lastStretch, silence, Tail } from './tail';
 import { Whole } from './whole';
+import { stayed, without } from './words';
 
 type Guess = 'baby' | 'mother' | 'neither' | null;
 const many = (n: number) => n.toLocaleString('en-GB');
+const BLUE = 'The blue line is from an electrode on the baby’s head.';
 const long = (s: number) => {
   const m = Math.floor(s / 60);
   return m < 60 ? `${m} minutes` : `${Math.floor(m / 60)} ${m < 120 ? 'hour' : 'hours'} ${m % 60} minutes`;
@@ -112,8 +114,8 @@ function noticed(
   i: Instant,
 ): { title: string; said: string[]; rows?: [number, string, string[]][] } {
   const wrong = Math.abs(i.screen - i.baby) > RIGHT,
-    bursts = stretches(i.second - 60, i.second, (t) => s.alarm[t] === 1, 1),
-    rang = bursts.reduce((n, [a, z]) => n + z - a, 0),
+    minute = count(s, i.second - 60, i.second),
+    rang = minute.alarm,
     apart = Math.abs(i.screen - i.mother),
     drawn = s.drawn();
   // Said of a second in which the screen was right. A grey mark is a doubt and no flag.
@@ -134,27 +136,11 @@ function noticed(
             ? ` At this second they were ${apart} apart, because two sensors rarely agree to the beat. So it was not ringing.`
             : ` At this second they were ${apart} apart: the screen showed the baby, not the mother. So it was not ringing.`;
   // An alarm that rang shortly before, while the electrode agreed with the screen, was a false one.
-  const falsely =
-    !wrong &&
-    rang > 0 &&
-    bursts.every(([a, z]) => {
-      for (let t = a; t < z; t++) {
-        const n = s.numbers(t);
-        if (!n.baby || Math.abs(n.screen - n.baby) > RIGHT) return false;
-      }
-      return true;
-    });
+  const falsely = !wrong && rang > 0 && minute.falsely === rang;
   // Counted as it is drawn: black marks are flags, grey ones doubts.
   const [from, to] = around(s, i.second),
-    c = s.check({ from, to, at: i.second });
-  let rung = 0,
-    kept = 0,
-    unsure = 0;
-  for (let t = from; t < to; t++) {
-    if (s.alarm[t]) rung++;
-    if (drawn[t] === 'likely') kept++;
-    else if (drawn[t] === 'unclear') unsure++;
-  }
+    c = s.check({ from, to, at: i.second }),
+    { alarm: rung, flagged: kept, unsure } = count(s, from, to);
   const checked = wrong
     ? `The electrode gave a number in ${c.read} of these seconds, and ${c.wrong === c.read ? 'every time' : `in ${c.wrong}`} the screen was more than 20 beats away. When the electrode falls silent, its last number counts for up to three more seconds. The recording does not say whether staff noticed, or how the baby did.`
     : '';
@@ -216,6 +202,8 @@ export async function momentView(
         plot.redraw();
         after();
         if (!controls.hidden) bar();
+        if (!rest.hidden && plot.view.words === 'sentence' && !stage.classList.contains('away'))
+          say(...told());
       }
     })
     .catch((e: Error) => {
@@ -225,16 +213,26 @@ export async function momentView(
   // Without a case in the address, the visitor holds the sensor first, and most likely makes the monitor's mistake.
   const searching = !asked.has('case') && !asked.has('shown');
   let found: Found | null = null;
-  const caption = h(
-      'p',
-      { class: 'caption', role: 'status' },
-      searching
-        ? ''
-        : index
-          ? `${c.name.replace(/^./, (x) => x.toUpperCase())}. A real birth, ${long(c.at)} into the recording.`
-          : `A real birth, ${long(c.at)} into the recording. A belt on the mother’s skin listens for the baby’s heart.`,
-    ),
+  const caption = h('p', { class: 'caption', role: 'status' }),
     trouble = h('p', { class: 'problems', role: 'alert' });
+  type Line = Node | string;
+  let room = 0;
+  /** The headline. Each thing it says has a line of its own, and they are read aloud in the same order. */
+  const say = (...lines: Line[]) => {
+      caption.replaceChildren(h('span', {}, ...lines.flatMap((l) => [h('span', {}, l), ' '])));
+    },
+    /** Keeps the room for the longest words to come, so that the chart below stands still while they change. */
+    hold = (...lines: Line[]) => {
+      caption.style.minHeight = '';
+      say(...lines);
+      caption.style.minHeight = `${Math.max(room, caption.offsetHeight)}px`;
+    };
+  if (!searching)
+    say(
+      index
+        ? `${c.name.replace(/^./, (x) => x.toUpperCase())}. A real birth, ${long(c.at)} into the recording.`
+        : `A real birth, ${long(c.at)} into the recording. A belt on the mother’s skin listens for the baby’s heart.`,
+    );
   // A second click in the same place must not hit what has only just appeared there.
   let deaf = 0;
   const rests = () => {
@@ -320,10 +318,12 @@ export async function momentView(
     FINDS =
       'Whose Heartbeat? is an AI that finds the minutes in which a birth monitor was not showing the baby.',
     MADE_FOR =
-      'It is made for midwives and doctors who go back through a birth to learn what happened. It does not warn during one, and that has never been tried.',
-    PURPOSE = `Whose Heartbeat? is an AI that finds minutes like this one without the blue line. ${MADE_FOR}`,
-    // Before the answer there is no blue line, and in some of these minutes the screen was right.
-    purpose = h('p', { class: 'purpose' }, `${FINDS} ${MADE_FOR}`),
+      'is made for midwives and doctors who go back through a birth to learn what happened. It does not warn during one, and that has never been tried.',
+    REPLAY = 'This is a replay. The AI has read recordings only, it has never listened during a birth.',
+    purpose = h('p', { class: 'purpose' }, `${FINDS} It ${MADE_FOR}`),
+    /** After the answer the headline has said what the AI does. On a phone it leaves the electrode to this text. */
+    serves = () =>
+      purpose.replaceChildren(h('span', { class: 'source' }, `${BLUE} `), `Whose Heartbeat? ${MADE_FOR}`),
     rest = h('div', { class: 'rest', hidden: true });
   search?.hands.append(h('p', { class: 'about' }, FINDS));
   controls.addEventListener(
@@ -397,7 +397,7 @@ export async function momentView(
   );
   /** The chart gives its place to a picture that begins exactly on it. */
   function hand(): number {
-    purpose.textContent = PURPOSE;
+    serves();
     player.pause();
     still(true);
     plot.set({
@@ -434,7 +434,12 @@ export async function momentView(
     stage.append(tail.root);
     stage.classList.add('away');
     upper();
-    caption.textContent = 'The birth goes on. Suppose the AI had been listening.';
+    purpose.textContent = REPLAY;
+    const { word } = tail,
+      left = clip.seconds - word,
+      end = stayed(n, word - late[0]);
+    hold(...end);
+    say('A replay: the recording runs on, as if my AI had been listening.');
     tail.draw(0, c.at + 1);
     await run(
       1300,
@@ -444,26 +449,22 @@ export async function momentView(
       signal,
     );
     const time = (ms: number, from: number, to: number) =>
-        run(
-          ms,
-          (p) => {
-            if (job === shown) tail!.draw(1, from + p * (to - from));
-          },
-          signal,
-        ),
-      { word } = tail,
-      took = word - late[0],
-      left = clip.seconds - word,
-      again = `It happened again a minute later. Had the AI been listening, it could have said so after ${took} seconds`;
+      run(
+        ms,
+        (p) => {
+          if (job === shown) tail!.draw(1, from + p * (to - from));
+        },
+        signal,
+      );
     await time(2400, c.at + 1, word);
     if (signal.aborted || job !== shown) return;
-    caption.textContent = `${again}.`;
+    say('It happened again a minute later. The simulated alarm rang first. Now my AI flags it too.');
     await time(1600, word, word);
     if (signal.aborted || job !== shown) return;
     await time(3000, word, clip.seconds);
     if (signal.aborted || job !== shown) return;
-    caption.textContent = `${again}. The recording ran on for ${Math.floor(left / 60)} minutes and ${left % 60} seconds.`;
-    purpose.textContent = `This is a replay. The AI has read recordings only, it has never listened during a birth. From ${clock(late[0])} on, the screen was within 10 beats of the mother’s pulse in ${pct(n.near / n.met)} of the seconds in which both gave a number, before that in ${pct(before.near / before.met)}. At ${clock(silence(session))} the electrode falls silent. Whether the baby was already born by then, the recording does not say.`;
+    say(...end);
+    purpose.textContent = `${REPLAY} After its first flag the recording ran on for ${Math.floor(left / 60)} minutes and ${left % 60} seconds. That is how long it lasted, not time won. From ${clock(late[0])} on, the screen was within 10 beats of the mother’s pulse in ${pct(n.near / n.met)} of the seconds in which both gave a number, before that in ${pct(before.near / before.met)}. At ${clock(silence(session))} the electrode falls silent. Whether the baby was already born by then, the recording does not say.`;
     minute[1] = clip.seconds;
     controls.replaceChildren(pull, back);
     rests();
@@ -473,7 +474,7 @@ export async function momentView(
     if (!session.readings.length) return;
     const from = tail?.root.isConnected ? tail : null,
       job = from ? ++shown : hand();
-    purpose.textContent = PURPOSE;
+    serves();
     controls.replaceChildren();
     if (!from) minute[1] = c.at + 1;
     whole = new Whole(session, c.at, minute, from ? from.stands : () => plot.start(), signal, open);
@@ -481,7 +482,7 @@ export async function momentView(
     from?.root.remove();
     stage.classList.add('away');
     upper();
-    caption.textContent = from ? 'These were ten minutes.' : 'That was one minute.';
+    say(from ? 'These were ten minutes.' : 'That was one minute.');
     whole.draw(0);
     await run(
       from ? 1800 : 2600,
@@ -494,7 +495,9 @@ export async function momentView(
     const doubt = session.record().filter((b) => b.state === 'look').length;
     await whole.mark(signal, () => {
       if (job === shown)
-        caption.textContent = `${from ? `All ${Math.round(clip.seconds / 60)} minutes.` : `That was one minute of ${Math.round(clip.seconds / 60)}.`} In the ${doubt === 1 ? 'black part' : `${doubt} black parts`} the AI doubts whose heart was on the screen.`;
+        say(
+          `${from ? `All ${Math.round(clip.seconds / 60)} minutes.` : `That was one minute of ${Math.round(clip.seconds / 60)}.`} In the ${doubt === 1 ? 'black part' : `${doubt} black parts`} the AI doubts whose heart was on the screen.`,
+        );
     });
     if (signal.aborted || job !== shown) return;
     controls.replaceChildren(...(index ? [into, back] : [into, one, back]));
@@ -504,10 +507,10 @@ export async function momentView(
   async function near(): Promise<void> {
     const job = ++shown,
       over = tail?.root.isConnected;
-    purpose.textContent = PURPOSE;
+    serves();
     minute[0] = plot.view.from;
     controls.replaceChildren();
-    caption.textContent = told;
+    hold(...told());
     // The way back is one move, whatever lay between.
     if (!over && whole) {
       minute[1] = c.at + 1;
@@ -537,14 +540,21 @@ export async function momentView(
     whole?.root.remove();
     tail?.root.remove();
   };
-  let told = '';
+  let reply = '';
+  /** The answer, and what the AI made of it without the electrode. The second line comes with the AI's readings. */
+  const told = (): Line[] => [
+    h('span', {}, `${reply} `, h('span', { class: 'source' }, BLUE)),
+    session.readings.length
+      ? without(wrong, count(session, ...(wrong ? around(session, c.at) : ([c.at - 59, c.at + 1] as const))))
+      : '\u00a0',
+  ];
   /** What someone took for the baby, and what the monitor had shown in this birth. */
-  const ending = ({ took, both }: Found, i: Instant) =>
+  const ending = ({ took }: Found) =>
     took === 'mother'
-      ? `That was most likely the mother. The baby was the ${both ? 'slow' : 'other'} one, at ${i.baby}. In this birth the monitor made the same mistake.`
+      ? 'You most likely chose the mother. So did the monitor.'
       : took === 'baby'
-        ? `You found the baby. In this birth the monitor had not: it showed ${i.screen}, most likely the mother.`
-        : `In this birth the monitor showed ${i.screen}. That was most likely the mother.`;
+        ? 'You found the baby. The monitor had not.'
+        : 'The monitor most likely showed the mother.';
   /** The belly belongs to one second. While time runs, the chart takes its place. */
   const still = (yes: boolean) => {
     const was = stage.classList.contains('running');
@@ -560,6 +570,7 @@ export async function momentView(
     const stood = plot.root.getBoundingClientRect().top;
     player.pause();
     if (searching) {
+      room = task.offsetHeight;
       task.remove();
       page.classList.remove('seeking');
       still(true);
@@ -570,30 +581,28 @@ export async function momentView(
     title.hidden = false;
     controls.hidden = false;
     purpose.hidden = false;
-    purpose.textContent = PURPOSE;
+    serves();
     if (guess || !carried.has(c.clip)) carried.set(c.clip, { at: c.at, decision: guess });
     const i = session.at(c.at),
-      agree = Math.abs(i.screen - i.baby) <= RIGHT,
       job = ++shown,
-      hers = i.mother > 0 && Math.abs(i.screen - i.mother) <= 15;
-    const reply =
-      guess === null || found
-        ? ''
-        : guess === 'mother' && !agree && !hers
-          ? 'It was not the baby’s, but not clearly the mother’s either. '
-          : guess === 'neither' && hers && !agree
-            ? 'It was not the baby’s, but it follows the mother’s pulse. '
-            : agree === (guess === 'baby')
-              ? 'You were right. '
-              : agree
-                ? `${guess === null ? '' : guess === 'mother' ? 'You said the mother’s. ' : 'You said neither. '}This time the screen was right. `
-                : 'You said the baby’s, and so did the monitor. ';
-    told =
-      reply +
-      (agree
-        ? 'The black line is the monitor. The blue line is the baby, measured by an electrode on its head.'
-        : `${found ? ending(found, i) : hers ? 'The belt had most likely picked up the mother instead.' : 'The belt had lost the baby.'} The blue line is the baby, measured by an electrode on its head.`);
-    caption.textContent = 'The electrode on the baby’s head answers.';
+      hers = i.mother > 0 && Math.abs(i.screen - i.mother) <= 15,
+      right =
+        guess === 'baby'
+          ? !wrong
+          : guess === 'mother'
+            ? wrong && hers
+            : guess === 'neither' && wrong && !hers;
+    if (found) reply = ending(found);
+    else {
+      reply = right ? 'You were right. ' : guess === 'baby' ? 'The monitor said so too. ' : '';
+      if (!wrong)
+        reply += `${guess && !right ? 'It was the baby’s. ' : ''}This time the monitor was right${right ? ' too' : ''}.`;
+      else if (guess === 'mother' && !hers)
+        reply += 'It was not the baby’s, but not clearly the mother’s either.';
+      else reply += hers ? 'It was most likely the mother’s.' : 'The belt had lost the baby.';
+    }
+    hold(...told());
+    say('The electrode on the baby’s head answers.');
     plot.set({
       from: plot.around(c.at),
       at: c.at,
@@ -625,7 +634,7 @@ export async function momentView(
       },
       signal,
     );
-    if (!agree)
+    if (wrong)
       await run(
         620,
         (p) => {
@@ -634,7 +643,8 @@ export async function momentView(
         signal,
       );
     if (signal.aborted || job !== shown) return;
-    caption.textContent = told;
+    say(...told());
+    caption.firstElementChild!.lastElementChild!.classList.add('then');
     search?.tell();
     plot.set({ line: 1, fall: 1 });
     rest.hidden = false;
@@ -692,9 +702,11 @@ export async function momentView(
       controls.replaceChildren(...moving);
       if (had) play.focus({ preventScroll: true });
     }
-    caption.textContent = player.playing
-      ? `Black is the monitor, blue the baby, dotted the mother’s pulse. The AI answers ${session.late} seconds late, so its row lags behind.`
-      : `${tell(session.at(v.at))}${v.at >= plot.end - 1 ? ` ${ends}` : ''}`;
+    say(
+      player.playing
+        ? `Black is the monitor, blue the baby, dotted the mother’s pulse. The AI answers ${session.late} seconds late, so its row lags behind.`
+        : `${tell(session.at(v.at))}${v.at >= plot.end - 1 ? ` ${ends}` : ''}`,
+    );
   }
   /** One line about the second under the cursor. */
   function tell(i: Instant): string {

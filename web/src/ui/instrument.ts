@@ -848,18 +848,11 @@ export class Instrument {
     const [ring, before] = this.rows.alarm.querySelectorAll<HTMLElement>('span,em'),
       told = v.words === 'sentence';
     // The words name the second they are about, or an alarm that is not ringing beside black marks looks like a contradiction.
-    let rang = 0;
-    if (told)
-      for (let s = Math.max(0, v.at - BEFORE); s < v.at; s++) rang += this.session.alarm[s] === 1 ? 1 : 0;
     text(
       ring,
       v.asking
         ? 'after you decide'
-        : i.alarm
-          ? 'ringing'
-          : told && rang
-            ? `rang ${this.box.width < 390 ? `${rang} s` : `for ${rang} ${rang === 1 ? 'second' : 'seconds'}`} in this minute`
-            : 'not ringing',
+        : `${i.alarm ? '' : 'not '}ringing${told && !i.alarm ? (this.box.width < 340 ? ' now' : ' at this second') : ''}`,
     );
     text(before, !v.asking && !told && !i.alarm && this.box.column >= 280 ? ` at ${clock(v.at)}` : '');
     const quiet = v.asking || this.hides(about.second);

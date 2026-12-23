@@ -7,7 +7,7 @@ import { checkAll } from '../src/core/run';
 import { Session } from '../src/core/session';
 import type { Library } from '../src/core/store';
 import { filled, FINISHED } from '../src/ui/example';
-import { lastStretch, spoken } from '../src/ui/tail';
+import { count, lastStretch, spoken } from '../src/ui/tail';
 
 // The eleven births of the site, read by the networks of the site.
 const data = new URL('../public/data/', import.meta.url),
@@ -103,6 +103,9 @@ test('the replay on the first page: at 2:01:17 the AI could have doubted the num
     [from, to] = lastStretch(s)!,
     word = spoken(s, from);
   expect([from, word, to]).toEqual([7258, 7277, 7725]);
+  // The headline says that the simulated alarm rang first, on and off, and that the AI stayed on it.
+  expect(s.alarm.indexOf(1, from)).toBeLessThan(word);
+  expect(count(s, from, to)).toMatchObject({ seconds: 467, alarm: 203, flagged: 448 });
   // Before this second the monitor had shown nothing for a while. The first number was already wrong.
   expect(s.numbers(from - 1).screen).toBe(0);
   const { screen, baby } = s.numbers(from);

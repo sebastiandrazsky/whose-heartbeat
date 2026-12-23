@@ -645,6 +645,18 @@ select {
   letter-spacing: -0.005em;
   text-wrap: pretty;
 }
+.caption[style] {
+  align-items: flex-start; /* the room is kept, and the first words stay where they are */
+}
+.caption > span > span {
+  display: block;
+}
+.caption .source {
+  display: inline-block; /* where the line is too short for both, the second sentence takes the next one */
+}
+.purpose .source {
+  display: none;
+}
 .stage {
   position: relative;
 }
@@ -1233,6 +1245,9 @@ h2.large {
   white-space: nowrap;
   pointer-events: none;
 }
+.belly > .tag:not([style]) {
+  visibility: hidden; /* until the belly is measured it has no place yet */
+}
 .names .tag {
   transform: translate(0, -100%);
 }
@@ -1263,8 +1278,10 @@ h2.large {
 .fresh {
   pointer-events: none;
 }
+/* first what the electrode shows, then what the AI and the alarm made of it, in the headline and in the chart */
 .told.settled .track,
-.told.settled .rows {
+.told.settled .rows,
+.caption .then {
   animation: later 420ms ease 900ms backwards;
 }
 @keyframes later {
@@ -1394,10 +1411,21 @@ h2.large {
   .top nav a {
     font-size: 16px;
   }
+  /* four lines, as high as the question before them */
   .caption {
-    font-size: 18px;
-    min-height: calc(5.6em + 8px);
-    padding-bottom: 8px;
+    font-size: clamp(17px, 4.5vw, 18px);
+    line-height: 1.3;
+    min-height: calc(5.2em + 2px);
+    padding-bottom: 2px;
+  }
+  .caption > span > span {
+    display: inline;
+  }
+  .caption .source {
+    display: none;
+  }
+  .purpose .source {
+    display: inline;
   }
   .instrument {
     height: clamp(376px, calc(100svh - 412px), 500px);
@@ -1625,6 +1653,11 @@ h2.large {
   *::before,
   *::after {
     transition: none !important;
+  }
+  .told.settled .track,
+  .told.settled .rows,
+  .caption .then {
+    animation: none;
   }
 }
 
@@ -2825,5 +2858,12 @@ thead .axis span:nth-child(3) {
   .task,
   .sought:not(.seeking) .caption {
     min-height: 0;
+  }
+  /* as high as the two lines of the answer, so that the chart stays in its place */
+  .task {
+    padding-bottom: 2px;
+  }
+  .task p {
+    margin-top: 2px;
   }
 }

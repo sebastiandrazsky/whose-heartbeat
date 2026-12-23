@@ -1,5 +1,6 @@
 import type { Session } from '../core/session';
 import { h } from './dom';
+import { RIGHT } from './instrument';
 import { clock, linePath, stretches, timeMarks, x, type Frame } from './plot';
 import { mix, piece, place, type Start } from './whole';
 
@@ -9,18 +10,35 @@ export interface Count {
   /** Monitor and mother's sensor both gave a number, and how often they were within 10 beats. */ met: number;
   near: number;
   alarm: number;
-  flagged: number;
+  /** Seconds in which the alarm rang although the electrode agreed with the monitor. */ falsely: number;
+  /** Drawn black and drawn grey. */ flagged: number;
+  unsure: number;
   /** Monitor and electrode both gave a number, how often they were more than 20 beats apart, and how often less than 8. */ read: number;
   off: number;
   right: number;
 }
 export function count(s: Session, from: number, to: number): Count {
-  const c: Count = { seconds: to - from, met: 0, near: 0, alarm: 0, flagged: 0, read: 0, off: 0, right: 0 },
+  const c: Count = {
+      seconds: to - from,
+      met: 0,
+      near: 0,
+      alarm: 0,
+      falsely: 0,
+      flagged: 0,
+      unsure: 0,
+      read: 0,
+      off: 0,
+      right: 0,
+    },
     drawn = s.drawn();
   for (let t = from; t < to; t++) {
     const n = s.numbers(t);
-    if (s.alarm[t] === 1) c.alarm++;
+    if (s.alarm[t] === 1) {
+      c.alarm++;
+      if (n.baby && Math.abs(n.screen - n.baby) <= RIGHT) c.falsely++;
+    }
     if (drawn[t] === 'likely') c.flagged++;
+    else if (drawn[t] === 'unclear') c.unsure++;
     if (!n.screen) continue;
     if (n.mother) {
       c.met++;
@@ -128,10 +146,9 @@ export class Tail {
       [a, z] = this.stretch,
       done = pen >= r.seconds,
       x1 = Math.min(plot, x(f, r.seconds)),
-      c = count(this.session, a, Math.max(a, Math.min(z, Math.floor(pen)))),
-      // While time runs, the AI answers as late as it would have in the birth room.
+      // While time runs, the AI answers as late as it would have in the birth room. Nothing is counted before the end.
       heard = done ? stop : Math.max(from, Math.min(stop, this.session.judged(pen) + 1)),
-      flagged = done ? c.flagged : count(this.session, a, Math.max(a, Math.min(z, heard))).flagged,
+      c = done ? count(this.session, a, z) : null,
       drawn = this.session.drawn();
     this.at0 = { left, perSecond: scale, y160, y110, foot: rows[1] };
     const words = (t: string, props: Record<string, string | number>) => piece('text', props, t),
@@ -179,7 +196,7 @@ export class Tail {
     for (const [t0, t1] of stretches(from, heard, (s) => drawn[s] === 'likely'))
       block(t0, t1, 1, bar, 'full');
     if (say) {
-      if (stop >= this.word) this.speaks(g, f, y(172), rows[1], bar, x1, narrow);
+      if (stop >= this.word) this.speaks(g, f, y(172), rows[1], bar, done ? x1 : 0, narrow);
       g.push(
         words('Usual for a baby: 110 to 160', { x: 0, y: y(172) - 8 }),
         words(
@@ -189,20 +206,18 @@ export class Tail {
           narrow ? { x: 0, y: y(172) - 28 } : { x: x1, y: y(172) - 8, 'text-anchor': 'end' },
         ),
       );
-      const rows2 = [
-        ['Simulated alarm: ', 'rang for', c.alarm],
-        ['AI: ', 'flagged', flagged],
-      ] as const;
-      rows2.forEach(([who, did, n], k) => {
+      const lanes: [string, string][] = [
+        ['Simulated alarm', c ? `rang in ${c.alarm}` : ''],
+        ['AI', c ? `flagged ${c.flagged}` : ''],
+      ];
+      lanes.forEach(([who, did], k) => {
         const t = words('', { class: 'row', x: 0, y: rows[k] - 7 }),
           b = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
         b.setAttribute('class', 'who');
-        b.textContent = who;
+        b.textContent = c ? `${who}: ` : who;
         t.append(
           b,
-          stop > a
-            ? `${did} ${n} of ${narrow ? '' : 'the '}${done ? c.seconds : Math.floor(Math.min(z, stop)) - a}${narrow ? '' : ' shaded'} seconds`
-            : '',
+          c ? `${did} of ${narrow ? '' : 'the '}${c.seconds}${narrow ? '' : ' shaded'} seconds` : '',
         );
         g.push(t);
       });
@@ -247,7 +262,7 @@ export class Tail {
     this.root.style.setProperty('--from', `${left - 6}px`);
   }
 
-  /** The line at which the AI could have spoken, and how much of the recording was still to come. */
+  /** The line at which the AI could have spoken. At the end an arrow says how long the recording ran on from there. */
   private speaks(
     g: Element[],
     f: Frame,
@@ -260,18 +275,21 @@ export class Tail {
     const at = x(f, this.word),
       left = this.session.recording.seconds - this.word,
       y = row - (narrow ? 33 : 32),
-      words = `${Math.floor(left / 60)} min ${left % 60} s${narrow ? '' : ' of the recording still to come'}`,
+      words = `${narrow ? '' : 'After the AI’s first flag the recording '}ran on for ${Math.floor(left / 60)} min ${left % 60} s`,
       middle = (at + end) / 2,
       room = words.length * 3.6 + 8;
     g.push(
       piece('line', { class: 'word', x1: at, x2: at, y1: top, y2: row + bar }),
       piece('circle', { class: 'word', cx: at, cy: y, r: narrow ? 4.5 : 6 }),
-      // The arrow leaves room for its words.
-      piece('path', {
-        class: 'to-come',
-        d: `M${at + 12} ${y}H${middle - room}M${middle + room} ${y}H${end - 1}m-8 -5l8 5l-8 5`,
-      }),
-      piece('text', { class: 'to-come', x: middle, y: y + 5, 'text-anchor': 'middle' }, words),
     );
+    if (end)
+      g.push(
+        // The arrow leaves room for its words.
+        piece('path', {
+          class: 'to-come',
+          d: `M${at + 12} ${y}H${middle - room}M${middle + room} ${y}H${end - 1}m-8 -5l8 5l-8 5`,
+        }),
+        piece('text', { class: 'to-come', x: middle, y: y + 5, 'text-anchor': 'middle' }, words),
+      );
   }
 }
