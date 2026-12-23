@@ -17,7 +17,7 @@ import { list as births, opened } from './archive';
 import { calm, h, run } from './dom';
 import { filled } from './example';
 import { Instrument, said } from './instrument';
-import { carried, keep, review } from './kept';
+import { answer, carried, keep, review, whatStays } from './kept';
 import { Player } from './player';
 import { clock } from './plot';
 import { meanings, STATES, tally, Whole, trace } from './record';
@@ -418,12 +418,8 @@ export async function reviewView(
       t = plot.view.at,
       n = session.numbers(t),
       here = t >= m.from && t < m.to && n.screen > 0 && (n.baby > 0 || check(m).read < LEAST),
-      at = before?.at ?? (here ? t : check(m).at),
-      first =
-        before && !before.example && check(m).read >= LEAST
-          ? (before.first ?? (before.decision === d ? undefined : before.decision))
-          : undefined;
-    decided.set(m.from, { at, decision: d, ...(first ? { first } : {}) });
+      stored = answer(d, here ? t : check(m).at, before, canCheck(m));
+    decided.set(m.from, stored);
     keep(key, kept);
     again = false;
     if (before || m.missed) {
@@ -434,7 +430,7 @@ export async function reviewView(
       return;
     }
     player.pause();
-    show(at, true, plot.view.from);
+    show(stored.at, true, plot.view.from);
     plot.set({ line: 0 });
     sheet();
     focusOn();
@@ -592,7 +588,7 @@ export async function reviewView(
       because.replaceChildren(
         ...(again
           ? [
-              `${now.missed || c.read < LEAST ? '' : 'You have seen the electrode. '}${d?.example ? 'Your answer replaces the example.' : 'Your first answer stays in the record.'}`,
+              `${now.missed || c.read < LEAST ? '' : 'You have seen the electrode. '}${whatStays(d!, canCheck(now))}`,
             ]
           : now.missed
             ? [`The screen showed ${c.screen}, the electrode ${c.baby}.${near(c)}`]
