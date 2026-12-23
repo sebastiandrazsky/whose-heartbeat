@@ -307,6 +307,7 @@ export interface Judged {
   decision?: Decision;
   /** The answer before the AI, the alarm and perhaps the electrode were seen, if it was changed later. */ first?: Decision;
   /** Filled in to show a finished record, not decided by anyone. */ example?: boolean;
+  /** The answers had been on the screen before the decision, so it is no independent one. */ seen?: boolean;
   check: Check;
   /** Nobody has decided yet, so the electrode's numbers stay out. */ open: boolean;
 }
@@ -328,11 +329,11 @@ export function toCsv(p: Paper, list: Judged[]): string {
   const words: Partial<Record<Decision, string>> = { changed: 'it changed', unclear: "can't tell" },
     word = (d?: Decision) => (d ? (words[d] ?? d) : '');
   const head =
-    'recording,case_number,reviewed_by,from_second,to_second,from_clock_time,shown_second,screen_bpm,mother_bpm,electrode_bpm,seconds_with_mother,seconds_within_10_of_mother,seconds_with_electrode,seconds_over_20_from_electrode,electrode_says,seconds_slow_behind_normal_number,electrode_bpm_then,ai,decision,first_decision,remarks,source';
+    'recording,case_number,reviewed_by,from_second,to_second,from_clock_time,shown_second,screen_bpm,mother_bpm,electrode_bpm,seconds_with_mother,seconds_within_10_of_mother,seconds_with_electrode,seconds_over_20_from_electrode,electrode_says,seconds_slow_behind_normal_number,electrode_bpm_then,ai,decision,first_decision,answer_seen_before,remarks,source';
   return (
     [
       head,
-      ...list.map(({ from, to, ai, decision, first, example, check: c, open }) =>
+      ...list.map(({ from, to, ai, decision, first, example, seen, check: c, open }) =>
         [
           p.recording,
           p.caseNumber,
@@ -354,6 +355,7 @@ export function toCsv(p: Paper, list: Judged[]): string {
           open ? '' : ai,
           word(decision),
           word(first),
+          decision && seen ? 'yes' : '',
           p.remarks,
           `${example ? 'example decision, ' : ''}research demo, not for patient care`,
         ]

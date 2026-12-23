@@ -1,4 +1,4 @@
-import { LEAST, type Check, type Fit, type SlowHeart } from '../core/moments';
+import { fits, LEAST, truthOf, type Check, type Decision, type Fit, type SlowHeart } from '../core/moments';
 import { clock } from './plot';
 import type { Count } from './tail';
 
@@ -15,6 +15,18 @@ export const many = (n: number, one: string) =>
   `${n} ${one}${n === 1 ? '' : /(s|ch)$/.test(one) ? 'es' : 's'}`;
 export const listed = (all: string[]) =>
   all.length < 2 ? all.join('') : `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`;
+const upper = (t: string) => t[0].toUpperCase() + t.slice(1);
+/** Moments by their numbers: "moments 1 to 3 and 6". */
+export function moments(numbers: number[]): string {
+  const runs: [number, number][] = [];
+  for (const n of numbers) {
+    const last = runs.at(-1);
+    if (last && n === last[1] + 1) last[1] = n;
+    else runs.push([n, n]);
+  }
+  // Two in a row are no stretch: "8 and 9".
+  return `moment${numbers.length === 1 ? '' : 's'} ${listed(runs.flatMap(([a, z]) => (z > a + 1 ? [`${a} to ${z}`] : a === z ? [`${a}`] : [`${a}`, `${z}`])))}`;
+}
 /** A number and its unit stay on one line. */
 const whole = (t: string) =>
   t.replace(/(\d) (min|s\b|second|beats)/g, '$1\u00a0$2').replace(/min (?=\d)/g, 'min\u00a0');
@@ -40,9 +52,42 @@ export function slowThen(c: Check): string {
     : c.slowLow
       ? `between ${c.slowLow} and ${c.slowHigh}`
       : `around ${c.slowAt}`;
+  // Only what holds for all the wrong seconds is said of them all. A few that differ may be left out where the others are close together.
+  const all = c.slow === c.wrong || (c.slowMost && c.slow >= c.wrong * 0.9);
   return whole(
-    `${c.slow < c.wrong * 0.8 ? `In ${long(c.slow)} the baby’s heart was slow` : c.wrong < c.read * 0.8 ? 'Where the number was wrong, the baby’s heart was slow' : 'The baby’s heart was slow in these seconds'}: ${rate}.`,
+    `${!all ? `In ${c.slow} of the ${c.wrong} wrong seconds the baby’s heart was slow` : c.wrong < c.read * 0.8 ? 'Where the number was wrong, the baby’s heart was slow' : 'The baby’s heart was slow in these seconds'}: ${rate}.`,
   );
+}
+/** What the electrode says to a decision, in plain words. It can show that the number was wrong, not whose it was. If it gave a number in less than half of the moment's `length` seconds, it speaks only of those. */
+export function reply(d: Decision, c: Check, length: number): string {
+  const says = truthOf(c);
+  if (says === 'none')
+    return c.read
+      ? `The electrode gave a number in only ${long(c.read)}, too little to check it.`
+      : 'The electrode gave no number here, so nothing can confirm it.';
+  if (says === 'mixed') return 'The electrode does not settle it.';
+  const fit = fits(d, c),
+    partly = (d === 'changed' && fit === 'agrees') || (says === 'part' && c.wrong * 2 < c.read);
+  if (c.read * 2 < length) {
+    const share = (n: number) => `in\u00a0${n}\u00a0of\u00a0${c.read}\u00a0seconds`,
+      it =
+        fit === 'open'
+          ? 'Where the electrode could check, it says'
+          : `The electrode ${fit} where it could check`;
+    if (partly) return `${it}: partly the baby, partly not.`;
+    return says === 'right'
+      ? `${it}: the baby ${share(c.right)}. There the AI was wrong to doubt it.`
+      : `${it}: not the baby ${share(c.wrong)}.`;
+  }
+  const it = `The electrode ${fit === 'open' ? 'says' : fit}`,
+    much = says === 'wrong' ? 'this' : 'most of this';
+  if (says === 'right') return `${it}: this was the baby. The AI was wrong to doubt it.`;
+  if (partly) return `${it}: partly the baby, partly not.`;
+  return fit === 'agrees'
+    ? `${it} that ${much} was not the baby.`
+    : fit === 'disagrees'
+      ? `${it}: ${much} was not the baby.`
+      : `${it}: ${says === 'wrong' ? '' : 'mostly '}not the baby.`;
 }
 /** How long the heart was slow in all, and how much of it a normal number hid. */
 export function slowInAll(s: SlowHeart): string {
@@ -79,7 +124,43 @@ export function slowParts(s: SlowHeart): string {
     `The electrode gave a number for ${long(s.read)}. In the ${long(s.slow)} in which it was under 110, the monitor showed ${listed(parts)}.`,
   );
 }
-const upper = (t: string) => t[0].toUpperCase() + t.slice(1);
+/** An open moment by its number on the list: whether its answers have been on the screen before, and whether the electrode can check it. */
+export interface Open {
+  n: number;
+  known: boolean;
+  can: boolean;
+}
+/** Nothing is left that the visitor could decide without knowing it and that the electrode could check. */
+export const stale = (open: Open[]): boolean =>
+  open.some((m) => m.known) && !open.some((m) => !m.known && m.can);
+/** Said once, where a review opens: what the visitor has seen already, what is new, and why it does not begin with moment 1. `mine`: it opens with their answer from the first page, so that one is not in `open`. */
+export function opens(now: Open, mine: boolean, open: Open[]): string {
+  const known = open.filter((m) => m.known),
+    fresh = open.filter((m) => !m.known),
+    names = (some: Open[]) => moments(some.map((m) => m.n)),
+    them = (some: Open[]) => (some.length === 1 ? 'it' : 'them'),
+    seen =
+      known.length > 0 &&
+      `You have already seen the answer${known.length === 1 ? '' : 's'} to ${names(known)}`;
+  if (seen && stale(open))
+    return `${seen}.${fresh.length ? ` ${upper(names(fresh))} ${fresh.length === 1 ? 'is' : 'are'} new, but no electrode can check ${them(fresh)}.` : ''}`;
+  const first = Math.min(...[now, ...open].filter((m) => m.can).map((m) => m.n)),
+    early = now.can ? open.filter((m) => m.n < first) : [],
+    end = early.length > 0 && `${upper(names(early))} ${early.length === 1 ? 'comes' : 'come'} at the end`;
+  if (mine)
+    return [seen && `${seen}.`, end && `${end}, because no electrode can check ${them(early)}.`]
+      .filter(Boolean)
+      .join(' ');
+  if (seen) return `${seen}${end ? `, so we start with moment ${now.n}. ${end}` : ''}.`;
+  return end ? `We start with moment ${now.n}, because the electrode can check it. ${end}.` : '';
+}
+/** How many of the decided moments someone had seen the answers to. Their answers are no independent ones, and the record says so. */
+export const seenBefore = (n: number, of: number): string =>
+  !n
+    ? ''
+    : of === 1
+      ? 'You had seen the answer before you decided.'
+      : `You had seen the ${n === 1 ? 'answer to one' : `answers to ${n === of ? 'all' : n}`} of these moments before you decided.`;
 /** How the answers fit the electrode, so that nobody has to work it out from the table. An answer the electrode leaves open is not counted as wrong. */
 export function agreed(
   { agrees, disagrees, open }: Record<Fit, number>,

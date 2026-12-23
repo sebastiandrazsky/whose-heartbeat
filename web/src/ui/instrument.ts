@@ -30,6 +30,8 @@ const move = (e: HTMLElement, left: number, top: number) => {
 const BEFORE = 60,
   AFTER = 90,
   PHONE = 760;
+/** Seconds on both sides of a stretch that has to be seen as a whole. */
+const EDGE = 8;
 /** Where the letters of Besley stand in a line as high as the type size, and how high its figures are. */
 const FOOT = 0.9125,
   FIGURE = 0.76;
@@ -105,6 +107,8 @@ export class Instrument {
   private readonly back = svg('g', {}, this.art);
   private readonly tracks = svg('g', { class: 'rows' }, this.art);
   private readonly tocoArea = svg('path', { class: 'toco' }, this.art);
+  private readonly tocoEdge = svg('path', { class: 'edge' }, this.art);
+  private readonly hers = svg('path', { class: 'hers' }, this.art);
   private readonly babyLine = svg('path', { class: 'baby' }, this.art);
   private readonly motherLine = svg('path', { class: 'mother' }, this.art);
   private readonly screenLine = svg('path', { class: 'screen' }, this.art);
@@ -234,16 +238,24 @@ export class Instrument {
   }
   /** Four shows ten minutes instead of two and a half: a trace is read over a longer time than one moment. */
   zoom = 1;
+  /** The stretch someone has to judge. A phone draws time closer together for a longer one, because nobody should decide on something they can't see. Only what would take more than four times the usual seconds stays cut. */
+  whole: () => [number, number] | null = () => null;
+  private get needs(): number {
+    const [a, z] = (this.narrow && this.whole()) || [0, 0],
+      long = z - a + 2 * EDGE;
+    return long > 2 * (BEFORE + AFTER) ? 0 : long;
+  }
   /** Seconds in view. */
   get span(): number {
-    return ((BEFORE + AFTER) / (this.narrow ? 2 : 1)) * this.zoom;
+    return Math.max(((BEFORE + AFTER) / (this.narrow ? 2 : 1)) * this.zoom, this.needs);
   }
   get end(): number {
     return Math.min(this.session.recording.seconds, this.view.from + this.span);
   }
   /** Where a stretch around this second starts. */
   around(second: number): number {
-    return Math.max(0, second - (BEFORE / (this.narrow ? 2 : 1)) * this.zoom);
+    const first = this.span === this.needs ? this.whole()![0] - EDGE : null;
+    return Math.max(0, first ?? second - (BEFORE / (this.narrow ? 2 : 1)) * this.zoom);
   }
   set(v: Partial<View>): void {
     Object.assign(this.view, v);
@@ -392,8 +404,9 @@ export class Instrument {
     let d = '';
     if (this.view.toco)
       for (let i = this.view.from * 4; i < this.end * 4; i += 2)
-        d += `${d ? 'L' : `M${left} ${floor}L`}${this.X(i / 4).toFixed(1)} ${(floor - Math.min(1, r.toco[i] / 128) * tall).toFixed(1)}`;
-    put(this.tocoArea, { d: d && `${d}V${floor}Z` });
+        d += `${d ? 'L' : 'M'}${this.X(i / 4).toFixed(1)} ${(floor - Math.min(1, r.toco[i] / 128) * tall).toFixed(1)}`;
+    put(this.tocoArea, { d: d && `${d}V${floor}H${left}Z` });
+    put(this.tocoEdge, { d }); // inside a shaded moment the area alone can hardly be seen
     if (d) {
       const e = h('span', { class: 'rate low' }, 'Contractions');
       e.style.left = `${left}px`;
@@ -421,8 +434,11 @@ export class Instrument {
     const lineEnd = v.truth ? v.from + (pen - v.from) * v.line : v.from;
     put(this.screenLine, { d: linePath(v.heard?.line ?? r.belt, f, v.from, pen) });
     put(this.babyLine, { d: v.truth && v.electrode ? this.electrodePath(lineEnd) : '' });
-    put(this.motherLine, { d: v.truth && v.fall >= 1 ? linePath(r.mother, f, v.from, pen) : '' });
-    for (const g of [this.screenLine, this.babyLine, this.motherLine])
+    const pulse = v.truth && v.fall >= 1 ? linePath(r.mother, f, v.from, pen) : '';
+    put(this.motherLine, { d: pulse });
+    // In a review her line has the red of the replay behind it: whether the monitor followed it is what has to be judged.
+    put(this.hers, { d: v.toco ? pulse : '' });
+    for (const g of [this.screenLine, this.babyLine, this.motherLine, this.hers])
       g.setAttribute('transform', `translate(${left} ${top})`);
 
     // cursor, dots and the distance between the two hearts

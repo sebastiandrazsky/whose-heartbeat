@@ -6,7 +6,7 @@ import { parseFhrm, type Recording } from '../src/core/recording';
 import { checkAll } from '../src/core/run';
 import { Session } from '../src/core/session';
 import type { Library } from '../src/core/store';
-import { filled, FINISHED } from '../src/ui/example';
+import { filled, FINISHED, UNSEEN } from '../src/ui/example';
 import { count, lastStretch, silence, spoken } from '../src/ui/tail';
 
 // The eleven births of the site, read by the networks of the site.
@@ -135,6 +135,12 @@ test('the replay on the first page: at 2:01:17 the AI could have doubted the num
   expect(s.judged(word - 1)).toBeLessThan(from);
   expect(s.judged(word)).toBe(from);
 }, 60_000);
+
+test('the birth offered as one nobody has seen is on the site, and not on the first page', () => {
+  expect(library.clips.map((c) => c.id)).toContain(UNSEEN);
+  expect(library.cases.map((c) => c.clip)).not.toContain(UNSEEN);
+  expect(FINISHED).not.toContain(UNSEEN);
+});
 
 test('the example fills every stretch of its birth, and nothing someone has decided', () => {
   const [, query] = FINISHED.split('?'),

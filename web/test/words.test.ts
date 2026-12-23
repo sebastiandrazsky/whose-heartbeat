@@ -1,9 +1,24 @@
 import { expect, test } from 'vitest';
-import { check, slowHeart } from '../src/core/moments';
+import { check, slowHeart, type Check, type Decision } from '../src/core/moments';
 import { HZ, type Recording } from '../src/core/recording';
 import { Session } from '../src/core/session';
 import { count } from '../src/ui/tail';
-import { agreed, beyond, hers, hid, slowInAll, slowParts, slowThen, stayed, without } from '../src/ui/words';
+import {
+  agreed,
+  beyond,
+  hers,
+  hid,
+  moments,
+  opens,
+  reply,
+  seenBefore,
+  slowInAll,
+  slowParts,
+  slowThen,
+  stale,
+  stayed,
+  without,
+} from '../src/ui/words';
 
 /** The sentences keep a number and its unit on one line. Here the spaces do not matter. */
 const plain = (t: string) => t.replaceAll('\u00a0', ' ');
@@ -172,6 +187,128 @@ test('how slow the heart was: a value for many seconds, and a lowest one only if
     'Where the number was wrong, the baby’s heart was slow: mostly around 70.',
   );
   expect(said([70, 70, 70, 70])).toBe('');
+});
+
+/** Moment 8 of Birth 7: 117 seconds long, 57 of them checked. */
+const half: Check = {
+  ...{ read: 57, wrong: 31, right: 11, met: 96, near: 94, at: 0, screen: 125, mother: 134, baby: 77 },
+  ...{ times: 1, slow: 26, slowAt: 77, slowMost: false, slowLow: 60, slowHigh: 100 },
+};
+test('a slow heart is said of all the wrong seconds only if it holds for all of them', () => {
+  expect(plain(slowThen(half))).toBe(
+    'In 26 of the 31 wrong seconds the baby’s heart was slow: between 60 and 100.',
+  );
+  expect(plain(slowThen({ ...half, slow: 31 }))).toBe(
+    'Where the number was wrong, the baby’s heart was slow: between 60 and 100.',
+  );
+  // One or two seconds that differ are left out where the others are close together, and only there.
+  expect(plain(slowThen({ ...half, slow: 28, slowMost: true }))).toBe(
+    'Where the number was wrong, the baby’s heart was slow: mostly around 77, lowest 60.',
+  );
+  expect(plain(slowThen({ ...half, slow: 30 }))).toMatch(/^In 30 of the 31 wrong seconds/);
+  expect(plain(slowThen({ ...half, slow: 27, slowMost: true }))).toMatch(/^In 27 of the 31 wrong seconds/);
+});
+
+test('the electrode speaks for a moment only if it checked half of it, else for the seconds it had', () => {
+  const said = (d: Decision, c: Partial<Check> = {}, length = 117) =>
+    plain(reply(d, { ...half, ...c }, length));
+  expect(said('mother')).toBe('The electrode agrees where it could check: not the baby in 31 of 57 seconds.');
+  expect(said('baby')).toBe(
+    'The electrode disagrees where it could check: not the baby in 31 of 57 seconds.',
+  );
+  expect(said('unclear')).toBe('Where the electrode could check, it says: not the baby in 31 of 57 seconds.');
+  expect(said('changed')).toBe('The electrode agrees where it could check: partly the baby, partly not.');
+  expect(said('mother', { wrong: 20 })).toBe(
+    'Where the electrode could check, it says: partly the baby, partly not.',
+  );
+  const right = { wrong: 2, right: 50 };
+  expect(said('baby', right)).toBe(
+    'The electrode agrees where it could check: the baby in 50 of 57 seconds. There the AI was wrong to doubt it.',
+  );
+  expect(said('mother', right)).toMatch(
+    /^The electrode disagrees where it could check: the baby in 50 of 57/,
+  );
+  // Half of the moment is enough to speak of the moment.
+  expect(said('mother', {}, 114)).toBe('The electrode agrees that most of this was not the baby.');
+  expect(said('baby', {}, 114)).toBe('The electrode disagrees: most of this was not the baby.');
+  expect(said('neither', { wrong: 50 }, 60)).toBe('The electrode agrees that this was not the baby.');
+  expect(said('unclear', { wrong: 50 }, 60)).toBe('The electrode says: not the baby.');
+  expect(said('changed', {}, 60)).toBe('The electrode agrees: partly the baby, partly not.');
+  expect(said('mother', right, 60)).toBe(
+    'The electrode disagrees: this was the baby. The AI was wrong to doubt it.',
+  );
+  // Too little to say anything stays what it was.
+  expect(said('mother', { read: 3 })).toBe(
+    'The electrode gave a number in only 3 seconds, too little to check it.',
+  );
+  expect(said('mother', { read: 0 })).toBe('The electrode gave no number here, so nothing can confirm it.');
+  expect(said('mother', { wrong: 5 })).toBe('The electrode does not settle it.');
+});
+
+test('where a review opens, it says which answers were seen before and which moments are new, for any list', () => {
+  expect([[4], [4, 5], [4, 5, 6], [1, 2, 3, 6], [2, 5, 6, 8, 9, 10]].map(moments)).toEqual([
+    'moment 4',
+    'moments 4 and 5',
+    'moments 4 to 6',
+    'moments 1 to 3 and 6',
+    'moments 2, 5, 6 and 8 to 10',
+  ]);
+  const list = (length: number, known: number[], can: number[]) =>
+      Array.from({ length }, (_, k) => ({
+        n: k + 1,
+        known: known.includes(k + 1),
+        can: can.includes(k + 1),
+      })),
+    /** Opens with moment `n`. With `mine` it was answered on the first page, so it is not open any more. */
+    said = (all: ReturnType<typeof list>, n: number, mine = false) =>
+      opens(
+        all[n - 1],
+        mine,
+        all.filter((m) => !mine || m.n !== n),
+      );
+  // Birth 7 after the replay, with an answer from the first page and without one.
+  const seven = list(11, [7, 8, 9, 10, 11], [7, 8, 9]);
+  expect(stale(seven)).toBe(true);
+  expect(said(seven, 7, true)).toBe(
+    'You have already seen the answers to moments 8 to 11. Moments 1 to 6 are new, but no electrode can check them.',
+  );
+  expect(said(seven, 7)).toBe(
+    'You have already seen the answers to moments 7 to 11. Moments 1 to 6 are new, but no electrode can check them.',
+  );
+  // Only the minute of the first page was seen.
+  expect(said(list(11, [7], [7, 8, 9]), 8)).toBe(
+    'You have already seen the answer to moment 7, so we start with moment 8. Moments 1 to 6 come at the end.',
+  );
+  expect(said(list(11, [7], [7, 8, 9]), 7, true)).toBe(
+    'Moments 1 to 6 come at the end, because no electrode can check them.',
+  );
+  // Another birth, in which something new can still be checked.
+  const five = list(
+    22,
+    [19],
+    [...Array(21)].map((_, k) => k + 2),
+  );
+  expect(stale(five)).toBe(false);
+  expect(said(five, 2)).toBe(
+    'You have already seen the answer to moment 19, so we start with moment 2. Moment 1 comes at the end.',
+  );
+  // After the finished record nothing is new. In an own file nothing was seen, with an electrode or without one.
+  expect(said(list(3, [1, 2, 3], [2]), 2)).toBe('You have already seen the answers to moments 1 to 3.');
+  expect(said(list(4, [3, 4], [3]), 3)).toBe(
+    'You have already seen the answers to moments 3 and 4. Moments 1 and 2 are new, but no electrode can check them.',
+  );
+  expect(said(list(3, [], [2, 3]), 2)).toBe(
+    'We start with moment 2, because the electrode can check it. Moment 1 comes at the end.',
+  );
+  expect(said(list(3, [], [1, 3]), 1)).toBe('');
+  expect(said(list(3, [], []), 1)).toBe('');
+  expect([seenBefore(0, 3), seenBefore(1, 1), seenBefore(1, 3), seenBefore(2, 3), seenBefore(3, 3)]).toEqual([
+    '',
+    'You had seen the answer before you decided.',
+    'You had seen the answer to one of these moments before you decided.',
+    'You had seen the answers to 2 of these moments before you decided.',
+    'You had seen the answers to all of these moments before you decided.',
+  ]);
 });
 
 test('how the answers fit the electrode: whoever is always wrong reads it, and what stays open is not counted as wrong', () => {

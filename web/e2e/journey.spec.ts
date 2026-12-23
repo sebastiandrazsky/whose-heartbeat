@@ -1292,14 +1292,16 @@ test('review: decide on a moment, then the electrode answers, then save', async 
   expect(table).toMatch(/likely not the baby,mother,/);
 });
 
-test('review: where only most of a moment was wrong, the electrode does not agree with all of it', async ({
+test('review: where the electrode could check less than half of a moment, it speaks only of those seconds', async ({
   page,
 }) => {
   await page.goto('/#review?birth=DopMHRTrain0157&at=7300');
   await expect(page.getByText(/^Moment 8 of 11/)).toBeVisible();
   await page.getByRole('button', { name: /^The mother’s/ }).click();
   await expect(
-    page.getByText(/^You decided: the mother’s\. The electrode agrees that most of this was not the baby\./),
+    page.getByText(
+      /^You decided: the mother’s\. The electrode agrees where it could check: not the baby in\s31\sof\s57\sseconds\. In 26 of the 31 wrong seconds the baby’s heart was slow: between 60 and 100\.$/,
+    ),
   ).toBeVisible();
   await expect(
     page.getByText(/^Of the 57 seconds it could check: 31 not the baby, 11 the baby, 15 too close to call\./),
@@ -1307,9 +1309,162 @@ test('review: where only most of a moment was wrong, the electrode does not agre
   await page.getByRole('button', { name: 'Change', exact: true }).click();
   await page.getByRole('button', { name: /^The baby’s/ }).click();
   await expect(
-    page.getByText(/^You decided: the baby’s\. The electrode disagrees: most of this was not the baby\./),
+    page.getByText(
+      /^You decided: the baby’s\. The electrode disagrees where it could check: not the baby in\s31\sof\s57\sseconds\./,
+    ),
   ).toBeVisible();
 });
+
+test('review after the replay: it says what was seen before, marks it in the record, and offers a new birth', async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#moment?case=1');
+  await page.getByRole('button', { name: 'The baby’s', exact: true }).click();
+  await whole(page);
+  await page.locator('.bar').getByRole('link', { name: 'Go through this birth' }).click();
+  const because = page.locator('.because'),
+    row = (at: string) => page.locator('.sheet tbody tr').filter({ hasText: at }),
+    sum = page.locator('.sheet .sum').last(),
+    first = page.getByText('Decide first.', { exact: false }),
+    other = page.getByRole('link', { name: 'Review a birth you have not seen' });
+  // The first answer came before the electrode's. The moments after it were in the replay.
+  await expect(because).toContainText(
+    'This was your answer on the first page. You have already seen the answers to moments 8 to 11. Moments 1 to 6 are new, but no electrode can check them. Review a birth you have not seen.',
+  );
+  await expect(other).toBeInViewport({ ratio: 1 });
+  await expect(row('1:59:01')).toContainText('the baby’s');
+  await expect(page.locator('.sheet').getByText('answer seen before')).toHaveCount(0);
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await expect(page.getByText(/^Moment 8 of 11/)).toBeVisible();
+  await expect(because).toHaveText('You have seen the answer before. The record will say so.');
+  await expect(first).toHaveCount(0);
+  // What someone has seen survives a reload, like the decisions.
+  await page.reload();
+  await expect(page.getByText(/^Moment 8 of 11/)).toBeVisible();
+  await expect(because).toHaveText('You have seen the answer before. The record will say so.');
+  await page.getByRole('button', { name: /^The mother’s/ }).click();
+  await expect(row('2:00:58')).toContainText('the mother’sanswer seen before');
+  await expect(sum).toContainText('You had seen the answer to one of these moments before you decided.');
+  await expect(page.locator('.sheet .notes')).toContainText('“Answer seen before” means');
+  // A new moment is still asked about first, and its answer carries no mark.
+  await row('30:14').getByRole('button').click();
+  await expect(page.getByText(/^Moment 1 of 11/)).toBeVisible();
+  if (!isMobile) await expect(first).toBeVisible();
+  await page.getByRole('button', { name: /^I can’t tell/ }).click();
+  await expect(row('30:14')).toContainText('can’t tell');
+  await expect(row('30:14')).not.toContainText('answer seen before');
+  // On paper and in the saved table the mark stands too.
+  await page.emulateMedia({ media: 'print' });
+  await expect(row('2:00:58').getByText('answer seen before')).toBeVisible();
+  await page.emulateMedia({ media: 'screen' });
+  const saved = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save as a table' }).click();
+  const lines = readFileSync((await (await saved).path())!, 'utf8').split('\n'),
+    column = lines[0].split(',').indexOf('answer_seen_before'),
+    marked = (from: number) => lines.find((l) => l.startsWith(`Birth 7,,,${from},`))!.split(',')[column];
+  expect(['7141', '7258', '1814'].map((s) => marked(Number(s)))).toEqual(['', 'yes', '']);
+  // The other birth has nothing the first page has shown.
+  await page.goto('/#review?birth=DopMHRTrain0158');
+  await expect(asks(page)).toBeVisible();
+  await expect(because).toContainText('We start with moment 5, because the electrode can check it.');
+  await expect(because).not.toContainText('already seen');
+  if (!isMobile) await expect(first).toBeVisible();
+});
+
+test('review after the finished record: nothing there is new any more, and the page says so', async ({
+  page,
+}) => {
+  await page.goto('/#review?birth=DopMHRTrain0157&example=1');
+  await page.getByRole('button', { name: 'Clear the example' }).click();
+  await expect(asks(page)).toBeVisible();
+  await expect(page.locator('.because')).toHaveText(
+    'You have already seen the answers to moments 1 to 11. Review a birth you have not seen. ',
+  );
+  await page.getByRole('button', { name: /^The mother’s/ }).click();
+  await expect(page.locator('.sheet tr[aria-current]')).toContainText('answer seen before');
+  await expect(page.locator('.sheet .sum').last()).toContainText(
+    'You had seen the answer before you decided.',
+  );
+  await page.getByRole('link', { name: 'All births' }).click();
+  await page.goto('/#review?birth=DopMHRTrain0157');
+  await expect(page.getByText(/^Moment 8 of 11/)).toBeVisible();
+  await expect(page.locator('.because')).toHaveText(
+    'You have seen the answer before. The record will say so.',
+  );
+});
+
+test(
+  'review: on a phone the whole moment is on the chart before the question is answered',
+  { tag: '@phone' },
+  async ({ page }) => {
+    const seconds = async () => [
+      Number(await slider(page).getAttribute('min')),
+      Number(await slider(page).getAttribute('max')) + 1,
+    ];
+    for (const [width, height] of [
+      [390, 844],
+      [390, 664],
+      [360, 740],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.goto('about:blank');
+      // 1 min 57 s, more than the 75 seconds the chart usually shows there.
+      await page.goto('/#review?birth=DopMHRTrain0157&at=7300');
+      await expect(page.getByText(/^Moment 8 of 11: 1 min 57 s from 2:00:58/)).toBeVisible();
+      await expect(asks(page)).toBeVisible();
+      const [from, to] = await seconds();
+      expect(from).toBeLessThan(7258);
+      expect(to).toBeGreaterThan(7258 + 117);
+      const [a, z] = await shade(page),
+        chart = (await page.locator('.instrument').boundingBox())!;
+      expect(a).toBeGreaterThan(44);
+      expect(z).toBeLessThan(chart.width - 92);
+      expect(((z - a) / (chart.width - 44 - 92 - 16)) * (to - from)).toBeCloseTo(117, 0);
+      // A short one has the usual scale again.
+      await page.getByRole('button', { name: 'Previous' }).click();
+      await expect(page.getByText(/^Moment 7 of 11/)).toBeVisible();
+      const [b, y] = await seconds();
+      expect(y - b).toBe(75);
+    }
+  },
+);
+
+test(
+  'review: a letter answers the question from the page, but not from a link or the record',
+  { tag: '@laptop' },
+  async ({ page }) => {
+    // High enough that the chart and the record are both in view.
+    await page.setViewportSize({ width: 1440, height: 2000 });
+    await page.goto('/#review?birth=DopMHRTrain0157');
+    await expect(page.getByText(/^Moment 7 of 11/)).toBeVisible();
+    const none = page.getByText(/^You decided 0 of 11/);
+    for (const e of [
+      page.getByRole('link', { name: 'All births' }),
+      page.getByRole('link', { name: 'Evidence' }),
+      page.locator('.foot a').first(),
+      page.getByRole('button', { name: 'Print', exact: true }),
+      page.locator('.sheet tbody button').first(),
+    ]) {
+      await e.focus();
+      for (const key of ['b', 'm', 'x', 'c', 'u', 'n', 'p']) await page.keyboard.press(key);
+      await expect(e).toBeFocused();
+      await expect(asks(page)).toBeVisible();
+      await expect(page.getByText(/^Moment 7 of 11/)).toBeVisible();
+      await expect(none).toBeVisible();
+    }
+    // The buttons of the chart belong to the question. So does a moment that was opened from the record.
+    await page.getByRole('button', { name: 'Wider view' }).focus();
+    await page.keyboard.press('n');
+    await expect(page.getByText(/^Moment 8 of 11/)).toBeVisible();
+    await page.locator('.sheet tbody button', { hasText: '1:59:01' }).click();
+    await expect(page.getByText(/^Moment 7 of 11/)).toBeVisible();
+    await page.keyboard.press('b');
+    await expect(page.getByText(/^You decided: the baby’s\./)).toBeVisible();
+    await expect(page.getByText(/^You decided 1 of 11/)).toBeVisible();
+  },
+);
 
 const FINISHED = '/#review?birth=DopMHRTrain0157&example=1',
   stored = (page: Page) =>

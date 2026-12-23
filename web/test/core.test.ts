@@ -364,11 +364,15 @@ describe('moments to look at again', () => {
         open: false,
         check: c,
       },
+      { from: 75, to: 95, ai: 'unsure', decision: 'baby', seen: true, open: false, check: c },
       { from: 200, to: 220, ai: 'low number. Whose is it?', open: true, check: c },
     ]);
     expect(table).toContain(
-      '"\'=evil,name",A-17,K. M.,50,75,14:00:50,59,140,132,61,10,10,25,20,not the baby,20,61,likely not the baby,mother,baby,"two\nlines","research demo, not for patient care"',
+      '"\'=evil,name",A-17,K. M.,50,75,14:00:50,59,140,132,61,10,10,25,20,not the baby,20,61,likely not the baby,mother,baby,,"two\nlines","research demo, not for patient care"',
     );
+    // An answer that had been on the screen before says so in a column of its own.
+    expect(table.split('\n')[0]).toContain(',decision,first_decision,answer_seen_before,remarks,');
+    expect(table).toContain(',unsure,baby,,yes,"two\nlines",');
     expect(table).toContain('200,220,14:00:200,59,140,132,,10,10,,,,,,,,,'); // an open decision gives neither the electrode nor the AI away
     expect(
       suspects(
