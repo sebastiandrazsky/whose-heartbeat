@@ -370,6 +370,28 @@ describe('moments to look at again', () => {
     // Shorter than one block, it is still one block.
     expect(end(100)).toEqual([[0, 100, 'look', 45, 55, 100, 100]]);
   });
+  test('a block with no mix-up found says what was counted, not that there was none', () => {
+    // 28 flagged seconds across the border of two blocks, then 100 while her sensor was silent. Every block is clear, and both stretches are moments.
+    const list = Array.from({ length: 900 }, (_, s) =>
+        s >= 286 && s < 314
+          ? reading('not-the-baby')
+          : s >= 750 && s < 850
+            ? reading('not-the-baby', 61)
+            : reading('no-mixup-found'),
+      ),
+      blocks = record(list, policy);
+    expect(blocks.map((b) => [b.state, b.likely])).toEqual([
+      ['clear', 14],
+      ['clear', 14],
+      ['clear', 0],
+    ]);
+    expect(suspects(list, policy, () => 140, 0, blocks).map((m) => [m.from, m.to, m.sure])).toEqual([
+      [286, 314, true],
+      [750, 850, false],
+    ]);
+    for (const b of blocks)
+      expect(why(b)).toBe('The AI flagged fewer than 15 seconds here while the mother’s sensor was working.');
+  });
   test('a block never says “not the baby” about a number under 110', () => {
     const list = Array.from({ length: 300 }, (_, s) => reading(s < 60 ? 'not-the-baby' : 'no-mixup-found')),
       words = (screen: (s: number) => number) => {
