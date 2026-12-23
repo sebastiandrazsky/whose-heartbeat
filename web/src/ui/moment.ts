@@ -320,7 +320,7 @@ export async function momentView(
     FINDS =
       'Whose Heartbeat? is an AI that finds the minutes in which a birth monitor was not showing the baby.',
     MADE_FOR =
-      'It is made for midwives and doctors who go back through a birth to learn what happened. It does not warn during one.',
+      'It is made for midwives and doctors who go back through a birth to learn what happened. It does not warn during one, and that has never been tried.',
     PURPOSE = `Whose Heartbeat? is an AI that finds minutes like this one without the blue line. ${MADE_FOR}`,
     // Before the answer there is no blue line, and in some of these minutes the screen was right.
     purpose = h('p', { class: 'purpose' }, `${FINDS} ${MADE_FOR}`),
@@ -434,7 +434,7 @@ export async function momentView(
     stage.append(tail.root);
     stage.classList.add('away');
     upper();
-    caption.textContent = 'The recording goes on.';
+    caption.textContent = 'The birth goes on. Suppose the AI had been listening.';
     tail.draw(0, c.at + 1);
     await run(
       1300,
@@ -443,16 +443,27 @@ export async function momentView(
       },
       signal,
     );
-    await run(
-      4600,
-      (p) => {
-        if (job === shown) tail!.draw(1, c.at + 1 + p * (clip.seconds - c.at - 1));
-      },
-      signal,
-    );
+    const time = (ms: number, from: number, to: number) =>
+        run(
+          ms,
+          (p) => {
+            if (job === shown) tail!.draw(1, from + p * (to - from));
+          },
+          signal,
+        ),
+      { word } = tail,
+      took = word - late[0],
+      left = clip.seconds - word,
+      again = `It happened again a minute later. Had the AI been listening, it could have said so after ${took} seconds`;
+    await time(2400, c.at + 1, word);
     if (signal.aborted || job !== shown) return;
-    caption.textContent = `It happened again a minute later. From then on, the screen was within 10 beats of the mother’s pulse in ${pct(n.near / n.met)} of the seconds in which both gave a number. Before that it was ${pct(before.near / before.met)}.`;
-    purpose.textContent = `At ${clock(silence(session))} into the recording, the electrode falls silent. Whether the baby was already born by then, the recording does not say.`;
+    caption.textContent = `${again}.`;
+    await time(1600, word, word);
+    if (signal.aborted || job !== shown) return;
+    await time(3000, word, clip.seconds);
+    if (signal.aborted || job !== shown) return;
+    caption.textContent = `${again}. The recording ran on for ${Math.floor(left / 60)} minutes and ${left % 60} seconds.`;
+    purpose.textContent = `This is a replay. The AI has read recordings only, it has never listened during a birth. From ${clock(late[0])} on, the screen was within 10 beats of the mother’s pulse in ${pct(n.near / n.met)} of the seconds in which both gave a number, before that in ${pct(before.near / before.met)}. At ${clock(silence(session))} the electrode falls silent. Whether the baby was already born by then, the recording does not say.`;
     minute[1] = clip.seconds;
     controls.replaceChildren(pull, back);
     rests();
@@ -881,7 +892,16 @@ export async function momentView(
         ' starts with the belt.',
       ),
       p(
-        'Doctors in Canada went back through 34 closed legal cases of babies who were harmed or died. In 13 of them, experts judged that the mother’s pulse on the monitor had delayed the birth, by about 44 minutes on average. Legal cases do not show how often this happens. The authors conclude that training, and technology that detects this, may prevent such harm. They mean during the birth. This tool comes afterwards. ',
+        'It is not rare. In one hospital in Ottawa, the mother’s pulse was shown as the baby’s at least once in 721 of 1,313 monitored labours. In 35 of them this might have led to harm. ',
+        h(
+          'a',
+          { href: 'https://doi.org/10.1016/S1701-2163(15)30408-4', rel: 'noreferrer' },
+          'Read the count',
+        ),
+        '.',
+      ),
+      p(
+        'Doctors in Canada went back through 34 closed legal cases of babies who were harmed or died. In 13 of them, experts judged that the mother’s pulse on the monitor had delayed the birth, by about 44 minutes on average. The authors conclude that training, and technology that detects this, may prevent such harm. They mean during the birth. This tool comes afterwards. ',
         h('a', { href: 'https://doi.org/10.1016/j.jogc.2025.103128', rel: 'noreferrer' }, 'Read the study'),
         '.',
       ),

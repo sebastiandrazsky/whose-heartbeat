@@ -23,6 +23,7 @@ const FROM_OTHERS = [
   ...['80%', '1%', '95 of 100'], // rules: what "not the baby" means in the printed record, the share of false flags, the ranges
   ...['53%', '16%', '61%', '93%'], // the network from Lille and two experts, doi 10.3390/bios12090691
   '13 of 34', // Canadian legal cases
+  ...['721 of 1,313', '55%', '2.7%'], // the hospital in Ottawa, doi 10.1016/S1701-2163(15)30408-4
 ];
 const json = (root, path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
 const at = (object, path) => path.split('/').reduce((o, k) => (o === undefined ? undefined : o[k]), object);
@@ -94,7 +95,7 @@ const files = {
       JSON.stringify(json(root, 'web/public/data/library.json').policy) === JSON.stringify(policy),
       'the demo uses other thresholds than policy.json',
     );
-    for (const f of ['test', 'opponents', 'experiments', 'published_network', 'counts'])
+    for (const f of ['test', 'opponents', 'experiments', 'published_network', 'counts', 'dev_short_memory'])
       need(
         readFileSync(join(root, `web/public/data/${f}.json`), 'utf8') ===
           readFileSync(join(root, `results/${f}.json`), 'utf8'),

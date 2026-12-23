@@ -2,11 +2,12 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { LEAST, fits, truthOf } from '../src/core/moments';
 import { MixupNet } from '../src/core/net';
-import { parseFhrm } from '../src/core/recording';
+import { parseFhrm, type Recording } from '../src/core/recording';
 import { checkAll } from '../src/core/run';
 import { Session } from '../src/core/session';
 import type { Library } from '../src/core/store';
 import { filled, FINISHED } from '../src/ui/example';
+import { lastStretch, spoken } from '../src/ui/tail';
 
 // The eleven births of the site, read by the networks of the site.
 const data = new URL('../public/data/', import.meta.url),
@@ -85,6 +86,45 @@ test('the slow heart was most likely not counted twice: the numbers the first pa
   expect(Math.max(...screen) - Math.min(...screen)).toBeLessThan(20);
   expect(Math.max(...hers) - Math.min(...hers)).toBeLessThan(8);
 });
+
+test('the replay on the first page: at 2:01:17 the AI could have doubted the number, with nothing recorded later', () => {
+  const clip = library.clips.find((c) => c.id === 'DopMHRTrain0157')!,
+    whole = recorded(clip.id),
+    read = (r: Recording) => {
+      const net = new MixupNet(manifest, weights, clip.model);
+      return new Session(r, manifest.delay, library.policy, checkAll(net, library.policy, r, 7200, 7300));
+    };
+  const s = new Session(
+      whole,
+      manifest.delay,
+      library.policy,
+      checkAll(new MixupNet(manifest, weights, clip.model), library.policy, whole),
+    ),
+    [from, to] = lastStretch(s)!,
+    word = spoken(s, from);
+  expect([from, word, to]).toEqual([7258, 7277, 7725]);
+  // Before this second the monitor had shown nothing for a while. The first number was already wrong.
+  expect(s.numbers(from - 1).screen).toBe(0);
+  const { screen, baby } = s.numbers(from);
+  expect([Math.round(screen), Math.round(baby)]).toEqual([122, 99]);
+  // Everything after the word is blotted out, as if it had not happened yet.
+  const cut = (at: number): Recording => {
+    const blank = (line: Float32Array) => line.map((v, i) => (i < at * 4 ? v : 0));
+    return {
+      ...whole,
+      belt: blank(whole.belt),
+      mother: blank(whole.mother),
+      electrode: blank(whole.electrode),
+      toco: blank(whole.toco),
+    };
+  };
+  expect(read(cut(word)).at(from).verdict).toBe('not-the-baby');
+  expect(read(cut(word)).readings[from].p).toBe(s.readings[from].p);
+  // The wait is needed: with only this one second heard, the answer would have been another.
+  expect(read(cut(from + 1)).readings[from].p).not.toBe(s.readings[from].p);
+  expect(s.judged(word - 1)).toBeLessThan(from);
+  expect(s.judged(word)).toBe(from);
+}, 60_000);
 
 test('the example fills every stretch of its birth, and nothing someone has decided', () => {
   const [, query] = FINISHED.split('?'),

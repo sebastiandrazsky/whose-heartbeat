@@ -606,9 +606,19 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   await expect(slider(page)).toHaveValue(String(at + 1));
   // The answer given here stands in the record of the birth, and the review goes on with another moment.
   await page.getByRole('button', { name: 'See what came after' }).click();
+  // Time runs on as if the AI had been listening.
   await expect(page.locator('.caption')).toHaveText(
-    'It happened again a minute later. From then on, the screen was within 10 beats of the mother’s pulse in 94% of the seconds in which both gave a number. Before that it was 6%.',
+    'It happened again a minute later. Had the AI been listening, it could have said so after 19 seconds.',
   );
+  await expect(page.locator('.tail')).toContainText('7 min 28 s');
+  await expect(page.locator('.caption')).toHaveText(
+    'It happened again a minute later. Had the AI been listening, it could have said so after 19 seconds. The recording ran on for 7 minutes and 28 seconds.',
+  );
+  await expect(
+    page.getByText(
+      'This is a replay. The AI has read recordings only, it has never listened during a birth. From 2:00:58 on, the screen was within 10 beats of the mother’s pulse in 94% of the seconds in which both gave a number, before that in 6%.',
+    ),
+  ).toBeVisible();
   await expect(
     page.getByText('Whether the baby was already born by then, the recording does not say.').first(),
   ).toBeVisible();

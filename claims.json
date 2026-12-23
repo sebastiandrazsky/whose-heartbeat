@@ -289,5 +289,20 @@
   "in": [
    "README.md"
   ]
+ },
+ {
+  "as": "{n} of the wrong stretches began after 30 seconds without a wrong number, at least 5 of them shown to be right. The AI caught {n} of them, and half of those {n} within {n} seconds. The simulated alarm caught {n}, but it is quicker: half of its {n} within {n} seconds.",
+  "from": [
+   "test/events/Simulated monitor alarm/fresh",
+   "test/events/This model/fresh_caught",
+   "test/events/This model/fresh_caught",
+   "test/events/This model/median_delay_s",
+   "test/events/Simulated monitor alarm/fresh_caught",
+   "test/events/Simulated monitor alarm/fresh_caught",
+   "test/events/Simulated monitor alarm/median_delay_s"
+  ],
+  "in": [
+   "README.md"
+  ]
  }
 ]

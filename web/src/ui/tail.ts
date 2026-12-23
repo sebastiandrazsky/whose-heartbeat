@@ -57,6 +57,9 @@ export function lastStretch(s: Session): [number, number] | null {
   return end - from >= 180 ? [from, end] : null;
 }
 
+/** When a listening AI could have shown its first doubt about a stretch: never before the recording had run that far. */
+export const spoken = (s: Session, from: number): number => s.at(from).knownAt;
+
 /** From one minute to the end of the recording. The chart draws together, `draw(1, …)`, and then time runs on: every line is drawn up to `pen`. */
 export class Tail {
   readonly root = h('div', { class: 'whole-birth tail', 'aria-hidden': 'true' });
@@ -66,6 +69,7 @@ export class Tail {
   private readonly watch: ResizeObserver;
   private readonly silent: number;
   private readonly deepest: number;
+  /** The second in which the AI's first doubt about the stretch could have been on the screen. */ readonly word: number;
   private at0: Start = { left: 0, perSecond: 1, y160: 0, y110: 1, foot: 0 };
   constructor(
     private readonly session: Session,
@@ -82,6 +86,7 @@ export class Tail {
     signal.addEventListener('abort', () => this.watch.disconnect());
     this.silent = silence(session);
     this.deepest = session.numbers(this.silent - 1).baby;
+    this.word = spoken(session, stretch[0]);
   }
   /** Where this picture stands, for the next one that begins on it. */
   readonly stands = (): Start => this.at0;
@@ -101,7 +106,7 @@ export class Tail {
     const scale = s0.perSecond * (end.width / (r.seconds - from) / s0.perSecond) ** e,
       left = mix(s0.left, end.left, e),
       bar = 14,
-      step = narrow ? 50 : 56,
+      step = narrow ? 58 : 60,
       foot = tall - 34 - bar - step,
       top = narrow ? 74 : 62;
     const unit1 = (foot - (narrow ? 34 : 38) - top) / (172 - 52),
@@ -124,6 +129,9 @@ export class Tail {
       done = pen >= r.seconds,
       x1 = Math.min(plot, x(f, r.seconds)),
       c = count(this.session, a, Math.max(a, Math.min(z, Math.floor(pen)))),
+      // While time runs, the AI answers as late as it would have in the birth room.
+      heard = done ? stop : Math.max(from, Math.min(stop, this.session.judged(pen) + 1)),
+      flagged = done ? c.flagged : count(this.session, a, Math.max(a, Math.min(z, heard))).flagged,
       drawn = this.session.drawn();
     this.at0 = { left, perSecond: scale, y160, y110, foot: rows[1] };
     const words = (t: string, props: Record<string, string | number>) => piece('text', props, t),
@@ -167,9 +175,11 @@ export class Tail {
       g.push(piece('line', { class: 'rule', x1: 0, x2: x1, y1: yy + bar, y2: yy + bar }));
     for (const [t0, t1] of stretches(from, stop, (s) => this.session.alarm[s] === 1))
       block(t0, t1, 0, bar, 'full');
-    for (const [t0, t1] of stretches(from, stop, (s) => drawn[s] === 'unclear')) block(t0, t1, 1, 5, 'half');
-    for (const [t0, t1] of stretches(from, stop, (s) => drawn[s] === 'likely')) block(t0, t1, 1, bar, 'full');
+    for (const [t0, t1] of stretches(from, heard, (s) => drawn[s] === 'unclear')) block(t0, t1, 1, 5, 'half');
+    for (const [t0, t1] of stretches(from, heard, (s) => drawn[s] === 'likely'))
+      block(t0, t1, 1, bar, 'full');
     if (say) {
+      if (stop >= this.word) this.speaks(g, f, y(172), rows[1], bar, x1, narrow);
       g.push(
         words('Usual for a baby: 110 to 160', { x: 0, y: y(172) - 8 }),
         words(
@@ -181,7 +191,7 @@ export class Tail {
       );
       const rows2 = [
         ['Simulated alarm: ', 'rang for', c.alarm],
-        ['AI: ', 'flagged', c.flagged],
+        ['AI: ', 'flagged', flagged],
       ] as const;
       rows2.forEach(([who, did, n], k) => {
         const t = words('', { class: 'row', x: 0, y: rows[k] - 7 }),
@@ -235,5 +245,30 @@ export class Tail {
     inner.append(...g);
     this.art.replaceChildren(inner);
     this.root.style.setProperty('--from', `${left - 6}px`);
+  }
+
+  /** The line at which the AI could have spoken, and how much of the recording was still to come. */
+  private speaks(
+    g: Element[],
+    f: Frame,
+    top: number,
+    row: number,
+    bar: number,
+    end: number,
+    narrow: boolean,
+  ): void {
+    const at = x(f, this.word),
+      left = this.session.recording.seconds - this.word,
+      y = row - (narrow ? 33 : 32);
+    g.push(
+      piece('line', { class: 'word', x1: at, x2: at, y1: top, y2: row + bar }),
+      piece('circle', { class: 'word', cx: at, cy: y, r: narrow ? 4.5 : 6 }),
+      piece('path', { class: 'to-come', d: `M${at + 12} ${y}H${end - 1}m-8 -5l8 5l-8 5` }),
+      piece(
+        'text',
+        { class: 'to-come', x: (at + end) / 2, y: y + 5, 'text-anchor': 'middle' },
+        `${Math.floor(left / 60)} min ${left % 60} s${narrow ? '' : ' of the recording still to come'}`,
+      ),
+    );
   }
 }
