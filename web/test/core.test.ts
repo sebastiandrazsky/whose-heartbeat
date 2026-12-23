@@ -541,6 +541,40 @@ describe('moments to look at again', () => {
     expect(suspects(list, policy, () => 140)).toEqual([]);
     expect(suspects(list, policy, () => 140, 0, blocks).map((m) => [m.from, m.to])).toEqual([[20, 24]]);
   });
+  test('no second is asked about twice, so one answer never decides two moments', () => {
+    type Span = [from: number, to: number];
+    const inside = (all: Span[], s: number) => all.some(([a, z]) => s >= a && s < z);
+    /** The AI flags the seconds `hits`, and her sensor gives a number in the seconds `heard`. After that its last one counts for a minute. */
+    const ask = (hits: Span[], ...heard: Span[]) => {
+      let last = -Infinity;
+      const list = Array.from({ length: 900 }, (_, s) => {
+        if (inside(heard, s)) last = s;
+        return reading(inside(hits, s) ? 'not-the-baby' : 'no-mixup-found', s - last);
+      });
+      return suspects(list, policy, () => 140, 0, record(list, policy)).map((m) => [m.from, m.to, m.sure]);
+    };
+    // Her last number comes at 600. The flags run from 640 to 740, and the first 21 seconds of them still count as sure.
+    expect(ask([[640, 741]], [0, 601])).toEqual([
+      [640, 661, true],
+      [661, 741, false],
+    ]);
+    // One number of hers in the middle of a long stretch: the sure part takes its seconds from both halves.
+    expect(ask([[620, 761]], [0, 500], [660, 661])).toEqual([
+      [620, 660, false],
+      [660, 721, true],
+      [721, 761, false],
+    ]);
+    // Ten flagged seconds are left over. That is too few for a moment.
+    expect(
+      ask(
+        [
+          [610, 618],
+          [642, 661],
+        ],
+        [0, 591],
+      ),
+    ).toEqual([[642, 651, true]]);
+  });
 });
 
 describe('evidence line', () => {
