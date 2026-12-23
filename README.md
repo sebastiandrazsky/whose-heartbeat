@@ -62,11 +62,17 @@ Judging? [This three-minute tour](docs/JUDGING.md) says where to click and which
 
 ## How the AI works
 
-It is a small neural network trained for this one question, not a chatbot. For every second it looks back over about eleven minutes of three signals and says how likely it is that the number on the screen is not the baby's. The network was written for this project in PyTorch and trained on a laptop with about 700 recordings. In the browser it is plain TypeScript without a server, and a test compares both versions.
+![A drawing of a birth and of what comes afterwards. The mother lies on her back with three sensors on her: one for her pulse, one for contractions, and the belt sensor. All three lead to the birth monitor. The belt sensor's line starts at the mother's heart, not at the baby's, and the monitor shows 137, most likely the mother. In blue, a line from the baby's heart through an electrode on the baby's head shows 61, the baby. Afterwards the stored recording goes to my AI in the browser, then come a list of moments, a person who decides, and a record. A dotted blue line leads from the electrode to the AI: it teaches the AI and checks it, and is never an input.](docs/images/devices.png)
+
+The heart rates are from the birth on the first page. The places on the body are made up.
+
+My AI is a small neural network trained for this one question, not a chatbot. For every second it looks back over about eleven minutes of three signals and says how likely it is that the number on the screen is not the baby's. The network was written for this project in PyTorch and trained on a laptop with about 700 recordings. In the browser it is plain TypeScript without a server, and a test compares both versions.
 
 **A network that tells a slow baby from a mother.** The final version learned from the electrode where a birth has one and from the experts' labels elsewhere, from real stretches of a mother's pulse spliced into her baby's recording, and from smooth slow-downs added to babies shown correctly.
 
 **An answer that never looks far ahead.** What it says about a second uses nothing recorded more than 18 seconds later, so the same network could one day run beside a monitor. [A test](web/test/blind.test.ts) overwrites everything after that, and the electrode too. No answer changes.
+
+Inside the network:
 
 ```mermaid
 flowchart LR
@@ -75,8 +81,6 @@ flowchart LR
   C[Contractions] --> F
   F[37 inputs per second] --> N[Causal convolution network<br>65,857 parameters, 11 layers<br>about eleven minutes of memory]
   N --> P[Answer for each second,<br>18 seconds later]
-  P --> R[Moments to decide<br>and the five-minute record]
-  E[Electrode on the baby] -. teaches and checks, never an input .-> P
 ```
 
 ## Results
