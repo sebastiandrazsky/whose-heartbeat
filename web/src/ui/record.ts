@@ -148,10 +148,10 @@ export class Sheet {
 
 const ALL = ['look', 'open', 'clear'] as const,
   MEANS: Record<State, string> = {
-    look: 'For 15 seconds or more in total, the AI doubted the number: likely not the baby, or a low number that may be the mother’s pulse or a slow heart of the baby.',
+    look: 'For 15 seconds or more in total, the AI doubted the number: likely not the baby, or a low number that may be the mother’s pulse or a slow heart of the baby. Or a moment on the list reaches into it.',
     open: 'Too little to judge by, mostly because the mother’s sensor gave no number. A pulse taken by hand is not in the recording.',
     clear:
-      'For a minute or more in total there was enough to judge by, and nothing stood out. This is not a check of the baby’s health.',
+      'For a minute or more in total there was enough to judge by, the AI flagged fewer than 15 seconds while the mother’s sensor was working, and no moment on the list reaches into it. This is not a check of the baby’s health.',
   };
 /** One stretch as a small picture, with a line at the second whose numbers stand beside it. The electrode is left out while the stretch is open. */
 export function trace(r: Recording, m: { from: number; to: number }, at: number, open: boolean): SVGElement {

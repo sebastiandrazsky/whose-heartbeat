@@ -14,7 +14,7 @@ export function parseTable(text: string): Recording {
   while (lines.length && !lines[0].trim()) lines.shift();
   const head = lines[0] ?? '';
   const sep = [';', '\t', ','].find((c) => head.includes(c)) ?? ',',
-    cells = (l: string) => l.split(sep).map((c) => c.trim().replace(/^"|"$/g, ''));
+    cells = (l: string) => l.split(sep).map((c) => c.trim().replace(/^"(.*)"$/, '$1'));
   const names = cells(head).map((c) => c.toLowerCase()),
     column = (name: string) => names.indexOf(name);
   if (column('belt') < 0 || column('mother') < 0)
@@ -31,6 +31,12 @@ export function parseTable(text: string): Recording {
     n = Math.floor(rows.length / HZ) * HZ;
   if (n < HZ * 60)
     throw new Error('This table is too short. It needs at least a minute, with four rows for every second.');
+  // A decimal comma cuts a number in two here, and the decimals would pass for the next column: the mother's pulse.
+  const long = sep === ',' ? rows.findIndex((r) => r.length > names.length) : -1;
+  if (long >= 0)
+    throw new Error(
+      `Line ${long + 2} of this table has more cells than the first line. Write decimals with a point, or put a semicolon between the cells.`,
+    );
   const at = column('seconds');
   if (at >= 0) {
     const first = value(rows[0][at], 2),
@@ -39,6 +45,17 @@ export function parseTable(text: string): Recording {
     if (Math.abs(spacing * HZ - 1) > 0.02)
       throw new Error(
         `This table has ${spacing > 0 ? (1 / spacing).toFixed(1) : 'no'} rows for every second. It needs four, as the monitor sends them.`,
+      );
+    // In a long table a gap of minutes hides in that mean, and a silent sensor would look like a short pause.
+    // So every minute is checked too. It may be 2.5 seconds off: times in whole seconds, on a clock that runs a little fast.
+    const time = rows.slice(0, n).map((r, i) => (r[at] ? value(r[at], i + 2) : NaN)),
+      jump = time.findIndex((t, i) => {
+        const k = Math.max(0, i - HZ * 60);
+        return Math.abs(t - time[k] - (i - k) / HZ) > 2.5;
+      });
+    if (jump >= 0)
+      throw new Error(
+        `Near line ${jump + 2} of this table the time jumps. It needs four rows for every second, also while the monitor showed nothing. Leave the cells of those rows empty.`,
       );
   }
   const [belt, mother, toco, electrode] = NAMES.map((name) => {

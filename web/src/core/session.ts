@@ -12,7 +12,7 @@ import {
 } from './moments';
 import { HOLD_SECONDS, lastNumber, type Recording } from './recording';
 import type { Reading } from './run';
-import { record, type Block } from './record';
+import { agree, record, type Block } from './record';
 import { headline, isSure, mark, type Mark, type Policy, type Verdict } from './verdict';
 
 /** Everything known about one recorded second. The numbers, the answer and the alarm always describe this same second. */
@@ -104,7 +104,7 @@ export class Session {
     return this.readings.filter((r) => !isSure(r.motherAge, this.policy)).length * 2 > this.readings.length;
   }
   moments(): Suspect[] {
-    return suspects(this.readings, this.policy, (s) => this.screenAt(s), this.late, this.record());
+    return suspects(this.readings, this.policy, (s) => this.screenAt(s), this.late, this.counted());
   }
 
   /** Whether her sensor sent a new number within this second. A held one is up to six seconds old. */
@@ -146,6 +146,10 @@ export class Session {
 
   /** The birth in blocks of five minutes. */
   record(): Block[] {
+    return agree(this.counted(), this.moments());
+  }
+  /** The blocks by their own seconds alone. */
+  private counted(): Block[] {
     return record(this.readings, this.policy, this.recording.seconds, (s) => this.screenAt(s));
   }
 }

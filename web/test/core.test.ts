@@ -7,7 +7,7 @@ import { beltSeconds, dropHolds, HZ, parseFhrm, type Recording } from '../src/co
 import { MixupNet } from '../src/core/net';
 import { checkAll } from '../src/core/run';
 import { Session } from '../src/core/session';
-import { record, why } from '../src/core/record';
+import { agree, record, why } from '../src/core/record';
 import { decide, headline, mark, type Policy, type Verdict } from '../src/core/verdict';
 import { parseTable, toTable } from '../src/core/table';
 
@@ -140,6 +140,42 @@ describe('recordings as a table', () => {
       '1.0 rows for every second',
     );
     expect(() => parseTable(rows('belt,mother', () => '1400,80'))).toThrow('above 300');
+  });
+  test('a decimal comma between commas is refused, not read as the mother’s pulse', () => {
+    const refused = (head: string, line: (i: number) => string, at: number) =>
+      expect(() => parseTable(rows(head, line))).toThrow(
+        `Line ${at} of this table has more cells than the first line. Write decimals with a point, or put a semicolon between the cells.`,
+      );
+    refused('"belt","mother"', () => '"142,75","95,25"', 2);
+    refused('belt,mother', () => '142,75,95,25', 2);
+    refused('belt,mother', (i) => (i < 8 ? '142,95' : '142,"95,25"'), 10);
+    // Without a pulse the decimals of the belt would become one.
+    refused('"belt","mother"', () => '"142,75",""', 2);
+    refused('belt,mother', () => '142,75,', 2);
+    // Left-out cells at the end of a row can hide the extra one. The cut quotes still show it.
+    expect(() => parseTable(rows('belt,mother,contractions', () => '"142,75",95'))).toThrow('Line 2');
+    const r = parseTable(rows('"belt","mother",', (i) => `"${140 + (i % 3)}.75","95.25",`));
+    expect([r.belt[0], r.mother[0]]).toEqual([140.75, 95.25]);
+  });
+  test('a table whose time jumps is refused: a silent sensor would look like a short pause', () => {
+    const table = (time: (i: number) => number | string, n = 7200 * HZ) =>
+      parseTable(rows('seconds,belt,mother', (i) => `${time(i)},${140 + (i % 3)},80`, n));
+    // Two minutes of rows are missing in two hours: 1.7%, too little for the check of the whole table.
+    expect(() => table((i) => i / HZ + (i < 3000 * HZ ? 0 : 120), 7080 * HZ)).toThrow(
+      `Near line ${3000 * HZ + 2} of this table the time jumps. It needs four rows for every second, also while the monitor showed nothing. Leave the cells of those rows empty.`,
+    );
+    // The same with one row a second in those two minutes, and with a minute that comes twice.
+    expect(() =>
+      table((i) => (i < 12_000 ? i / HZ : i < 12_120 ? i - 9000 : i / HZ + 90), 7110 * HZ),
+    ).toThrow('the time jumps');
+    expect(() => table((i) => i / HZ - (i < 3000 * HZ ? 0 : 60))).toThrow('the time jumps');
+    // Whole seconds, a clock that runs 2% fast, and rows without a time are fine.
+    for (const time of [
+      (i: number) => Math.floor(i / HZ),
+      (i: number) => Math.floor((i / HZ) * 1.019),
+      (i: number) => (i > 400 && i < 4000 ? '' : i / HZ),
+    ])
+      expect(table(time).seconds).toBe(7200);
   });
 });
 
@@ -345,6 +381,75 @@ describe('moments to look at again', () => {
     expect(why(blocks[0])).toContain('15 seconds');
     expect(why(blocks[2])).toContain('mother’s sensor gave no number');
     expect(why(blocks[3])).toContain('no number');
+  });
+  test('the last seconds of a recording count in the block they join', () => {
+    // 45 flagged seconds at the very end: 50 seconds after a full block they join it, 60 make a block of their own.
+    const end = (seconds: number) => {
+      const list = Array.from({ length: seconds }, (_, s) =>
+          reading(s >= seconds - 45 ? 'not-the-baby' : 'no-mixup-found'),
+        ),
+        blocks = record(list, policy);
+      expect(suspects(list, policy, () => 140).map((m) => [m.from, m.to, m.sure])).toEqual([
+        [seconds - 45, seconds, true],
+      ]);
+      return blocks.map((b) => [b.from, b.to, b.state, b.likely, b.clear, b.shown, b.hers]);
+    };
+    expect(end(650)).toEqual([
+      [0, 300, 'clear', 0, 300, 300, 300],
+      [300, 650, 'look', 45, 305, 350, 350],
+    ]);
+    expect(end(660)).toEqual([
+      [0, 300, 'clear', 0, 300, 300, 300],
+      [300, 600, 'clear', 0, 300, 300, 300],
+      [600, 660, 'look', 45, 15, 60, 60],
+    ]);
+    // Shorter than one block, it is still one block.
+    expect(end(100)).toEqual([[0, 100, 'look', 45, 55, 100, 100]]);
+  });
+  test('no block says “no mix-up found” where a moment on the list reaches into it', () => {
+    // 28 flagged seconds across the border of two blocks, then 100 while her sensor was silent. Counted alone every block is clear, and both stretches are moments.
+    const list = Array.from({ length: 900 }, (_, s) =>
+        s >= 286 && s < 314
+          ? reading('not-the-baby')
+          : s >= 750 && s < 850
+            ? reading('not-the-baby', 61)
+            : reading('no-mixup-found'),
+      ),
+      counted = record(list, policy),
+      listed = suspects(list, policy, () => 140, 0, counted);
+    expect(counted.map((b) => [b.state, b.likely])).toEqual([
+      ['clear', 14],
+      ['clear', 14],
+      ['clear', 0],
+    ]);
+    expect(why(counted[0])).toBe(
+      'The AI flagged fewer than 15 seconds here while the mother’s sensor was working.',
+    );
+    expect(listed.map((m) => [m.from, m.to, m.sure])).toEqual([
+      [286, 314, true],
+      [750, 850, false],
+    ]);
+    expect(agree(counted, listed).map((b) => [b.state, why(b)])).toEqual([
+      ['look', 'A moment on the list reaches into these minutes.'],
+      ['look', 'A moment on the list reaches into these minutes.'],
+      ['open', 'A possible moment reaches into these minutes. The mother’s sensor gave no number then.'],
+    ]);
+    // The page takes its marks from the session. They have to be the ones that agree with its list.
+    const session = new Session(
+      made(
+        () => 140,
+        () => 90,
+        900,
+      ),
+      15,
+      policy,
+      list,
+    );
+    expect(session.record().map((b) => b.state)).toEqual(['look', 'look', 'open']);
+    expect(session.moments().map((m) => [m.from, m.to])).toEqual([
+      [286, 314],
+      [750, 850],
+    ]);
   });
   test('a block never says “not the baby” about a number under 110', () => {
     const list = Array.from({ length: 300 }, (_, s) => reading(s < 60 ? 'not-the-baby' : 'no-mixup-found')),

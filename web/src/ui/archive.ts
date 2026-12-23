@@ -411,7 +411,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
           h(
             'p',
             {},
-            'A .fhrm file, the format of the public recordings from Lille. Or a .csv table with four rows for every second and the columns belt and mother, in beats a minute. The columns contractions and electrode are optional. Leave a cell empty when the monitor showed nothing. A belt number that repeats without any change for three seconds counts as held, not as new.',
+            'A .fhrm file, the format of the public recordings from Lille. Or a .csv table with four rows for every second and the columns belt and mother, in beats a minute. The columns contractions and electrode are optional. Leave a cell empty when the monitor showed nothing. With a column seconds, the time of each row, the page also notices when rows are missing. Without it, it can’t. A belt number that repeats without any change for three seconds counts as held, not as new.',
           ),
           h(
             'p',

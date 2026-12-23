@@ -27,6 +27,7 @@ from .train import predict, saved
 
 FOLDS, SWAP = 3, 40
 BLOCK, LONG, ENOUGH = 300, 15, 60  # seconds: one block of the record, a mix-up that counts, and how much must be clear to call the hearts told apart
+GAP, LONGEST = 10, 120  # seconds: a pause that does not end a moment, and the longest one on the list
 
 
 def late_clip(rows: list[Second], nets: dict, policy: dict) -> list[dict]:
@@ -76,8 +77,30 @@ def swaps(rows: list[Second], nets: dict, policy: dict) -> dict:
     return {"swaps": len(seen), "births": len(rows), "seconds_each": SWAP, "flagged_before": before.mean(), "flagged_after": after.mean(), "swaps_noticed_for_at_least_half": (after >= 0.5).mean()}
 
 
-def record(rows: list[Second], nets: dict, policy: dict) -> tuple[dict, dict]:
+def moments(flagged: np.ndarray, sure: np.ndarray) -> list[tuple[int, int, bool]]:
+    """Twin of suspects() in web/src/core/moments.ts: stretches with 15 flagged seconds, pauses of up to 10 seconds inside, cut at 120 seconds."""
+    out, hits = [], np.flatnonzero(flagged)
+    for g in np.split(hits, np.flatnonzero(np.diff(hits) > GAP) + 1):
+        if len(g) < LONG:
+            continue
+        a, z = g[0], g[-1] + 1
+        n = int(np.ceil((z - a) / LONGEST))
+        part = np.minimum(n - 1, ((g - a) // ((z - a) / n)).astype(int))
+        for p in (g[part == k] for k in range(n)):
+            if len(p) >= LONG or n == 1:
+                out.append((int(p[0]), int(p[-1]) + 1, bool(sure[p].sum() * 2 >= len(p))))
+    return out
+
+
+def agree(state: str, a: int, listed: list[tuple[int, int, bool]]) -> str:
+    """Twin of agree() in web/src/core/record.ts: no block says that no mix-up was found where a listed moment reaches into it."""
+    here = [sure for start, end, sure in listed if start < a + BLOCK and end > a]
+    return "look again" if any(here) else "not told apart" if here and state == "told apart" else state
+
+
+def record(rows: list[Second], nets: dict, policy: dict) -> tuple[dict, dict, dict]:
     """Twin of web/src/core/record.ts. Blocks count when the electrode can check at least a minute of them."""
+    moved = {"blocks": 0, "from_no_mixup_found": 0, "checked_by_the_electrode": 0}
     tables = {m: {b: {"blocks": 0, "with_a_mixup": 0} for b in ("look again", "told apart", "not told apart")} for m in ("model", "alarm")}
     flags = {k: {"flagged": 0, "right": 0} for k in ("her sensor gave a number within a minute", "silent for longer")}
     for o in rows:
@@ -89,15 +112,23 @@ def record(rows: list[Second], nets: dict, policy: dict) -> tuple[dict, dict]:
             flags[k]["flagged"] += int(seen.sum())
             flags[k]["right"] += int((o.truth[seen] == 1).sum())
         answers = {"model": (flagged & sure, on & sure & (p <= policy["doubt"])), "alarm": (rings, both & ~rings)}
+        listed = moments(flagged, sure)
         for a in range(0, len(on) - BLOCK + 1, BLOCK):
             w = slice(a, a + BLOCK)
-            if (o.truth[w] >= 0).sum() < ENOUGH:
-                continue
+            checked = (o.truth[w] >= 0).sum() >= ENOUGH
             for m, (bad, clear) in answers.items():
-                cell = tables[m]["look again" if bad[w].sum() >= LONG else "told apart" if clear[w].sum() >= ENOUGH else "not told apart"]
+                state = "look again" if bad[w].sum() >= LONG else "told apart" if clear[w].sum() >= ENOUGH else "not told apart"
+                if m == "model" and state != "look again":
+                    counted, state = state, agree(state, a, listed)
+                    moved["blocks"] += int(state != counted)
+                    moved["from_no_mixup_found"] += int(state != counted == "told apart")
+                    moved["checked_by_the_electrode"] += int(state != counted and checked)
+                if not checked:
+                    continue
+                cell = tables[m][state]
                 cell["blocks"] += 1
                 cell["with_a_mixup"] += int((o.truth[w] == 1).sum() >= LONG)
-    return tables, {k: {**v, "share_right": v["right"] / v["flagged"]} for k, v in flags.items()}
+    return tables, moved, {k: {**v, "share_right": v["right"] / v["flagged"]} for k, v in flags.items()}
 
 
 def parts(rows: list[Second], nets: dict) -> dict:
@@ -126,9 +157,9 @@ def parts(rows: list[Second], nets: dict) -> dict:
 def main() -> None:
     rows, policy = load(("dev",)), json.loads((ROOT / "policy.json").read_text())
     nets = {f: saved(f"dev{f}s0")[0] for f in range(FOLDS)}
-    blocks, flags = record(rows, nets, policy)
-    print(blocks, plain(flags))
-    out = {"role": "dev", "births": len({o.birth for o in rows}), "late_finger_clip": late_clip(rows, nets, policy), "swap": swaps(rows, nets, policy), "five_minute_record": blocks, "a_flag_is_right": flags, "where_the_gain_is": parts(rows, nets)}
+    blocks, moved, flags = record(rows, nets, policy)
+    print(blocks, moved, plain(flags))
+    out = {"role": "dev", "births": len({o.birth for o in rows}), "late_finger_clip": late_clip(rows, nets, policy), "swap": swaps(rows, nets, policy), "five_minute_record": blocks, "marks_that_follow_the_list": moved, "a_flag_is_right": flags, "where_the_gain_is": parts(rows, nets)}
     print(plain(out["swap"]))
     (RESULTS / "experiments.json").write_text(json.dumps(plain(out), indent=1) + "\n")
 
