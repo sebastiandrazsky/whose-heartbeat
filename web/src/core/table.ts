@@ -14,7 +14,7 @@ export function parseTable(text: string): Recording {
   while (lines.length && !lines[0].trim()) lines.shift();
   const head = lines[0] ?? '';
   const sep = [';', '\t', ','].find((c) => head.includes(c)) ?? ',',
-    cells = (l: string) => l.split(sep).map((c) => c.trim().replace(/^"|"$/g, ''));
+    cells = (l: string) => l.split(sep).map((c) => c.trim().replace(/^"(.*)"$/, '$1'));
   const names = cells(head).map((c) => c.toLowerCase()),
     column = (name: string) => names.indexOf(name);
   if (column('belt') < 0 || column('mother') < 0)
@@ -31,6 +31,12 @@ export function parseTable(text: string): Recording {
     n = Math.floor(rows.length / HZ) * HZ;
   if (n < HZ * 60)
     throw new Error('This table is too short. It needs at least a minute, with four rows for every second.');
+  // A decimal comma cuts a number in two here, and the decimals would pass for the next column: the mother's pulse.
+  const long = sep === ',' ? rows.findIndex((r) => r.length > names.length) : -1;
+  if (long >= 0)
+    throw new Error(
+      `Line ${long + 2} of this table has more cells than the first line. Write decimals with a point, or put a semicolon between the cells.`,
+    );
   const at = column('seconds');
   if (at >= 0) {
     const first = value(rows[0][at], 2),

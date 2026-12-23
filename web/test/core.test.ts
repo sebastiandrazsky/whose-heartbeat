@@ -141,6 +141,22 @@ describe('recordings as a table', () => {
     );
     expect(() => parseTable(rows('belt,mother', () => '1400,80'))).toThrow('above 300');
   });
+  test('a decimal comma between commas is refused, not read as the mother’s pulse', () => {
+    const refused = (head: string, line: (i: number) => string, at: number) =>
+      expect(() => parseTable(rows(head, line))).toThrow(
+        `Line ${at} of this table has more cells than the first line. Write decimals with a point, or put a semicolon between the cells.`,
+      );
+    refused('"belt","mother"', () => '"142,75","95,25"', 2);
+    refused('belt,mother', () => '142,75,95,25', 2);
+    refused('belt,mother', (i) => (i < 8 ? '142,95' : '142,"95,25"'), 10);
+    // Without a pulse the decimals of the belt would become one.
+    refused('"belt","mother"', () => '"142,75",""', 2);
+    refused('belt,mother', () => '142,75,', 2);
+    // Left-out cells at the end of a row can hide the extra one. The cut quotes still show it.
+    expect(() => parseTable(rows('belt,mother,contractions', () => '"142,75",95'))).toThrow('Line 2');
+    const r = parseTable(rows('"belt","mother",', (i) => `"${140 + (i % 3)}.75","95.25",`));
+    expect([r.belt[0], r.mother[0]]).toEqual([140.75, 95.25]);
+  });
 });
 
 describe('today’s alarm', () => {
