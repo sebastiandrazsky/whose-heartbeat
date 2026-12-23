@@ -198,6 +198,42 @@
   ]
  },
  {
+  "as": "If it counted until the mother's sensor had been silent for a minute, the {n} of {n} would be [{n} of {n}](results/counts.json).",
+  "from": [
+   "counts/design births, blocks the alarm clears/as scored/with_a_mixup",
+   "counts/design births, blocks the alarm clears/as scored/blocks",
+   "counts/design births, blocks the alarm clears/until her sensor was silent for a minute/with_a_mixup",
+   "counts/design births, blocks the alarm clears/until her sensor was silent for a minute/blocks"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "On the design births the alarm with this reminder lets {%}% of the most misleading seconds pass (110 or more on the screen, the baby under 100), and the reminder comes up in {%}% of the correct ones. If it stayed on until her sensor returns, these would be {%}% and {%}%.",
+  "from": [
+   "counts/design births, alarm with reminder/as scored/passed",
+   "counts/design births, alarm with reminder/as scored/reminded_beside_a_right_number",
+   "counts/design births, alarm with reminder/on until her sensor returns/passed",
+   "counts/design births, alarm with reminder/on until her sensor returns/reminded_beside_a_right_number"
+  ],
+  "in": [
+   "docs/PROTOCOL.md"
+  ]
+ },
+ {
+  "as": "the alarm would clear {n} blocks instead of {n}, and {n} of them instead of {n} would hold at least 15 wrong seconds.",
+  "from": [
+   "counts/design births, blocks the alarm clears/until her sensor was silent for a minute/blocks",
+   "counts/design births, blocks the alarm clears/as scored/blocks",
+   "counts/design births, blocks the alarm clears/until her sensor was silent for a minute/with_a_mixup",
+   "counts/design births, blocks the alarm clears/as scored/with_a_mixup"
+  ],
+  "in": [
+   "docs/PROTOCOL.md"
+  ]
+ },
+ {
   "as": "**Stronger opponents**, tested on the {n} design births and not on the 50: with the AI's waiting time and the best of 72 settings the alarm reached {%}%, boosted trees on the same inputs {%}% and the network {%}%, so trees and network are too close to call on so few births ([`results/opponents.json`](results/opponents.json)). When the mother's pulse arrives {n} seconds late, the alarm drops from {%}% to {%}% and the network from {%}% to {%}% ([`results/experiments.json`](results/experiments.json)).",
   "from": [
    "opponents/births",

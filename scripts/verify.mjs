@@ -18,6 +18,12 @@ const option = (name) => {
 };
 const LIMIT = { shortest: 120, longest: 180 };
 
+/** Figures the page may name without a result of this project: limits that are part of a rule, and what other authors published. The page links their papers beside them. */
+const FROM_OTHERS = [
+  ...['80%', '1%', '95 of 100'], // rules: what "not the baby" means in the printed record, the share of false flags, the ranges
+  ...['53%', '16%', '61%', '93%'], // the network from Lille and two experts, doi 10.3390/bios12090691
+  '13 of 34', // Canadian legal cases
+];
 const json = (root, path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
 const at = (object, path) => path.split('/').reduce((o, k) => (o === undefined ? undefined : o[k]), object);
 /** "1-a" is the rest up to all, "a+b" a sum, anything else a path into the results. */
@@ -186,6 +192,18 @@ const files = {
       .map((m) => m[0])
       .filter((p) => ![...covered].some((t) => t.includes(p)));
     need(!loose.length, `README.md has percentages without evidence: ${loose.join(', ')}`);
+    // The page fills its figures from the same files. One typed into a sentence would keep its old value when the result changes.
+    const typed = readdirSync(join(root, 'web/src/ui')).flatMap((f) =>
+      [
+        ...readFileSync(join(root, 'web/src/ui', f), 'utf8')
+          .replace(/^\s*\/\/.*$|\/\*[\s\S]*?\*\//gm, '')
+          .matchAll(/[a-z,.:] (\d[\d.,]*(?:%| of (?:the )?\d[\d,]*))/gi),
+      ]
+        .map((m) => m[1])
+        .filter((figure) => !FROM_OTHERS.includes(figure))
+        .map((figure) => `${figure} in ${f}`),
+    );
+    need(!typed.length, `figures typed into the page instead of taken from results/: ${typed.join(', ')}`);
   },
   'the texts name the prior work and the limits': (root) => {
     const readme = readFileSync(join(root, 'README.md'), 'utf8');
@@ -355,6 +373,14 @@ async function selfTest() {
         ),
     ],
     [
+      'every number in the texts matches the results',
+      (r) =>
+        writeFileSync(
+          join(r, 'web/src/ui/results.ts'),
+          `${readFileSync(join(r, 'web/src/ui/results.ts'), 'utf8')}\nconst typed = 'it would be 11 of 58.';`,
+        ),
+    ],
+    [
       'the texts name the prior work and the limits',
       (r) => writeFileSync(join(r, 'README.md'), `${readFileSync(join(r, 'README.md'), 'utf8')}\nLINK_DEMO`),
     ],
@@ -376,6 +402,7 @@ async function selfTest() {
       'pipeline/splits.json',
       'pipeline/pyproject.toml',
       'web/public/data',
+      'web/src/ui',
       'web/test',
     ])
       cpSync(join(ROOT, f), join(copy, f), { recursive: true });

@@ -126,6 +126,10 @@ function comparison(
 /** Counted from the recorded numbers after the test. No network was run for it. */
 interface Counts {
   'locked births': { wrong_seconds_near_the_mother: number; false_alarms_with_both_hearts_alike: number };
+  'design births, blocks the alarm clears': Record<
+    'until her sensor was silent for a minute',
+    { blocks: number; with_a_mixup: number }
+  >;
 }
 
 export async function resultsView(root: HTMLElement, store: Store, signal: AbortSignal): Promise<void> {
@@ -455,8 +459,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         h(
           'p',
           { class: 'under' },
-          // 11 of 58: counted from the recorded numbers, see docs/PROTOCOL.md. With 59 blocks against 58 the page can no longer say that the AI clears more.
-          `The AI’s black marks are right more often and hold more of the mix-ups. For the alarm, a second is clear only if both sensors gave a number in it. If it counted until the mother’s sensor had been silent for a minute, the alarm’s ${of(theirs.clear)} would be 11 of 58.`,
+          `The AI’s black marks are right more often and hold more of the mix-ups. For the alarm, a second is clear only if both sensors gave a number in it. If it counted until the mother’s sensor had been silent for a minute, the alarm’s ${of(theirs.clear)} would be ${of(recorded['design births, blocks the alarm clears']['until her sensor was silent for a minute'])}.`,
         ),
       ),
 
