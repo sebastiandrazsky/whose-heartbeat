@@ -208,7 +208,7 @@ test('the headline: what the AI did without the electrode, as plainly when it mi
     ...{ alarm: 0, falsely: 0, flagged: 20, unsure: 15 },
   };
   expect(without(true, { ...n, alarm: 5 })).toBe(
-    'My AI never saw the electrode. It flagged 20 of the mix-up’s 40 seconds. A simulated alarm rang in 5.',
+    'My AI never saw this electrode. It flagged 20 of the mix-up’s 40 seconds. A simulated alarm rang in 5.',
   );
   // Less than half is a miss, also with many unsure seconds.
   expect(without(true, { ...n, flagged: 19 })).toBe(

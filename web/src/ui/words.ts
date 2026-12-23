@@ -138,7 +138,7 @@ export function without(wrong: boolean, n: Count): string {
         : `My AI found no mix-up in the last ${n.seconds} seconds.`
       : n.flagged * 2 < n.seconds
         ? `My AI missed most of this mix-up. It flagged ${n.flagged || 'none'} of ${n.seconds} seconds.`
-        : `My AI never saw the electrode. It flagged ${n.flagged} of the mix-up’s ${n.seconds} seconds.`;
+        : `My AI never saw this electrode. It flagged ${n.flagged} of the mix-up’s ${n.seconds} seconds.`;
   return `${did} A simulated alarm ${rang}.`;
 }
 /** The end of the replay: what happened, who noticed first, and who stayed on it. Without motion nothing else of the replay is read, so it stands alone. `took` is how long the AI needed for its first flag. */

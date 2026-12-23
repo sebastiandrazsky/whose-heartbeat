@@ -113,8 +113,8 @@ async function swipe(page: Page, [x, y]: [number, number], [a, b]: [number, numb
 const BLUE = ' The blue line is from an electrode on the baby’s head.',
   /** What the AI did without the electrode, in the five example moments. The test further down counts them again. */
   WITHOUT = [
-    'My AI never saw the electrode. It flagged 29 of the mix-up’s 31 seconds. A simulated alarm rang in 3.',
-    'My AI never saw the electrode. It flagged 25 of the mix-up’s 40 seconds. A simulated alarm rang in 5.',
+    'My AI never saw this electrode. It flagged 29 of the mix-up’s 31 seconds. A simulated alarm rang in 3.',
+    'My AI never saw this electrode. It flagged 25 of the mix-up’s 40 seconds. A simulated alarm rang in 5.',
     'My AI found no mix-up in the last 60 seconds. A simulated alarm rang in 3, by mistake.',
     'My AI missed most of this mix-up. It flagged 3 of 65 seconds. A simulated alarm rang in 3.',
     'My AI still doubted the monitor in 56 of the last 60 seconds. A simulated alarm stayed quiet.',
@@ -868,7 +868,7 @@ test('two hearts: what the AI did stands on the first screen, and the chart stay
     await expect(caption, at).toContainText(WITHOUT[0]);
     await expect(caption, at).toBeInViewport({ ratio: 1 });
     // Whoever clicks once has to read there who knew it: the word electrode stands in the headline itself.
-    await expect(caption, at).toHaveText(/My AI never saw the electrode/, { useInnerText: true });
+    await expect(caption, at).toHaveText(/My AI never saw this electrode/, { useInnerText: true });
     // Three lines on a laptop, four on a phone, five on a small one, where the question is as high.
     expect(await lines(page), at).toBeLessThanOrEqual(isMobile ? (width < 375 ? 5 : 4) : 3);
     if (!isMobile) await expect(next, at).toBeInViewport({ ratio: 1 });
