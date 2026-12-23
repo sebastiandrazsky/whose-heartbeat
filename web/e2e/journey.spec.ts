@@ -1092,7 +1092,7 @@ test(
     ).length;
     expect(slow).toBeGreaterThan(1);
     await expect(page.locator('.sheet .danger')).toContainText(
-      `In ${slow} stretches the baby’s heart was slow`,
+      `In ${slow} stretches a normal number hid a slow heart: `,
     );
     await page.getByRole('button', { name: /^See \d+ stretch/ }).click();
     await expect(page.getByText(/^Not on the software’s list: \d+/)).toBeVisible();
