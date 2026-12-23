@@ -19,15 +19,15 @@ const whole = (t: string) =>
   t.replace(/(\d) (min|s\b|second|beats)/g, '$1\u00a0$2').replace(/min (?=\d)/g, 'min\u00a0');
 
 /** A few stretches in one breath: "76 seconds together, the longest 27 seconds at 1:59:01 into the recording". */
-const together = (all: { from: number; long: number }[]) => {
+const together = (all: { from: number; long: number }[], sum = all.reduce((n, m) => n + m.long, 0)) => {
   const most = all.reduce((a, b) => (b.long > a.long ? b : a));
-  return `${all.length > 1 ? `${long(all.reduce((n, m) => n + m.long, 0))} together, the longest ` : ''}${long(most.long)} at ${clock(most.from)} into the recording`;
+  return `${all.length > 1 ? `${long(sum)} together, the longest ` : ''}${long(most.long)} at ${clock(most.from)} into the recording`;
 };
-/** What matters most: a slow heart behind a normal number. How slow it was stands in the table. */
-export function hid(stretches: { from: number; long: number }[]): string {
+/** What matters most: a slow heart behind a normal number. How slow it was stands in the table. Two stretches can share seconds, so the seconds of all of them come counted once. */
+export function hid(stretches: { from: number; long: number }[], seconds?: number): string {
   return stretches.length
     ? whole(
-        `In ${stretches.length === 1 ? 'one stretch' : many(stretches.length, 'stretch')} a normal number hid a slow heart: ${together(stretches)}.`,
+        `In ${stretches.length === 1 ? 'one stretch' : many(stretches.length, 'stretch')} a normal number hid a slow heart: ${together(stretches, seconds)}.`,
       )
     : '';
 }

@@ -792,12 +792,16 @@ export async function reviewView(
     const slow = [...done, ...(left().length ? over : gaps)]
       .map((m) => [m, check(m)] as const)
       .filter(([, c]) => c.slow >= LEAST);
+    const heart = session.slow(slow.map(([m]) => m));
     danger.textContent = electrode
-      ? hid(slow.map(([m, c]) => ({ from: m.from, long: c.slow })))
+      ? hid(
+          slow.map(([m, c]) => ({ from: m.from, long: c.slow })),
+          heart.hidden,
+        )
       : hers(done.filter((m) => decided.get(m.from)!.decision === 'mother'));
     danger.hidden = !danger.textContent;
     // While a moment is open, a total would tell how much still hides in it.
-    const total = left().length ? null : session.slow(slow.map(([m]) => m));
+    const total = left().length ? null : heart;
     inAll.textContent = total ? slowInAll(total) : '';
     inAll.hidden = !inAll.textContent;
     rest.textContent = beyond(...session.beyond(list), list.length > 0);
