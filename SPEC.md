@@ -1,7 +1,7 @@
 # What this software must do
 
 1. Read the belt heart rate, the mother's pulse and the contractions at four samples a second, from a `.fhrm` file.
-2. For every second, answer one of: likely not the baby, can't tell, no mix-up found, no reading.
+2. For every second, answer one of: likely not the baby (possibly, while the mother's sensor is silent), can't tell, no mix-up found, no reading.
 3. Never answer that the baby is fine, and never show a corrected heart rate.
 4. When the screen shows less than 110, never answer "not the baby". When in doubt, ask whose number it is.
 5. Confirm nothing when the mother's sensor has been silent for a minute.
