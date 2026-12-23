@@ -346,6 +346,30 @@ describe('moments to look at again', () => {
     expect(why(blocks[2])).toContain('mother’s sensor gave no number');
     expect(why(blocks[3])).toContain('no number');
   });
+  test('the last seconds of a recording count in the block they join', () => {
+    // 45 flagged seconds at the very end: 50 seconds after a full block they join it, 60 make a block of their own.
+    const end = (seconds: number) => {
+      const list = Array.from({ length: seconds }, (_, s) =>
+          reading(s >= seconds - 45 ? 'not-the-baby' : 'no-mixup-found'),
+        ),
+        blocks = record(list, policy);
+      expect(suspects(list, policy, () => 140).map((m) => [m.from, m.to, m.sure])).toEqual([
+        [seconds - 45, seconds, true],
+      ]);
+      return blocks.map((b) => [b.from, b.to, b.state, b.likely, b.clear, b.shown, b.hers]);
+    };
+    expect(end(650)).toEqual([
+      [0, 300, 'clear', 0, 300, 300, 300],
+      [300, 650, 'look', 45, 305, 350, 350],
+    ]);
+    expect(end(660)).toEqual([
+      [0, 300, 'clear', 0, 300, 300, 300],
+      [300, 600, 'clear', 0, 300, 300, 300],
+      [600, 660, 'look', 45, 15, 60, 60],
+    ]);
+    // Shorter than one block, it is still one block.
+    expect(end(100)).toEqual([[0, 100, 'look', 45, 55, 100, 100]]);
+  });
   test('a block never says “not the baby” about a number under 110', () => {
     const list = Array.from({ length: 300 }, (_, s) => reading(s < 60 ? 'not-the-baby' : 'no-mixup-found')),
       words = (screen: (s: number) => number) => {

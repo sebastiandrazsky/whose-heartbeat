@@ -30,18 +30,14 @@ export function record(
   screenAt: (second: number) => number = () => 0,
 ): Block[] {
   const out: Block[] = [];
-  for (let from = 0; from < seconds; from += BLOCK) {
-    const to = Math.min(seconds, from + BLOCK);
+  for (let from = 0, to = 0; from < seconds; from = to) {
+    // The last piece of a birth is often short. It joins the block before it unless it holds a minute.
+    to = seconds - from - BLOCK < ENOUGH ? seconds : from + BLOCK;
     let likely = 0,
       clear = 0,
       shown = 0,
       hers = 0,
       low = 0;
-    // The last piece of a birth is often short. It joins the block before it unless it holds a minute.
-    if (to - from < ENOUGH && out.length) {
-      out.at(-1)!.to = to;
-      break;
-    }
     for (let s = from; s < to; s++) {
       const r = readings[s];
       if (!r) continue;
