@@ -17,11 +17,12 @@ interface Block {
 }
 interface Same {
   false_flag: number;
+  /** The limit of the alarm, in beats. */ alarm_tolerance: number;
   alarm_caught: number;
   model_caught: number;
   wrong_minutes: number;
 }
-interface Group {
+export interface Group {
   births: number;
   model_caught: number;
   alarm_caught: number;
