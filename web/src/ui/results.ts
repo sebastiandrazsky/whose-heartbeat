@@ -524,7 +524,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
               ],
               [
                 'When the electrode errs',
-                'Pieces of its signal shorter than 5 seconds do not count, because they are often its own fault. Its curve is laid over the belt’s by the contractions, to a quarter of a second. An electrode can in rare cases pick up the mother too. The Lille team looked at its recordings and found no example.',
+                'In the test, pieces of its signal shorter than 5 seconds do not count, because they are often its own fault. On the first page and in the record of a birth they do. Its curve is laid over the belt’s by the contractions, to a quarter of a second. An electrode can in rare cases pick up the mother too. The Lille team looked at its recordings and found no example.',
               ],
               [
                 'When the electrode falls silent',
