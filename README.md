@@ -4,7 +4,7 @@ A birth monitor can show the mother's pulse as the baby's, and the number looks 
 
 **[Open it in your browser](https://sebastiandrazsky.github.io/whose-heartbeat/)**. No login, nothing to install, no hardware.
 
-![A recorded birth at 1:59:20. The monitor says 137. The mother's pulse was 127 just before and 134 just after. The electrode on the baby's head says 61.](docs/images/reveal.png)
+![A recorded birth at 1:59:20. The monitor says 137. The mother's pulse was 127 just before and 134 just after. The electrode on the baby's head says 61. The headline says that the AI flagged nearly all of these seconds without the electrode, and that a simulated alarm rang in few of them.](docs/images/reveal.png)
 
 Could the belt have counted the baby's slow heart twice? It is a fair question, twice 61 is 122. It happened again a minute later, and that time the baby's heart climbed from 60 to 106 within 20 seconds. A belt that counts double would have climbed from 120 to 212. The screen stayed near 130, and so did the mother's pulse. So it was most likely hers.
 
@@ -26,7 +26,7 @@ British guidance asks staff to tell the two hearts apart at least every five min
 
 It is made for the people who go back through a birth: midwives and doctors in a case review, and the lead midwife for fetal monitoring who prepares it.
 
-- **It starts with two hearts.** The first page puts the monitor's sensor in your hand, in one second of a real birth. You choose a heart, and the electrode on the baby's head answers. Then you see that it happened again a minute later, and that the number stayed close to the mother's pulse until the recording ended. By then the baby may already have been born. The recording does not say.
+- **It starts with two hearts.** The first page puts the monitor's sensor in your hand, in one second of a real birth. You choose a heart, and the electrode on the baby's head answers. The headline then counts how many seconds of the mix-up the AI flagged without that electrode, and in how many a simulated alarm rang. A replay shows what came after: a minute later it happened again, and the number stayed close to the mother's pulse until the recording ended. By then the baby may already have been born. The recording does not say. In that replay the simulated alarm rings first, but on and off. The AI is later and then stays on it.
 - **It reads the whole recording.** The 11 births of the demo, 22 hours together, take a few seconds inside the browser. They are not typical births: they are all the test births in which the electrode shows the screen wrong for at least 20 seconds in a row, and also right for as long, not counting the first two minutes of a recording. That last rule leaves out one birth (b186 in [test.json](results/test.json)). In it the AI noticed 302 of 327 wrong seconds, but also flagged 71 of 119 right ones.
 - **It keeps the five-minute record.** Each block gets one of three marks: *look again*, *can't tell*, or *no mix-up found*, with the reason. No block says *no mix-up found* where a moment on the list reaches into it.
 - **It brings you to the moments it doubts.** You see the screen and the mother's pulse, and you decide.
@@ -107,7 +107,7 @@ In the first row the two are 18 to 38 points apart when the births are drawn aga
 
 It has never been tried. But it answers 18 seconds after each moment, and the test counted how that works out. 37 of the wrong stretches began after 30 seconds without a wrong number, at least 5 of them shown to be right. The AI caught 29 of them, and half of those 29 within 24 seconds. The simulated alarm caught 13, but it is quicker: half of its 13 within 9 seconds. These are few cases, so other births could give other figures. On the 25 design births it was 8 of 20 against 1 of 20. The price is the one above: 6.0% of the correct seconds flagged by mistake, against 3.3%.
 
-In the birth of the first page the wrong number came back a second time. An AI that had been listening could have said so after 19 seconds, with 7 minutes and 28 seconds of the recording still to come. That is one example chosen for the page, not a typical delay, and nobody knows whether a warning would have changed anything. [The page replays it](https://sebastiandrazsky.github.io/whose-heartbeat/). The simulated alarm rang sooner there, on and off.
+In the birth of the first page the wrong number came back a second time. The simulated alarm rang first, but on and off. An AI that had been listening would have needed 19 seconds. After that the recording ran on for 7 minutes and 28 seconds. That is how long it lasted, not time won. It is one example chosen for the page, not a typical delay, and nobody knows whether a warning would have changed anything. [The page replays it](https://sebastiandrazsky.github.io/whose-heartbeat/).
 
 All of this was read from recordings, never beside a monitor. There the mother's number may arrive late, and that costs the AI some of its lead (see *a slow finger clip* in [the protocol](docs/PROTOCOL.md)).
 

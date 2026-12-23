@@ -1,5 +1,6 @@
 import { LEAST, type Check, type Fit, type SlowHeart } from '../core/moments';
 import { clock } from './plot';
+import type { Count } from './tail';
 
 export const long = (s: number) =>
   s < 60
@@ -125,3 +126,24 @@ export function beyond(flagged: number, unsure: number, any: boolean): string {
     `${any ? 'Outside the listed moments the' : 'The'} AI ${did.length ? did.join(' and ') : 'flagged nothing'}. A mix-up can hide there too.`,
   );
 }
+/** What the AI did with a moment on its own, and the simulated alarm beside it. Counted over the mix-up, or over the last minute where the monitor was right. */
+export function without(wrong: boolean, n: Count): string {
+  const rang = n.alarm
+      ? `rang in ${n.alarm}${!wrong && n.falsely === n.alarm ? ', by mistake' : ''}`
+      : 'stayed quiet',
+    doubts = n.flagged + n.unsure,
+    did = !wrong
+      ? doubts
+        ? `My AI still doubted the monitor in ${doubts} of the last ${n.seconds} seconds.`
+        : `My AI found no mix-up in the last ${n.seconds} seconds.`
+      : n.flagged * 2 < n.seconds
+        ? `My AI missed most of this mix-up. It flagged ${n.flagged || 'none'} of ${n.seconds} seconds.`
+        : `My AI never saw the electrode. It flagged ${n.flagged} of the mix-up’s ${n.seconds} seconds.`;
+  return `${did} A simulated alarm ${rang}.`;
+}
+/** The end of the replay: what happened, who noticed first, and who stayed on it. Without motion nothing else of the replay is read, so it stands alone. `took` is how long the AI needed for its first flag. */
+export const stayed = (n: Count, took: number): [string, string, string] => [
+  `It happened again. In this replay the simulated alarm rang first, but on and off: in ${n.alarm} of ${n.seconds} seconds.`,
+  `My AI needed ${took} seconds, but then stayed on it.`,
+  `It flagged ${n.flagged}, the first ${took} looking back.`,
+];

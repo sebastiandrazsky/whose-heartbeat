@@ -4,10 +4,9 @@ import { calm, h, run } from './dom';
 import type { Instrument } from './instrument';
 
 type Heart = 'baby' | 'mother';
-/** The heart someone took for the baby's, or null when they only had it shown, and whether they had listened to both. */
+/** The heart someone took for the baby's, or null when they only had it shown. */
 export interface Found {
   took: Heart | null;
-  both: boolean;
 }
 
 /** Where the two hearts lie, from 0 under the breast to 1 above the thigh, and how far from there the sensor hears them. This is made up. What the sensor hears there is recorded. */
@@ -126,7 +125,6 @@ export function find(
     trip = 0,
     over = false,
     touched = false;
-  const met = { baby: false, mother: true };
   const near = () => (['baby', 'mother'] as const).find((k) => Math.abs(u - place(k)) < REACH) ?? null,
     nearest = (v: number): Heart =>
       Math.abs(v - place('baby')) < Math.abs(v - place('mother')) ? 'baby' : 'mother';
@@ -218,7 +216,6 @@ export function find(
       for (let i = to; i < stop && !number; i++) number = Math.round(from[i]);
     }
     if (heart && p === 1) {
-      met[heart] = true;
       hear.textContent = `${number} beats a minute. The monitor says this is the baby’s heart.`;
       range.setAttribute(
         'aria-valuetext',
@@ -362,7 +359,7 @@ export function find(
     hear.remove();
     hands.remove();
     plot.set({ heard: null });
-    done({ took, both: met.baby && met.mother });
+    done({ took });
   }
   const watch = new ResizeObserver(layout);
   watch.observe(belly);

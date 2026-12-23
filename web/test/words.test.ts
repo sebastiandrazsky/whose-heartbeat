@@ -2,7 +2,8 @@ import { expect, test } from 'vitest';
 import { check, slowHeart } from '../src/core/moments';
 import { HZ, type Recording } from '../src/core/recording';
 import { Session } from '../src/core/session';
-import { agreed, beyond, hers, hid, slowInAll, slowParts, slowThen } from '../src/ui/words';
+import { count } from '../src/ui/tail';
+import { agreed, beyond, hers, hid, slowInAll, slowParts, slowThen, stayed, without } from '../src/ui/words';
 
 /** The sentences keep a number and its unit on one line. Here the spaces do not matter. */
 const plain = (t: string) => t.replaceAll('\u00a0', ' ');
@@ -199,4 +200,56 @@ test('how the answers fit the electrode: whoever is always wrong reads it, and w
   expect(agreed({ agrees: 0, disagrees: 2, open: 1 }, 'yours', true)).toBe(
     'It disagrees with 2 of your 3 answers, and 1 stays open. Where you changed an answer after that, the first one counts.',
   );
+});
+
+test('the headline: what the AI did without the electrode, as plainly when it missed as when it noticed', () => {
+  const n = {
+    ...{ seconds: 40, met: 0, near: 0, read: 0, off: 0, right: 0 },
+    ...{ alarm: 0, falsely: 0, flagged: 20, unsure: 15 },
+  };
+  expect(without(true, { ...n, alarm: 5 })).toBe(
+    'My AI never saw the electrode. It flagged 20 of the mix-up’s 40 seconds. A simulated alarm rang in 5.',
+  );
+  // Less than half is a miss, also with many unsure seconds.
+  expect(without(true, { ...n, flagged: 19 })).toBe(
+    'My AI missed most of this mix-up. It flagged 19 of 40 seconds. A simulated alarm stayed quiet.',
+  );
+  expect(without(true, { ...n, flagged: 0, alarm: 30, falsely: 2 })).toBe(
+    'My AI missed most of this mix-up. It flagged none of 40 seconds. A simulated alarm rang in 30.',
+  );
+  // The monitor was right. Then every doubt speaks against the AI, and an alarm was a mistake if the electrode agreed in all its seconds.
+  expect(without(false, { ...n, flagged: 1, alarm: 3, falsely: 3 })).toBe(
+    'My AI still doubted the monitor in 16 of the last 40 seconds. A simulated alarm rang in 3, by mistake.',
+  );
+  expect(without(false, { ...n, flagged: 0, unsure: 0, alarm: 3, falsely: 2 })).toBe(
+    'My AI found no mix-up in the last 40 seconds. A simulated alarm rang in 3.',
+  );
+  expect(stayed({ ...n, alarm: 7 }, 12)).toEqual([
+    'It happened again. In this replay the simulated alarm rang first, but on and off: in 7 of 40 seconds.',
+    'My AI needed 12 seconds, but then stayed on it.',
+    'It flagged 20, the first 12 looking back.',
+  ]);
+});
+
+test('the seconds in the headline: flags and doubts are counted apart, and so are the alarms in which the electrode agreed', () => {
+  const line = (f: (s: number) => number) => Float32Array.from({ length: 40 * HZ }, (_, i) => f(i / HZ)),
+    s = new Session(
+      {
+        seconds: 40,
+        toco: line(() => 0),
+        belt: line(() => 130),
+        // Her pulse is close from second 10 to 20. The electrode agrees up to second 14.
+        mother: line((t) => (t >= 10 && t < 20 ? 128 : 90)),
+        electrode: line((t) => (t < 14 ? 131 : 70)),
+      },
+      8,
+      { flag: 0.5, doubt: 0.1, motherSilent: 60 },
+      Array.from({ length: 40 }, (_, t) => ({
+        p: 0,
+        verdict: t < 20 ? ('no-mixup-found' as const) : t < 33 ? 'not-the-baby' : 'cannot-tell',
+        // Without a number from her sensor for over a minute, a flag is drawn as a doubt.
+        motherAge: t < 30 ? 0 : 61,
+      })),
+    );
+  expect(count(s, 5, 40)).toMatchObject({ seconds: 35, alarm: 10, falsely: 4, flagged: 10, unsure: 10 });
 });
