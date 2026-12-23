@@ -57,7 +57,7 @@ All seconds are pooled, so births with long mix-ups weigh more. These are theref
 
 With the fixed thresholds from the design births: wrong seconds that nobody questioned, the same while the screen showed 110 or more and the baby was under 100, correct seconds wrongly doubted, slow but correct readings taken for the mother, and all of it split by whether the mother's sensor was working.
 
-Mix-ups of 15 seconds or more: how many were flagged for five seconds in a row before they ended. Undecided gaps of up to 10 seconds belong to a mix-up. Delay is only measured for mix-ups that began after 30 seconds without one.
+Mix-ups of 15 seconds or more: how many were flagged for five seconds in a row before they ended. Undecided gaps of up to 10 seconds belong to a mix-up. Delay is only measured for mix-ups that began after 30 seconds without one. (Added on 23 December: at least 5 of these seconds must also be shown to be right. The code asked for this before the lock, but this text did not say it.)
 
 ## The published network, for reference
 

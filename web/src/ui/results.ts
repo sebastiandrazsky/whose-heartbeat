@@ -499,7 +499,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
           `Where the AI found no mix-up, the number was wrong in ${one(quiet(m))} of the seconds. Where the alarm did not ring, in ${one(quiet(a))}. With the reminder, in ${one(quiet(reminder))}.`,
         ),
         p(
-          `The AI needs time. ${events[0].fresh} of these stretches began after 30 seconds without a wrong number. The AI caught ${events[1].fresh_caught} of them, half within ${Math.round(events[1].median_delay_s)} seconds, counting the 18 it waits. The alarm caught ${events[0].fresh_caught}, half within ${Math.round(events[0].median_delay_s)}.`,
+          `The AI needs time. ${events[0].fresh} of these stretches began after 30 seconds without a wrong number, at least 5 of them shown to be right. The AI caught ${events[1].fresh_caught} of them, half within ${Math.round(events[1].median_delay_s)} seconds, counting the 18 it waits. The alarm caught ${events[0].fresh_caught}, half within ${Math.round(events[0].median_delay_s)}.`,
         ),
       ),
 
