@@ -1685,7 +1685,8 @@ td.quiet {
   vertical-align: middle;
 }
 .births th[scope='row'] {
-  width: 190px;
+  width: 226px;
+  padding-right: 16px;
   font: 500 21px/1.2 var(--voice);
   white-space: nowrap;
 }

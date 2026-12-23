@@ -132,7 +132,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
             sheet.trace(s.recording);
             sheet.ink(blocks);
             said.replaceChildren(
-              `${found} ${found === 1 ? 'moment' : 'moments'} to decide${can === found || !s.recording.electrode.some((v) => v > 0) ? '' : `, ${can || 'none'} with electrode`}`,
+              `${found} ${found === 1 ? 'moment' : 'moments'}${can === found || !s.recording.electrode.some((v) => v > 0) ? ' to decide' : `, ${can || 'none'} can be checked`}`,
               h(
                 'span',
                 { class: 'unseen' },
@@ -379,9 +379,20 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
         h('label', { for: 'files', class: 'outlined' }, 'Open your recordings'),
         h('a', { class: 'plain', href: FINISHED }, 'See a finished record'),
         h(
+          'button',
+          {
+            type: 'button',
+            class: 'plain',
+            onclick: () => {
+              void sample();
+            },
+          },
+          'Save an example table',
+        ),
+        h(
           'p',
           {},
-          'Several at once, .fhrm or .csv. They stay on this computer. They have to hold the mother’s pulse as a continuous signal, from a finger clip or the belt. Without it, the software mostly says “can’t tell”.',
+          'Several at once, .fhrm or .csv. They stay on this computer. They have to hold the mother’s pulse as a continuous signal, from a finger clip or the belt. If you have no pulse, leave the column “mother” empty. The software then mostly says “can’t tell”.',
         ),
       ),
       waiting,
@@ -401,21 +412,6 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
             'p',
             {},
             'A .fhrm file, the format of the public recordings from Lille. Or a .csv table with four rows for every second and the columns belt and mother, in beats a minute. The columns contractions and electrode are optional. Leave a cell empty when the monitor showed nothing. A belt number that repeats without any change for three seconds counts as held, not as new.',
-          ),
-          h(
-            'p',
-            {},
-            h(
-              'button',
-              {
-                type: 'button',
-                class: 'plain',
-                onclick: () => {
-                  void sample();
-                },
-              },
-              'Save an example table',
-            ),
           ),
           h(
             'p',

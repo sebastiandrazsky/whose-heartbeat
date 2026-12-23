@@ -788,6 +788,11 @@ test('review: decide on a moment, then the electrode answers, then save', async 
     timeout: 40_000,
   });
   await expect(page.locator('.births tbody tr')).toHaveCount(library.clips.length);
+  await expect(page.locator('.births tbody tr').first()).toContainText('11 moments, 3 can be checked');
+  // Someone without a recording of their own finds one to try, next to the button that opens it.
+  const sample = page.waitForEvent('download');
+  await page.locator('.tools').getByRole('button', { name: 'Save an example table' }).click();
+  expect(readFileSync((await (await sample).path())!, 'utf8')).toMatch(/^\S*belt,mother/);
   await page.goto('/#review?birth=DopMHRTrain0157&at=7160');
   await expect(page.getByText(/Whose heartbeat was on the screen\?/)).toBeVisible();
   // Neither the chart, the table nor the spoken text gives the answer away before the decision.
