@@ -143,6 +143,7 @@ interface Ordinary {
     right_seconds: number;
     alarm_false_seconds: number;
     alarm_caught: number;
+    model_caught_at_the_alarms_share: number;
     model_false_seconds_for_as_much: number;
     model_caught_at_one_percent: number;
   };
@@ -265,7 +266,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
           `In births with few wrong numbers, which come closest to an ordinary one, only ${few.real} of the ${few.checked} moments on the AI’s list that the electrode could check were real: the screen was wrong for at least half of the checked time. That was in ${few.births} of the ${every.births} design births, where the screen was wrong in ${least} of the checked seconds and the list held ${few.moments} moments in ${Math.round(few.hours)} hours. On all ${every.births} design births, ${every.real} of ${every.checked} were real.`,
         ),
         p(
-          `In the comparison above, on the ${rare.births} births with so few wrong numbers, the AI noticed ${pct(rare.model_caught)} of the wrong seconds and the simulated alarm ${pct(rare.alarm_caught)}, and they flagged ${one(rare.model_false)} and ${one(rare.alarm_false)} of the correct ones by mistake.`,
+          `Of the ${r.births} test births, ${rare.births} had so few wrong numbers: with equal false flags over all ${r.births}, as in the comparison above, the AI noticed ${pct(rare.model_caught)} of the wrong seconds there and the simulated alarm ${pct(rare.alarm_caught)}, and they flagged ${one(rare.model_false)} and ${one(rare.alarm_false)} of the correct ones by mistake.`,
         ),
       ),
 
@@ -275,7 +276,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         h(
           'h2',
           {},
-          'While the screen follows the mother’s pulse, comparing the two numbers is just as good.',
+          'While both numbers are there and the screen follows the mother’s pulse, comparing them is just as good.',
         ),
         p(
           `That was ${pct(gain.wrong_seconds['the screen is within 10 beats of her'].share_of_wrong)} of the wrong seconds on the ${extra.births} design births, ${pct(recorded['locked births'].wrong_seconds_near_the_mother)} on the ${r.births} test births.`,
@@ -305,7 +306,12 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         h(
           'p',
           { class: 'under' },
-          `That is why this takes a network and not a rule: it also learns from how the number moves and from what came minutes before. In ${pct(gap.share_of_wrong)} of the wrong seconds her sensor had dropped out for up to five minutes, and the screen stayed within 10 beats of a straight line across that gap in her pulse. The line is only an estimate, but there the simulated alarm can’t ring and the AI noticed ${pct(gap.model_caught)}, while it also flagged ${pct(gap.model_false)} of the correct seconds that lay as close to it. The same network with only 22 seconds of memory noticed ${pct(short.same_false_flags[0].model_caught)} on the design births, with eleven minutes ${pct(extra.late_finger_clip[0].model_caught)}.`,
+          `That is why this takes a network and not a rule: it also learns from how the number moves and from what came minutes before. The same network with only 22 seconds of memory noticed ${pct(short.same_false_flags[0].model_caught)} on the design births, with eleven minutes ${pct(extra.late_finger_clip[0].model_caught)}.`,
+        ),
+        h(
+          'p',
+          { class: 'under' },
+          `Part of the last row: in ${pct(gap.share_of_wrong)} of the wrong seconds of these ${extra.births} births her sensor had dropped out for up to five minutes, and the screen stayed within 10 beats of a straight line across that gap in her pulse. The line is only an estimate, but there the simulated alarm can’t ring and the AI noticed ${pct(gap.model_caught)}. The AI also flagged ${pct(gap.model_false)} of the correct seconds that lay as close to the line, against ${one(gain.false_flag)} of all.`,
         ),
       ),
 
@@ -577,7 +583,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
             [
               [
                 'What counts as wrong',
-                `Screen and electrode more than 20 beats a minute apart. Less than 8 apart counts as right. Seconds in between are not scored. Right means that the number was right. When both hearts beat almost equally fast, nobody can say whose it was. Nearly all false flags of the alarm (${pct(recorded['locked births'].false_alarms_with_both_hearts_alike)} on the ${r.births} test births) are such seconds: the mother’s pulse was within 8 beats of the electrode too. Without such seconds the simulated alarm is wrong in only ${clear.alarm_false_seconds} of ${clear.right_seconds.toLocaleString('en-GB')} correct seconds on the ${extra.births} design births, and notices ${pct(clear.alarm_caught)} of the wrong ones. To notice as many, the AI is wrong in ${clear.model_false_seconds_for_as_much}. At 1% false flags it notices ${pct(clear.model_caught_at_one_percent)}.`,
+                `Screen and electrode more than 20 beats a minute apart. Less than 8 apart counts as right. Seconds in between are not scored. Right means that the number was right. When both hearts beat almost equally fast, nobody can say whose it was. Nearly all false flags of the alarm (${pct(recorded['locked births'].false_alarms_with_both_hearts_alike)} on the ${r.births} test births) are such seconds: the mother’s pulse was within 8 beats of the electrode too. Without such seconds the simulated alarm is wrong in only ${clear.alarm_false_seconds} of ${clear.right_seconds.toLocaleString('en-GB')} correct seconds on the ${extra.births} design births, and notices ${pct(clear.alarm_caught)} of the wrong ones. With as few false flags the AI notices only ${pct(clear.model_caught_at_the_alarms_share)}. To notice as many as the alarm, it is wrong in ${clear.model_false_seconds_for_as_much}. At 1% false flags it notices ${pct(clear.model_caught_at_one_percent)}.`,
               ],
               [
                 'How much could be checked',

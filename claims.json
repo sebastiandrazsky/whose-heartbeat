@@ -110,10 +110,11 @@
   ]
  },
  {
-  "as": "Without them, on the design births, the simulated alarm noticed {%}% of the wrong seconds with {n} false ones, the AI needed {n} false ones for as many, and noticed {%}% at 1% false flags.",
+  "as": "Without them, on the design births, the simulated alarm noticed {%}% of the wrong seconds with {n} false ones. With as few the AI noticed only {%}%. It needed {n} to notice as many as the alarm, and at 1% false flags it noticed {%}%.",
   "from": [
    "ordinary/design births, without seconds with both hearts alike/alarm_caught",
    "ordinary/design births, without seconds with both hearts alike/alarm_false_seconds",
+   "ordinary/design births, without seconds with both hearts alike/model_caught_at_the_alarms_share",
    "ordinary/design births, without seconds with both hearts alike/model_false_seconds_for_as_much",
    "ordinary/design births, without seconds with both hearts alike/model_caught_at_one_percent"
   ],
@@ -122,7 +123,7 @@
   ]
  },
  {
-  "as": "In the {n} births under 5% the model noticed {%}% of the wrong seconds and the alarm {%}%, in the {n} births from 5 to 30% it was {%}% and {%}%, in the {n} births from 30% on {%}% and {%}%. These {n} births hold {%}% of all wrong seconds and {%}% of those the model noticed.",
+  "as": "In the {n} births under 5% the model noticed {%}% of the wrong seconds and the alarm {%}%, in the {n} births from 5 to 30% it was {%}% and {%}%, in the {n} births from 30% on, {%}% and {%}%. These {n} births hold {%}% of all wrong seconds and {%}% of those the model noticed. The false flags are equal only over all 50 births together. In the three groups the model flagged {.%}%, {.%}% and {.%}% of the correct seconds by mistake, the alarm {.%}%, {.%}% and {.%}%.",
   "from": [
    "ordinary/locked births/under 5%/births",
    "ordinary/locked births/under 5%/model_caught",
@@ -135,7 +136,13 @@
    "ordinary/locked births/30% or more/alarm_caught",
    "ordinary/locked births/30% or more/births",
    "ordinary/locked births/30% or more/share_of_all_wrong_seconds",
-   "ordinary/locked births/30% or more/share_of_all_the_model_caught"
+   "ordinary/locked births/30% or more/share_of_all_the_model_caught",
+   "ordinary/locked births/under 5%/model_false",
+   "ordinary/locked births/5 to 30%/model_false",
+   "ordinary/locked births/30% or more/model_false",
+   "ordinary/locked births/under 5%/alarm_false",
+   "ordinary/locked births/5 to 30%/alarm_false",
+   "ordinary/locked births/30% or more/alarm_false"
   ],
   "in": [
    "docs/PROTOCOL.md"
@@ -172,6 +179,32 @@
    "ordinary/design births, moments on the list/under 5%/births",
    "ordinary/design births, moments on the list/under 5%/real",
    "ordinary/design births, moments on the list/under 5%/checked"
+  ],
+  "in": [
+   "docs/PROTOCOL.md"
+  ]
+ },
+ {
+  "as": "the alarm noticed {%}% of the wrong seconds with {n} false ones. With as few the model noticed {%}%, so here the alarm was ahead. The model needed {n} false seconds to notice as many as the alarm, and at 1% false flags it noticed {%}%.",
+  "from": [
+   "ordinary/design births, without seconds with both hearts alike/alarm_caught",
+   "ordinary/design births, without seconds with both hearts alike/alarm_false_seconds",
+   "ordinary/design births, without seconds with both hearts alike/model_caught_at_the_alarms_share",
+   "ordinary/design births, without seconds with both hearts alike/model_false_seconds_for_as_much",
+   "ordinary/design births, without seconds with both hearts alike/model_caught_at_one_percent"
+  ],
+  "in": [
+   "docs/PROTOCOL.md"
+  ]
+ },
+ {
+  "as": "In {%}% of the wrong seconds of the design births her sensor had dropped out for up to five minutes, and the screen was within 10 beats of a straight line across that gap. The line is only an estimate. There the alarm noticed {%}% and the model {%}%, but the model also flagged {%}% of the correct seconds as close to the line, against {.%}% of all.",
+  "from": [
+   "ordinary/design births, close to a line across a gap in her pulse/share_of_wrong",
+   "ordinary/design births, close to a line across a gap in her pulse/alarm_caught",
+   "ordinary/design births, close to a line across a gap in her pulse/model_caught",
+   "ordinary/design births, close to a line across a gap in her pulse/model_false",
+   "experiments/where_the_gain_is/false_flag"
   ],
   "in": [
    "docs/PROTOCOL.md"
@@ -370,7 +403,7 @@
   ]
  },
  {
-  "as": "**Where the gain comes from**, on the same {n} births: while the screen was within 10 beats of the mother's pulse, comparing the two numbers was just as good (alarm {%}%, AI {%}%). But that was only {%}% of the wrong seconds here (on the 50 test births it was {%}%, [counted](results/counts.json) from the recorded numbers). In another {%}% her sensor gave a number and the screen was further away: alarm {%}%, AI {%}%. In {%}% her sensor gave no number: alarm {%}%, AI {%}%, or {%}% where the screen was within 10 beats of a line drawn across a gap of up to five minutes in her pulse.",
+  "as": "**Where the gain comes from**, on the same {n} births: while the screen was within 10 beats of the mother's pulse, comparing the two numbers was just as good (alarm {%}%, AI {%}%). But that was only {%}% of the wrong seconds here (on the 50 test births it was {%}%, [counted](results/counts.json) from the recorded numbers). In another {%}% her sensor gave a number and the screen was further away: alarm {%}%, AI {%}%. In {%}% her sensor gave no number: alarm {%}%, AI {%}%. That includes the {%}% in which the screen was within 10 beats of a straight line across a gap of up to five minutes in her pulse. The line is only an estimate. There the AI noticed {%}%, but also flagged {%}% of the correct seconds as close to it, against {.%}% of all.",
   "from": [
    "experiments/births",
    "experiments/where_the_gain_is/wrong_seconds/the screen is within 10 beats of her/alarm_caught",
@@ -383,7 +416,10 @@
    "experiments/where_the_gain_is/wrong_seconds/no number from her/share_of_wrong",
    "experiments/where_the_gain_is/wrong_seconds/no number from her/alarm_caught",
    "experiments/where_the_gain_is/wrong_seconds/no number from her/model_caught",
-   "ordinary/design births, close to a line across a gap in her pulse/model_caught"
+   "ordinary/design births, close to a line across a gap in her pulse/share_of_wrong",
+   "ordinary/design births, close to a line across a gap in her pulse/model_caught",
+   "ordinary/design births, close to a line across a gap in her pulse/model_false",
+   "experiments/where_the_gain_is/false_flag"
   ],
   "in": [
    "README.md"

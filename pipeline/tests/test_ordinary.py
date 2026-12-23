@@ -1,7 +1,9 @@
 """The counts in results/ordinary.json are what the stored test result and the design births give, and no locked birth is opened for them."""
 
 import json
+from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from heartbeat import dataset, ordinary
@@ -32,6 +34,21 @@ def test_the_groups_of_the_locked_births_come_from_the_stored_result():
     main, second = test["same_false_flags"]
     assert [groups["all"][k] for k in ("births", "model_caught", "alarm_caught")] == [test["births"], main["model_caught"], main["alarm_caught"]]
     assert kept["locked births, up to 5% false flags"] == second and second["false_flag"] == 0.05
+
+
+def test_the_line_across_a_gap_covers_only_seconds_without_a_number_from_her_sensor():
+    """The page calls these seconds a part of the row "Her sensor gives no number"."""
+    four = lambda v: np.repeat(np.asarray(v, float)[:, None], 4, 1)
+    gap = lambda silent, off: ordinary.across(
+        SimpleNamespace(
+            mother=four([0] * 5 + [80] * 5 + [0] * silent + [100] * 5 + [0] * 5),
+            belt=four([80] * 10 + list(np.linspace(80, 100, silent + 2)[1:-1] + off) + [100] * 10),
+            truth=np.zeros(silent + 20),
+        )
+    )
+    inside = lambda silent: [10 <= i < 10 + silent for i in range(silent + 20)]
+    assert gap(300, 9.9).tolist() == gap(300, -9.9).tolist() == inside(300)
+    assert not gap(300, 10.1).any() and not gap(301, 0).any()
 
 
 @needs_data
