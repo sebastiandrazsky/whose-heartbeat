@@ -181,7 +181,7 @@
   ]
  },
  {
-  "as": "**The five-minute record**, measured on the {n} design births: {n} blocks were marked *look again*, and {n} of them held a wrong stretch of 15 seconds or more. {n} were marked *no mix-up found*, and {n} of them held one. The alarm with the reminder: {n} of {n}, and {n} of {n}.",
+  "as": "**The five-minute record**, measured on the {n} design births: {n} blocks were marked *look again*, and {n} of them held 15 or more wrong seconds. {n} were marked *no mix-up found*, and {n} of them held as many. The alarm with the reminder: {n} of {n}, and {n} of {n}.",
   "from": [
    "experiments/births",
    "experiments/five_minute_record/model/look again/blocks",

@@ -416,7 +416,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         {},
         h('h2', {}, 'How often a five-minute mark is right'),
         p(
-          `On the ${extra.births} design births the electrode could check ${ours.look.blocks + ours.open.blocks + ours.clear.blocks} blocks. This many of them held a wrong stretch of 15 seconds or more:`,
+          `On the ${extra.births} design births the electrode could check ${ours.look.blocks + ours.open.blocks + ours.clear.blocks} blocks. This many of them held 15 or more wrong seconds:`,
         ),
         h(
           'table',
