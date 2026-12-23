@@ -1129,6 +1129,7 @@ h2.large {
   stroke: none;
 }
 .whole-birth.tail .blue {
+  font-size: 16px;
   fill: var(--baby);
 }
 .stage .whole-birth {
@@ -1593,8 +1594,7 @@ h2.large {
   /* the button for the sound stands beside it */
   .made-up .long,
   .made-up .picked,
-  .picked .full,
-  .caption .counted {
+  .picked .full {
     display: none;
   }
   .settled ~ .made-up {
@@ -1636,6 +1636,9 @@ h2.large {
 @media (max-width: 759px) {
   .whole-birth.tail .row {
     font-size: 15px;
+  }
+  .whole-birth.tail .blue {
+    font-size: 14px;
   }
   .whole-birth .hers {
     stroke-width: 6;

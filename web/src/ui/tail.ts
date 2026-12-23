@@ -78,6 +78,15 @@ export function lastStretch(s: Session): [number, number] | null {
 /** When a listening AI could have shown its first doubt about a stretch: never before the recording had run that far. */
 export const spoken = (s: Session, from: number): number => s.at(from).knownAt;
 
+/** Breaks a text into lines of at most so many letters. */
+const wrapped = (t: string, letters: number): string[] =>
+  t.split(' ').reduce<string[]>((lines, word) => {
+    const last = lines.at(-1);
+    if (last && last.length + word.length < letters) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+    return lines;
+  }, []);
+
 /** From one minute to the end of the recording. The chart draws together, `draw(1, …)`, and then time runs on: every line is drawn up to `pen`. */
 export class Tail {
   readonly root = h('div', { class: 'whole-birth tail', 'aria-hidden': 'true' });
@@ -88,6 +97,7 @@ export class Tail {
   private readonly silent: number;
   private readonly deepest: number;
   /** The second in which the AI's first doubt about the stretch could have been on the screen. */ readonly word: number;
+  /** What the electrode could say about the stretch before it fell silent. */ readonly checked: Count;
   private at0: Start = { left: 0, perSecond: 1, y160: 0, y110: 1, foot: 0 };
   constructor(
     private readonly session: Session,
@@ -105,6 +115,7 @@ export class Tail {
     this.silent = silence(session);
     this.deepest = session.numbers(this.silent - 1).baby;
     this.word = spoken(session, stretch[0]);
+    this.checked = count(session, stretch[0], this.silent);
   }
   /** Where this picture stands, for the next one that begins on it. */
   readonly stands = (): Start => this.at0;
@@ -198,12 +209,18 @@ export class Tail {
     if (say) {
       if (stop >= this.word) this.speaks(g, f, y(172), rows[1], bar, done ? x1 : 0, narrow);
       g.push(
-        words('Usual for a baby: 110 to 160', { x: 0, y: y(172) - 8 }),
+        // The blue line climbs into these words where the picture is narrow. So they step aside or one line up.
+        words(
+          'Usual for a baby: 110 to 160',
+          narrow ? { x: x1, y: y(172) - 8, 'text-anchor': 'end' } : { x: 0, y: y(172) - 8 },
+        ),
         words(
           narrow
             ? 'Dotted on red: the mother’s pulse'
             : 'Black: the monitor. Dotted on red: the mother’s pulse. Blue: the baby’s electrode.',
-          narrow ? { x: 0, y: y(172) - 28 } : { x: x1, y: y(172) - 8, 'text-anchor': 'end' },
+          narrow
+            ? { x: 0, y: y(172) - 28 }
+            : { x: x1, y: y(172) - (w < 1180 ? 28 : 8), 'text-anchor': 'end' },
         ),
       );
       // The alarm rang first, but the AI's row begins further left. So it says that it marked these seconds looking back.
@@ -227,15 +244,36 @@ export class Tail {
       });
       if (stop > this.silent + 25) {
         const px = x(f, this.silent),
-          py = Math.min(y(Math.min(this.deepest, 70)) + 6, y110 + (rows[0] - y110) * 0.55);
-        g.push(
-          words(narrow ? 'The electrode falls silent.' : 'Here the electrode falls silent.', {
-            class: 'blue',
-            x: px + (narrow ? 0 : 10),
-            y: py,
-            'text-anchor': narrow ? 'middle' : 'start',
-          }),
-        );
+          py = Math.min(y(Math.min(this.deepest, 70)) + 6, y110 + (rows[0] - y110) * 0.55),
+          { read, off, right } = this.checked;
+        if (narrow) {
+          g.push(
+            words('The electrode falls silent.', { class: 'blue', x: Math.min(px + 10, x1 - 168), y: py }),
+          );
+          // Beside the lines there is no room for its count on a phone, so it stands above them.
+          if (c)
+            g.push(
+              words(
+                w < 350
+                  ? `${read} s checked: ${off} wrong, ${right} right`
+                  : `Checked: ${read} s, screen wrong in ${off}, right in ${right}`,
+                { class: 'blue', x: 0, y: y(172) - 48 },
+              ),
+            );
+        } else {
+          // The room for its count is kept from the start, so that nothing moves when it comes.
+          const [silent, checked] = [
+              ['Here the electrode falls silent.'],
+              [
+                `It could check ${read} of the ${z - a} shaded seconds.`,
+                `The screen was wrong in ${off} and right in ${right}.`,
+              ],
+            ].map((all) => all.flatMap((t) => wrapped(t, (x1 - px - 10) / 8))),
+            first = Math.min(py, rows[0] - 32 - 21 * (silent.length + checked.length - 1));
+          [...silent, ...(c ? checked : [])].forEach((t, k) =>
+            g.push(words(t, { class: 'blue', x: px + 10, y: first + 21 * k })),
+          );
+        }
       }
     }
     for (const t of timeMarks({ ...f, to: r.seconds, width: x(f, r.seconds) }, narrow ? 84 : 110)) {

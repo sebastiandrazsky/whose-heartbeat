@@ -478,7 +478,7 @@ export async function momentView(
     stage.classList.add('away');
     upper();
     purpose.textContent = REPLAY;
-    const { word } = tail,
+    const { word, checked } = tail,
       left = clip.seconds - word;
     hold();
     say('A replay: the recording runs on, as if my AI had been listening.');
@@ -506,7 +506,7 @@ export async function momentView(
     await time(3000, word, clip.seconds);
     if (signal.aborted || job !== shown) return;
     say(...end());
-    purpose.textContent = `${REPLAY} After its first flag the recording ran on for ${Math.floor(left / 60)} minutes and ${left % 60} seconds. That is how long it lasted, not time won. From ${clock(late[0])} on, the screen was within 10 beats of the mother’s pulse in ${pct(n.near / n.met)} of the seconds in which both gave a number, before that in ${pct(before.near / before.met)}. At ${clock(silence(session))} the electrode falls silent. Whether the baby was already born by then, the recording does not say.`;
+    purpose.textContent = `The shaded part is where the AI doubted the number. The electrode could check ${checked.read} of its ${n.seconds} seconds: the screen was wrong in ${checked.off} and right in ${checked.right}. In the other ${checked.read - checked.off - checked.right} the two numbers were 8 to 20 beats apart. ${REPLAY} After its first flag the recording ran on for ${Math.floor(left / 60)} minutes and ${left % 60} seconds. That is how long it lasted, not time won. From ${clock(late[0])} on, the screen was within 10 beats of the mother’s pulse in ${pct(n.near / n.met)} of the seconds in which both gave a number, before that in ${pct(before.near / before.met)}. At ${clock(silence(session))} the electrode falls silent. Whether the baby was already born by then, the recording does not say.`;
     minute[1] = clip.seconds;
     controls.replaceChildren(pull, back);
     rests();
@@ -590,11 +590,7 @@ export async function momentView(
     n ? without(wrong, n) : '\u00a0',
   ];
   /** The replay's last words. */
-  const end = (): Line[] => {
-    const [happened, took, flagged] = stayed(count(session, ...late!), tail!.word - late![0]);
-    // A phone has no fifth line for the count. The AI's row in the chart below says the same.
-    return [happened, h('span', {}, `${took} `, h('span', { class: 'counted' }, flagged))];
-  };
+  const end = (): Line[] => stayed(tail!.word - late![0]);
   /** What the answer to the question gets to hear. */
   const replyTo = (guess: Guess): string => {
     const right =

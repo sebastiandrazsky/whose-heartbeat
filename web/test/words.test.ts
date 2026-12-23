@@ -208,7 +208,7 @@ test('the headline: what the AI did without the electrode, as plainly when it mi
     ...{ alarm: 0, falsely: 0, flagged: 20, unsure: 15 },
   };
   expect(without(true, { ...n, alarm: 5 })).toBe(
-    'My AI never saw the electrode. It flagged 20 of the mix-up’s 40 seconds. A simulated alarm rang in 5.',
+    'My AI never saw this electrode. It flagged 20 of the mix-up’s 40 seconds. A simulated alarm rang in 5.',
   );
   // Less than half is a miss, also with many unsure seconds.
   expect(without(true, { ...n, flagged: 19 })).toBe(
@@ -224,10 +224,10 @@ test('the headline: what the AI did without the electrode, as plainly when it mi
   expect(without(false, { ...n, flagged: 0, unsure: 0, alarm: 3, falsely: 2 })).toBe(
     'My AI found no mix-up in the last 40 seconds. A simulated alarm rang in 3.',
   );
-  expect(stayed({ ...n, alarm: 7 }, 12)).toEqual([
-    'It happened again. In this replay the simulated alarm rang first, but on and off: in 7 of 40 seconds.',
-    'My AI needed 12 seconds, but then stayed on it.',
-    'It flagged 20, the first 12 looking back.',
+  // After the replay no flag is counted here: only a part of them could be checked.
+  expect(stayed(12)).toEqual([
+    'It happened again. In this replay the simulated alarm rang first, but on and off.',
+    'My AI needed 12 seconds, then doubted the number almost all the time.',
   ]);
 });
 

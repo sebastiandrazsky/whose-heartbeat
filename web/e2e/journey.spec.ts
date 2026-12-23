@@ -113,8 +113,8 @@ async function swipe(page: Page, [x, y]: [number, number], [a, b]: [number, numb
 const BLUE = ' The blue line is from an electrode on the baby’s head.',
   /** What the AI did without the electrode, in the five example moments. The test further down counts them again. */
   WITHOUT = [
-    'My AI never saw the electrode. It flagged 29 of the mix-up’s 31 seconds. A simulated alarm rang in 3.',
-    'My AI never saw the electrode. It flagged 25 of the mix-up’s 40 seconds. A simulated alarm rang in 5.',
+    'My AI never saw this electrode. It flagged 29 of the mix-up’s 31 seconds. A simulated alarm rang in 3.',
+    'My AI never saw this electrode. It flagged 25 of the mix-up’s 40 seconds. A simulated alarm rang in 5.',
     'My AI found no mix-up in the last 60 seconds. A simulated alarm rang in 3, by mistake.',
     'My AI missed most of this mix-up. It flagged 3 of 65 seconds. A simulated alarm rang in 3.',
     'My AI still doubted the monitor in 56 of the last 60 seconds. A simulated alarm stayed quiet.',
@@ -129,7 +129,7 @@ const BLUE = ' The blue line is from an electrode on the baby’s head.',
   ];
 /** Without motion this is the only headline of the replay, so it names the event, and that it is a replay. */
 const STAYED =
-  'It happened again. In this replay the simulated alarm rang first, but on and off: in 203 of 467 seconds. My AI needed 19 seconds, but then stayed on it. It flagged 448, the first 19 looking back.';
+  'It happened again. In this replay the simulated alarm rang first, but on and off. My AI needed 19 seconds, then doubted the number almost all the time.';
 const ENDINGS: { name: string; path: ('baby' | 'mother')[]; press: string; told: string }[] = [
   {
     name: 'the first heart taken for the baby',
@@ -657,6 +657,12 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   ).toBeVisible();
   await expect(page.locator('.tail')).toContainText('rang in 203 of');
   await expect(page.locator('.tail')).toContainText('flagged 448 of');
+  // The flags are no confirmed hits. What the electrode could check stands in the chart and below the buttons, not in a fold.
+  await expect(
+    page.getByText(
+      'The shaded part is where the AI doubted the number. The electrode could check 110 of its 467 seconds: the screen was wrong in 59 and right in 25. In the other 26 the two numbers were 8 to 20 beats apart.',
+    ),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'See all 129 minutes' }).click();
   await expect(
     page.getByText('All 129 minutes. In the 7 black parts the AI doubts whose heart was on the screen.'),
@@ -679,7 +685,7 @@ const watch = (page: Page) =>
     const look = () => {
       const text = (q: string) =>
           [...document.querySelectorAll<HTMLElement>(q)].map((e) => e.innerText ?? e.textContent).join(' '),
-        words = `${text('.caption')} | ${text('.purpose')} | ${text('.tail .row, .tail .to-come')}`,
+        words = `${text('.caption')} | ${text('.purpose')} | ${text('.tail .row, .tail .to-come, .tail .blue')}`,
         chart = Math.round(document.querySelector('.instrument')!.getBoundingClientRect().top + scrollY),
         over = [...document.querySelectorAll('.bar button')].some((e) => /^See all/.test(e.textContent!)),
         last = w.frames.at(-1);
@@ -781,10 +787,7 @@ test(
   },
 );
 
-test('the replay, by button: no count shows before it has ended, and nothing moves', async ({
-  page,
-  isMobile,
-}) => {
+test('the replay, by button: no count shows before it has ended, and nothing moves', async ({ page }) => {
   await page.goto('/#moment?case=1&shown=1');
   const next = page.getByRole('button', { name: 'See what came after' });
   await expect(next).toBeVisible({ timeout: 20_000 });
@@ -812,14 +815,13 @@ test('the replay, by button: no count shows before it has ended, and nothing mov
   expect(during.length).toBeGreaterThan(2);
   expect(during.filter((f) => /\d/.test(f.words)).map((f) => f.words)).toEqual([]);
   expect(during.every((f) => f.words.includes('it has never listened during a birth.'))).toBe(true);
-  expect(during.at(-1)!.words).toMatch(/\| Simulated alarm AI$/);
+  expect(during.at(-1)!.words).toMatch(/\| Simulated alarm AI (Here the|The) electrode falls silent\.$/);
   expect([...new Set(seen.map((f) => f.chart))]).toEqual([stood]);
   // One thing after the other.
   expect([...new Set(seen.map((f) => f.words.split(' |')[0]))]).toEqual([
     'A replay: the recording runs on, as if my AI had been listening.',
     'It happened again a minute later. The simulated alarm rang first. Now my AI flags it too.',
-    // On a phone the row below says what is left out here.
-    isMobile ? STAYED.replace(/ It flagged 448.*/, '') : STAYED,
+    STAYED,
   ]);
   // The lanes say the same numbers.
   await expect(page.locator('.tail .row').first()).toHaveText(
@@ -836,6 +838,65 @@ test('the replay, by button: no count shows before it has ended, and nothing mov
   await next.click();
   await expect(page.locator('.caption')).toHaveText(STAYED);
   await expect(page.locator('.caption')).toHaveText(/^It happened again\. In this replay/);
+});
+
+test('the end of the replay: what the electrode could check is in view, and no words overlap', async ({
+  page,
+  isMobile,
+}) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [width, height] of isMobile
+    ? [
+        [390, 844],
+        [390, 664],
+        [360, 740],
+        [320, 640],
+      ]
+    : [
+        [2560, 1440],
+        [1440, 900],
+        [1280, 720],
+        [1024, 768],
+        [768, 1024],
+      ]) {
+    const at = `at ${width} by ${height}`;
+    await page.setViewportSize({ width, height });
+    await page.goto('about:blank');
+    await page.goto('/#moment?case=1&shown=1');
+    await page.getByRole('button', { name: 'See what came after' }).click();
+    const all = page.getByRole('button', { name: 'See all 129 minutes' }),
+      blue = page.locator('.tail .blue');
+    await expect(all).toBeVisible();
+    await expect(page.locator('.caption'), at).toHaveText(STAYED);
+    expect(await lines(page), at).toBeLessThanOrEqual(width < 375 ? 5 : isMobile ? 4 : width < 1000 ? 3 : 2);
+    await expect(all, at).toBeInViewport({ ratio: 1 });
+    expect((await blue.allTextContents()).join(' '), at).toMatch(
+      isMobile
+        ? width < 350
+          ? /110 s checked: 59 wrong, 25 right/
+          : /Checked: 110 s, screen wrong in 59, right in 25/
+        : /^Here the electrode falls silent\. It could check 110 of the 467 shaded seconds\. The screen was wrong in 59 and right in 25\.$/,
+    );
+    for (const line of await blue.all()) await expect(line, at).toBeInViewport({ ratio: 1 });
+    const met = await page.evaluate(() => {
+      const r = [...document.querySelectorAll('.caption > span, .tail text')].map((e) => {
+        const b = e.getBoundingClientRect(),
+          cut = e.matches('text') ? 0.15 * b.height : 0;
+        return { t: e.textContent, x: b.left, r: b.right, y: b.top + cut, b: b.bottom - cut };
+      });
+      return [
+        ...r.filter((e) => e.x < 0 || e.r > innerWidth).map((e) => `${e.t} | the edge`),
+        ...r.flatMap((p, i) =>
+          r
+            .slice(i + 1)
+            .filter((q) => p.x < q.r && q.x < p.r && p.y < q.b && q.y < p.b)
+            .map((q) => `${p.t} | ${q.t}`),
+        ),
+      ];
+    });
+    expect(met, at).toEqual([]);
+  }
 });
 
 test('two hearts: what the AI did stands on the first screen, and the chart stays where it is', async ({
@@ -868,7 +929,7 @@ test('two hearts: what the AI did stands on the first screen, and the chart stay
     await expect(caption, at).toContainText(WITHOUT[0]);
     await expect(caption, at).toBeInViewport({ ratio: 1 });
     // Whoever clicks once has to read there who knew it: the word electrode stands in the headline itself.
-    await expect(caption, at).toHaveText(/My AI never saw the electrode/, { useInnerText: true });
+    await expect(caption, at).toHaveText(/My AI never saw this electrode/, { useInnerText: true });
     // Three lines on a laptop, four on a phone, five on a small one, where the question is as high.
     expect(await lines(page), at).toBeLessThanOrEqual(isMobile ? (width < 375 ? 5 : 4) : 3);
     if (!isMobile) await expect(next, at).toBeInViewport({ ratio: 1 });
