@@ -24,6 +24,9 @@ Everything was built from 22 December 2026 on. Decisions are in `docs/decisions`
 | Two births exported under the same file name shared one review | The review was stored under the name and the length. Found by opening two different files called `good.csv` | A mark of the content is part of the key. A browser test opens two births with one name |
 | The scale of the chart moved a little when the baby's hidden number was high | The hidden line took part in choosing the scale | Before the decision the chart does not know the electrode. Checked with the same birth with and without one |
 | A decision vanished when a list was switched off | The record was built from the list in view | Every decision stays in the record |
+| The record kept a first answer only where the electrode could check it. Elsewhere someone could follow the AI after it had answered, and the record looked like their own judgement | It was built that way, and all tests agreed. Found by Prelint, which compares each pull request with [SPEC.md](../SPEC.md) | The first answer always stays beside the new one, in the record and in the saved table |
+| Two blocks could say "no mix-up found" while a mix-up across their border stood on the list | Each block counted only its own seconds. A first correction changed just the sentence below the mark. Found by Prelint | No block may contradict the list. On the design births this changed three marks |
+| The pull request that wrote down "every number comes from a stored result" typed one by hand | Nobody had compared the new rule with the page. Found by Prelint | The number comes from the results, and the release check refuses typed ones |
 
 ## What was unclear on the page
 
