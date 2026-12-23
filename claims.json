@@ -452,5 +452,28 @@
   "in": [
    "README.md"
   ]
+ },
+ {
+  "as": "In the {n} births of the demo the electrode shows [{n} more](results/demo_list.json) wrong stretches of 15 seconds or longer",
+  "from": [
+   "demo_list/births",
+   "demo_list/stretches_left_out"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "the lists of the {n} demo births were counted, from the answers of the frozen networks ([results/demo_list.json](../results/demo_list.json)): they list {n} moments, leave out {n} stretches in which the electrode shows the screen wrong for 15 seconds or more, and call {n} of the {n} minutes impossible to judge from these numbers.",
+  "from": [
+   "demo_list/births",
+   "demo_list/moments",
+   "demo_list/stretches_left_out",
+   "demo_list/minutes_marked_cannot_tell",
+   "demo_list/minutes"
+  ],
+  "in": [
+   "docs/PROTOCOL.md"
+  ]
  }
 ]

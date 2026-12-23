@@ -17,21 +17,23 @@ const library = json('library.json') as Library,
   raw = readFileSync(new URL('model.bin', data)),
   weights = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer;
 
+/** Every birth is read once, for the first two tests together. */
+const births = new Map<string, Session>();
+function birth(id: string): Session {
+  if (!births.has(id)) {
+    const recording = recorded(id),
+      net = new MixupNet(manifest, weights, library.clips.find((c) => c.id === id)!.model),
+      answers = checkAll(net, library.policy, recording);
+    births.set(id, new Session(recording, manifest.delay, library.policy, answers));
+  }
+  return births.get(id)!;
+}
+
 test('in every listed moment the second that is shown fits the sentence above it', () => {
   let listed = 0,
     slow = 0;
   for (const c of library.clips) {
-    const file = readFileSync(new URL(`clips/${c.file}`, data)),
-      recording = parseFhrm(
-        file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer,
-      ),
-      net = new MixupNet(manifest, weights, c.model);
-    const s = new Session(
-        recording,
-        manifest.delay,
-        library.policy,
-        checkAll(net, library.policy, recording),
-      ),
+    const s = birth(c.id),
       deaf = s.deaf();
     for (const m of s.moments().filter((x) => x.sure || deaf)) {
       const k = s.check(m),
@@ -53,6 +55,41 @@ test('in every listed moment the second that is shown fits the sentence above it
   }
   expect(listed).toBeGreaterThan(100);
   expect(slow).toBeGreaterThan(20);
+}, 400_000);
+
+test('what the lists of the eleven births hold is stored in results/demo_list.json', async () => {
+  const n = {
+    what: 'Counted by web/test/births.test.ts from the answers the demo ships, for the lists as they are first shown. `npx vitest run births -u` in web/ writes this file again. A stretch is left out if the electrode shows the screen wrong for at least 15 seconds outside every listed moment.',
+    births: library.clips.length,
+    moments: 0,
+    stretches_left_out: 0,
+    minutes: 0,
+    minutes_marked_cannot_tell: 0,
+    five_minute_marks: { look_again: 0, cannot_tell: 0, no_mixup_found: 0 },
+  };
+  let seconds = 0,
+    open = 0;
+  for (const c of library.clips) {
+    const s = birth(c.id),
+      deaf = s.deaf(),
+      list = s.moments().filter((m) => m.sure || deaf);
+    n.moments += list.length;
+    n.stretches_left_out += s.outside(list).stretches.length;
+    seconds += s.recording.seconds;
+    for (const b of s.record()) {
+      n.five_minute_marks[
+        ({ look: 'look_again', open: 'cannot_tell', clear: 'no_mixup_found' } as const)[b.state]
+      ]++;
+      if (b.state === 'open') open += b.to - b.from;
+    }
+  }
+  n.minutes = seconds / 60;
+  n.minutes_marked_cannot_tell = open / 60;
+  await expect(`${JSON.stringify(n, null, 1)}\n`).toMatchFileSnapshot('../../results/demo_list.json');
+  // The README calls it almost a third.
+  const marks = Object.values(n.five_minute_marks).reduce((a, b) => a + b);
+  expect(n.five_minute_marks.cannot_tell / marks).toBeGreaterThan(0.3);
+  expect(n.five_minute_marks.cannot_tell / marks).toBeLessThan(1 / 3);
 }, 400_000);
 
 const recorded = (id: string) => {
