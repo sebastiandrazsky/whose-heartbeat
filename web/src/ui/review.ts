@@ -15,9 +15,9 @@ import { Session } from '../core/session';
 import type { Store } from '../core/store';
 import { list as births, opened } from './archive';
 import { calm, h, run } from './dom';
-import { filled } from './example';
+import { filled, UNSEEN } from './example';
 import { Instrument, said } from './instrument';
-import { answer, carried, keep, review, whatStays } from './kept';
+import { answer, carried, keep, review, showed, wasShown, whatStays } from './kept';
 import { Player } from './player';
 import { clock } from './plot';
 import { meanings, STATES, tally, Whole, trace } from './record';
@@ -31,10 +31,14 @@ import {
   listed,
   long,
   many,
+  moments,
+  opens,
   reply,
+  seenBefore,
   slowInAll,
   slowParts,
   slowThen,
+  stale,
 } from './words';
 
 interface Tested {
@@ -218,45 +222,40 @@ export async function reviewView(
     seen = from1 && list.find((m) => from1.at >= m.from && from1.at < m.to);
   let handed = false;
   if (from1 && seen && from1.decision && !decided.has(seen.from)) {
-    decided.set(seen.from, { at: from1.at, decision: from1.decision });
+    decided.set(seen.from, answer(from1.decision, from1.at, undefined, from1.seen));
     keep(key, kept);
     handed = true;
   }
   carried.delete(id);
-  /** The first open moment, if possible one the electrode can answer. */
+  const canCheck = (m: Item) => check(m).read >= LEAST,
+    /** Its answers were on the screen before: on the first page, in the replay, or in the finished record. A stretch the AI left out shows the electrode to everyone. */
+    knew = (m: Item) => !m.missed && wasShown(key, m.from, m.to);
+  /** The first open moment, if possible one the electrode can answer, and one whose answers nobody has seen. */
   const opening = () =>
-    list.find((m) => m !== seen && !decided.has(m.from) && check(m).read >= LEAST) ??
-    list.find((m) => !decided.has(m.from)) ??
-    list[0];
+    left().find((m) => !knew(m) && canCheck(m)) ?? left().find(canCheck) ?? left()[0] ?? list[0];
   // It opens with that answer, and the way on leads to the next open moment.
   const first = handed && seen ? seen : opening();
   /** The review starts where the electrode can answer, and comes back to the moments before that at the end. Whoever sees "Moment 7 of 11" first has to know why. */
-  const canCheck = (m: Item) => check(m).read >= LEAST,
-    span = (a: number, b: number) => (a === b ? `moment ${a}` : `moments ${a} to ${b}`);
+  const about = (m: Item) => ({ n: list.indexOf(m) + 1, known: knew(m), can: canCheck(m) });
   let returned: Item | null = null;
-  function order(m: Item): string {
-    const k = list.indexOf(m);
+  function order(m: Item): (Node | string)[] {
     if (m === returned) {
-      let to = k;
-      while (list[to + 1] && !decided.has(list[to + 1].from) && !canCheck(list[to + 1])) to++;
-      return `Now ${span(k + 1, to + 1)}. No electrode can check ${to === k ? 'it' : 'them'}. `;
+      const some = [m];
+      for (const x of list.slice(list.indexOf(m) + 1))
+        if (decided.has(x.from) || canCheck(x)) break;
+        else some.push(x);
+      return [
+        `Now ${moments(some.map((x) => about(x).n))}. No electrode can check ${some.length === 1 ? 'it' : 'them'}. `,
+      ];
     }
-    const early = list.findIndex(canCheck);
-    if (m !== first || early < 0 || (decided.size && !handed) || decided.size > 1) return '';
-    const known = seen && !handed ? list.indexOf(seen) + 1 : 0,
-      later = early && list.slice(0, early).every((x) => !decided.has(x.from));
-    const end = !later
-      ? ''
-      : `${span(1, early).replace('m', 'M')} ${early === 1 ? 'comes' : 'come'} at the end`;
-    if (handed)
-      return end && k === early
-        ? ` ${end}, because no electrode can check ${early === 1 ? 'it' : 'them'}.`
-        : '';
-    if (known)
-      return `You have already seen the answer to moment ${known}${end && canCheck(m) ? `, so we start with moment ${k + 1}. ${end}` : ''}. `;
-    return end && k === early
-      ? `We start with moment ${k + 1}, because the electrode can check it. ${end}. `
-      : '';
+    if (m !== first || (decided.size && !handed) || decided.size > 1) return [];
+    const open = left().map(about),
+      said = opens(about(m), handed, open);
+    if (!said) return [];
+    // Whoever has seen all the answers here can still decide first in another birth.
+    return stale(open) && id !== UNSEEN && !wasShown(UNSEEN) && !review(UNSEEN).decided.size
+      ? [`${said} `, h('a', { href: `#review?birth=${UNSEEN}` }, 'Review a birth you have not seen'), '. ']
+      : [`${said} `];
   }
   const example = asked.has('example');
   if (example) {
@@ -266,6 +265,7 @@ export async function reviewView(
       [...list, ...gaps].map((m) => ({ ...m, at: check(m).at })),
     );
     kept = { ...kept, decided };
+    if ([...decided.values()].some((k) => k.example)) showed(key, 0, seconds);
   }
 
   const plot = new Instrument(session, (s) => player.seek(s), signal);
@@ -402,7 +402,7 @@ export async function reviewView(
       t = plot.view.at,
       n = session.numbers(t),
       here = t >= m.from && t < m.to && n.screen > 0 && (n.baby > 0 || check(m).read < LEAST),
-      stored = answer(d, here ? t : check(m).at, before);
+      stored = answer(d, here ? t : check(m).at, before, knew(m));
     decided.set(m.from, stored);
     keep(key, kept);
     again = false;
@@ -565,6 +565,7 @@ export async function reviewView(
       ? `Not on the AI’s list: ${long(now.to - now.from)} from ${clock(now.from)}`
       : `Moment ${k + 1} of ${list.length}: ${long(now.to - now.from)} from ${clock(now.from)}`;
     if (!d || again) {
+      const begins = order(now);
       talk.classList.add('open');
       what.textContent = now.missed
         ? `In ${c.wrong} of ${c.read} seconds the electrode does not match. Whose heartbeat was on the screen?`
@@ -576,14 +577,18 @@ export async function reviewView(
             ]
           : now.missed
             ? [`The screen showed ${c.screen}, the electrode ${c.baby}.${near(c)}`]
-            : [
-                order(now),
-                h(
-                  'span',
-                  { class: 'routine' },
-                  `Decide first. Then the alarm${c.read >= LEAST ? ', the AI and the electrode' : ' and the AI'} answer.`,
-                ),
-              ]),
+            : knew(now)
+              ? begins.length
+                ? begins
+                : ['You have seen the answer before. The record will say so.']
+              : [
+                  ...begins,
+                  h(
+                    'span',
+                    { class: 'routine' },
+                    `Decide first. Then the alarm${c.read >= LEAST ? ', the AI and the electrode' : ' and the AI'} answer.`,
+                  ),
+                ]),
       );
       swap(choose);
       return;
@@ -597,11 +602,17 @@ export async function reviewView(
       `${d.example ? 'The example says' : 'You decided'}: ${WORDS[d.decision]}. ${reply(d.decision, c, now.to - now.from)} `,
       ...(slow ? [h('span', { class: 'slow' }, slow)] : []),
     );
-    because.textContent =
+    const rest =
       counted(c) +
       (now.missed
         ? `${weak ? 'The AI flagged part of it, but without a number from the mother’s sensor. Such moments are in the box below.' : flags ? `The AI flagged ${flags} of these ${now.to - now.from} seconds, too few for its list${doubts ? `, and was unsure in ${doubts}` : ''}.` : doubts ? `The AI flagged nothing here and was unsure for ${long(doubts)}.` : 'The AI noticed nothing here.'}${near(c)}`
-        : `${handed && now === seen ? `This was your answer on the first page.${order(now)} ` : ''}The AI${player.playing ? `, about ${clock(v.at)}` : ''}: ${words(now, v.at >= now.from && v.at < now.to ? v.at : d.at).replace(/[^?]$/, '$&.')}${reason}`);
+        : `The AI${player.playing ? `, about ${clock(v.at)}` : ''}: ${words(now, v.at >= now.from && v.at < now.to ? v.at : d.at).replace(/[^?]$/, '$&.')}${reason}`);
+    // On a phone this first text would cover the chart, so there the counts wait. The first page has just told them.
+    const begins = handed && now === seen ? order(now) : [];
+    because.replaceChildren(
+      ...(handed && now === seen ? ['This was your answer on the first page. ', ...begins] : []),
+      h('span', { class: begins.length ? 'routine' : null }, rest),
+    );
     swap([
       forward(),
       button('Change', 'plain', () => {
@@ -694,6 +705,7 @@ export async function reviewView(
           decision: d?.decision,
           first: d?.first,
           example: d?.example,
+          seen: d?.seen,
           open: !d && !m.missed,
           check: {
             ...c,
@@ -766,6 +778,7 @@ export async function reviewView(
               ? `${WORDS[j.decision]}${!j.first ? '' : j.first === j.decision ? ', changed and changed back' : `, at first ${WORDS[j.first]}`}`
               : '',
             (j.example && small('example')) || null,
+            (j.decision && j.seen && small('answer seen before')) || null,
             (j.decision && fits(j.decision, c) === 'disagrees' && small('the electrode disagrees')) || null,
           ),
         );
@@ -804,6 +817,7 @@ export async function reviewView(
     // What someone said before the electrode answered is their answer, also when they changed it later.
     const fit: Record<Fit, number> = { agrees: 0, disagrees: 0, open: 0 },
       judgedOnes = done.filter(canCheck);
+    const known = done.filter((m) => decided.get(m.from)!.seen).length;
     let own = 0,
       changed = false;
     for (const m of judgedOnes) {
@@ -820,7 +834,7 @@ export async function reviewView(
     note.firstChild!.textContent = yours
       ? `${filledIn} of these ${decided.size} are example decisions. `
       : 'Example decisions. ';
-    sum.textContent = `${!filledIn ? 'You decided' : yours ? 'You and the example decided' : 'The example decides'} ${done.length} of ${many(list.length, 'moment')} the AI listed${!gaps.length ? '' : left().length ? `. ${many(gaps.length, 'stretch')} it left out ${gaps.length === 1 ? 'follows' : 'follow'} at the end` : gaps.length === 1 ? `, ${over.length ? 'and' : 'but not'} the one stretch it left out` : `, and ${over.length} of ${many(gaps.length, 'stretch')} it left out`}.${!electrode ? ' The recording has no electrode signal, so nothing here was checked against the baby’s own heart.' : !done.length ? '' : can ? ` The electrode could check ${can === done.length ? (can === 1 ? 'it' : can === 2 ? 'both' : `all ${can}`) : can} of the listed ones: ${says}.`.replace('could check it of the listed ones', 'could check it') + ` ${agreed(fit, !own ? 'example' : own === judgedOnes.length ? 'yours' : 'both', changed)}` : ' The electrode could check none of the listed ones.'}`;
+    sum.textContent = `${!filledIn ? 'You decided' : yours ? 'You and the example decided' : 'The example decides'} ${done.length} of ${many(list.length, 'moment')} the AI listed${!gaps.length ? '' : left().length ? `. ${many(gaps.length, 'stretch')} it left out ${gaps.length === 1 ? 'follows' : 'follow'} at the end` : gaps.length === 1 ? `, ${over.length ? 'and' : 'but not'} the one stretch it left out` : `, and ${over.length} of ${many(gaps.length, 'stretch')} it left out`}.${!electrode ? ' The recording has no electrode signal, so nothing here was checked against the baby’s own heart.' : !done.length ? '' : can ? ` The electrode could check ${can === done.length ? (can === 1 ? 'it' : can === 2 ? 'both' : `all ${can}`) : can} of the listed ones: ${says}.`.replace('could check it of the listed ones', 'could check it') + ` ${agreed(fit, !own ? 'example' : own === judgedOnes.length ? 'yours' : 'both', changed)}` : ' The electrode could check none of the listed ones.'}${known ? ` ${seenBefore(known, done.length)}` : ''}`;
     const short = stray - kin.reduce((n, g) => n + check(g).wrong, 0),
       lacks = (['mother', 'monitor', 'numbers'] as const)
         .map((w) => [w, dark.filter((b) => missing(b) === w).length] as const)
@@ -830,6 +844,9 @@ export async function reviewView(
         'p',
         {},
         'Times count from the start of the recording. The numbers belong to the second marked in the picture. “Not the baby” means that the screen was more than 20 beats away from the electrode in at least 80% of the seconds it could check, “partly” in at least 15 seconds or half of them. “Hidden slow heart” means that the electrode was under 110 while the screen showed 110 or more, and more than 20 beats away. The number is the middle value. “Like the mother” means within 10 beats of her pulse. When the electrode falls silent, its last number counts for up to three more seconds. An electrode can slip, miscount or pick up the mother’s heart too: where the blue line jumps, look twice.',
+        known
+          ? ' “Answer seen before” means that the first page or the finished record had already shown what the AI and the electrode say there.'
+          : '',
       ),
       ...(electrode
         ? [

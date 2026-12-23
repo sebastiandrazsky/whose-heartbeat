@@ -2719,7 +2719,7 @@ thead .axis span:nth-child(3) {
     padding: 0 12px 2px;
     font-size: 16px;
   }
-  .talk.open .because .routine {
+  .because .routine {
     display: none;
   }
   .talk.open {

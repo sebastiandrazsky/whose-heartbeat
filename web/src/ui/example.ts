@@ -19,6 +19,8 @@ const BIRTH = 'DopMHRTrain0157',
   ];
 /** The address of the finished record. */
 export const FINISHED = `#review?birth=${BIRTH}&example=1`;
+/** A birth of which the first page shows nothing. The electrode can check most of its moments. */
+export const UNSEEN = 'DopMHRTrain0158';
 
 /** The visitor's decisions, and an example for each stretch they have not decided. What they decided stays as it is. */
 export function filled(

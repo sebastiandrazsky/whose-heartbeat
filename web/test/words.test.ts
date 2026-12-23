@@ -8,10 +8,14 @@ import {
   beyond,
   hers,
   hid,
+  moments,
+  opens,
   reply,
+  seenBefore,
   slowInAll,
   slowParts,
   slowThen,
+  stale,
   stayed,
   without,
 } from '../src/ui/words';
@@ -239,6 +243,72 @@ test('the electrode speaks for a moment only if it checked half of it, else for 
   );
   expect(said('mother', { read: 0 })).toBe('The electrode gave no number here, so nothing can confirm it.');
   expect(said('mother', { wrong: 5 })).toBe('The electrode does not settle it.');
+});
+
+test('where a review opens, it says which answers were seen before and which moments are new, for any list', () => {
+  expect([[4], [4, 5], [4, 5, 6], [1, 2, 3, 6], [2, 5, 6, 8, 9, 10]].map(moments)).toEqual([
+    'moment 4',
+    'moments 4 and 5',
+    'moments 4 to 6',
+    'moments 1 to 3 and 6',
+    'moments 2, 5, 6 and 8 to 10',
+  ]);
+  const list = (length: number, known: number[], can: number[]) =>
+      Array.from({ length }, (_, k) => ({
+        n: k + 1,
+        known: known.includes(k + 1),
+        can: can.includes(k + 1),
+      })),
+    /** Opens with moment `n`. With `mine` it was answered on the first page, so it is not open any more. */
+    said = (all: ReturnType<typeof list>, n: number, mine = false) =>
+      opens(
+        all[n - 1],
+        mine,
+        all.filter((m) => !mine || m.n !== n),
+      );
+  // Birth 7 after the replay, with an answer from the first page and without one.
+  const seven = list(11, [7, 8, 9, 10, 11], [7, 8, 9]);
+  expect(stale(seven)).toBe(true);
+  expect(said(seven, 7, true)).toBe(
+    'You have already seen the answers to moments 8 to 11. Moments 1 to 6 are new, but no electrode can check them.',
+  );
+  expect(said(seven, 7)).toBe(
+    'You have already seen the answers to moments 7 to 11. Moments 1 to 6 are new, but no electrode can check them.',
+  );
+  // Only the minute of the first page was seen.
+  expect(said(list(11, [7], [7, 8, 9]), 8)).toBe(
+    'You have already seen the answer to moment 7, so we start with moment 8. Moments 1 to 6 come at the end.',
+  );
+  expect(said(list(11, [7], [7, 8, 9]), 7, true)).toBe(
+    'Moments 1 to 6 come at the end, because no electrode can check them.',
+  );
+  // Another birth, in which something new can still be checked.
+  const five = list(
+    22,
+    [19],
+    [...Array(21)].map((_, k) => k + 2),
+  );
+  expect(stale(five)).toBe(false);
+  expect(said(five, 2)).toBe(
+    'You have already seen the answer to moment 19, so we start with moment 2. Moment 1 comes at the end.',
+  );
+  // After the finished record nothing is new. In an own file nothing was seen, with an electrode or without one.
+  expect(said(list(3, [1, 2, 3], [2]), 2)).toBe('You have already seen the answers to moments 1 to 3.');
+  expect(said(list(4, [3, 4], [3]), 3)).toBe(
+    'You have already seen the answers to moments 3 and 4. Moments 1 and 2 are new, but no electrode can check them.',
+  );
+  expect(said(list(3, [], [2, 3]), 2)).toBe(
+    'We start with moment 2, because the electrode can check it. Moment 1 comes at the end.',
+  );
+  expect(said(list(3, [], [1, 3]), 1)).toBe('');
+  expect(said(list(3, [], []), 1)).toBe('');
+  expect([seenBefore(0, 3), seenBefore(1, 1), seenBefore(1, 3), seenBefore(2, 3), seenBefore(3, 3)]).toEqual([
+    '',
+    'You had seen the answer before you decided.',
+    'You had seen the answer to one of these moments before you decided.',
+    'You had seen the answers to 2 of these moments before you decided.',
+    'You had seen the answers to all of these moments before you decided.',
+  ]);
 });
 
 test('how the answers fit the electrode: whoever is always wrong reads it, and what stays open is not counted as wrong', () => {

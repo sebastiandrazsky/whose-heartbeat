@@ -8,13 +8,13 @@ These rules hold for the code, the page and every text about them. If code and r
 2. It never says that the baby is fine, and it never shows a corrected heart rate. The number on the screen is always the monitor's own.
 3. When the screen shows less than 110, it never answers "not the baby", in words, marks, lists, tables or print. When in doubt, it asks whose number it is. In the chart, the list, the table and the print the number beside the answer decides: a low number never stands beside an answer about another, normal one. While a recording plays, a low number without an answer of its own gets the question.
 4. When the mother's sensor has given no number for more than 60 seconds, it confirms nothing: no second counts as *no mix-up found*.
-5. The person decides first. The alarm, the AI and the electrode answer after that. If the decision is changed then, the record keeps the first one beside it, also when no electrode could check it. What nobody has decided is printed and saved without the answers of the AI and the electrode.
+5. The person decides first. The alarm, the AI and the electrode answer after that. If the decision is changed then, the record keeps the first one beside it, also when no electrode could check it. What nobody has decided is printed and saved without the answers of the AI and the electrode. If the first page, its replay or the finished record has already shown the answers to a moment, the page says so instead of *decide first*, and the record, the print and the saved table mark that decision with *answer seen before*.
 6. It describes recordings. It gives no instructions for the bedside and never claims to have been used during a birth.
 
 ## What it may know
 
 7. An answer uses nothing recorded later than 18 seconds after the second it is about.
-8. The electrode on the baby's head is the judge and never an input. It is shown only after the person has decided.
+8. The electrode on the baby's head is the judge and never an input. In a review it is shown only after the person has decided. A stretch the AI left out is the one exception: only the electrode can find it, so its number stands beside the question.
 9. It reads the belt, the mother's pulse and the contractions, four samples a second. An own table in which a cell is cut in two is refused with the line where it happens. If the table has a column with the time of each row, missing rows are refused as well. Without that column nobody can notice them, and the page says so. Three seconds without any change in the belt or the electrode count as no signal. A steady pulse of the mother does not.
 10. A birth in the demo is only read by a network that was trained without it. A visitor's own file is read by the network trained on all births.
 11. It runs completely in the browser. Nothing is sent to another server, and an opened recording never leaves the computer. A review stays in the tab.

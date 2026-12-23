@@ -4,7 +4,7 @@ import type { Case, Store } from '../core/store';
 import { calm, h, run } from './dom';
 import { find, type Found } from './find';
 import { hedged, Instrument, RIGHT } from './instrument';
-import { carried } from './kept';
+import { carried, showed, wasShown } from './kept';
 import { Player } from './player';
 import { clock, linePath, type Frame } from './plot';
 import { pct, type Results } from './sum';
@@ -494,7 +494,10 @@ export async function momentView(
       run(
         ms,
         (p) => {
-          if (job === shown) tail!.draw(1, from + p * (to - from));
+          if (job !== shown) return;
+          const pen = from + p * (to - from);
+          tail!.draw(1, pen);
+          showed(c.clip, minute[0], Math.floor(pen));
         },
         signal,
       );
@@ -646,7 +649,11 @@ export async function momentView(
     controls.hidden = false;
     purpose.hidden = false;
     serves();
-    if (guess || !carried.has(c.clip)) carried.set(c.clip, { at: c.at, decision: guess });
+    // The first answer counts here too. One that comes after the electrode's says so in the record.
+    const had = carried.get(c.clip);
+    if (!had || (guess && !had.decision))
+      carried.set(c.clip, { at: c.at, decision: guess, seen: wasShown(c.clip, c.at, c.at + 1) });
+    showed(c.clip, plot.around(c.at), c.at + 1);
     const job = ++shown;
     reply = found ? ending(found) : replyTo(guess);
     hold();
@@ -740,6 +747,7 @@ export async function momentView(
       return;
     }
     still(false);
+    showed(c.clip, v.from, Math.floor(v.pen));
     play.className = 'solid';
     // Once everything is on view, the mix-up is shaded and named, so that the marks inside it can be told from those after it.
     const shade = player.playing || v.live ? null : mixup;
