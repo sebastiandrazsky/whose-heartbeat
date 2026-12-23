@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import torch
@@ -11,6 +12,7 @@ import torch
 from .model import CHANNELS, DELAY, DILATIONS, GROUPS, WIDTH, MixupNet
 
 WEB = Path(__file__).resolve().parents[2] / "web"
+SHIPPED = (*(f"test{f}s0" for f in range(5)), "alls0")  # in the order of model.bin: one for each group of test births, and the one for a visitor's own file
 
 
 def pack(nets: list[MixupNet]) -> tuple[dict, bytes]:
@@ -64,6 +66,20 @@ def parity_fixture(folder: Path) -> None:
     )
 
 
+def shipped_answers(recording: Path) -> dict[str, list[float]]:
+    """What the six networks of the site say about each second of one recording, computed here. The browser has to give the same."""
+    from .reader import HZ, drop_holds, read
+    from .train import predict, saved
+
+    r = read(recording)
+    n = len(r) // HZ
+    rows = lambda v: v[: n * HZ].reshape(n, HZ).astype(np.float32)
+    o = SimpleNamespace(belt=rows(drop_holds(r.belt)), mother=rows(r.mother), toco=rows(r.toco).mean(1))  # as in dataset.load()
+    return {name: [round(float(v), 6) for v in predict(saved(name)[0], o)] for name in SHIPPED}
+
+
 if __name__ == "__main__":
-    parity_fixture(WEB / "test" / "fixtures")
-    print("wrote the parity fixture")
+    fixtures = WEB / "test" / "fixtures"
+    parity_fixture(fixtures)
+    (fixtures / "shipped.json").write_text(json.dumps(shipped_answers(fixtures / "design-birth.fhrm")))
+    print("wrote the parity fixtures")
