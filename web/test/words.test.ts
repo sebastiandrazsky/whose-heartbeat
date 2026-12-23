@@ -79,6 +79,38 @@ test('the bold sentence: with an electrode what it shows, without one what the v
   ).toBe(
     'In 3 stretches a normal number hid a slow heart: 1 min 16 s together, the longest 27 seconds at 1:59:01 into the recording.',
   );
+  // Two rows can share seconds: a stretch the AI left out, and an unsure moment inside it that was listed later. Each second counts once.
+  const slow = new Session(
+      {
+        seconds: 1200,
+        mother: new Float32Array(1200 * HZ),
+        toco: new Float32Array(1200 * HZ),
+        electrode: Float32Array.from({ length: 1200 * HZ }, (_, i) =>
+          i >= 900 * HZ && i < 1000 * HZ ? 70 : 140,
+        ),
+        belt: new Float32Array(1200 * HZ).fill(140),
+      },
+      8,
+      { flag: 0.5, doubt: 0.1, motherSilent: 60 },
+    ),
+    rows = [
+      { from: 900, to: 1000, at: 950 },
+      { from: 908, to: 1000, at: 950 },
+    ],
+    all = slow.slow(rows);
+  expect(
+    plain(
+      hid(
+        rows.map((m) => ({ from: m.from, long: slow.check(m).slow })),
+        all.hidden,
+      ),
+    ),
+  ).toBe(
+    'In 2 stretches a normal number hid a slow heart: 1 min 40 s together, the longest 1 min 40 s at 15:00 into the recording.',
+  );
+  expect(plain(slowInAll(all))).toBe(
+    'In all, the electrode measured a slow heart for 1 min 40 s. The monitor showed a normal number all that time, as named above.',
+  );
   expect(hers([])).toBe('');
   expect(plain(hers([{ from: 753, to: 800 }]))).toBe(
     'In one moment you decided that the number was the mother’s: 47 seconds at 12:33 into the recording.',

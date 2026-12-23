@@ -217,6 +217,20 @@ describe('what the screen may say', () => {
     expect(headline('not-the-baby', 110)).toBe('Likely not the baby');
     expect(headline('not-the-baby', 110, false)).toBe('Possibly not the baby');
   });
+  test('every answer has its own words, and a doubt about a number under 110 asks whose it is', () => {
+    const words = (rate: number, sure = true) => all.map((v) => headline(v, rate, sure));
+    for (const rate of [110, 140])
+      expect(words(rate)).toEqual(['No reading', 'Likely not the baby', 'Can’t tell', 'No mix-up found']);
+    expect(words(140, false)[1]).toBe('Possibly not the baby');
+    for (const rate of [40, 85, 109])
+      for (const sure of [true, false])
+        expect(words(rate, sure)).toEqual([
+          'No reading',
+          'Low number. Whose is it?',
+          'Low number. Whose is it?',
+          'Low number. No mix-up found',
+        ]);
+  });
   test('a slow second is never marked as “likely not the baby” on the strip', () => {
     for (const v of all) for (const rate of [40, 80, 109]) expect(mark(v, rate)).not.toBe('likely');
     expect(mark('not-the-baby', 110)).toBe('likely');
@@ -231,6 +245,64 @@ describe('what the screen may say', () => {
     expect(decide(0.2, true, 0, policy)).toBe('cannot-tell');
     expect(decide(NaN, true, 0, policy)).toBe('no-signal');
     expect(decide(0.9, false, 0, policy)).toBe('no-signal');
+  });
+});
+
+describe('an answer beside the number of another second', () => {
+  /** Every second gets the same answer, so only the number on the screen decides the words. */
+  const read = (belt: (s: number) => number, verdict: Verdict, seconds = 400) =>
+    new Session(
+      made(belt, () => 90, seconds),
+      15,
+      policy,
+      Array.from({ length: seconds }, () => ({ p: 0.5, verdict, motherAge: 0 })),
+    );
+  test('the words about a moment never say “not the baby” beside a number under 110', () => {
+    // From second 100 on the belt follows a pulse that swings between 92 and 118.
+    const s = read((t) => (t < 100 ? 140 : 105 + 13 * Math.sin(t / 8)), 'not-the-baby'),
+      at = [...Array(100).keys()].map((k) => 150 + k).find((t) => s.screenAt(t) > 112)!,
+      seen = new Set<string>();
+    expect(s.at(at).headline).toBe('Likely not the baby');
+    for (let t = 100; t < 250; t++) {
+      const { headline } = s.about(at, t);
+      expect(headline, `${s.screenAt(t)} on the screen`).toBe(
+        s.screenAt(t) < 110 ? 'Low number. Whose is it?' : 'Likely not the baby',
+      );
+      seen.add(headline);
+    }
+    expect(seen.size).toBe(2);
+    // “No mix-up found” about a normal second is no answer about a low one, unless the AI said it about a low one.
+    const calm = read((t) => (t < 100 ? 140 : 90), 'no-mixup-found');
+    expect(calm.about(50, 60).headline).toBe('No mix-up found');
+    expect(calm.about(50, 150).headline).toBe('Low number. Whose is it?');
+    expect(calm.about(150, 160).headline).toBe('Low number. No mix-up found');
+    // Without a number beside it, the answer keeps the words of its own second.
+    const gone = read((t) => (t < 100 ? 140 : 0), 'not-the-baby');
+    expect(gone.about(50, 200).headline).toBe('Likely not the baby');
+  });
+  test('while time runs, a low number nobody has answered yet gets the question and no earlier answer', () => {
+    const drop = (t: number) => (t < 200 ? 140 : 90);
+    for (const verdict of ['not-the-baby', 'cannot-tell', 'no-mixup-found'] as const) {
+      const s = read(drop, verdict),
+        [normal, low] = [s.at(150).headline, s.at(250).headline];
+      expect(s.live(199)).toMatchObject({ second: 180, headline: normal });
+      // The number falls at 200. The answer about it comes 19 seconds later.
+      for (const now of [200, 209, 218])
+        expect(s.live(now)).toMatchObject({ second: now, headline: 'Low number. Whose is it?' });
+      expect(s.live(219)).toMatchObject({ second: 200, headline: low });
+      expect(low).not.toBe(normal);
+    }
+    // A belt that finds a heart again starts with a number nobody has judged.
+    const back = read((t) => (t < 200 ? 0 : 90), 'no-mixup-found');
+    expect(back.live(205).headline).toBe('Low number. Whose is it?');
+    // When the belt loses the heart, or the number rises, the answer about the seconds before stays.
+    expect(read((t) => (t < 200 ? 140 : 0), 'not-the-baby').live(210)).toMatchObject({
+      second: 191,
+      headline: 'Likely not the baby',
+    });
+    expect(read((t) => (t < 200 ? 90 : 140), 'not-the-baby').live(210).headline).toBe(
+      'Low number. Whose is it?',
+    );
   });
 });
 
@@ -473,6 +545,40 @@ describe('moments to look at again', () => {
     expect(blocks[0].state).toBe('look');
     expect(suspects(list, policy, () => 140)).toEqual([]);
     expect(suspects(list, policy, () => 140, 0, blocks).map((m) => [m.from, m.to])).toEqual([[20, 24]]);
+  });
+  test('no second is asked about twice, so one answer never decides two moments', () => {
+    type Span = [from: number, to: number];
+    const inside = (all: Span[], s: number) => all.some(([a, z]) => s >= a && s < z);
+    /** The AI flags the seconds `hits`, and her sensor gives a number in the seconds `heard`. After that its last one counts for a minute. */
+    const ask = (hits: Span[], ...heard: Span[]) => {
+      let last = -Infinity;
+      const list = Array.from({ length: 900 }, (_, s) => {
+        if (inside(heard, s)) last = s;
+        return reading(inside(hits, s) ? 'not-the-baby' : 'no-mixup-found', s - last);
+      });
+      return suspects(list, policy, () => 140, 0, record(list, policy)).map((m) => [m.from, m.to, m.sure]);
+    };
+    // Her last number comes at 600. The flags run from 640 to 740, and the first 21 seconds of them still count as sure.
+    expect(ask([[640, 741]], [0, 601])).toEqual([
+      [640, 661, true],
+      [661, 741, false],
+    ]);
+    // One number of hers in the middle of a long stretch: the sure part takes its seconds from both halves.
+    expect(ask([[620, 761]], [0, 500], [660, 661])).toEqual([
+      [620, 660, false],
+      [660, 721, true],
+      [721, 761, false],
+    ]);
+    // Ten flagged seconds are left over. That is too few for a moment.
+    expect(
+      ask(
+        [
+          [610, 618],
+          [642, 661],
+        ],
+        [0, 591],
+      ),
+    ).toEqual([[642, 651, true]]);
   });
 });
 

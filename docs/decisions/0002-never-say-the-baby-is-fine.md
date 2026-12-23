@@ -10,6 +10,7 @@ If the number on the screen is under 110, every answer changes. A slow reading m
 
 - The model suspects a mix-up or is not sure: "Low number. Whose is it?"
 - The model sees no mix-up: "Low number. No mix-up found."
+- A recording is played, and the number has no answer yet: "Low number. Whose is it?" The answer about an earlier, normal number does not stand beside it.
 
 The network can be wrong about slow readings, so nothing important may depend on it there. The words describe a recording. They give no instructions, because nobody at a bed should follow them.
 

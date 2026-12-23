@@ -6,6 +6,8 @@ export type Verdict = 'no-signal' | 'not-the-baby' | 'cannot-tell' | 'no-mixup-f
 
 /** Under this rate a reading may be a baby in trouble, so it is never dismissed. */
 export const SLOW = 110;
+/** The screen shows a number, and it is a low one. */
+export const isLow = (screenRate: number): boolean => screenRate > 0 && screenRate < SLOW;
 
 export interface Policy {
   /** Probability above which the reading is flagged as not the baby. */ flag: number;
@@ -26,7 +28,7 @@ export const isSure = (motherAge: number, policy: Policy): boolean => motherAge 
 /** What the model found about one second, in words. Under 110 it never says "not the baby": the low number may be the baby's own slow heart. */
 export function headline(v: Verdict, screenRate: number, sure = true): string {
   if (v === 'no-signal') return 'No reading';
-  const low = screenRate > 0 && screenRate < SLOW;
+  const low = isLow(screenRate);
   if (v === 'no-mixup-found') return low ? 'Low number. No mix-up found' : 'No mix-up found';
   if (low) return 'Low number. Whose is it?';
   return v === 'cannot-tell' ? 'Can’t tell' : sure ? 'Likely not the baby' : 'Possibly not the baby';
@@ -36,5 +38,5 @@ export function headline(v: Verdict, screenRate: number, sure = true): string {
 export type Mark = 'likely' | 'unclear';
 export function mark(v: Verdict, screenRate: number, sure = true): Mark | null {
   if (v === 'no-signal' || v === 'no-mixup-found') return null;
-  return v === 'not-the-baby' && sure && !(screenRate > 0 && screenRate < SLOW) ? 'likely' : 'unclear';
+  return v === 'not-the-baby' && sure && !isLow(screenRate) ? 'likely' : 'unclear';
 }

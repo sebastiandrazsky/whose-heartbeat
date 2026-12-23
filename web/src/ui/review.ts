@@ -17,7 +17,7 @@ import { list as births, opened } from './archive';
 import { calm, h, run } from './dom';
 import { filled } from './example';
 import { Instrument, said } from './instrument';
-import { carried, keep, review } from './kept';
+import { answer, carried, keep, review, whatStays } from './kept';
 import { Player } from './player';
 import { clock } from './plot';
 import { meanings, STATES, tally, Whole, trace } from './record';
@@ -222,6 +222,8 @@ export async function reviewView(
     flags || doubts
       ? `${[flags && `flagged ${flags} s`, doubts && `unsure ${doubts} s`].filter(Boolean).join(', ')}, not listed`
       : 'noticed nothing';
+  /** The AI's words about a listed moment, for the sentence and for the table. The number of second `shown` stands beside them. */
+  const words = (m: Item, shown: number) => said(session.about(m.at, shown));
   leftOut();
   const left = () => list.filter((m) => !decided.has(m.from)),
     leftOver = () => gaps.filter((m) => !decided.has(m.from));
@@ -296,7 +298,14 @@ export async function reviewView(
     fall: 1,
     toco: true,
   };
-  const player = new Player(plot, () => refresh(), signal);
+  const player = new Player(
+    plot,
+    () => {
+      refresh();
+      if (lookedAt()) sheet();
+    },
+    signal,
+  );
   const whole = new Whole(
     session,
     blocks,
@@ -329,17 +338,26 @@ export async function reviewView(
     if (near) return go(near);
     now = null;
     show(second, true);
+    if (lookedAt()) sheet();
   }
   function peek(k: number): void {
     const b = dark[k];
+    lookedAt(); // the block that is on the chart until now
     now = null;
     player.pause();
     job++;
+    show(Math.floor((b.from + b.to) / 2), true);
+    lookedAt();
+    sheet();
+  }
+  /** A block the AI can’t tell counts as looked at, whether a button, a click or the slider led there. Tells if it is a new one. */
+  function lookedAt(): boolean {
+    const b = dark.find((x) => plot.view.at >= x.from && plot.view.at < x.to);
+    if (now || !b || kept.looked.has(b.from)) return false;
     // A look is no change to the example. The visitor's own review shares this list and is stored without the rest.
     kept.looked.add(b.from);
     keep(key, review(key));
-    show(Math.floor((b.from + b.to) / 2), true);
-    sheet();
+    return true;
   }
   function show(wanted: number, answered: boolean, from = plot.around(wanted)): void {
     const second = Math.max(0, Math.min(seconds - 1, wanted));
@@ -400,12 +418,8 @@ export async function reviewView(
       t = plot.view.at,
       n = session.numbers(t),
       here = t >= m.from && t < m.to && n.screen > 0 && (n.baby > 0 || check(m).read < LEAST),
-      at = before?.at ?? (here ? t : check(m).at),
-      first =
-        before && !before.example && check(m).read >= LEAST
-          ? (before.first ?? (before.decision === d ? undefined : before.decision))
-          : undefined;
-    decided.set(m.from, { at, decision: d, ...(first ? { first } : {}) });
+      stored = answer(d, here ? t : check(m).at, before);
+    decided.set(m.from, stored);
     keep(key, kept);
     again = false;
     if (before || m.missed) {
@@ -416,7 +430,7 @@ export async function reviewView(
       return;
     }
     player.pause();
-    show(at, true, plot.view.from);
+    show(stored.at, true, plot.view.from);
     plot.set({ line: 0 });
     sheet();
     focusOn();
@@ -574,7 +588,7 @@ export async function reviewView(
       because.replaceChildren(
         ...(again
           ? [
-              `${now.missed || c.read < LEAST ? '' : 'You have seen the electrode. '}${d?.example ? 'Your answer replaces the example.' : 'Your first answer stays in the record.'}`,
+              `${now.missed ? '' : `You have seen ${canCheck(now) ? 'the electrode' : 'the AI’s answer'}. `}${whatStays(d!)}`,
             ]
           : now.missed
             ? [`The screen showed ${c.screen}, the electrode ${c.baby}.${near(c)}`]
@@ -603,7 +617,7 @@ export async function reviewView(
       counted(c) +
       (now.missed
         ? `${weak ? 'The AI flagged part of it, but without a number from the mother’s sensor. Such moments are in the box below.' : flags ? `The AI flagged ${flags} of these ${now.to - now.from} seconds, too few for its list${doubts ? `, and was unsure in ${doubts}` : ''}.` : doubts ? `The AI flagged nothing here and was unsure for ${long(doubts)}.` : 'The AI noticed nothing here.'}${near(c)}`
-        : `${handed && now === seen ? `This was your answer on the first page.${order(now)} ` : ''}The AI: ${said(session.at(now.at)).replace(/[^?]$/, '$&.')}${reason}`);
+        : `${handed && now === seen ? `This was your answer on the first page.${order(now)} ` : ''}The AI${player.playing ? `, about ${clock(v.at)}` : ''}: ${words(now, v.at >= now.from && v.at < now.to ? v.at : d.at).replace(/[^?]$/, '$&.')}${reason}`);
     swap([
       forward(),
       button('Change', 'plain', () => {
@@ -692,7 +706,7 @@ export async function reviewView(
         return {
           from: m.from,
           to: m.to,
-          ai: !m.missed ? said(session.at(m.at)) : unlisted(noted(m)),
+          ai: !m.missed ? words(m, at) : unlisted(noted(m)),
           decision: d?.decision,
           first: d?.first,
           example: d?.example,
@@ -790,12 +804,16 @@ export async function reviewView(
     const slow = [...done, ...(left().length ? over : gaps)]
       .map((m) => [m, check(m)] as const)
       .filter(([, c]) => c.slow >= LEAST);
+    const heart = session.slow(slow.map(([m]) => m));
     danger.textContent = electrode
-      ? hid(slow.map(([m, c]) => ({ from: m.from, long: c.slow })))
+      ? hid(
+          slow.map(([m, c]) => ({ from: m.from, long: c.slow })),
+          heart.hidden,
+        )
       : hers(done.filter((m) => decided.get(m.from)!.decision === 'mother'));
     danger.hidden = !danger.textContent;
     // While a moment is open, a total would tell how much still hides in it.
-    const total = left().length ? null : session.slow(slow.map(([m]) => m));
+    const total = left().length ? null : heart;
     inAll.textContent = total ? slowInAll(total) : '';
     inAll.hidden = !inAll.textContent;
     rest.textContent = beyond(...session.beyond(list), list.length > 0);

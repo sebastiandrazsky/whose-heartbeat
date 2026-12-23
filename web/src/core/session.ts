@@ -13,7 +13,7 @@ import {
 import { HOLD_SECONDS, lastNumber, type Recording } from './recording';
 import type { Reading } from './run';
 import { agree, record, type Block } from './record';
-import { headline, isSure, mark, type Mark, type Policy, type Verdict } from './verdict';
+import { headline, isLow, isSure, mark, type Mark, type Policy, type Verdict } from './verdict';
 
 /** Everything known about one recorded second. The numbers, the answer and the alarm always describe this same second. */
 export interface Instant {
@@ -77,6 +77,25 @@ export class Session {
       alarm: this.alarm[s] === 1,
       knownAt: s + this.late + 1,
     };
+  }
+
+  /** The answer about one second, for a place that shows the number of second `shown` beside it. If that number is low, it decides the words: nobody should read “not the baby” next to a 98. An answer about a normal second says nothing about it either, so then only the question is left. */
+  about(second: number, shown: number): Instant {
+    const i = this.at(second),
+      n = this.screenAt(shown);
+    return i.verdict && isLow(n)
+      ? { ...i, headline: headline(isLow(i.screen) ? i.verdict : 'cannot-tell', n, i.sure) }
+      : i;
+  }
+  /** What can be said about a low number before its own answer is there: only the question whose it is. */
+  unanswered(now: number): Instant {
+    const i = this.at(now);
+    return { ...i, verdict: 'cannot-tell', headline: headline('cannot-tell', i.screen) };
+  }
+  /** What the AI says while time runs. Its answer is late and speaks of an earlier second. If the number on the screen has become low since, that answer says nothing about it, neither “not the baby” nor “no mix-up found”. */
+  live(now: number): Instant {
+    const before = this.at(this.judged(now));
+    return isLow(this.screenAt(now)) && !isLow(before.screen) ? this.unanswered(now) : before;
   }
 
   /** One fact in the recorded numbers that fits the doubt, or that the mother's sensor is missing. */

@@ -27,7 +27,7 @@ function groups(seconds: number[]): number[][] {
   return out;
 }
 
-/** Joins flagged seconds that are at most GAP apart and keeps stretches with at least SHORTEST flagged seconds. A block marked "look again" always gets at least one. */
+/** Joins flagged seconds that are at most GAP apart and keeps stretches with at least SHORTEST flagged seconds. A block marked "look again" always gets at least one. No two moments share a second. */
 export function suspects(
   readings: Reading[],
   policy: Policy,
@@ -67,11 +67,18 @@ export function suspects(
   }
   for (const b of blocks) {
     if (b.state !== 'look' || out.some((m) => m.sure && m.from < b.to && m.to > b.from)) continue;
-    add(
-      groups(flagged.filter((s) => s >= b.from && s < b.to && known(s))).sort(
+    const sure = groups(flagged.filter((s) => s >= b.from && s < b.to && known(s))).sort(
         (p, q) => q.length - p.length,
       )[0],
-    );
+      [first, last] = [sure[0], sure.at(-1)!];
+    // Its seconds leave the unsure stretches they came from. Else they would be asked about twice, and one answer could fill two rows.
+    for (const m of out.filter((x) => x.from <= last && x.to > first)) {
+      out.splice(out.indexOf(m), 1);
+      const hits = flagged.filter((s) => s >= m.from && s < m.to);
+      for (const rest of [hits.filter((s) => s < first), hits.filter((s) => s > last)])
+        if (rest.length >= SHORTEST) add(rest);
+    }
+    add(sure);
   }
   return out.sort((a, b) => a.from - b.from);
 }
@@ -298,7 +305,7 @@ export interface Judged {
   to: number;
   /** What the AI said about it, or that it did not list it. */ ai: string;
   decision?: Decision;
-  /** The answer before the electrode was seen, if it was changed later. */ first?: Decision;
+  /** The answer before the AI, the alarm and perhaps the electrode were seen, if it was changed later. */ first?: Decision;
   /** Filled in to show a finished record, not decided by anyone. */ example?: boolean;
   check: Check;
   /** Nobody has decided yet, so the electrode's numbers stay out. */ open: boolean;
