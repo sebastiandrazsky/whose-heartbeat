@@ -153,6 +153,13 @@ export async function reviewView(
           ];
         }),
       ) as Record<State, string>);
+  // How often such a moment was real in births an electrode could check. The person should know that before the first decision.
+  const proven = await store
+    .json<{
+      'design births, moments on the list': { all: { births: number; checked: number; real: number } };
+    }>('ordinary')
+    .then((t) => t['design births, moments on the list'].all)
+    .catch(() => null);
   if (signal.aborted) return;
 
   const key = own?.key ?? id;
@@ -1044,7 +1051,7 @@ export async function reviewView(
       h(
         'p',
         { class: 'intro' },
-        `The AI lists the moments in which it doubts the monitor. You decide whose heartbeat it was. ${electrode ? `The electrode can check ${Math.round(on / 60)} of the ${minutes} minutes.` : 'There was no electrode, so nothing can check the answers.'}`,
+        `The AI lists the moments in which it doubts the monitor. ${proven && list.length ? `Not every doubt is right: in a check on ${proven.births} other births, ${proven.real} of ${proven.checked} such moments were real. ` : ''}You decide whose heartbeat it was. ${electrode ? `The electrode can check ${Math.round(on / 60)} of the ${minutes} minutes.` : 'There was no electrode, so nothing can check the answers.'}`,
       ),
       h('div', { class: 'strip' }, whole.root),
       plot.root,

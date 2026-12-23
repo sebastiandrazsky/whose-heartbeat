@@ -137,7 +137,14 @@ interface Ordinary {
   'locked births': Record<string, Group>;
   'design births, moments on the list': Record<
     string,
-    { births: number; hours: number; moments: number; checked: number; real: number }
+    {
+      births: number;
+      hours: number;
+      moments: number;
+      checked: number;
+      real: number;
+      never_wrong: number;
+    }
   >;
   'design births, without seconds with both hearts alike': {
     right_seconds: number;
@@ -261,9 +268,9 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
       ),
 
       split(
-        'And in an ordinary birth?',
+        'And in a birth with few wrong numbers?',
         p(
-          `In births with few wrong numbers, which come closest to an ordinary one, only ${few.real} of the ${few.checked} moments on the AI’s list that the electrode could check were real: the screen was wrong for at least half of the checked time. That was in ${few.births} of the ${every.births} design births, where the screen was wrong in ${least} of the checked seconds and the list held ${few.moments} moments in ${Math.round(few.hours)} hours. On all ${every.births} design births, ${every.real} of ${every.checked} were real.`,
+          `Only ${few.real} of the ${few.checked} moments on the AI’s list that the electrode could check were real there: the screen was wrong for at least half of the checked time. In ${few.never_wrong} it was not wrong for a single second. That was in ${few.births} of the ${every.births} design births, on which the AI’s settings had been chosen. There the screen was wrong in ${least} of the checked seconds, which comes closest to an ordinary birth, and the list held ${few.moments} moments in ${Math.round(few.hours)} hours. On all ${every.births}, ${every.real} of ${every.checked} were real.`,
         ),
         p(
           `Of the ${r.births} test births, ${rare.births} had so few wrong numbers: with equal false flags over all ${r.births}, as in the comparison above, the AI noticed ${pct(rare.model_caught)} of the wrong seconds there and the simulated alarm ${pct(rare.alarm_caught)}, and they flagged ${one(rare.model_false)} and ${one(rare.alarm_false)} of the correct ones by mistake.`,

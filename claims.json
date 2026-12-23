@@ -94,13 +94,14 @@
   ]
  },
  {
-  "as": "In the {n} design births that come closest to one, with under 5% of the checked seconds wrong, the list held {n} moments in {n} hours, the electrode could check {n} of them, and only {n} were real: the screen was wrong for at least half of the checked time (on all {n} design births it was [{n} of {n}](results/ordinary.json)).",
+  "as": "In the {n} design births with under 5% of the checked seconds wrong, which come closest to an ordinary birth, the list held {n} moments in {n} hours, the electrode could check {n} of them, and only {n} were real: the screen was wrong for at least half of the checked time. In {n} it was not wrong for a single second. On all {n} design births, [{n} of {n}](results/ordinary.json) were real.",
   "from": [
    "ordinary/design births, moments on the list/under 5%/births",
    "ordinary/design births, moments on the list/under 5%/moments",
    "ordinary/design births, moments on the list/under 5%/hours",
    "ordinary/design births, moments on the list/under 5%/checked",
    "ordinary/design births, moments on the list/under 5%/real",
+   "ordinary/design births, moments on the list/under 5%/never_wrong",
    "ordinary/design births, moments on the list/all/births",
    "ordinary/design births, moments on the list/all/real",
    "ordinary/design births, moments on the list/all/checked"
@@ -171,14 +172,15 @@
   ]
  },
  {
-  "as": "The electrode could judge at least 5 seconds of {n} moments. In {n} the screen was wrong for at least half of these seconds, in {n} for none. In the {n} births under 5% it was {n} of {n}.",
+  "as": "The electrode could judge at least 5 seconds of {n} moments. In {n} the screen was wrong for at least half of these seconds, in {n} for none. In the {n} births under 5% it was {n} of {n}, and in {n} the screen was never wrong.",
   "from": [
    "ordinary/design births, moments on the list/all/checked",
    "ordinary/design births, moments on the list/all/real",
    "ordinary/design births, moments on the list/all/never_wrong",
    "ordinary/design births, moments on the list/under 5%/births",
    "ordinary/design births, moments on the list/under 5%/real",
-   "ordinary/design births, moments on the list/under 5%/checked"
+   "ordinary/design births, moments on the list/under 5%/checked",
+   "ordinary/design births, moments on the list/under 5%/never_wrong"
   ],
   "in": [
    "docs/PROTOCOL.md"

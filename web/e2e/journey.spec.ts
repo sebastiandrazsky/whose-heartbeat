@@ -876,6 +876,11 @@ test('review: decide on a moment, then the electrode answers, then save', async 
   await page.locator('.tools').getByRole('button', { name: 'Save an example table' }).click();
   expect(readFileSync((await (await sample).path())!, 'utf8')).toMatch(/^\S*belt,mother/);
   await page.goto('/#review?birth=DopMHRTrain0157&at=7160');
+  // Before the first decision the page says that not every moment on the list is real.
+  const { births, real, checked } = ordinary['design births, moments on the list'].all;
+  await expect(page.locator('.intro')).toContainText(
+    `Not every doubt is right: in a check on ${births} other births, ${real} of ${checked} such moments were real. You decide whose heartbeat it was.`,
+  );
   await expect(page.getByText(/Whose heartbeat was on the screen\?/)).toBeVisible();
   // Neither the chart, the table nor the spoken text gives the answer away before the decision.
   const row = page.locator('.sheet tr[aria-current]');
@@ -1481,8 +1486,10 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
     clear = ordinary['design births, without seconds with both hearts alike'],
     gap = ordinary['design births, close to a line across a gap in her pulse'],
     pct = (v: number) => `${Math.round(v * 100)}%`;
-  await expect(page.locator('section', { hasText: 'And in an ordinary birth?' }).locator('p')).toHaveText([
-    `In births with few wrong numbers, which come closest to an ordinary one, only ${few.real} of the ${few.checked} moments on the AI’s list that the electrode could check were real: the screen was wrong for at least half of the checked time. That was in ${few.births} of the ${every.births} design births, where the screen was wrong in under 5% of the checked seconds and the list held ${few.moments} moments in ${Math.round(few.hours)} hours. On all ${every.births} design births, ${every.real} of ${every.checked} were real.`,
+  await expect(
+    page.locator('section', { hasText: 'And in a birth with few wrong numbers?' }).locator('p'),
+  ).toHaveText([
+    `Only ${few.real} of the ${few.checked} moments on the AI’s list that the electrode could check were real there: the screen was wrong for at least half of the checked time. In ${few.never_wrong} it was not wrong for a single second. That was in ${few.births} of the ${every.births} design births, on which the AI’s settings had been chosen. There the screen was wrong in under 5% of the checked seconds, which comes closest to an ordinary birth, and the list held ${few.moments} moments in ${Math.round(few.hours)} hours. On all ${every.births}, ${every.real} of ${every.checked} were real.`,
     `Of the 50 test births, ${rare.births} had so few wrong numbers: with equal false flags over all 50, as in the comparison above, the AI noticed ${pct(rare.model_caught)} of the wrong seconds there and the simulated alarm ${pct(rare.alarm_caught)}, and they flagged ${share(rare.model_false)} and ${share(rare.alarm_false)} of the correct ones by mistake.`,
   ]);
   const row = page.getByRole('row', { name: 'With more false flags allowed' });
