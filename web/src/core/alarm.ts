@@ -2,7 +2,7 @@ import { HZ, type Recording } from './recording';
 
 /**
  * A stand-in for the check in today's monitors: warn when the baby's number and the mother's number coincide.
- * Makers use different rules, and most wait for one to three minutes. This one reacts at once and needs the mother's sensor.
+ * Makers use different rules, and many of them wait for up to three minutes. This one reacts at once and needs the mother's sensor.
  */
 export const COINCIDENCE_BPM = 5;
 
