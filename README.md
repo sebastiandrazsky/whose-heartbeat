@@ -10,7 +10,7 @@ Could the belt have counted the baby's slow heart twice? It is a fair question, 
 
 On 50 births it had never seen, the AI noticed **58% of the wrong seconds**. A simulated monitor alarm with the same share of false flags noticed 31%.
 
-Why not simply compare the two numbers? In 50% of the wrong seconds the mother's sensor gave no number, so there was nothing to compare the screen with. After more than a minute without one, the alarm noticed 0% and the software 44%. In this silent time it also flagged 12% of the correct seconds.
+Why not simply compare the two numbers? In 50% of the wrong seconds the mother's sensor gave no number, so there was nothing to compare the screen with. After more than a minute without one, the alarm noticed 0% and the AI 44%. In this silent time it also flagged 12% of the correct seconds.
 
 ## The problem
 
@@ -25,25 +25,25 @@ British guidance asks staff to tell the two hearts apart at least every five min
 It is made for the people who go back through a birth: midwives and doctors in a case review, and the lead midwife for fetal monitoring who prepares it.
 
 - **It starts with two hearts.** The first page puts the monitor's sensor in your hand, in one second of a real birth. You choose a heart, and the electrode on the baby's head answers. Then you see that it happened again a minute later, and that the number stayed close to the mother's pulse until the recording ended. By then the baby may already have been born. The recording does not say.
-- **It reads the whole recording.** The 11 births of the demo, 22 hours together, take a few seconds inside the browser.
+- **It reads the whole recording.** The 11 births of the demo, 22 hours together, take a few seconds inside the browser. They are not typical births: they are all the test births in which the electrode shows the screen wrong for at least 20 seconds in a row, and also right for as long.
 - **It keeps the five-minute record.** Each block gets one of three marks: *look again*, *can't tell*, or *no mix-up found*, with the reason.
 - **It brings you to the moments it doubts.** You see the screen and the mother's pulse, and you decide.
-- **Only then do the alarm, the software and the electrode answer.** The software gives its reason. Where an electrode was attached, it shows whether the screen was right. At the end you also decide on the stretches the software left off its list.
+- **Only then do the alarm, the AI and the electrode answer.** The AI gives its reason. Where an electrode was attached, it shows whether the screen was right. At the end you also decide on the stretches the AI left off its list.
 - **It hands you a record.** One row per moment with the numbers behind it, your decision and the time of day, plus your remarks, to print or save as a table. Its first sentence says for how long you decided that the number was the mother's. Where an electrode was attached, it says how long a normal number hid a slow heart.
 
 The list is a place to start, not a complete one. As a rule a moment needs 15 flagged seconds to get on it. In the 11 births of the demo the electrode shows 34 more wrong stretches of 15 seconds or longer, and the page asks about them at the end. That is more than the 24 missed in the whole test below, because the rules differ: in the test, five flagged seconds in a row are enough.
 
-It needs no new hardware. It works with the numbers the monitor already stores: the belt, the mother's pulse and the contractions. The mother's pulse has to be in the recording. Where it is missing, the software mostly says *can't tell*. In the demo that is the answer for almost a third of the five-minute marks. It opens files in the hospital's research format (`.fhrm`) and tables (`.csv`, four rows a second, columns `belt` and `mother`, and `contractions` and `electrode` if there are any). Your own files never leave your computer.
+It needs no new hardware. It works with the numbers the monitor already stores: the belt, the mother's pulse and the contractions. The mother's pulse has to be in the recording. Where it is missing, the AI mostly says *can't tell*. In the demo that is the answer for almost a third of the five-minute marks. It opens files in the hospital's research format (`.fhrm`) and tables (`.csv`, four rows a second, columns `belt` and `mother`, and `contractions` and `electrode` if there are any). Your own files never leave your computer.
 
 Judging? [This three-minute tour](docs/JUDGING.md) says where to click and which parts are recorded or simulated.
 
 ## What is new here
 
-**An open test in which the baby's own electrode answers.** Public recordings come with experts' opinions about what the belt was following. The Lille team that published them had judged its own test with the electrode too, but the answers of that test are not public. For some births the belt and the electrode on the baby's head were both published, as separate files with nothing to link them. Both files contain the same contraction curve. Matching those curves joined 75 belt recordings to 89 electrode recordings, and [one command](#run-it) finds every match again.
+**An open test in which the baby's own electrode answers.** Public recordings come with experts' opinions about what the belt was following. The Lille team that published them could check them against the electrode on the baby's head: its experts looked at it when they labelled births that had one, and its own test used it as the judge. But the answers of that test are not public, and belt and electrode were published as separate files with nothing to link them. Both files contain the same contraction curve. Matching those curves joined 75 belt recordings to 89 electrode recordings, and [one command](#run-it) finds every match again.
 
-**An AI that learned from the electrode.** The first version learned from experts' labels. In four of every five minutes in which a baby's heart really was slow, it said "the mother", and its score on those labels had not shown it. Experts miss mix-ups too: in a test by a hospital team in Lille, two of them who could not see the electrode found 16% and 61% of the false signals ([paper, 2022](https://doi.org/10.3390/bios12090691)). That team also published [a network for this problem](docs/PROTOCOL.md#the-published-network-for-reference). The [results](#results) say how the two compare.
+**A teacher that anyone can use.** In these 75 births the electrode now says second by second whether the screen was right, so anyone can train and test with it. The Lille team had once tried automatic labels like these and then chose experts' labels. This project went the other way round: its first version learned from the experts' labels alone, and in four of every five minutes in which a baby's heart really was slow, it said "the mother". Its score on those labels had not shown it. Without the electrode, experts miss mix-ups too: in the Lille team's test, two of them who could not see it found 16% and 61% of the false signals ([paper, 2022](https://doi.org/10.3390/bios12090691)). That team also published [a network for this problem](docs/PROTOCOL.md#the-published-network-for-reference). The [results](#results) say how the two compare.
 
-**A review in which a person decides.** The software brings the moments, asks first and answers after. What is left at the end is a record.
+**A review in which a person decides.** The AI brings the moments, asks first and answers after. What is left at the end is a record.
 
 ## What it says
 
@@ -52,9 +52,9 @@ Judging? [This three-minute tour](docs/JUDGING.md) says where to click and which
 | Likely not the baby | The mother's sensor works, and the number on the screen is probably not the baby's. True for about seven of ten flagged seconds, on the 25 design births and on the 50 test births. In both, one second in eight was wrong. In births with fewer wrong numbers it is true less often. |
 | Possibly not the baby | The same without a number from the mother's sensor. True for about one in three. |
 | Can't tell | The reading can't be trusted at this second. |
-| No mix-up found | The software found no mix-up. It says nothing about the baby's health. |
+| No mix-up found | The AI found no mix-up. It says nothing about the baby's health. |
 | Low number. No mix-up found | Under 110, and nothing in the numbers points to the mother. This is not a check of the baby's health. |
-| Low number. Whose is it? | A low number may be the mother's pulse, or a baby in trouble. Under 110 the software never says "not the baby". |
+| Low number. Whose is it? | A low number may be the mother's pulse, or a baby in trouble. Under 110 the AI never says "not the baby". |
 
 [Why no answer ever says that the baby is fine](docs/decisions/0002-never-say-the-baby-is-fine.md).
 
@@ -80,7 +80,7 @@ flowchart LR
 ## Results
 
 <!-- numbers from results/test.json -->
-The test covers 50 births the software had never seen. The result comes from one scoring run after everything was fixed. Later runs only repeated it, and [the protocol](docs/PROTOCOL.md#log) lists what else was looked at. Each birth was read by one of five networks that had been trained without it, though with the other 40 test births. For 654 minutes belt and electrode were close enough or far enough apart to say who was right. In 83 of these minutes the screen was wrong, spread over 45 births. Wrong means more than 20 beats away from the electrode. The cause can be the mother's pulse, a slow heart counted twice, or noise.
+The test covers 50 births the AI had never seen. The result comes from one scoring run after everything was fixed. Later runs only repeated it, and [the protocol](docs/PROTOCOL.md#log) lists what else was looked at. Each birth was read by one of five networks that had been trained without it, though with the other 40 test births. For 654 minutes belt and electrode were close enough or far enough apart to say who was right. In 83 of these minutes the screen was wrong, spread over 45 births. Wrong means more than 20 beats away from the electrode. The cause can be the mother's pulse, a slow heart counted twice, or noise.
 
 | Share of wrong seconds noticed | Simulated monitor alarm | Whose Heartbeat? | Correct seconds flagged by mistake |
 |---|---|---|---|
@@ -89,13 +89,13 @@ The test covers 50 births the software had never seen. The result comes from one
 | Only seconds with a number from the mother's sensor, false flags matched again | 62% | **85%** | 4.8% for both |
 | Settings of the demo, fixed in advance on other births | 31% | **70%** | 3.3% and 6.0% |
 
-In the first row the two are 18 to 38 points apart when the births are drawn again. The software noticed more in 29 births, the alarm in 4, and in 12 they were equal. To compare at equal false flags, the software's threshold was set on these births, as the protocol had said before the scoring. The settings of the demo were fixed before, on the design births. With them the software caught 108 of 132 wrong stretches of 15 seconds or more, the alarm 53. Caught means flagged for five seconds in a row.
+In the first row the two are 18 to 38 points apart when the births are drawn again. The AI noticed more in 29 births, the alarm in 4, and in 12 they were equal. To compare at equal false flags, the AI's threshold was set on these births, as the protocol had said before the scoring. The settings of the demo were fixed before, on the design births. With them the AI caught 108 of 132 wrong stretches of 15 seconds or more, the alarm 53. Caught means flagged for five seconds in a row.
 
-**What slips through.** With the settings of the demo the software flagged 70% of the wrong seconds, said "can't tell" in 25% and let 5% pass as the baby's. The alarm let 69% pass. The most misleading seconds look normal: 110 or more on the screen, the baby under 100. Of those the software let 8% pass and the alarm 82%, or 58% with an extra reminder to put the mother's sensor back on.
+**What slips through.** With the settings of the demo the AI flagged 70% of the wrong seconds, said "can't tell" in 25% and let 5% pass as the baby's. The alarm let 69% pass. The most misleading seconds look normal: 110 or more on the screen, the baby under 100. Of those the AI let 8% pass and the alarm 82%, or 58% with an extra reminder to put the mother's sensor back on.
 
-**The price is a second look.** With the same settings the software flagged 6.0% of the correct seconds by mistake and said "can't tell" in 28%, mostly while the mother's sensor was silent. The alarm flagged 3.3%, and its reminder came up in another 22%.
+**The price is a second look.** With the same settings the AI flagged 6.0% of the correct seconds by mistake and said "can't tell" in 28%, mostly while the mother's sensor was silent. The alarm flagged 3.3%, and its reminder came up in another 22%.
 
-**Slow hearts.** When a baby's heart really was under 110 and the screen said so, the software suspected the mother in 11% of the seconds, as often as the alarm (11%). So under 110 it asks whose number it is and never says "not the baby".
+**Slow hearts.** When a baby's heart really was under 110 and the screen said so, the AI suspected the mother in 11% of the seconds, as often as the alarm (11%). So under 110 it asks whose number it is and never says "not the baby".
 
 <details>
 <summary>More tests: the five-minute marks, stronger opponents, where the gain comes from, the network from Lille</summary>
@@ -108,11 +108,11 @@ In the first row the two are 18 to 38 points apart when the births are drawn aga
 
 **The five-minute record**, measured on the 25 design births: 35 blocks were marked *look again*, and 24 of them held a wrong stretch of 15 seconds or more. 59 were marked *no mix-up found*, and 3 of them held one. The alarm with the reminder: 17 of 37, and 2 of 48.
 
-**Stronger opponents**, tested on the 25 design births and not on the 50: with the software's waiting time and the best of 72 settings the alarm reached 26%, boosted trees on the same inputs 42% and the network 48%, so trees and network are too close to call on so few births ([`results/opponents.json`](results/opponents.json)). When the mother's pulse arrives 12 seconds late, the alarm drops from 15% to 8% and the network from 48% to 36% ([`results/experiments.json`](results/experiments.json)).
+**Stronger opponents**, tested on the 25 design births and not on the 50: with the AI's waiting time and the best of 72 settings the alarm reached 26%, boosted trees on the same inputs 42% and the network 48%, so trees and network are too close to call on so few births ([`results/opponents.json`](results/opponents.json)). When the mother's pulse arrives 12 seconds late, the alarm drops from 15% to 8% and the network from 48% to 36% ([`results/experiments.json`](results/experiments.json)).
 
-**Where the gain comes from**, on the same 25 births: while the screen was within 10 beats of the mother's pulse, comparing the two numbers was just as good (alarm 80%, software 79%). But that was only 18% of the wrong seconds. In another 13% her sensor gave a number and the screen was further away: alarm 0%, software 56%. In 69% her sensor gave no number: alarm 0%, software 39%.
+**Where the gain comes from**, on the same 25 births: while the screen was within 10 beats of the mother's pulse, comparing the two numbers was just as good (alarm 80%, AI 79%). But that was only 18% of the wrong seconds here (on the 50 test births it was 38%, [counted](results/counts.json) from the recorded numbers). In another 13% her sensor gave a number and the screen was further away: alarm 0%, AI 56%. In 69% her sensor gave no number: alarm 0%, AI 39%.
 
-**The network from Lille.** The Lille team published [a network for this problem in 2022](docs/PROTOCOL.md#the-published-network-for-reference). It had learned from these 25 births and it reads a finished recording from both ends, so this is no fair race: here it noticed 90% of the wrong seconds. On births it had not seen, its authors measured 53% of the false signals at about 1% false flags. At 1% this software notices 27% on its design births. The births and the rules differ, so the two can't be ranked, but the figures favour theirs.
+**The network from Lille.** The Lille team published [a network for this problem in 2022](docs/PROTOCOL.md#the-published-network-for-reference). It had learned from these 25 births and it reads a finished recording from both ends, so this is no fair race: here it noticed 90% of the wrong seconds. On births it had not seen, its authors measured 53% of the false signals at about 1% false flags. At 1% this AI notices 27% on its design births. The births and the rules differ, so the two can't be ranked, but the figures favour theirs.
 
 </details>
 <!-- numbers from results/test.json -->
@@ -145,13 +145,16 @@ uv run python -m heartbeat.evaluate --role test --check
 
 ## Scope
 
-- The recordings come from one hospital and one brand of monitor, from births in which staff had also attached the electrode. Mix-ups are more common there than in most births. The files are excerpts without dates or patient numbers. Shared signal between training and test is ruled out, but not that another hour of the same birth was in training.
-- The alarm is simulated from the recorded numbers. It rings at once, as soon as both sensors deliver new numbers within 5 beats of each other. Makers use different rules: [one](http://www.frankshospitalworkshop.com/equipment/documents/ultrasonographs/user_manuals/Huntleigh%20Sonicaid%20FM-800%20Fetal%20Monitor%20-%20User%20manual.pdf) warns when two rates stay within 3 beats for more than three minutes, [another](http://www.frankshospitalworkshop.com/equipment/documents/ecg/user_manuals/GE%20Corometrix%20250cx%20Monitor%20-%20User%20manual.pdf) compares the timing of single beats for about a minute, and these files hold no single beats. On the design births the three-minute rule never rang.
+- The recordings come from one hospital and one brand of monitor, from births in which staff had also attached the electrode. Mix-ups are more common there than in most births. The files are excerpts without dates or patient numbers. Shared signal between training and test is ruled out, but not that another hour of the same birth was in training: the paper counts 635 recordings for training, and the public files hold 719 pieces after the copies are taken out.
+- The alarm is simulated from the recorded numbers. It rings at once, as soon as both sensors deliver new numbers within 5 beats of each other. Makers use different rules. The births were recorded on Philips Avalon monitors, and Philips describes such a check for them: it warns when the two numbers are the same or very similar, in [newer versions](https://www.documents.philips.com/assets/Instruction%20for%20Use/20210520/99031acfd3674b57a9fcad2e00764463.pdf) at once unless a delay of 30 or 60 seconds is set, in [an older one](http://www.frankshospitalworkshop.com/equipment/documents/ecg/user_manuals/Philips%20Avalon%20FM20,30,40,40,50%20Fetal%20Monitor%20-%20User%20manual%20(2011).pdf) after about a minute. The manual does not say how close they must be, and the files do not say if it rang. Of the other makers, [one](http://www.frankshospitalworkshop.com/equipment/documents/ultrasonographs/user_manuals/Huntleigh%20Sonicaid%20FM-800%20Fetal%20Monitor%20-%20User%20manual.pdf) warns when two rates stay within 3 beats for more than three minutes, [another](http://www.frankshospitalworkshop.com/equipment/documents/ecg/user_manuals/GE%20Corometrix%20250cx%20Monitor%20-%20User%20manual.pdf) compares the timing of single beats for about a minute, and these files hold no single beats. On the design births the three-minute rule never rang.
+- Right means that the number was right. When both hearts beat almost equally fast, nobody can say whose it was, and nearly all false flags of the alarm are such seconds ([97% on the 50 births](results/counts.json)).
+- The electrode is the judge. In rare cases an electrode picks up the mother too. The Lille team looked at its recordings and found no example.
 - This is a research demo for recordings, not a medical device. No midwife or doctor has used it yet, so a real case review with them comes first. Then recordings from a second hospital, and the export files of common monitors.
 
 ## Sources and credit
 
 - Recordings, expert labels and an earlier network for this problem: Samuel Boudet and colleagues, Lille Catholic Hospitals ([paper, 2022](https://doi.org/10.3390/bios12090691), [data](https://github.com/utsb-fmm/FHRMA), GPL-3.0). [How their network relates to this test](docs/PROTOCOL.md#the-published-network-for-reference). No code of theirs is used here.
+- A newer network, [CleanCTG](https://arxiv.org/abs/2508.10928) (Wong and colleagues, Oxford), also looks for the mother's pulse, among other errors. It learned from errors that were added to clean recordings.
 - Built by Sebastian Drazsky during ForgeHacks December 2026. [What went wrong on the way, and what changed](docs/CORRECTIONS.md).
 - Libraries: PyTorch, NumPy, SciPy, scikit-learn, Vite and Playwright. Typefaces: Besley and Schibsted Grotesk.
 

@@ -1,6 +1,6 @@
 # How the model is tested
 
-Written before any locked birth was scored. After the commit called "Lock", no code, threshold or split in `pipeline/` changed until the scoring. The last section lists what changed on the way, and why. After the scoring this text was edited for clarity, and the note on waiting alarms was added. The original is in revision 0936074.
+Written before any locked birth was scored. After the commit called "Lock", no code, threshold or split in `pipeline/` changed until the scoring. The last section lists what changed on the way, and why. After the scoring this text was edited for clarity, the notes on makers' alarms were added, and the sentence on who tried to break the test was reworded. The original is in revision 0936074.
 
 Result files name commits by the id they had when they were written. The commit messages were edited before publication, so the published ids differ; [results/revisions.json](../results/revisions.json) lists both. Files, order and dates are the same.
 
@@ -39,7 +39,7 @@ The same network without its long memory was also scored on the design births. I
 
 ## Compared methods
 
-1. Simulated monitor alarm: the baby's and the mother's number within 5 beats of each other, in three of the four samples of a second. Both sensors must deliver a new number for that. The app keeps showing her last number for up to 6 seconds, and the alarm does not use it. This is an approximation. It reacts at once. (Corrected on 22 December: this text used to say that makers do not publish their rules. Some manuals do. The Sonicaid FM800 warns when two rates stay within 3 beats for more than three minutes. The GE Corometrics 250cx compares the timing of single beats for about a minute, which these files do not contain. The first of these rules was added to `results/experiments.json` for the design births, where it never rang.) On the design births, other time shifts and double rates did not help it. Waiting longer did later, see *Stronger opponents* below.
+1. Simulated monitor alarm: the baby's and the mother's number within 5 beats of each other, in three of the four samples of a second. Both sensors must deliver a new number for that. The app keeps showing her last number for up to 6 seconds, and the alarm does not use it. This is an approximation. It reacts at once. (Corrected on 22 December: this text used to say that makers do not publish their rules. Some manuals do. The Sonicaid FM800 warns when two rates stay within 3 beats for more than three minutes. The GE Corometrics 250cx compares the timing of single beats for about a minute, which these files do not contain. The Philips Avalon, on which these births were recorded, warns when the two numbers are the same or very similar: newer versions at once unless a delay is set, an older one after about a minute. Its manual does not say how close they must be. The rule of the FM800 was added to `results/experiments.json` for the design births, where it never rang.) On the design births, other time shifts and double rates did not help it. Waiting longer did later, see *Stronger opponents* below.
 2. The same alarm plus a reminder whenever the mother's sensor has been silent for a minute. Simple, no AI, and a serious competitor.
 3. This model, with both thresholds taken from the design births.
 
@@ -84,9 +84,12 @@ The same evening the simulated alarm was counted once more on the 132 wrong stre
 
 On 23 December the lists of the 11 demo births were counted, from the answers of the frozen software: it lists 153 moments, leaves out 34 stretches in which the electrode shows the screen wrong for 15 seconds or more, and calls 421 of the 1,330 minutes impossible to judge from these numbers. Nothing was changed because of it.
 
+On the same day two counts were made from the recorded numbers of all 75 births, without a network (`python -m heartbeat.counts`, [results/counts.json](../results/counts.json)). While the screen was wrong, it was within 10 beats of the mother's pulse in 18% of the seconds of the design births and in 38% of those of the locked births. When the alarm rang although the screen was right, both hearts were beating almost equally fast in 99% and 97% of the seconds. Nothing was changed because of it.
+
 The questions below came up later. They were answered on the 25 design births only, with the frozen networks and thresholds.
 
 - **Stronger opponents** (`results/opponents.json`). A rule that waits as long as the model does, in 72 settings, and boosted trees on the same inputs. The best setting of each is compared, which favours them. At the alarm's share of false flags the rule noticed 26% of the wrong seconds, the trees 42% and the model 48%. The range for the difference between model and trees includes zero.
+- **The contraction curve.** The network reads it, but on the design births it brought nothing that could be measured: with a flat curve the same networks noticed 53% of the wrong seconds instead of 48%, with the curve of another birth between 47% and 52%. So no text claims a gain from it.
 - **A slow finger clip** (`results/experiments.json`, `late_finger_clip`). The mother's pulse is delayed by up to 12 seconds.
 - **Swapped hearts** (`swap`). In 42 stretches where the screen was right, 40 seconds of the mother's real pulse are written over it.
 - **The five-minute record** (`five_minute_record`). A block is marked *look again* when at least 15 of its seconds were flagged while the mother's sensor was working, *no mix-up found* when at least 60 seconds were clear, and *can't tell* otherwise. The result file still uses the older names `told apart` and `not told apart`. It is checked in the 118 blocks in which the electrode gave at least a minute of readings.

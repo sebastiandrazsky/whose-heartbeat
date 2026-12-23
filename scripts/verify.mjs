@@ -145,7 +145,7 @@ const files = {
   },
   'every number in the texts matches the results': (root) => {
     const results = Object.fromEntries(
-        ['test', 'dev', 'opponents', 'experiments', 'published_network'].map((n) => [
+        ['test', 'dev', 'opponents', 'experiments', 'published_network', 'counts'].map((n) => [
           n,
           json(root, `results/${n}.json`),
         ]),

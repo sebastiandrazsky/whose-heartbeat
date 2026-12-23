@@ -2,10 +2,10 @@
 
 You need a browser. No login, no hardware, no microphone or camera.
 
-1. **The moment.** You hold the monitor's sensor. It says 137 is the baby's heart. Slide it, and it says 61 is. Choose one, and the blue line appears: what an electrode on the baby's head measured in the same seconds. **See what came after** shows that it happened again a minute later and went on until the recording ended. By then the baby may already have been born. The recording does not say. **See all 129 minutes** then draws back to the whole birth. The line is grey, and turns black where the software doubts whose heart it was. Further down stands how long the first mix-up lasted and who noticed it.
-2. **Four more moments**, further down the same page. In two of the five the screen was right, so always answering "the mother's" does not work. In one the software misses the mix-up, and in one it doubts a number that was right.
-3. **Review a birth.** 11 births, 22 hours, read in your browser while you look. Every box is five minutes. Open Birth 7, the one from the first page: your answer is already there, with the electrode's reply. Go to the next moment and decide with the buttons, or the keys B, M, X, C and U. The alarm, the software and the electrode answer only after you.
-4. At the end of that page is **the record of this birth**. It keeps every decision and says where a slow heart was hidden behind a normal number. Once the list is done, it asks about the stretches the software left out. Save it as a table or print it. To see one without deciding, open [a finished record](https://sebastiandrazsky.github.io/whose-heartbeat/#review?birth=DopMHRTrain0157&example=1) with example decisions. On the overview of the births it is behind **See a finished record**.
+1. **The moment.** You hold the monitor's sensor. It says 137 is the baby's heart. Slide it, and it says 61 is. Choose one, and the blue line appears: what an electrode on the baby's head measured in the same seconds. **See what came after** shows that it happened again a minute later and went on until the recording ended. By then the baby may already have been born. The recording does not say. **See all 129 minutes** then draws back to the whole birth. The line is grey, and turns black where the AI doubts whose heart it was. Further down stands how long the first mix-up lasted and who noticed it.
+2. **Four more moments**, further down the same page. In two of the five the screen was right, so always answering "the mother's" does not work. In one the AI misses the mix-up, and in one it doubts a number that was right.
+3. **Review a birth.** 11 births, 22 hours, read in your browser while you look. Every box is five minutes. Open Birth 7, the one from the first page: your answer is already there, with the electrode's reply. Go to the next moment and decide with the buttons, or the keys B, M, X, C and U. The alarm, the AI and the electrode answer only after you.
+4. At the end of that page is **the record of this birth**. It keeps every decision and says where a slow heart was hidden behind a normal number. Once the list is done, it asks about the stretches the AI left out. Save it as a table or print it. To see one without deciding, open [a finished record](https://sebastiandrazsky.github.io/whose-heartbeat/#review?birth=DopMHRTrain0157&example=1) with example decisions. On the overview of the births it is behind **See a finished record**.
 5. **Evidence** draws the test on 50 births, one column for each of the 45 in which the screen was wrong. Below it stand the price of its caution, where it goes wrong, stronger opponents, where the gain comes from and how often a five-minute box is right.
 
 ## What is real
@@ -15,7 +15,7 @@ You need a browser. No login, no hardware, no microphone or camera.
 | All heart rates, pulses and contractions | Recorded in real births at one hospital, published without names |
 | Where the two hearts lie on the belly, on the first screen | Made up. Both numbers there were recorded, in the same second of one birth |
 | The electrode readings that decide who was right | Recorded in the same births, matched by the contraction curve. `uv run python -m heartbeat.pair` finds the matches again |
-| The software's answers | Computed in your browser while you watch. Each birth is read by a network that was not trained on it |
+| The AI's answers | Computed in your browser while you watch. Each birth is read by a network that was not trained on it |
 | The alarm it is compared with | Simulated from the recorded numbers |
 | Playback | Recorded data. Nothing is connected to a monitor |
 
@@ -28,6 +28,6 @@ You need a browser. No login, no hardware, no microphone or camera.
 | How was it tested, and what changed before the test? | `docs/PROTOCOL.md` |
 | What may the screen say? | `web/src/core/verdict.ts` |
 | How is a five-minute box decided? | `web/src/core/record.ts` |
-| Can the software see the electrode, or the future? | `web/test/blind.test.ts` |
+| Can the AI see the electrode, or the future? | `web/test/blind.test.ts` |
 | Does the browser compute the same as the training code? | `web/test/parity.test.ts` |
 | What went wrong on the way, and what changed? | `docs/CORRECTIONS.md` |

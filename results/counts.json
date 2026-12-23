@@ -1,0 +1,15 @@
+{
+ "what": "Counted on 23 December 2026 from the recorded numbers, after the locked test. No network was run.",
+ "design births": {
+  "wrong_seconds": 2994,
+  "wrong_seconds_near_the_mother": 0.18102872411489646,
+  "false_alarm_seconds": 747,
+  "false_alarms_with_both_hearts_alike": 0.9879518072289156
+ },
+ "locked births": {
+  "wrong_seconds": 4976,
+  "wrong_seconds_near_the_mother": 0.37761254019292606,
+  "false_alarm_seconds": 1122,
+  "false_alarms_with_both_hearts_alike": 0.9705882352941176
+ }
+}
