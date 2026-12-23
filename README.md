@@ -121,7 +121,7 @@ The numbers of the 50 births are in [`results/test.json`](results/test.json). Th
 
 ## Run it
 
-You need Node 22 or newer.
+You need Node 22.12 or newer.
 
 ```bash
 cd web
