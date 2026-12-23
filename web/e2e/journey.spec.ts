@@ -1231,14 +1231,16 @@ test('review: decide on a moment, then the electrode answers, then save', async 
   expect(table).toMatch(/likely not the baby,mother,/);
 });
 
-test('review: where only most of a moment was wrong, the electrode does not agree with all of it', async ({
+test('review: where the electrode could check less than half of a moment, it speaks only of those seconds', async ({
   page,
 }) => {
   await page.goto('/#review?birth=DopMHRTrain0157&at=7300');
   await expect(page.getByText(/^Moment 8 of 11/)).toBeVisible();
   await page.getByRole('button', { name: /^The mother’s/ }).click();
   await expect(
-    page.getByText(/^You decided: the mother’s\. The electrode agrees that most of this was not the baby\./),
+    page.getByText(
+      /^You decided: the mother’s\. The electrode agrees where it could check: not the baby in\s31\sof\s57\sseconds\. In 26 of the 31 wrong seconds the baby’s heart was slow: between 60 and 100\.$/,
+    ),
   ).toBeVisible();
   await expect(
     page.getByText(/^Of the 57 seconds it could check: 31 not the baby, 11 the baby, 15 too close to call\./),
@@ -1246,13 +1248,12 @@ test('review: where only most of a moment was wrong, the electrode does not agre
   await page.getByRole('button', { name: 'Change', exact: true }).click();
   await page.getByRole('button', { name: /^The baby’s/ }).click();
   await expect(
-    page.getByText(/^You decided: the baby’s\. The electrode disagrees: most of this was not the baby\./),
+    page.getByText(
+      /^You decided: the baby’s\. The electrode disagrees where it could check: not the baby in\s31\sof\s57\sseconds\./,
+    ),
   ).toBeVisible();
 });
 
-const FINISHED = '/#review?birth=DopMHRTrain0157&example=1',
-  stored = (page: Page) =>
-    page.evaluate(() => Object.keys(sessionStorage).filter((k) => k.startsWith('review ')));
 test(
   'review: on a phone the whole moment is on the chart before the question is answered',
   { tag: '@phone' },

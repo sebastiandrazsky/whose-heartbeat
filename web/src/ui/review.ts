@@ -31,6 +31,7 @@ import {
   listed,
   long,
   many,
+  reply,
   slowInAll,
   slowParts,
   slowThen,
@@ -54,26 +55,6 @@ const WORDS: Record<Decision, string> = {
   unclear: 'can’t tell',
 };
 
-/** What the electrode says to a decision, in plain words. It can show that the number was wrong, not whose it was. */
-function reply(d: Decision, c: Check): string {
-  const says = truthOf(c);
-  if (says === 'none')
-    return c.read
-      ? `The electrode gave a number in only ${long(c.read)}, too little to check it.`
-      : 'The electrode gave no number here, so nothing can confirm it.';
-  if (says === 'mixed') return 'The electrode does not settle it.';
-  const fit = fits(d, c),
-    it = `The electrode ${fit === 'open' ? 'says' : fit}`,
-    much = says === 'wrong' ? 'this' : 'most of this';
-  if (says === 'right') return `${it}: this was the baby. The AI was wrong to doubt it.`;
-  if (d === 'changed' && fit === 'agrees') return `${it}: partly the baby, partly not.`;
-  if (c.wrong * 2 < c.read) return `${it}: partly the baby, partly not.`;
-  return fit === 'agrees'
-    ? `${it} that ${much} was not the baby.`
-    : fit === 'disagrees'
-      ? `${it}: ${much} was not the baby.`
-      : `${it}: ${says === 'wrong' ? '' : 'mostly '}not the baby.`;
-}
 /** The seconds behind that answer. */
 function counted(c: Check): string {
   if (truthOf(c) === 'none') return '';
@@ -613,7 +594,7 @@ export async function reviewView(
     const kind = truthOf(c),
       slow = kind === 'wrong' || kind === 'part' ? slowThen(c) : '';
     what.replaceChildren(
-      `${d.example ? 'The example says' : 'You decided'}: ${WORDS[d.decision]}. ${reply(d.decision, c)} `,
+      `${d.example ? 'The example says' : 'You decided'}: ${WORDS[d.decision]}. ${reply(d.decision, c, now.to - now.from)} `,
       ...(slow ? [h('span', { class: 'slow' }, slow)] : []),
     );
     because.textContent =

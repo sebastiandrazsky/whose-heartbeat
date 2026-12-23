@@ -1,4 +1,4 @@
-import { LEAST, type Check, type Fit, type SlowHeart } from '../core/moments';
+import { fits, LEAST, truthOf, type Check, type Decision, type Fit, type SlowHeart } from '../core/moments';
 import { clock } from './plot';
 import type { Count } from './tail';
 
@@ -40,9 +40,42 @@ export function slowThen(c: Check): string {
     : c.slowLow
       ? `between ${c.slowLow} and ${c.slowHigh}`
       : `around ${c.slowAt}`;
+  // Only what holds for all the wrong seconds is said of them all. A few that differ may be left out where the others are close together.
+  const all = c.slow === c.wrong || (c.slowMost && c.slow >= c.wrong * 0.9);
   return whole(
-    `${c.slow < c.wrong * 0.8 ? `In ${long(c.slow)} the baby’s heart was slow` : c.wrong < c.read * 0.8 ? 'Where the number was wrong, the baby’s heart was slow' : 'The baby’s heart was slow in these seconds'}: ${rate}.`,
+    `${!all ? `In ${c.slow} of the ${c.wrong} wrong seconds the baby’s heart was slow` : c.wrong < c.read * 0.8 ? 'Where the number was wrong, the baby’s heart was slow' : 'The baby’s heart was slow in these seconds'}: ${rate}.`,
   );
+}
+/** What the electrode says to a decision, in plain words. It can show that the number was wrong, not whose it was. If it gave a number in less than half of the moment's `length` seconds, it speaks only of those. */
+export function reply(d: Decision, c: Check, length: number): string {
+  const says = truthOf(c);
+  if (says === 'none')
+    return c.read
+      ? `The electrode gave a number in only ${long(c.read)}, too little to check it.`
+      : 'The electrode gave no number here, so nothing can confirm it.';
+  if (says === 'mixed') return 'The electrode does not settle it.';
+  const fit = fits(d, c),
+    partly = (d === 'changed' && fit === 'agrees') || (says === 'part' && c.wrong * 2 < c.read);
+  if (c.read * 2 < length) {
+    const share = (n: number) => `in\u00a0${n}\u00a0of\u00a0${c.read}\u00a0seconds`,
+      it =
+        fit === 'open'
+          ? 'Where the electrode could check, it says'
+          : `The electrode ${fit} where it could check`;
+    if (partly) return `${it}: partly the baby, partly not.`;
+    return says === 'right'
+      ? `${it}: the baby ${share(c.right)}. There the AI was wrong to doubt it.`
+      : `${it}: not the baby ${share(c.wrong)}.`;
+  }
+  const it = `The electrode ${fit === 'open' ? 'says' : fit}`,
+    much = says === 'wrong' ? 'this' : 'most of this';
+  if (says === 'right') return `${it}: this was the baby. The AI was wrong to doubt it.`;
+  if (partly) return `${it}: partly the baby, partly not.`;
+  return fit === 'agrees'
+    ? `${it} that ${much} was not the baby.`
+    : fit === 'disagrees'
+      ? `${it}: ${much} was not the baby.`
+      : `${it}: ${says === 'wrong' ? '' : 'mostly '}not the baby.`;
 }
 /** How long the heart was slow in all, and how much of it a normal number hid. */
 export function slowInAll(s: SlowHeart): string {

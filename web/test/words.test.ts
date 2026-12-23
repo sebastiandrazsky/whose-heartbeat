@@ -1,9 +1,20 @@
 import { expect, test } from 'vitest';
-import { check, slowHeart } from '../src/core/moments';
+import { check, slowHeart, type Check, type Decision } from '../src/core/moments';
 import { HZ, type Recording } from '../src/core/recording';
 import { Session } from '../src/core/session';
 import { count } from '../src/ui/tail';
-import { agreed, beyond, hers, hid, slowInAll, slowParts, slowThen, stayed, without } from '../src/ui/words';
+import {
+  agreed,
+  beyond,
+  hers,
+  hid,
+  reply,
+  slowInAll,
+  slowParts,
+  slowThen,
+  stayed,
+  without,
+} from '../src/ui/words';
 
 /** The sentences keep a number and its unit on one line. Here the spaces do not matter. */
 const plain = (t: string) => t.replaceAll('\u00a0', ' ');
@@ -172,6 +183,62 @@ test('how slow the heart was: a value for many seconds, and a lowest one only if
     'Where the number was wrong, the baby’s heart was slow: mostly around 70.',
   );
   expect(said([70, 70, 70, 70])).toBe('');
+});
+
+/** Moment 8 of Birth 7: 117 seconds long, 57 of them checked. */
+const half: Check = {
+  ...{ read: 57, wrong: 31, right: 11, met: 96, near: 94, at: 0, screen: 125, mother: 134, baby: 77 },
+  ...{ times: 1, slow: 26, slowAt: 77, slowMost: false, slowLow: 60, slowHigh: 100 },
+};
+test('a slow heart is said of all the wrong seconds only if it holds for all of them', () => {
+  expect(plain(slowThen(half))).toBe(
+    'In 26 of the 31 wrong seconds the baby’s heart was slow: between 60 and 100.',
+  );
+  expect(plain(slowThen({ ...half, slow: 31 }))).toBe(
+    'Where the number was wrong, the baby’s heart was slow: between 60 and 100.',
+  );
+  // One or two seconds that differ are left out where the others are close together, and only there.
+  expect(plain(slowThen({ ...half, slow: 28, slowMost: true }))).toBe(
+    'Where the number was wrong, the baby’s heart was slow: mostly around 77, lowest 60.',
+  );
+  expect(plain(slowThen({ ...half, slow: 30 }))).toMatch(/^In 30 of the 31 wrong seconds/);
+  expect(plain(slowThen({ ...half, slow: 27, slowMost: true }))).toMatch(/^In 27 of the 31 wrong seconds/);
+});
+
+test('the electrode speaks for a moment only if it checked half of it, else for the seconds it had', () => {
+  const said = (d: Decision, c: Partial<Check> = {}, length = 117) =>
+    plain(reply(d, { ...half, ...c }, length));
+  expect(said('mother')).toBe('The electrode agrees where it could check: not the baby in 31 of 57 seconds.');
+  expect(said('baby')).toBe(
+    'The electrode disagrees where it could check: not the baby in 31 of 57 seconds.',
+  );
+  expect(said('unclear')).toBe('Where the electrode could check, it says: not the baby in 31 of 57 seconds.');
+  expect(said('changed')).toBe('The electrode agrees where it could check: partly the baby, partly not.');
+  expect(said('mother', { wrong: 20 })).toBe(
+    'Where the electrode could check, it says: partly the baby, partly not.',
+  );
+  const right = { wrong: 2, right: 50 };
+  expect(said('baby', right)).toBe(
+    'The electrode agrees where it could check: the baby in 50 of 57 seconds. There the AI was wrong to doubt it.',
+  );
+  expect(said('mother', right)).toMatch(
+    /^The electrode disagrees where it could check: the baby in 50 of 57/,
+  );
+  // Half of the moment is enough to speak of the moment.
+  expect(said('mother', {}, 114)).toBe('The electrode agrees that most of this was not the baby.');
+  expect(said('baby', {}, 114)).toBe('The electrode disagrees: most of this was not the baby.');
+  expect(said('neither', { wrong: 50 }, 60)).toBe('The electrode agrees that this was not the baby.');
+  expect(said('unclear', { wrong: 50 }, 60)).toBe('The electrode says: not the baby.');
+  expect(said('changed', {}, 60)).toBe('The electrode agrees: partly the baby, partly not.');
+  expect(said('mother', right, 60)).toBe(
+    'The electrode disagrees: this was the baby. The AI was wrong to doubt it.',
+  );
+  // Too little to say anything stays what it was.
+  expect(said('mother', { read: 3 })).toBe(
+    'The electrode gave a number in only 3 seconds, too little to check it.',
+  );
+  expect(said('mother', { read: 0 })).toBe('The electrode gave no number here, so nothing can confirm it.');
+  expect(said('mother', { wrong: 5 })).toBe('The electrode does not settle it.');
 });
 
 test('how the answers fit the electrode: whoever is always wrong reads it, and what stays open is not counted as wrong', () => {
