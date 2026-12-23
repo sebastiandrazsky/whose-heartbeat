@@ -1105,6 +1105,7 @@ h2.large {
 .whole-birth.tail text.to-come {
   fill: var(--ink);
   font-weight: 600;
+  stroke: none;
 }
 .whole-birth.tail .blue {
   fill: var(--baby);

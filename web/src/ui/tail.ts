@@ -259,16 +259,19 @@ export class Tail {
   ): void {
     const at = x(f, this.word),
       left = this.session.recording.seconds - this.word,
-      y = row - (narrow ? 33 : 32);
+      y = row - (narrow ? 33 : 32),
+      words = `${Math.floor(left / 60)} min ${left % 60} s${narrow ? '' : ' of the recording still to come'}`,
+      middle = (at + end) / 2,
+      room = words.length * 3.6 + 8;
     g.push(
       piece('line', { class: 'word', x1: at, x2: at, y1: top, y2: row + bar }),
       piece('circle', { class: 'word', cx: at, cy: y, r: narrow ? 4.5 : 6 }),
-      piece('path', { class: 'to-come', d: `M${at + 12} ${y}H${end - 1}m-8 -5l8 5l-8 5` }),
-      piece(
-        'text',
-        { class: 'to-come', x: (at + end) / 2, y: y + 5, 'text-anchor': 'middle' },
-        `${Math.floor(left / 60)} min ${left % 60} s${narrow ? '' : ' of the recording still to come'}`,
-      ),
+      // The arrow leaves room for its words.
+      piece('path', {
+        class: 'to-come',
+        d: `M${at + 12} ${y}H${middle - room}M${middle + room} ${y}H${end - 1}m-8 -5l8 5l-8 5`,
+      }),
+      piece('text', { class: 'to-come', x: middle, y: y + 5, 'text-anchor': 'middle' }, words),
     );
   }
 }
