@@ -231,6 +231,9 @@ describe('moments to look at again', () => {
       times: 1,
       slow: 20,
       slowAt: 61,
+      slowMost: true,
+      slowLow: 61,
+      slowHigh: 61,
     });
     expect(truthOf(c)).toBe('wrong');
     // One of the flagged seconds is shown if there is one that also shows the verdict.

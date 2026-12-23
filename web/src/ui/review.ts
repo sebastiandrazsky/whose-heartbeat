@@ -19,6 +19,7 @@ import { carried, keep, review } from './kept';
 import { Player } from './player';
 import { clock } from './plot';
 import { meanings, STATES, tally, Whole, trace } from './record';
+import { beyond, hers, hid, listed, long, many, slowInAll, slowThen } from './words';
 
 interface Tested {
   births: number;
@@ -37,19 +38,6 @@ const WORDS: Record<Decision, string> = {
   changed: 'it changed',
   unclear: 'can’t tell',
 };
-const long = (s: number) =>
-  s < 60
-    ? `${s} ${s === 1 ? 'second' : 'seconds'}`
-    : `${Math.floor(s / 60)} min ${s % 60 ? `${s % 60} s` : ''}`.trim();
-const many = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : /(s|ch)$/.test(one) ? 'es' : 's'}`;
-const listed = (all: string[]) =>
-  all.length < 2 ? all.join('') : `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`;
-
-/** What matters most: a slow heart behind a normal number. */
-const behind = (c: Check) =>
-  c.slow < 5
-    ? ''
-    : ` ${c.slow >= c.wrong * 0.8 ? 'The baby’s heart was slow then' : `In ${c.slow} seconds the baby’s heart was slow`}, around ${c.slowAt}.`;
 
 /** What the electrode says to a decision, in plain words. It can show that the number was wrong, not whose it was. */
 function reply(d: Decision, c: Check): string {
@@ -61,9 +49,9 @@ function reply(d: Decision, c: Check): string {
   if (says === 'mixed') return 'The electrode does not settle it.';
   if (says === 'right')
     return `The electrode ${d === 'baby' ? 'agrees' : 'says'}: this was the baby. The software was wrong to doubt it.`;
-  if (c.wrong * 2 < c.read) return `The electrode says: partly the baby, partly not.${behind(c)}`;
+  if (c.wrong * 2 < c.read) return 'The electrode says: partly the baby, partly not.';
   const much = says === 'wrong' ? 'this' : 'most of this';
-  return `${d === 'baby' ? `The electrode disagrees: ${much} was not the baby.` : d === 'mother' || d === 'neither' ? `The electrode agrees that ${much} was not the baby.` : `The electrode says: ${says === 'wrong' ? '' : 'mostly '}not the baby.`}${behind(c)}`;
+  return `${d === 'baby' ? `The electrode disagrees: ${much} was not the baby.` : d === 'mother' || d === 'neither' ? `The electrode agrees that ${much} was not the baby.` : `The electrode says: ${says === 'wrong' ? '' : 'mostly '}not the baby.`}`;
 }
 /** The seconds behind that answer. */
 function counted(c: Check): string {
@@ -543,7 +531,12 @@ export async function reviewView(
     const reason =
       near(c) ||
       ` ${session.reason(now.at) ?? (c.met < 5 ? 'The mother’s sensor gave almost no number here.' : 'Nothing simple in the numbers explains it.')}`;
-    what.textContent = `${d.example ? 'The example says' : 'You decided'}: ${WORDS[d.decision]}. ${reply(d.decision, c)}`;
+    const kind = truthOf(c),
+      slow = kind === 'wrong' || kind === 'part' ? slowThen(c) : '';
+    what.replaceChildren(
+      `${d.example ? 'The example says' : 'You decided'}: ${WORDS[d.decision]}. ${reply(d.decision, c)} `,
+      ...(slow ? [h('span', { class: 'slow' }, slow)] : []),
+    );
     because.textContent =
       counted(c) +
       (now.missed
@@ -591,6 +584,8 @@ export async function reviewView(
     record = h('section', { class: 'part sheet', id: 'sheet' }),
     sum = h('p', { class: 'sum' }),
     danger = h('p', { class: 'sum danger' }),
+    inAll = h('p', { class: 'also' }),
+    rest = h('p', { class: 'also quiet' }),
     note = h(
       'p',
       { class: 'example', id: 'example', hidden: true },
@@ -725,18 +720,16 @@ export async function reviewView(
       ].filter(Boolean) as string[],
     );
     const slow = [...done, ...(left().length ? over : gaps)]
-        .map((m) => [m, check(m)] as const)
-        .filter(([, c]) => c.slow >= LEAST)
-        .sort((a, b) => b[1].slow - a[1].slow),
-      worst = slow[0],
-      total = slow.reduce((n, [, c]) => n + c.slow, 0);
-    danger.textContent = worst
-      ? `${slow.length === 1 ? 'In one stretch' : `In ${slow.length} stretches`} the baby’s heart was slow while the screen showed a normal number: ${long(total)}${slow.length > 1 ? ` in all, the longest ${long(worst[1].slow)} at ${clock(worst[0].from)}` : ` at ${clock(worst[0].from)}`} into the recording, around ${worst[1].slowAt}.`.replace(
-          /(\d) (min|s\b|seconds)/g,
-          '$1\u00a0$2',
-        )
-      : '';
-    danger.hidden = !worst;
+      .map((m) => [m, check(m)] as const)
+      .filter(([, c]) => c.slow >= LEAST);
+    danger.textContent = electrode
+      ? hid(slow.map(([m, c]) => ({ from: m.from, long: c.slow })))
+      : hers(done.filter((m) => decided.get(m.from)!.decision === 'mother'));
+    danger.hidden = !danger.textContent;
+    // While a moment is open, a total would tell how much still hides in it.
+    inAll.textContent = left().length ? '' : slowInAll(session.slow(slow.map(([m]) => m)));
+    inAll.hidden = !inAll.textContent;
+    rest.textContent = beyond(...session.beyond(list), list.length > 0);
     const filledIn = [...decided.values()].filter((k) => k.example).length,
       yours = decided.size - filledIn;
     note.hidden = !filledIn;
@@ -745,7 +738,7 @@ export async function reviewView(
     note.firstChild!.textContent = yours
       ? `${filledIn} of these ${decided.size} are example decisions. `
       : 'Example decisions. ';
-    sum.textContent = `${!filledIn ? 'You decided' : yours ? 'You and the example decided' : 'The example decides'} ${done.length} of ${many(list.length, 'moment')} the software listed${!gaps.length ? '' : left().length ? `. ${many(gaps.length, 'stretch')} it left out ${gaps.length === 1 ? 'follows' : 'follow'} at the end` : `, and ${over.length} of ${many(gaps.length, 'stretch')} it left out`}.${!done.length ? '' : can ? ` The electrode could check ${can === done.length ? (can === 1 ? 'it' : can === 2 ? 'both' : `all ${can}`) : can} of the listed ones: ${says}.`.replace('could check it of the listed ones', 'could check it') : ' The electrode could check none of the listed ones.'}`;
+    sum.textContent = `${!filledIn ? 'You decided' : yours ? 'You and the example decided' : 'The example decides'} ${done.length} of ${many(list.length, 'moment')} the software listed${!gaps.length ? '' : left().length ? `. ${many(gaps.length, 'stretch')} it left out ${gaps.length === 1 ? 'follows' : 'follow'} at the end` : gaps.length === 1 ? `, ${over.length ? 'and' : 'but not'} the one stretch it left out` : `, and ${over.length} of ${many(gaps.length, 'stretch')} it left out`}.${!electrode ? ' The recording has no electrode signal, so nothing here was checked against the baby’s own heart.' : !done.length ? '' : can ? ` The electrode could check ${can === done.length ? (can === 1 ? 'it' : can === 2 ? 'both' : `all ${can}`) : can} of the listed ones: ${says}.`.replace('could check it of the listed ones', 'could check it') : ' The electrode could check none of the listed ones.'}`;
     const short = stray - kin.reduce((n, g) => n + check(g).wrong, 0),
       lacks = (['mother', 'monitor', 'numbers'] as const)
         .map((w) => [w, dark.filter((b) => missing(b) === w).length] as const)
@@ -851,7 +844,9 @@ export async function reviewView(
     title,
     note,
     danger,
+    inAll,
     sum,
+    rest,
     h(
       'table',
       { class: electrode ? null : 'bare' },
@@ -956,7 +951,7 @@ export async function reviewView(
       plot.root,
       h('div', { class: 'dock' }, talk, acts, h('div', { class: 'walk' }, back, skip, play)),
       more ? h('div', { class: 'part slim' }, more) : null,
-      list.length || gaps.length || dark.length ? record : null,
+      list.length || gaps.length || dark.length ? record : h('div', { class: 'part slim' }, rest),
       h(
         'section',
         { class: 'part' },

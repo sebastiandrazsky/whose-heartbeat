@@ -794,14 +794,14 @@ test('review: decide on a moment, then the electrode answers, then save', async 
   await page.getByRole('button', { name: /^The mother’s/ }).click();
   await expect(
     page.getByText(
-      /^You decided: the mother’s\. The electrode agrees that this was not the baby\. The baby’s heart was slow then, around \d+\.$/,
+      /^You decided: the mother’s\. The electrode agrees that this was not the baby\. The baby’s heart was slow in these seconds: mostly around 69, lowest 60\.$/,
     ),
   ).toBeVisible();
   await expect(page.getByText(/^Of the \d+ seconds it could check: \d+ not the baby\./)).toBeVisible();
   await expect(page.locator('.column')).toContainText('61');
   await expect(
     page.getByText(
-      /^In one stretch the baby’s heart was slow while the screen showed a normal number: \d+\sseconds at 1:59:01/,
+      /^In one stretch a normal number hid a slow heart: 27\sseconds at 1:59:01 into the recording\.$/,
     ),
   ).toBeVisible();
   // A decision can be changed, but the first answer stays.
@@ -1130,6 +1130,42 @@ test('own file without the mother’s sensor: it says so, offers what it is unsu
   await page.keyboard.press('m');
   await expect(page.locator('.talk')).toContainText('The software: possibly not the baby.');
   await expect(page.locator('.talk')).not.toContainText('likely not the baby');
+});
+
+test('own file without an electrode: the result is what the visitor decided, and nothing claims to have checked it', async ({
+  page,
+}) => {
+  const clip = readdirSync(clips).find((f) => f.includes('0157'))!,
+    bare = Buffer.from(readFileSync(new URL(clip, clips)));
+  // The electrode is in the third and fourth byte of every quarter of a second.
+  for (let i = 4; i + 8 <= bare.length; i += 8) bare.writeUInt16LE(0, i + 2);
+  await page.goto('/#review');
+  await page
+    .locator('#files')
+    .setInputFiles([{ name: 'bare.fhrm', mimeType: 'application/octet-stream', buffer: bare }]);
+  await page.getByRole('link', { name: 'bare', exact: true }).click();
+  await expect(page.getByText(/^Moment 1 of 11/)).toBeVisible();
+  const unchecked = page.getByText(
+      'The recording has no electrode signal, so nothing here was checked against the baby’s own heart.',
+    ),
+    result = page.locator('.sheet .danger');
+  await expect(unchecked).toBeVisible();
+  await expect(result).toBeHidden();
+  await expect(page.getByText(/^Outside the listed moments the software flagged/)).toBeVisible();
+  await page.getByRole('button', { name: /^The mother’s/ }).click();
+  await expect(result).toHaveText(
+    /^In one moment you decided that the number was the mother’s: 22\sseconds at 30:11 into the recording\.$/,
+  );
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: /^The mother’s/ }).click();
+  await expect(result).toHaveText(
+    /^In 2 moments you decided that the number was the mother’s: 1\smin\s9\ss together, the longest 47\sseconds at 32:41 into the recording\.$/,
+  );
+  // Any other answer takes the moment out again.
+  await page.getByRole('button', { name: 'Change', exact: true }).click();
+  await page.getByRole('button', { name: /^I can’t tell/ }).click();
+  await expect(result).toHaveText(/^In one moment/);
+  await expect(unchecked).toBeVisible();
 });
 
 test('own files: two births with one name keep their own reviews, and the way back stays open', async ({

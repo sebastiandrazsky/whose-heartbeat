@@ -90,6 +90,9 @@ export interface Check {
   /** 2 when the screen showed about twice the baby's number for most of the time it was wrong, 0.5 for half of it, else 1. A belt can count one heart twice. */ times: number;
   /** Seconds in which the baby's heart was under 110 behind a wrong number of 110 or more, and its middle value there. */ slow: number;
   slowAt: number;
+  /** How far that value speaks for the others: at least half of them are within 10 beats of it. */ slowMost: boolean;
+  /** The lowest of these values that lasted, and the highest. 0 where no low one can be trusted. */ slowLow: number;
+  slowHigh: number;
 }
 /** Seconds the electrode needs to judge a stretch. */
 export const LEAST = 5;
@@ -118,11 +121,29 @@ type Numbers = (second: number) => { screen: number; mother: number; baby: numbe
 const WRONG = 20,
   SAME = 8;
 
+/** The lowest rate that lasted: the middle one of three seconds in a row, so that a single stray reading does not count. An electrode that misses every second beat shows half the rate. What looks like that is no lowest rate. */
+function lasting(slow: { s: number; baby: number }[], middle: number): number {
+  let low = Infinity;
+  for (let k = 2; k < slow.length; k++)
+    if (slow[k].s - slow[k - 2].s === 2)
+      low = Math.min(
+        low,
+        slow
+          .slice(k - 2, k + 1)
+          .map((x) => x.baby)
+          .sort((a, b) => a - b)[1],
+      );
+  return low < Infinity && low >= middle * 0.6 ? low : 0;
+}
+
 /** `flagged` says which seconds the software flagged. One of those is shown if it can be, so that the second and the whole stretch tell the same story. */
 export function check(
   m: { from: number; to: number; at: number },
   numbers: Numbers,
   flagged: (second: number) => boolean = () => false,
+  /** Whether the electrode sent a new number within this second. */ heard: (
+    second: number,
+  ) => boolean = () => true,
 ): Check {
   const all = Array.from({ length: m.to - m.from }, (_, k) => ({
     s: m.from + k,
@@ -145,11 +166,23 @@ export function check(
     times: 1,
     slow: 0,
     slowAt: 0,
+    slowMost: false,
+    slowLow: 0,
+    slowHigh: 0,
   };
   const hidden = off.filter((x) => x.screen >= SLOW && x.baby < SLOW),
     rates = hidden.map((x) => x.baby).sort((a, b) => a - b);
   c.slow = hidden.length;
-  c.slowAt = Math.round(rates[rates.length >> 1] ?? 0);
+  const middle = rates[rates.length >> 1] ?? 0;
+  c.slowAt = Math.round(middle);
+  c.slowMost = rates.filter((v) => Math.abs(v - middle) <= 10).length * 2 >= rates.length;
+  c.slowHigh = Math.round(rates.at(-1) ?? 0);
+  c.slowLow = Math.round(
+    lasting(
+      hidden.filter((x) => heard(x.s)),
+      middle,
+    ),
+  );
   const kind = truthOf(c),
     shows =
       kind === 'wrong' || kind === 'part'
@@ -212,6 +245,39 @@ export function outside(seconds: number, listed: { from: number; to: number }[],
       .filter((g) => g.length >= SHORTEST)
       .map((g) => ({ from: g[0], to: g.at(-1)! + 1 })),
   };
+}
+
+/** How long the baby's heart was slow in the whole recording, and what the monitor showed in those seconds. */
+export interface SlowHeart {
+  /** Seconds in which the electrode gave a number, and those of them under 110. */ read: number;
+  slow: number;
+  /** The monitor showed a number under 110 as well. */ low: number;
+  /** It showed none. */ none: number;
+  /** It showed 110 or more, more than 20 beats away: in the given stretches, and elsewhere. */ hidden: number;
+  brief: number;
+  /** It showed 110 or more, but not more than 20 beats away. */ near: number;
+  stretches: number;
+}
+/** The four parts and `near` together are `slow`. `stretches` are the ones the record names. */
+export function slowHeart(
+  seconds: number,
+  stretches: { from: number; to: number }[],
+  numbers: Numbers,
+): SlowHeart {
+  const n = { read: 0, slow: 0, low: 0, none: 0, hidden: 0, brief: 0, near: 0, stretches: stretches.length };
+  for (let s = 0; s < seconds; s++) {
+    const { screen, baby } = numbers(s);
+    if (!(baby > 0)) continue;
+    n.read++;
+    if (baby >= SLOW) continue;
+    n.slow++;
+    if (!(screen > 0)) n.none++;
+    else if (screen < SLOW) n.low++;
+    else if (screen - baby <= WRONG) n.near++;
+    else if (stretches.some((m) => s >= m.from && s < m.to)) n.hidden++;
+    else n.brief++;
+  }
+  return n;
 }
 
 /** Whose heartbeat the reviewer saw on the screen. */

@@ -1916,7 +1916,7 @@ summary {
     display: none;
   }
   .review .instrument {
-    height: clamp(270px, calc(100svh - 440px), 560px);
+    height: clamp(270px, calc(100svh - 462px), 560px);
   }
 }
 .dock {
@@ -2053,6 +2053,17 @@ kbd {
   font-weight: 600;
   margin-bottom: 8px;
 }
+.sheet .also {
+  max-width: 54em;
+  margin: 0 0 16px;
+  font: 400 17px/1.5 var(--plain);
+}
+.sheet .sum:not(.danger) {
+  margin-bottom: 8px;
+}
+.sheet :is(.sum, .also) {
+  text-wrap: pretty;
+}
 .trace {
   display: block;
   width: 148px;
@@ -2131,6 +2142,9 @@ kbd {
 }
 .written {
   display: none;
+}
+.what .slow {
+  display: block;
 }
 .what:focus {
   outline: none;

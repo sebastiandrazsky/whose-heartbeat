@@ -1,6 +1,15 @@
 import { coincidence } from './alarm';
 import { evidence } from './evidence';
-import { check, outside, suspects, type Check, type Outside, type Suspect } from './moments';
+import {
+  check,
+  outside,
+  slowHeart,
+  suspects,
+  type Check,
+  type Outside,
+  type SlowHeart,
+  type Suspect,
+} from './moments';
 import { HOLD_SECONDS, lastNumber, type Recording } from './recording';
 import type { Reading } from './run';
 import { record, type Block } from './record';
@@ -111,10 +120,28 @@ export class Session {
   });
   /** What the electrode says about a stretch, and where else it shows the screen to be wrong. */
   check(m: { from: number; to: number; at: number }): Check {
-    return check(m, this.numbers, (s) => this.readings[s]?.verdict === 'not-the-baby');
+    const e = this.recording.electrode;
+    return check(
+      m,
+      this.numbers,
+      (s) => this.readings[s]?.verdict === 'not-the-baby',
+      (s) => [0, 1, 2, 3].some((k) => e[s * 4 + k] > 0),
+    );
   }
   outside(listed: Suspect[]): Outside {
     return outside(this.recording.seconds, listed, this.numbers);
+  }
+  /** How long the electrode measured a slow heart. `named` are the stretches in which a normal number hid it. */
+  slow(named: { from: number; to: number }[]): SlowHeart {
+    return slowHeart(this.recording.seconds, named, this.numbers);
+  }
+  /** Seconds the software flagged, and those it was unsure about, outside the given stretches. */
+  beyond(listed: { from: number; to: number }[]): [number, number] {
+    const n = { likely: 0, unclear: 0 };
+    this.drawn().forEach((d, s) => {
+      if (d && !listed.some((m) => s >= m.from && s < m.to)) n[d]++;
+    });
+    return [n.likely, n.unclear];
   }
 
   /** The birth in blocks of five minutes. */
