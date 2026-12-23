@@ -827,7 +827,7 @@ export async function reviewView(
       h(
         'p',
         {},
-        'Times count from the start of the recording. The numbers belong to the second marked in the picture. “Not the baby” means that the screen was more than 20 beats away from the electrode in at least 80% of the seconds it could check, “partly” in at least 15 seconds or half of them. “Hidden slow heart” means that the electrode was under 110 while the screen showed 110 or more, and more than 20 beats away. The number is the middle value. “Like the mother” means within 10 beats of her pulse. An electrode can slip, miscount or pick up the mother’s heart too: where the blue line jumps, look twice.',
+        'Times count from the start of the recording. The numbers belong to the second marked in the picture. “Not the baby” means that the screen was more than 20 beats away from the electrode in at least 80% of the seconds it could check, “partly” in at least 15 seconds or half of them. “Hidden slow heart” means that the electrode was under 110 while the screen showed 110 or more, and more than 20 beats away. The number is the middle value. “Like the mother” means within 10 beats of her pulse. When the electrode falls silent, its last number counts for up to three more seconds. An electrode can slip, miscount or pick up the mother’s heart too: where the blue line jumps, look twice.',
       ),
       ...(electrode
         ? [

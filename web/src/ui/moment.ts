@@ -156,7 +156,7 @@ function noticed(
     else if (drawn[t] === 'unclear') unsure++;
   }
   const checked = wrong
-    ? `The electrode gave a number in ${c.read} of these seconds, and ${c.wrong === c.read ? 'every time' : `in ${c.wrong}`} the screen was more than 20 beats away. The recording does not say whether staff noticed, or how the baby did.`
+    ? `The electrode gave a number in ${c.read} of these seconds, and ${c.wrong === c.read ? 'every time' : `in ${c.wrong}`} the screen was more than 20 beats away. When the electrode falls silent, its last number counts for up to three more seconds. The recording does not say whether staff noticed, or how the baby did.`
     : '';
   const every = (is: (t: number) => string) => Array.from({ length: to - from }, (_, k) => is(from + k)),
     seconds = (n: number) => (n === 1 ? 'second' : 'seconds');

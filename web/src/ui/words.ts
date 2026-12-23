@@ -45,26 +45,32 @@ export function slowThen(c: Check): string {
 }
 /** How long the heart was slow in all, and how much of it a normal number hid. */
 export function slowInAll(s: SlowHeart): string {
-  const behind = s.hidden + s.brief + s.near;
-  return s.slow
-    ? whole(
-        `In all, the electrode measured a slow heart for ${long(s.slow)}. ${behind === s.slow ? 'All that time the monitor showed a normal number.' : behind ? `For ${long(behind)} of that time the monitor showed a normal number.` : 'The monitor never showed a normal number then.'}`,
-      )
-    : '';
+  const loose = s.brief + s.near,
+    behind = s.hidden + loose,
+    where = [s.brief && 'in short pieces', s.near && 'within 20 beats of the baby’s number']
+      .filter(Boolean)
+      .join(' or ');
+  if (!s.slow) return '';
+  // The stretches are named in the sentence above this one. The two times have to add up for the reader.
+  const parts = !loose
+    ? ', as named above'
+    : s.hidden
+      ? `: the ${brief(s.hidden)} above, and ${brief(loose)} ${where}`
+      : `, ${where}`;
+  return whole(
+    `In all, the electrode measured a slow heart for ${long(s.slow)}. ${
+      behind
+        ? `The monitor showed a normal number ${behind === s.slow ? 'all that time' : `for ${brief(behind)} of it`}${parts}.`
+        : 'The monitor never showed a normal number then.'
+    }`,
+  );
 }
-/** The rest of that count, for the note under the table. The parts add up to the whole, and parts without a second are left out. */
+/** What the monitor showed in all that time, for the note under the table. The parts add up to the whole, and parts without a second are left out. */
 export function slowParts(s: SlowHeart): string {
   if (!s.slow) return '';
-  const loose = s.brief + s.near,
-    why = [s.brief && 'in short pieces', s.near && 'within 20 beats of the baby’s number']
-      .filter(Boolean)
-      .join(' or '),
-    hidden = [
-      s.hidden && `${long(s.hidden)} in the ${s.stretches === 1 ? 'stretch' : 'stretches'} named at the top`,
-      loose && `${long(loose)} ${why}`,
-    ].filter(Boolean),
+  const behind = s.hidden + s.brief + s.near,
     parts = [
-      hidden.length && `a normal number for ${long(s.hidden + loose)} (${hidden.join(', ')})`,
+      behind && `a normal number for ${long(behind)}`,
       s.low && `a slow number too for ${long(s.low)}`,
       s.none && `no number for ${long(s.none)}`,
     ].filter(Boolean) as string[];

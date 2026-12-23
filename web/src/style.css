@@ -1983,6 +1983,11 @@ summary {
 .talk .where {
   font-size: 16px;
 }
+/* Two even lines rather than one long line and a last word alone. */
+.talk:not(.open) .because {
+  max-width: 56em;
+  text-wrap: pretty;
+}
 .what {
   font: 450 20px/1.35 var(--voice);
   max-width: 44em;

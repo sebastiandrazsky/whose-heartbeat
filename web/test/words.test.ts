@@ -33,10 +33,10 @@ test('a slow heart is counted over the whole recording, and every second has one
   });
   expect(n.low + n.none + n.hidden + n.brief + n.near).toBe(n.slow);
   expect(plain(slowInAll(n))).toBe(
-    'In all, the electrode measured a slow heart for 2 min 22 s. For 1 min 42 s of that time the monitor showed a normal number.',
+    'In all, the electrode measured a slow heart for 2 min 22 s. The monitor showed a normal number for 1 min 42 s of it: the 30 s above, and 1 min 12 s in short pieces or within 20 beats of the baby’s number.',
   );
   expect(plain(slowParts(n))).toBe(
-    'The electrode gave a number for 3 min 2 s. In the 2 min 22 s in which it was under 110, the monitor showed a normal number for 1 min 42 s (30 seconds in the stretch named at the top, 1 min 12 s in short pieces or within 20 beats of the baby’s number), a slow number too for 22 seconds and no number for 18 seconds.',
+    'The electrode gave a number for 3 min 2 s. In the 2 min 22 s in which it was under 110, the monitor showed a normal number for 1 min 42 s, a slow number too for 22 seconds and no number for 18 seconds.',
   );
 });
 
@@ -48,11 +48,17 @@ test('a slow heart: parts without a second are left out, and what is left still 
     'In all, the electrode measured a slow heart for 1 min 30 s. The monitor never showed a normal number then.',
   );
   expect(plain(slowParts({ ...none, slow: 45, none: 40, near: 5 }))).toBe(
-    'The electrode gave a number for 10 min. In the 45 seconds in which it was under 110, the monitor showed a normal number for 5 seconds (5 seconds within 20 beats of the baby’s number) and no number for 40 seconds.',
+    'The electrode gave a number for 10 min. In the 45 seconds in which it was under 110, the monitor showed a normal number for 5 seconds and no number for 40 seconds.',
   );
   // The stretches the record names are all there is.
   expect(plain(slowInAll({ ...none, slow: 50, hidden: 50, stretches: 2 }))).toBe(
-    'In all, the electrode measured a slow heart for 50 seconds. All that time the monitor showed a normal number.',
+    'In all, the electrode measured a slow heart for 50 seconds. The monitor showed a normal number all that time, as named above.',
+  );
+  expect(plain(slowInAll({ ...none, slow: 60, low: 10, hidden: 50, stretches: 2 }))).toBe(
+    'In all, the electrode measured a slow heart for 1 min. The monitor showed a normal number for 50 s of it, as named above.',
+  );
+  expect(plain(slowInAll({ ...none, slow: 45, none: 40, near: 5 }))).toBe(
+    'In all, the electrode measured a slow heart for 45 seconds. The monitor showed a normal number for 5 s of it, within 20 beats of the baby’s number.',
   );
   expect(slowHeart(0, [], () => ({ screen: 0, mother: 0, baby: 0 }))).toEqual({ ...none, read: 0 });
 });

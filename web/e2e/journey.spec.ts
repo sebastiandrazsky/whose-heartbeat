@@ -1053,7 +1053,7 @@ test('review: a finished record can be seen, and leaves nothing behind', async (
   ).toBeVisible();
   await expect(
     page.getByText(
-      /^In all, the electrode measured a slow heart for 3\smin\s7\ss\. For 1\smin\s52\ss of that time the monitor showed a normal number\.$/,
+      /^In all, the electrode measured a slow heart for 3\smin\s7\ss\. The monitor showed a normal number for 1\smin\s52\ss of it: the 1\smin\s16\ss above, and 36\ss in short pieces or within 20 beats of the baby’s number\.$/,
     ),
   ).toBeVisible();
   await expect(
