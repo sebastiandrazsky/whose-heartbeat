@@ -6,8 +6,9 @@ const launchOptions = process.env.CHROMIUM ? { executablePath: process.env.CHROM
 
 export default defineConfig({
   testDir: 'e2e',
-  timeout: 45_000,
-  expect: { timeout: 15_000 },
+  // Many tests wait until the AI has read 22 hours of recording. A slow or busy computer takes half a minute for that.
+  timeout: 90_000,
+  expect: { timeout: 40_000 },
   retries: 0,
   workers: 2,
   reporter: [['list']],
