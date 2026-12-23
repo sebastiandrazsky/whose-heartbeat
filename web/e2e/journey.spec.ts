@@ -1745,12 +1745,23 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
   await expect(page.locator('.all-wrong')).toContainText('31%');
   const { events, all } = stats,
     [alarm, , ai] = Object.keys(events),
-    share = (v: number) => `${(v * 100).toFixed(1)}%`;
+    share = (v: number) => `${(v * 100).toFixed(1)}%`,
+    came = ordinary['design births, when the answer to a caught stretch came'];
   await expect(page.locator('.counted')).toHaveText(
     `Counted by stretch, with the settings of this site: of ${events[ai].events} wrong stretches of 15 seconds or more, the AI caught ${events[ai].caught} and the alarm ${events[alarm].caught}. The AI also flagged more of the correct seconds by mistake, ${share(all.rates[ai].false_flag)} against ${share(all.rates[alarm].false_flag)}.`,
   );
   await expect(page.locator('.evidence')).toContainText(
     `The AI is a small neural network with ${parameters.toLocaleString('en-GB')} parameters, trained from scratch for this one question. It runs in your browser.`,
+  );
+  const fresh = came['after 30 seconds without a wrong number'];
+  await expect(
+    page.locator('section', { hasText: 'Could it warn during a birth?' }).locator('p').first(),
+  ).toContainText(
+    `The AI caught ${events[ai].fresh_caught} of them, half of those ${events[ai].fresh_caught} after ${came.shortest_delay_s} seconds, the shortest delay possible. When a mix-up is over sooner, the answer comes after its end. On the design births this was so in ${fresh.answered_after_the_end} of the ${fresh.caught} it caught.`,
+  );
+  await expect(page.locator('footer').getByRole('link', { name: 'Source code on GitHub' })).toHaveAttribute(
+    'href',
+    'https://github.com/sebastiandrazsky/whose-heartbeat',
   );
   const near = (births: string) => `${Math.round(counts[births].wrong_seconds_near_the_mother * 100)}%`;
   await expect(page.locator('.evidence')).toContainText(
@@ -1767,6 +1778,12 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
     clear = ordinary['design births, without seconds with both hearts alike'],
     gap = ordinary['design births, close to a line across a gap in her pulse'],
     pct = (v: number) => `${Math.round(v * 100)}%`;
+  // What "noticed" and "caught" count, beside the numbers they belong to.
+  const { 'under 110': low, '110 or more': high } =
+    ordinary['design births, wrong seconds by the number on the screen'];
+  await expect(page.locator('.evidence')).toContainText(
+    `Every flagged second counts as noticed, also one with a number under 110. There the site never says “not the baby”, it asks whose number it is. On the design births, ${pct(low.share_of_wrong)} of the wrong seconds showed such a low number. Of the others, the AI noticed ${pct(high.model_caught)} and the alarm ${pct(high.alarm_caught)}, with equally many false flags overall. A stretch counts as caught when five seconds in a row are flagged in the finished recording. If it is shorter than ${came.shortest_delay_s} seconds, the AI’s answer comes after its end.`,
+  );
   await expect(
     page.locator('section', { hasText: 'And in a birth with few wrong numbers?' }).locator('p'),
   ).toHaveText([

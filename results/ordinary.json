@@ -129,5 +129,32 @@
   "model_caught": 0.7023346303501945,
   "right_seconds": 492,
   "model_false": 0.17886178861788618
+ },
+ "design births, wrong seconds by the number on the screen": {
+  "under 110": {
+   "wrong_seconds": 1576,
+   "share_of_wrong": 0.5263861055444222,
+   "alarm_caught": 0.25380710659898476,
+   "model_caught": 0.6173857868020305
+  },
+  "110 or more": {
+   "wrong_seconds": 1418,
+   "share_of_wrong": 0.47361389445557783,
+   "alarm_caught": 0.02538787023977433,
+   "model_caught": 0.3328631875881523
+  }
+ },
+ "design births, when the answer to a caught stretch came": {
+  "shortest_delay_s": 24,
+  "all": {
+   "stretches": 88,
+   "caught": 57,
+   "answered_after_the_end": 23
+  },
+  "after 30 seconds without a wrong number": {
+   "stretches": 20,
+   "caught": 8,
+   "answered_after_the_end": 4
+  }
  }
 }

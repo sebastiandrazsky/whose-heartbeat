@@ -4,6 +4,8 @@
 2. The list of the site for the 25 design births, in the same groups: how many moments, how many of them the electrode could check, and in how many the screen was wrong.
 3. When both hearts beat almost equally fast, a right number does not say whose it was. The comparison on the design births again, without these seconds.
 4. The mother's sensor drops out and comes back. Seconds in which the screen stayed close to a straight line across that gap, on the design births.
+5. What "noticed" holds: the wrong seconds of the design births with a number under 110 on the screen, where the site only asks whose it is, and those with 110 or more.
+6. What "caught" holds: the wrong stretches of the design births that the AI caught, and how many of them had already ended when its answer came.
 
     python -m heartbeat.ordinary        writes results/ordinary.json
 """
@@ -11,18 +13,21 @@
 from __future__ import annotations
 
 import json
+from types import SimpleNamespace
 
 import numpy as np
 
 from .counts import alike
 from .dataset import Second, load
-from .evaluate import RESULTS, ROOT, coincidence, mother_age, plain, rate
+from .evaluate import ANSWER, CLEAN, RESULTS, ROOT, SLOW, coincidence, mixups, mother_age, plain, rate
 from .experiments import BLOCK, ENOUGH, FOLDS, GAP, LONG, moments
 from .model import DELAY
+from .reader import runs
 from .train import predict, saved
 
 GROUPS = ("under 5%", "5 to 30%", "30% or more")
 LEAST = 5  # seconds the electrode needs to judge a moment, as on the site
+ROW = 5  # seconds in a row that have to be flagged until a stretch counts as caught, as in events()
 BRIDGE, CLOSE = 300, 10  # the longest gap in her pulse that a line is drawn across, in seconds, and how many beats from it count as close
 
 
@@ -96,31 +101,52 @@ def across(o: Second) -> np.ndarray:
     return inside & (silent <= BRIDGE) & (screen > 0) & (np.abs(screen - np.interp(i, known, hers[known])) <= CLOSE)
 
 
-def by_second(rows: list[Second], p: dict[str, np.ndarray]) -> tuple[dict, dict]:
+def in_time(rows: list[Second], p: dict[str, np.ndarray], policy: dict) -> dict:
+    """The stretches of events() again. An answer comes ANSWER seconds after its second, so in a short stretch it comes after the end."""
+    cell = lambda: {"stretches": 0, "caught": 0, "answered_after_the_end": 0}
+    every, fresh = cell(), cell()
+    for o in rows:
+        flag = p[o.name] > policy["flag"]
+        for a, b in mixups(SimpleNamespace(keep=o.truth >= 0, wrong=o.truth == 1)):
+            before = o.truth[max(0, a - CLEAN) : a]
+            clean = not (before == 1).any() and (before == 0).sum() >= 5
+            hit = next((int(s) for s, e in runs(flag[a:b]) if e - s >= ROW), None)
+            for t in (every, fresh) if clean else (every,):
+                t["stretches"] += 1
+                t["caught"] += hit is not None
+                t["answered_after_the_end"] += hit is not None and hit + ROW + ANSWER > b - a
+    return {"shortest_delay_s": ROW + ANSWER, "all": every, "after 30 seconds without a wrong number": fresh}
+
+
+def by_second(rows: list[Second], p: dict[str, np.ndarray]) -> tuple[dict, dict, dict]:
     cat = lambda f: np.concatenate([f(o)[o.truth >= 0] for o in rows])
     wrong, alarm, q, gap = cat(lambda o: o.truth == 1), cat(coincidence).astype(bool), cat(lambda o: p[o.name]), cat(across)
     clear = ~wrong & ~cat(alike)
     caught = lambda false: (q[wrong] > np.quantile(q[clear], 1 - false)).mean()
     level = np.sort(q[wrong])[-alarm[wrong].sum()]  # flagging from here on, the AI notices as many wrong seconds as the alarm
     flag = q > np.quantile(q[~wrong], 1 - alarm[~wrong].mean())
+    low = cat(lambda o: rate(o.belt) < SLOW)
+    shown = lambda some: {"wrong_seconds": int(some.sum()), "share_of_wrong": some.sum() / wrong.sum(), "alarm_caught": alarm[some].mean(), "model_caught": flag[some].mean()}
     return {
         "right_seconds": int(clear.sum()), "alarm_false_seconds": int(alarm[clear].sum()), "alarm_false": alarm[clear].mean(), "alarm_caught": alarm[wrong].mean(),
         "model_caught_at_the_alarms_share": caught(alarm[clear].mean()), "model_false_seconds_for_as_much": int((q[clear] >= level).sum()), "model_caught_at_one_percent": caught(0.01),
     }, {
         "wrong_seconds": int((wrong & gap).sum()), "share_of_wrong": gap[wrong].mean(), "alarm_caught": alarm[wrong & gap].mean(), "model_caught": flag[wrong & gap].mean(),
         "right_seconds": int((~wrong & gap).sum()), "model_false": flag[~wrong & gap].mean(),
-    }  # fmt: skip
+    }, {"under 110": shown(wrong & low), "110 or more": shown(wrong & ~low)}  # fmt: skip
 
 
 def design() -> dict:
     rows, policy = load(("dev",)), json.loads((ROOT / "policy.json").read_text())
     nets = {f: saved(f"dev{f}s0")[0] for f in range(FOLDS)}
     p = {o.name: predict(nets[o.fold], o) for o in rows}
-    clear, gap = by_second(rows, p)
+    clear, gap, shown = by_second(rows, p)
     return {
         "design births, moments on the list": on_the_list(rows, p, policy),
         "design births, without seconds with both hearts alike": clear,
         "design births, close to a line across a gap in her pulse": gap,
+        "design births, wrong seconds by the number on the screen": shown,
+        "design births, when the answer to a caught stretch came": in_time(rows, p, policy),
     }
 
 

@@ -236,7 +236,7 @@
   ]
  },
  {
-  "as": "In the first row the two are {%} to {%} points apart when the births are drawn again. The AI noticed more in {n} births, the alarm in {n}, and in {n} they were equal. To compare at equal false flags, the AI's threshold was set on these births, as the protocol had said before the scoring. The settings of the demo were fixed before, on the design births. With them the AI caught {n} of {n} wrong stretches of 15 seconds or more, the alarm {n}. Caught means flagged for five seconds in a row.",
+  "as": "In the first row the two are {%} to {%} points apart when the births are drawn again. The AI noticed more in {n} births, the alarm in {n}, and in {n} they were equal. To compare at equal false flags, the AI's threshold was set on these births, as the protocol had said before the scoring. The settings of the demo were fixed before, on the design births. With them the AI caught {n} of {n} wrong stretches of 15 seconds or more, the alarm {n}.",
   "from": [
    "test/same_false_flags_interval_95/difference/0",
    "test/same_false_flags_interval_95/difference/1",
@@ -439,7 +439,7 @@
   ]
  },
  {
-  "as": "{n} of the wrong stretches began after 30 seconds without a wrong number, at least 5 of them shown to be right. The AI caught {n} of them, and half of those {n} within {n} seconds. The simulated alarm caught {n}, but it is quicker: half of its {n} within {n} seconds.",
+  "as": "{n} of the wrong stretches began after 30 seconds without a wrong number, at least 5 of them shown to be right. The AI caught {n} of them, half of those {n} after {n} seconds, the shortest delay possible. The simulated alarm caught {n}, but it is quicker: half of its {n} within {n} seconds. On the {n} design births the AI caught {n} of {n} and the alarm {n} of {n}, and in {n} of these {n} the mix-up was over before the AI's answer came.",
   "from": [
    "test/events/Simulated monitor alarm/fresh",
    "test/events/This model/fresh_caught",
@@ -447,7 +447,29 @@
    "test/events/This model/median_delay_s",
    "test/events/Simulated monitor alarm/fresh_caught",
    "test/events/Simulated monitor alarm/fresh_caught",
-   "test/events/Simulated monitor alarm/median_delay_s"
+   "test/events/Simulated monitor alarm/median_delay_s",
+   "dev/births",
+   "dev/events/This model/fresh_caught",
+   "dev/events/This model/fresh",
+   "dev/events/Simulated monitor alarm/fresh_caught",
+   "dev/events/Simulated monitor alarm/fresh",
+   "ordinary/design births, when the answer to a caught stretch came/after 30 seconds without a wrong number/answered_after_the_end",
+   "ordinary/design births, when the answer to a caught stretch came/after 30 seconds without a wrong number/caught"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "On the {n} design births, {%}% of the wrong seconds showed such a low number. Of the others, the AI noticed {%}% and the alarm {%}%, with equally many false flags overall. A stretch is caught when five seconds in a row are flagged in the finished recording. The AI's answer to that comes {n} seconds after the start at the earliest, so in a shorter stretch it comes after the end. On the design births this was so in {n} of the {n} it caught.",
+  "from": [
+   "dev/births",
+   "ordinary/design births, wrong seconds by the number on the screen/under 110/share_of_wrong",
+   "ordinary/design births, wrong seconds by the number on the screen/110 or more/model_caught",
+   "ordinary/design births, wrong seconds by the number on the screen/110 or more/alarm_caught",
+   "ordinary/design births, when the answer to a caught stretch came/shortest_delay_s",
+   "ordinary/design births, when the answer to a caught stretch came/all/answered_after_the_end",
+   "ordinary/design births, when the answer to a caught stretch came/all/caught"
   ],
   "in": [
    "README.md"
@@ -471,6 +493,34 @@
    "demo_list/stretches_left_out",
    "demo_list/minutes_marked_cannot_tell",
    "demo_list/minutes"
+  ],
+  "in": [
+   "docs/PROTOCOL.md"
+  ]
+ },
+ {
+  "as": "After five flagged seconds in a row the model's answer comes {n} seconds after the start at the earliest, so in a shorter mix-up it comes after the end.",
+  "from": [
+   "ordinary/design births, when the answer to a caught stretch came/shortest_delay_s"
+  ],
+  "in": [
+   "docs/PROTOCOL.md"
+  ]
+ },
+ {
+  "as": "{%}% of the wrong seconds of the design births showed a number under 110. There the page never says \"not the baby\", it asks whose number it is, but a flagged second counts as noticed. With equally many false flags overall, the model noticed {%}% of these seconds and the alarm {%}%. Of the wrong seconds with 110 or more on the screen it was {%}% and {%}%. With the settings of the demo the model caught {n} of the {n} wrong stretches, and in {n} of them its answer came after the end. Of the {n} stretches that began after 30 seconds without a wrong number it caught {n}, and in {n} of them the answer came after the end.",
+  "from": [
+   "ordinary/design births, wrong seconds by the number on the screen/under 110/share_of_wrong",
+   "ordinary/design births, wrong seconds by the number on the screen/under 110/model_caught",
+   "ordinary/design births, wrong seconds by the number on the screen/under 110/alarm_caught",
+   "ordinary/design births, wrong seconds by the number on the screen/110 or more/model_caught",
+   "ordinary/design births, wrong seconds by the number on the screen/110 or more/alarm_caught",
+   "ordinary/design births, when the answer to a caught stretch came/all/caught",
+   "ordinary/design births, when the answer to a caught stretch came/all/stretches",
+   "ordinary/design births, when the answer to a caught stretch came/all/answered_after_the_end",
+   "ordinary/design births, when the answer to a caught stretch came/after 30 seconds without a wrong number/stretches",
+   "ordinary/design births, when the answer to a caught stretch came/after 30 seconds without a wrong number/caught",
+   "ordinary/design births, when the answer to a caught stretch came/after 30 seconds without a wrong number/answered_after_the_end"
   ],
   "in": [
    "docs/PROTOCOL.md"

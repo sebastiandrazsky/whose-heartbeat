@@ -11,6 +11,7 @@
 | The AI | The small neural network of this project. The only name for it in the texts. |
 | Flag | A second in which the AI's probability is above 0.416. |
 | Doubt | A second above 0.036. The answer is then at most *can't tell*. |
+| Noticed, caught | A wrong second is noticed when it is flagged, also under a low number. A wrong stretch is caught when five seconds in a row are flagged in the finished recording. |
 | Alarm | A simulated stand-in for the check in today's monitors: it rings while belt and mother's pulse are within 5 beats. |
 | Reminder | An addition to the simulated alarm: it also comes up when her sensor has been silent for a minute. |
 | Moment | A stretch on the review list, 15 to 120 seconds long. |
