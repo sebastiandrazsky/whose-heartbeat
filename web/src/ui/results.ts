@@ -123,12 +123,18 @@ function comparison(
   );
 }
 
+/** Counted from the recorded numbers after the test. No network was run for it. */
+interface Counts {
+  'locked births': { wrong_seconds_near_the_mother: number; false_alarms_with_both_hearts_alike: number };
+}
+
 export async function resultsView(root: HTMLElement, store: Store, signal: AbortSignal): Promise<void> {
-  const [r, tried, extra, lille] = await Promise.all([
+  const [r, tried, extra, lille, recorded] = await Promise.all([
     store.json<Results>('test'),
     store.json<Opponents>('opponents'),
     store.json<Experiments>('experiments'),
     store.json<{ published_caught: number }>('published_network'),
+    store.json<Counts>('counts'),
   ]);
   if (signal.aborted) return;
   const same = r.same_false_flags[0],
@@ -187,6 +193,11 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
           { class: 'lede' },
           `Tested on ${r.births} births the AI had never seen, scored once, on ${day}. The electrode on the baby’s head decided: wrong is more than 20 beats away from it, whatever the cause. The alarm is simulated. It rings at once, as soon as both sensors deliver new numbers within 5 beats of each other. For this comparison both raise a false flag in ${one(same.false_flag)} of the correct seconds.`,
         ),
+        h(
+          'p',
+          { class: 'lede' },
+          `The AI is a small neural network with ${store.parameters.toLocaleString('en-GB')} parameters, trained from scratch for this one question. It runs in your browser.`,
+        ),
       ),
       allWrong(r),
       h(
@@ -197,7 +208,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
       h(
         'p',
         { class: 'under' },
-        `The AI noticed more in ${by.model} births, the alarm in ${by.alarm}, and in ${by.equal} they were equal. With other births the lead could be smaller or larger, most likely between ${Math.round(sure.difference[0] * 100)} and ${Math.round(sure.difference[1] * 100)} points. Harder tests ran on ${extra.births} other births, the ones used to choose the AI and its settings. They are called design births here. On them the AI noticed ${pct(dev.caught[MODEL])}, the best of ${tried.rules_tried.length} alarm settings ${pct(dev.caught['Patient rule'])}, and a simpler kind of AI ${pct(dev.caught['Decision trees'])}. `,
+        `The AI noticed more in ${by.model} births, the alarm in ${by.alarm}, and in ${by.equal} they were equal. With other births the lead could be smaller or larger, most likely between ${Math.round(sure.difference[0] * 100)} and ${Math.round(sure.difference[1] * 100)} points. Harder tests ran on ${extra.births} other births, the ones used to choose the AI and its settings. They are called design births here. On them the AI noticed ${pct(dev.caught[MODEL])}, the best of ${tried.rules_tried.length} alarm settings ${pct(dev.caught['Patient rule'])}, and boosted trees, a simpler method, ${pct(dev.caught['Decision trees'])}. `,
         h(
           'a',
           {
@@ -219,7 +230,10 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         h(
           'h2',
           {},
-          `While the screen follows the mother’s pulse, comparing the two numbers is just as good. That was only ${pct(gain.wrong_seconds['the screen is within 10 beats of her'].share_of_wrong)} of the wrong seconds.`,
+          'While the screen follows the mother’s pulse, comparing the two numbers is just as good.',
+        ),
+        p(
+          `That was ${pct(gain.wrong_seconds['the screen is within 10 beats of her'].share_of_wrong)} of the wrong seconds on the ${extra.births} design births, ${pct(recorded['locked births'].wrong_seconds_near_the_mother)} on the ${r.births} test births.`,
         ),
         comparison(
           `Share of the wrong seconds noticed on ${extra.births} design births`,
@@ -342,7 +356,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
         {},
         rivals,
         p(
-          `The alarm also got the AI’s waiting time and the best of ${tried.rules_tried.length} settings. A second kind of AI, boosted trees, learned from the same inputs. This ran on the ${extra.births} births used for design, never on the ${r.births} locked ones.`,
+          `The alarm also got the AI’s waiting time and the best of ${tried.rules_tried.length} settings. A simpler method, boosted trees, learned from the same inputs. This ran on the ${extra.births} births used for design, never on the ${r.births} locked ones.`,
         ),
         comparison(
           `Share of the wrong seconds noticed on ${extra.births} design births, at the alarm’s ${one(dev.false_flag)} false flags`,
@@ -498,7 +512,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
             [
               [
                 'What counts as wrong',
-                'Screen and electrode more than 20 beats a minute apart. Less than 8 apart counts as right. Seconds in between are not scored.',
+                `Screen and electrode more than 20 beats a minute apart. Less than 8 apart counts as right. Seconds in between are not scored. Right means that the number was right. When both hearts beat almost equally fast, nobody can say whose it was. Nearly all false flags of the alarm (${pct(recorded['locked births'].false_alarms_with_both_hearts_alike)} on the ${r.births} test births) are such seconds: the mother’s pulse was within 8 beats of the electrode too.`,
               ],
               [
                 'How much could be checked',
@@ -510,22 +524,36 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
               ],
               [
                 'When the electrode errs',
-                'Pieces of its signal shorter than 5 seconds do not count, because they are often its own fault. Its curve is laid over the belt’s by the contractions, to a quarter of a second.',
+                'Pieces of its signal shorter than 5 seconds do not count, because they are often its own fault. Its curve is laid over the belt’s by the contractions, to a quarter of a second. An electrode can in rare cases pick up the mother too. The Lille team looked at its recordings and found no example.',
+              ],
+              [
+                'When the electrode falls silent',
+                'In the test, a second without a number from the electrode does not count. On the first page and in the record of a birth, its last number counts for up to three more seconds.',
               ],
               [
                 'What the alarm does',
                 [
-                  'Makers use different rules. ',
+                  'Makers use different rules. The births were recorded on Philips Avalon monitors. Philips describes such a check for them: it warns when the two numbers are the same or very similar, in ',
+                  link(
+                    'https://www.documents.philips.com/assets/Instruction%20for%20Use/20210520/99031acfd3674b57a9fcad2e00764463.pdf',
+                    'newer versions',
+                  ),
+                  ' at once unless a delay of 30 or 60 seconds is set, in ',
+                  link(
+                    'http://www.frankshospitalworkshop.com/equipment/documents/ecg/user_manuals/Philips%20Avalon%20FM20,30,40,40,50%20Fetal%20Monitor%20-%20User%20manual%20(2011).pdf',
+                    'an older one',
+                  ),
+                  ' after about a minute. The manual does not say how close they must be, and the files do not say if it rang. Of the other makers, ',
                   link(
                     'http://www.frankshospitalworkshop.com/equipment/documents/ultrasonographs/user_manuals/Huntleigh%20Sonicaid%20FM-800%20Fetal%20Monitor%20-%20User%20manual.pdf',
-                    'One manual',
+                    'one',
                   ),
-                  ' warns when two rates stay within 3 beats for more than three minutes. ',
+                  ' warns when two rates stay within 3 beats for more than three minutes, and ',
                   link(
                     'http://www.frankshospitalworkshop.com/equipment/documents/ecg/user_manuals/GE%20Corometrix%20250cx%20Monitor%20-%20User%20manual.pdf',
-                    'Another',
+                    'another',
                   ),
-                  ` compares the timing of the beats for about a minute. The alarm here is simulated and does not wait, so it speaks up earlier. On the ${extra.births} design births the three-minute rule rang in ${pct(gain.manual_rule.caught)} of the wrong seconds, the alarm used here in ${pct(now.alarm_caught)}.`,
+                  ` compares the timing of the beats for about a minute. The alarm here is simulated and never waits. On the ${extra.births} design births the three-minute rule rang in ${pct(gain.manual_rule.caught)} of the wrong seconds, the alarm used here in ${pct(now.alarm_caught)}.`,
                 ],
               ],
               [
@@ -541,9 +569,10 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
                 `The electrode where a birth has one, the labels of the hospital’s experts elsewhere, in about 700 recordings. Some of these come from pregnancy, and some may show other hours of the same birth. Five networks share the ${r.births} test births. Each birth is read by the one that never met it, while the others may have learned from it.`,
               ],
               [
-                'What it is',
-                'A network with 65,857 parameters that runs in this browser. No recording leaves the computer.',
+                'What is new here',
+                'Not the use of the electrode. The Lille experts could look at it when they labelled the births that had one, and the team once tried automatic labels from it. New is the public link between the belt files and the electrode files, so that anyone can train and test second by second.',
               ],
+              ['Where it runs', 'In this browser. No recording leaves the computer.'],
               [
                 'When the rules were fixed',
                 `Births, method and thresholds in revision 0936074. Then the networks were trained, and revision ad4d516 was scored once.`,

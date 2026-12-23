@@ -2396,6 +2396,9 @@ thead .axis span:nth-child(3) {
 .facts dt {
   font: 500 18px/1.4 var(--voice);
 }
+.facts dd {
+  text-wrap: pretty;
+}
 
 @media (max-width: 1399px) {
   .head .length {

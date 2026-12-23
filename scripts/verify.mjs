@@ -88,7 +88,7 @@ const files = {
       JSON.stringify(json(root, 'web/public/data/library.json').policy) === JSON.stringify(policy),
       'the demo uses other thresholds than policy.json',
     );
-    for (const f of ['test', 'opponents', 'experiments', 'published_network'])
+    for (const f of ['test', 'opponents', 'experiments', 'published_network', 'counts'])
       need(
         readFileSync(join(root, `web/public/data/${f}.json`), 'utf8') ===
           readFileSync(join(root, `results/${f}.json`), 'utf8'),

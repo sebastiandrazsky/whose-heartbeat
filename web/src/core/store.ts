@@ -107,7 +107,7 @@ export class Store {
   read(recording: Recording): Promise<Reading[]> {
     return this.archive.read(async () => ({ recording, model: this.models - 1 }), true);
   }
-  json<T>(name: 'test' | 'opponents' | 'experiments' | 'published_network'): Promise<T> {
+  json<T>(name: 'test' | 'opponents' | 'experiments' | 'published_network' | 'counts'): Promise<T> {
     return get(`data/${name}.json`).then((r) => r.json() as Promise<T>);
   }
   /** Seconds the network listens on before it answers. */
@@ -116,5 +116,9 @@ export class Store {
   }
   get models(): number {
     return this.manifest.count;
+  }
+  /** How many parameters one network has. */
+  get parameters(): number {
+    return this.manifest.stride;
   }
 }

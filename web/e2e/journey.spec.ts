@@ -6,6 +6,12 @@ const clips = new URL('../public/data/clips/', import.meta.url),
     cases: { clip: string; at: number; wrong: boolean }[];
     clips: { id: string }[];
   };
+const { stride: parameters } = JSON.parse(
+  readFileSync(new URL('../public/data/model.json', import.meta.url), 'utf8'),
+) as { stride: number };
+const counts = JSON.parse(
+  readFileSync(new URL('../public/data/counts.json', import.meta.url), 'utf8'),
+) as Record<string, { wrong_seconds_near_the_mother: number; false_alarms_with_both_hearts_alike: number }>;
 const stats = JSON.parse(readFileSync(new URL('../public/data/test.json', import.meta.url), 'utf8')) as {
   events: Record<string, { events: number; caught: number }>;
   all: { rates: Record<string, { false_flag: number }> };
@@ -1412,10 +1418,20 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
   await expect(page.locator('.all-wrong')).toContainText('58%');
   await expect(page.locator('.all-wrong')).toContainText('31%');
   const { events, all } = stats,
-    [alarm, , software] = Object.keys(events),
+    [alarm, , ai] = Object.keys(events),
     share = (v: number) => `${(v * 100).toFixed(1)}%`;
   await expect(page.locator('.counted')).toHaveText(
-    `Counted by stretch, with the settings of this site: of ${events[software].events} wrong stretches of 15 seconds or more, the AI caught ${events[software].caught} and the alarm ${events[alarm].caught}. The AI also flagged more of the correct seconds by mistake, ${share(all.rates[software].false_flag)} against ${share(all.rates[alarm].false_flag)}.`,
+    `Counted by stretch, with the settings of this site: of ${events[ai].events} wrong stretches of 15 seconds or more, the AI caught ${events[ai].caught} and the alarm ${events[alarm].caught}. The AI also flagged more of the correct seconds by mistake, ${share(all.rates[ai].false_flag)} against ${share(all.rates[alarm].false_flag)}.`,
+  );
+  await expect(page.locator('.evidence')).toContainText(
+    `The AI is a small neural network with ${parameters.toLocaleString('en-GB')} parameters, trained from scratch for this one question. It runs in your browser.`,
+  );
+  const near = (births: string) => `${Math.round(counts[births].wrong_seconds_near_the_mother * 100)}%`;
+  await expect(page.locator('.evidence')).toContainText(
+    `That was ${near('design births')} of the wrong seconds on the 25 design births, ${near('locked births')} on the 50 test births.`,
+  );
+  await expect(page.locator('.facts')).toContainText(
+    `(${Math.round(counts['locked births'].false_alarms_with_both_hearts_alike * 100)}% on the 50 test births)`,
   );
   await expect(page.locator('.evidence')).toContainText(
     'It is already ticked where the mother’s sensor was silent for most of the recording.',
