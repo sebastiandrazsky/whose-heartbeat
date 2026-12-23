@@ -305,7 +305,7 @@ export interface Judged {
   to: number;
   /** What the AI said about it, or that it did not list it. */ ai: string;
   decision?: Decision;
-  /** The answer before the electrode was seen, if it was changed later. */ first?: Decision;
+  /** The answer before the AI, the alarm and perhaps the electrode were seen, if it was changed later. */ first?: Decision;
   /** Filled in to show a finished record, not decided by anyone. */ example?: boolean;
   check: Check;
   /** Nobody has decided yet, so the electrode's numbers stay out. */ open: boolean;

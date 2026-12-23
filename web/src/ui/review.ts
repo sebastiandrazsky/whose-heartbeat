@@ -418,7 +418,7 @@ export async function reviewView(
       t = plot.view.at,
       n = session.numbers(t),
       here = t >= m.from && t < m.to && n.screen > 0 && (n.baby > 0 || check(m).read < LEAST),
-      stored = answer(d, here ? t : check(m).at, before, canCheck(m));
+      stored = answer(d, here ? t : check(m).at, before);
     decided.set(m.from, stored);
     keep(key, kept);
     again = false;
@@ -588,7 +588,7 @@ export async function reviewView(
       because.replaceChildren(
         ...(again
           ? [
-              `${now.missed || c.read < LEAST ? '' : 'You have seen the electrode. '}${whatStays(d!, canCheck(now))}`,
+              `${now.missed ? '' : `You have seen ${canCheck(now) ? 'the electrode' : 'the AI’s answer'}. `}${whatStays(d!)}`,
             ]
           : now.missed
             ? [`The screen showed ${c.screen}, the electrode ${c.baby}.${near(c)}`]
@@ -617,7 +617,7 @@ export async function reviewView(
       counted(c) +
       (now.missed
         ? `${weak ? 'The AI flagged part of it, but without a number from the mother’s sensor. Such moments are in the box below.' : flags ? `The AI flagged ${flags} of these ${now.to - now.from} seconds, too few for its list${doubts ? `, and was unsure in ${doubts}` : ''}.` : doubts ? `The AI flagged nothing here and was unsure for ${long(doubts)}.` : 'The AI noticed nothing here.'}${near(c)}`
-        : `${handed && now === seen ? `This was your answer on the first page.${order(now)} ` : ''}The AI: ${words(now, v.at >= now.from && v.at < now.to ? v.at : d.at).replace(/[^?]$/, '$&.')}${reason}`);
+        : `${handed && now === seen ? `This was your answer on the first page.${order(now)} ` : ''}The AI${player.playing ? `, about ${clock(v.at)}` : ''}: ${words(now, v.at >= now.from && v.at < now.to ? v.at : d.at).replace(/[^?]$/, '$&.')}${reason}`);
     swap([
       forward(),
       button('Change', 'plain', () => {

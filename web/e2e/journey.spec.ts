@@ -1376,8 +1376,15 @@ test('own file without an electrode: the result is what the visitor decided, and
   );
   // Any other answer takes the moment out again.
   await page.getByRole('button', { name: 'Change', exact: true }).click();
+  // The AI has answered by now, so the first answer has to stay in the record although no electrode checked it.
+  await expect(page.locator('.talk')).toContainText(
+    'You have seen the AI’s answer. Your first answer stays in the record.',
+  );
   await page.getByRole('button', { name: /^I can’t tell/ }).click();
   await expect(result).toHaveText(/^In one moment/);
+  await expect(page.locator('.sheet tr').filter({ hasText: 'at first the mother’s' })).toContainText(
+    'can’t tell, at first the mother’s',
+  );
   await expect(unchecked).toBeVisible();
 });
 
