@@ -134,6 +134,8 @@ export class Instrument {
     software: h('p', { class: 'track' }, h('strong', {}, 'Software:'), ' ', h('span'), h('em')),
   };
   private bandTop = 0;
+  private usual = '';
+  private crossed = false;
   private readonly live = h('p', { class: 'unseen', role: 'status' });
   private speak = 0;
   private drawnFor = '';
@@ -308,6 +310,9 @@ export class Instrument {
   /** Middle of a track. */
   private rowY = (n: 0 | 1) => this.box.rows + (this.box.narrow ? 38 : 16) + n * (this.box.narrow ? 48 : 30);
 
+  /** The label of the band where there is little room. The scale has its two numbers. */
+  private brief = (): string => (this.box.narrow ? 'Usual range' : 'Usual for a baby');
+
   /** The parts that change only with the window: scale, usual range, time marks. Beside a sentence, the rules end where the words begin. */
   private ground(): void {
     const { left, plot, axis, narrow, width } = this.box,
@@ -326,22 +331,36 @@ export class Instrument {
       e.style.top = `${this.Y(v)}px`;
       this.marks.append(e);
     }
-    text(
-      this.band,
-      narrow
-        ? `Usual${width < 350 ? '' : ' for a baby'}: 110 to 160${words ? ' a minute' : ''}`
-        : 'Usual for a baby: 110 to 160 beats a minute',
-    );
-    // The label stands above the band and above every line that crosses its place.
+    this.usual = narrow
+      ? `Usual${width < 350 ? '' : ' for a baby'}: 110 to 160${words ? ' a minute' : ''}`
+      : 'Usual for a baby: 110 to 160 beats a minute';
+    // The label stands directly on the band. Where a line crosses its place, it gets shorter. Beside a sentence it may also stand
+    // right under the band. If no place is free, it gets the colour of the page behind it.
     const r = this.session.recording,
       last = words ? this.view.at + 1 : this.end,
       a = Math.floor(this.frame.from) * 4,
-      z = Math.ceil(Math.min(last, this.frame.from + (this.band.offsetWidth * this.span) / plot)) * 4;
-    let peak = 160;
-    for (const l of [r.belt, r.electrode, r.mother])
-      for (let i = a; i < z && i < l.length; i++)
-        if (l[i] > peak && l[i] < 200 && (l !== r.electrode || this.known(i))) peak = l[i];
-    this.bandTop = Math.max(0, (peak > 160 ? this.Y(peak) - 4 : y160) - (narrow ? 21 : 23));
+      over = Math.max(0, y160 - (narrow ? 21 : 23)),
+      foot = 110 - (24 * 50) / (y110 - y160),
+      crosses = (label: string, top: number) => {
+        text(this.band, label);
+        const z = Math.ceil(Math.min(last, this.frame.from + (this.band.offsetWidth * this.span) / plot)) * 4,
+          [low, high] = top === over ? [162, 999] : [foot, 109];
+        // The first page looks at the electrode too, before it is shown: the label must not move with the answer.
+        return [r.belt, r.electrode, r.mother].some((l) =>
+          l
+            .subarray(a, z)
+            .some((v, k) => v > low && v < high && (words || l !== r.electrode || this.known(a + k))),
+        );
+      },
+      places: [string, number][] = [
+        [this.usual, over],
+        [this.brief(), over],
+      ];
+    if (words) places.push([narrow ? this.brief() : this.usual, y110 + 2]);
+    const free = places.find(([label, top]) => !crosses(label, top));
+    this.crossed = !free;
+    [this.usual, this.bandTop] = free ?? places[0];
+    text(this.band, this.usual);
     move(this.band, left, this.bandTop);
     for (const t of timeMarks(this.frame, narrow ? 84 : 110)) {
       if (this.X(t) > stop + 1) continue;
@@ -403,6 +422,10 @@ export class Instrument {
       y1: v.words === 'sentence' ? Math.min(this.Y(160), this.Y(i.screen || 100) - 40) : top,
       y2: axis,
     });
+    this.band.classList.toggle(
+      'crossed',
+      this.crossed || (cx > left - 4 && cx < left + this.band.offsetWidth),
+    );
     put(this.knob, { cx, cy: axis, visibility: v.truth ? 'visible' : 'hidden' });
     put(this.gapBar, {
       x1: cx,
@@ -472,7 +495,7 @@ export class Instrument {
             this.tracks,
           );
           if (w > 104)
-            svg('text', { class: 'later', x: this.X(p) + 8, y: axis - 10 }, this.tracks).textContent =
+            svg('text', { class: 'later', x: this.X(p) + 8, y: top + 12 }, this.tracks).textContent =
               'Still to decide';
         }
       }
@@ -581,9 +604,13 @@ export class Instrument {
     }
     sit(s.n, nx, base, size);
     sit(s.b, nx, base + ease * (y1 - base), size);
-    // A tall number near the top pushes the label of the band out of its way.
-    if (this.bandTop < this.Y(160) && this.box.left + this.band.offsetWidth > nx)
-      move(this.band, this.box.left, Math.max(0, Math.min(this.bandTop, base - tall - 24)));
+    // Where a tall number stands beside the label of the band, the label gets shorter and stays at the band.
+    const above = base - tall - 24,
+      hits = () =>
+        this.bandTop < this.Y(160) && above < this.bandTop && this.box.left + this.band.offsetWidth - 5 > nx;
+    text(this.band, this.usual);
+    if (hits()) text(this.band, this.brief());
+    move(this.band, this.box.left, hits() ? Math.max(0, above) : this.bandTop);
     if (narrow) {
       const first = base + line * 1.3;
       sit(s.claim, px, first + ease * (y1 - base), phrase);

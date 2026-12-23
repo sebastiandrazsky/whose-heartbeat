@@ -366,6 +366,13 @@ select {
 .art text.later {
   fill: var(--soft);
   font: 400 15px var(--plain);
+  stroke: var(--paper);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.art text.mid {
+  text-anchor: middle;
 }
 .art .full {
   fill: var(--ink);
@@ -412,7 +419,7 @@ select {
   height: 5px;
   background: var(--rule);
 }
-.narrow .usual {
+.usual.crossed {
   background: var(--paper);
 }
 .marks + .usual {
@@ -982,6 +989,9 @@ h2.large {
   stroke-width: 7px;
   stroke-linejoin: round;
   paint-order: stroke;
+}
+.whole-birth .clear {
+  fill: var(--paper);
 }
 .five {
   stroke: var(--ink);

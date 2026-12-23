@@ -241,6 +241,14 @@ export class Whole {
     inner.append(...g);
     this.art.replaceChildren(HATCH(), inner);
     this.root.style.setProperty('--from', `${left - 6}px`);
+    // A line that shoots up behind the words would cross them out. They get the colour of the page behind them, up to the upper edge.
+    const words = inner.querySelector<SVGTextElement>('.words');
+    if (words) {
+      const b = words.getBBox();
+      words.before(
+        piece('rect', { class: 'clear', x: b.x - 6, y: 0, width: b.width + 12, height: b.y + b.height + 2 }),
+      );
+    }
   }
 }
 /** Stripes for "can't tell". */

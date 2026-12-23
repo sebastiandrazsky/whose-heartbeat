@@ -747,6 +747,15 @@ test('every case tells the truth about its second, and no words overlap', async 
       await page.setViewportSize({ width, height });
       await page.waitForTimeout(420);
       expect.soft(await collisions(page), `${c.clip} at ${width} by ${height}`).toEqual([]);
+      // The label of the usual range stands right at its edge, also beside a tall number.
+      const gap = await page.evaluate(() => {
+        const box = (e: string) => document.querySelector(e)!.getBoundingClientRect();
+        return Math.min(
+          Math.abs(box('.art .band').top - box('.usual').bottom),
+          Math.abs(box('.usual').top - box('.art .band').bottom),
+        );
+      });
+      expect.soft(gap, `${c.clip}: label at ${width} by ${height}`).toBeLessThan(6);
     }
   }
 });
