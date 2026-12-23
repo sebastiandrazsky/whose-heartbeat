@@ -685,6 +685,9 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
 
       split(
         'Sources',
+        p(
+          'Professionals call this mix-up maternal heart rate artefact, or signal ambiguity, on the cardiotocograph (CTG). The belt is the external ultrasound transducer, the electrode the fetal scalp electrode.',
+        ),
         h(
           'ul',
           {},
@@ -721,9 +724,9 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
           h(
             'li',
             {},
-            'What staff should do in doubt: ',
+            'How often staff should tell the two hearts apart: ',
             link('https://www.nice.org.uk/guidance/ng229/chapter/Recommendations', 'NICE guideline NG229'),
-            ', recommendation 1.4.35 for the second stage of labour, 1.4.5 for the time before.',
+            ', at least every five minutes in the second stage of labour (1.4.35), and every hour before that (1.4.5).',
           ),
         ),
       ),
