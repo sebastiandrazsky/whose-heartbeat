@@ -320,7 +320,7 @@ export async function momentView(
     FINDS =
       'Whose Heartbeat? is an AI that finds the minutes in which a birth monitor was not showing the baby.',
     MADE_FOR =
-      'It is made for midwives and doctors who go back through a birth to learn what happened. It does not warn during one.',
+      'It is made for midwives and doctors who go back through a birth to learn what happened. It has never been tried during one.',
     PURPOSE = `Whose Heartbeat? is an AI that finds minutes like this one without the blue line. ${MADE_FOR}`,
     // Before the answer there is no blue line, and in some of these minutes the screen was right.
     purpose = h('p', { class: 'purpose' }, `${FINDS} ${MADE_FOR}`),
@@ -434,7 +434,7 @@ export async function momentView(
     stage.append(tail.root);
     stage.classList.add('away');
     upper();
-    caption.textContent = 'The recording goes on.';
+    caption.textContent = 'The birth goes on. Suppose the AI had been listening.';
     tail.draw(0, c.at + 1);
     await run(
       1300,
@@ -443,16 +443,27 @@ export async function momentView(
       },
       signal,
     );
-    await run(
-      4600,
-      (p) => {
-        if (job === shown) tail!.draw(1, c.at + 1 + p * (clip.seconds - c.at - 1));
-      },
-      signal,
-    );
+    const time = (ms: number, from: number, to: number) =>
+        run(
+          ms,
+          (p) => {
+            if (job === shown) tail!.draw(1, from + p * (to - from));
+          },
+          signal,
+        ),
+      { word } = tail,
+      took = word - late[0],
+      left = clip.seconds - word,
+      again = `It happened again a minute later. Had the AI been listening, it could have said so after ${took} seconds`;
+    await time(3000, c.at + 1, word);
     if (signal.aborted || job !== shown) return;
-    caption.textContent = `It happened again a minute later. From then on, the screen was within 10 beats of the mother’s pulse in ${pct(n.near / n.met)} of the seconds in which both gave a number. Before that it was ${pct(before.near / before.met)}.`;
-    purpose.textContent = `At ${clock(silence(session))} into the recording, the electrode falls silent. Whether the baby was already born by then, the recording does not say.`;
+    caption.textContent = `${again}.`;
+    await time(1700, word, word);
+    if (signal.aborted || job !== shown) return;
+    await time(3600, word, clip.seconds);
+    if (signal.aborted || job !== shown) return;
+    caption.textContent = `${again}. ${Math.floor(left / 60)} minutes and ${left % 60} seconds were still to come.`;
+    purpose.textContent = `This is a replay. The AI has read recordings only, it has never listened during a birth. From ${clock(late[0])} on, the screen was within 10 beats of the mother’s pulse in ${pct(n.near / n.met)} of the seconds in which both gave a number, before that in ${pct(before.near / before.met)}. At ${clock(silence(session))} the electrode falls silent. Whether the baby was already born by then, the recording does not say.`;
     minute[1] = clip.seconds;
     controls.replaceChildren(pull, back);
     rests();

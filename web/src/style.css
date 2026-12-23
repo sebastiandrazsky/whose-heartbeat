@@ -1090,6 +1090,22 @@ h2.large {
 .tail .who {
   font-weight: 600;
 }
+.tail line.word {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.tail circle.word {
+  fill: var(--ink);
+}
+.tail path.to-come {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.whole-birth.tail text.to-come {
+  fill: var(--ink);
+  font-weight: 600;
+}
 .whole-birth.tail .blue {
   fill: var(--baby);
 }
