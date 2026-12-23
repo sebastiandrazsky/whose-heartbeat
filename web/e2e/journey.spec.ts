@@ -953,6 +953,7 @@ const FINISHED = '/#review?birth=DopMHRTrain0157&example=1',
     page.evaluate(() => Object.keys(sessionStorage).filter((k) => k.startsWith('review ')));
 test('review: someone who is always wrong reads it, and the order of the moments is explained', async ({
   page,
+  isMobile,
 }) => {
   await page.goto('/#review?birth=DopMHRTrain0157');
   const because = page.locator('.because'),
@@ -999,6 +1000,25 @@ test('review: someone who is always wrong reads it, and the order of the moments
   await expect.poll(gap).toBeLessThan(8);
   expect(await gap()).toBeGreaterThanOrEqual(0);
 });
+
+test(
+  'review: no dashed edge runs through the label of the usual range',
+  { tag: '@laptop' },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 800 });
+    await page.goto('/#review?birth=DopMHRTrain0130&at=1170');
+    await expect(asks(page)).toBeVisible();
+    await page.keyboard.press('m');
+    await expect(page.getByText('Still to decide')).toBeVisible();
+    const [label, edge] = await page.evaluate(() =>
+      ['.usual', '.art rect.later'].map((e) => document.querySelector(e)!.getBoundingClientRect().toJSON()),
+    );
+    // The edge of the next stretch crosses the place of the label, so the label has the colour of the page behind it.
+    expect(edge.left).toBeGreaterThan(label.left);
+    expect(edge.left).toBeLessThan(label.right);
+    await expect(page.locator('.usual')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  },
+);
 
 test('review: a finished record can be seen, and leaves nothing behind', async ({ page, isMobile }) => {
   await page.goto('/#review');

@@ -434,9 +434,16 @@ export class Instrument {
       y1: v.words === 'sentence' ? Math.min(this.Y(160), this.Y(i.screen || 100) - 40) : top,
       y2: axis,
     });
+    // Neither the line of the second nor the dashed edge of a stretch still to be decided runs through the label.
+    const later = (v.asking ? [] : (v.covered ?? []))
+        .map(([a, z]) => [Math.max(v.from, a), Math.min(this.end, z)])
+        .filter(([p, q]) => q > p),
+      end = left + this.band.offsetWidth;
     this.band.classList.toggle(
       'crossed',
-      this.crossed || (cx > left - 4 && cx < left + this.band.offsetWidth),
+      this.crossed ||
+        (cx > left - 4 && cx < end) ||
+        later.flat().some((t) => this.X(t) > left + 2 && this.X(t) < end),
     );
     put(this.knob, { cx, cy: axis, visibility: v.truth ? 'visible' : 'hidden' });
     put(this.gapBar, {
@@ -506,20 +513,16 @@ export class Instrument {
             this.tracks,
           ).textContent = this.named;
       }
-      for (const [a, z] of v.asking ? [] : (v.covered ?? [])) {
-        const p = Math.max(v.from, a),
-          q = Math.min(this.end, z);
-        if (q > p) {
-          const w = this.X(q) - this.X(p);
-          svg(
-            'rect',
-            { class: 'later', x: this.X(p), y: top - 6, width: w, height: axis - top + 6 },
-            this.tracks,
-          );
-          if (w > 104)
-            svg('text', { class: 'later', x: this.X(p) + 8, y: top + 12 }, this.tracks).textContent =
-              'Still to decide';
-        }
+      for (const [p, q] of later) {
+        const w = this.X(q) - this.X(p);
+        svg(
+          'rect',
+          { class: 'later', x: this.X(p), y: top - 6, width: w, height: axis - top + 6 },
+          this.tracks,
+        );
+        if (w > 104)
+          svg('text', { class: 'later', x: this.X(p) + 8, y: top + 12 }, this.tracks).textContent =
+            'Still to decide';
       }
       for (const [a, z] of v.asking ? [] : stretches(v.from, pen, (s) => this.session.alarm[s] === 1))
         block(a, z, y0, 14, 'full');
