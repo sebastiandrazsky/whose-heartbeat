@@ -1387,7 +1387,7 @@ test('review after the finished record: nothing there is new any more, and the p
   await page.getByRole('button', { name: /^The mother’s/ }).click();
   await expect(page.locator('.sheet tr[aria-current]')).toContainText('answer seen before');
   await expect(page.locator('.sheet .sum').last()).toContainText(
-    'You had seen the answer before you decided.',
+    'You had seen the answer before you decided, so it is not compared with the electrode.',
   );
   await page.getByRole('link', { name: 'All births' }).click();
   await page.goto('/#review?birth=DopMHRTrain0157');

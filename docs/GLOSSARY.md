@@ -14,7 +14,7 @@
 | Noticed, caught | A wrong second is noticed when it is flagged, also under a low number. A wrong stretch is caught when five seconds in a row are flagged in the finished recording. |
 | Alarm | A simulated stand-in for the check in today's monitors: it rings while belt and mother's pulse are within 5 beats. |
 | Reminder | An addition to the simulated alarm: it also comes up when her sensor has been silent for a minute. |
-| Moment | A stretch on the review list, 15 to 120 seconds long. |
+| Moment | A stretch on the review list, up to 120 seconds long and as a rule with at least 15 flagged seconds. |
 | Block, mark | Five minutes in the record of a birth: *look again*, *can't tell* or *no mix-up found*. |
 | Design births | 25 births used to build the network and to choose its settings. |
 | Few wrong numbers | A birth in which the screen was wrong in under 5% of the seconds the electrode could check. It is not an ordinary birth: every baby in these recordings had an electrode. |

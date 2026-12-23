@@ -305,12 +305,14 @@ test('where a review opens, it says which answers were seen before and which mom
   expect([
     seenBefore(0, 3, 0),
     seenBefore(1, 1, 0),
+    seenBefore(1, 1, 1),
     seenBefore(1, 3, 1),
     seenBefore(2, 3, 2),
     seenBefore(3, 3, 0),
   ]).toEqual([
     '',
     'You had seen the answer before you decided.',
+    'You had seen the answer before you decided, so it is not compared with the electrode.',
     'You had seen the answer to one of these moments before you decided, so one answer is not compared with the electrode.',
     'You had seen the answers to 2 of these moments before you decided, so 2 answers are not compared with the electrode.',
     'You had seen the answers to all of these moments before you decided.',

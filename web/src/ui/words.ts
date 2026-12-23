@@ -158,7 +158,7 @@ export function opens(now: Open, mine: boolean, open: Open[]): string {
 export const seenBefore = (n: number, of: number, left: number): string =>
   !n
     ? ''
-    : `You had seen the ${of === 1 ? 'answer' : n === 1 ? 'answer to one of these moments' : `answers to ${n === of ? 'all' : n} of these moments`} before you decided${!left ? '' : left === 1 ? ', so one answer is not compared with the electrode' : `, so ${left} answers are not compared with the electrode`}.`;
+    : `You had seen the ${of === 1 ? 'answer' : n === 1 ? 'answer to one of these moments' : `answers to ${n === of ? 'all' : n} of these moments`} before you decided${!left ? '' : `, so ${of === 1 ? 'it is' : left === 1 ? 'one answer is' : `${left} answers are`} not compared with the electrode`}.`;
 /** How the answers fit the electrode, so that nobody has to work it out from the table. An answer the electrode leaves open is not counted as wrong. */
 export function agreed(
   { agrees, disagrees, open }: Record<Fit, number>,
