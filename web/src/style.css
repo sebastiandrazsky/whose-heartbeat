@@ -2026,6 +2026,19 @@ kbd {
   margin-top: 18px;
   max-width: 1304px;
 }
+@media screen and (min-width: 1240px) {
+  .sheet :is(td[data-name^='Hidden'], thead th) {
+    white-space: nowrap;
+  }
+}
+@media screen and (min-width: 1180px) and (max-width: 1379px) {
+  .sheet .trace {
+    width: 112px;
+  }
+  .sheet :is(td, thead th) {
+    padding-right: 14px;
+  }
+}
 @media screen and (min-width: 1280px) {
   .sheet td[data-name='Electrode says'] {
     white-space: nowrap;
@@ -2352,7 +2365,7 @@ thead .axis span:nth-child(3) {
     width: 112px;
     height: 40px;
   }
-  .sheet td[data-name^='Slow'],
+  .sheet td[data-name^='Hidden'],
   .sheet td[data-name='Software'] {
     grid-column: span 2;
   }
@@ -2539,7 +2552,7 @@ thead .axis span:nth-child(3) {
     padding: 0 12px 2px;
     font-size: 16px;
   }
-  .talk.open .because.routine {
+  .talk.open .because .routine {
     display: none;
   }
   .talk.open {

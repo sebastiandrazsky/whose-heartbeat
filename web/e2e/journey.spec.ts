@@ -880,6 +880,55 @@ test('review: where only most of a moment was wrong, the electrode does not agre
 const FINISHED = '/#review?birth=DopMHRTrain0157&example=1',
   stored = (page: Page) =>
     page.evaluate(() => Object.keys(sessionStorage).filter((k) => k.startsWith('review ')));
+test('review: someone who is always wrong reads it, and the order of the moments is explained', async ({
+  page,
+}) => {
+  await page.goto('/#review?birth=DopMHRTrain0157');
+  const because = page.locator('.because'),
+    sum = page.locator('.sheet .sum').last(),
+    says = async (name: RegExp) => {
+      await page.getByRole('button', { name }).click();
+      await expect(page.locator('.what')).toContainText(/^You decided/);
+    },
+    next = () => page.getByRole('button', { name: /^Next/ }).click();
+  await expect(page.getByText(/^Moment 7 of 11/)).toBeVisible();
+  await expect(because).toContainText(
+    'We start with moment 7, because the electrode can check it. Moments 1 to 6 come at the end.',
+  );
+  await says(/^The baby’s/);
+  await expect(page.locator('.sheet tr[aria-current]')).toContainText('the electrode disagrees');
+  await expect(sum).toContainText('It disagrees with your answer.');
+  for (const wanted of ['none of your 2 answers', 'none of your 3 answers']) {
+    await next();
+    await says(/^The baby’s/);
+    await expect(sum).toContainText(`It agrees with ${wanted}.`);
+  }
+  // Nothing can check the rest, so the electrode has nothing to say about it.
+  for (const k of [10, 11]) {
+    await next();
+    await expect(page.getByText(new RegExp(`^Moment ${k} of 11`))).toBeVisible();
+    await says(/^The baby’s/);
+  }
+  await expect(page.locator('.sheet').getByText('the electrode disagrees')).toHaveCount(3);
+  await next();
+  await expect(page.getByText(/^Moment 1 of 11/)).toBeVisible();
+  await expect(because).toContainText('Now moments 1 to 6. No electrode can check them.');
+  await says(/^I can’t tell/);
+  await next();
+  await expect(because).not.toContainText('Now moments');
+  // A line far above the usual range does not carry its label away.
+  await page.goto('/#review?birth=DopMHRTrain0157&at=4365');
+  await expect(page.getByText(/^Moment 5 of 11/)).toBeVisible();
+  const gap = () =>
+    page.evaluate(() => {
+      const band = document.querySelector('.instrument .band')!.getBoundingClientRect().top,
+        label = document.querySelector('.instrument .usual')!.getBoundingClientRect().bottom;
+      return band - label;
+    });
+  await expect.poll(gap).toBeLessThan(8);
+  expect(await gap()).toBeGreaterThanOrEqual(0);
+});
+
 test('review: a finished record can be seen, and leaves nothing behind', async ({ page, isMobile }) => {
   await page.goto('/#review');
   const link = page.getByRole('link', { name: 'See a finished record' }),
@@ -899,7 +948,7 @@ test('review: a finished record can be seen, and leaves nothing behind', async (
   await expect(rows.filter({ hasText: 'after you decide' })).toHaveCount(0);
   await expect(
     page.getByText(
-      /^The example decides 11 of 11 moments the software listed, and the one stretch it left out\./,
+      /^The example decides 11 of 11 moments the software listed, and the one stretch it left out\. .* It agrees with all 3 of the example answers\.$/,
     ),
   ).toBeVisible();
   // The result first, exact, and with everything it leaves out.
@@ -910,7 +959,7 @@ test('review: a finished record can be seen, and leaves nothing behind', async (
   ).toBeVisible();
   await expect(
     page.getByText(
-      /^The heart was slow for longer than that\. In all, the electrode measured under 110 for 3\smin\s7\ss of the 14\smin\s38\ss in which it gave a number\./,
+      /^In all, the electrode measured a slow heart for 3\smin\s7\ss\. For 1\smin\s52\ss of that time the monitor showed a normal number\.$/,
     ),
   ).toBeVisible();
   await expect(
@@ -1087,8 +1136,8 @@ test(
       }
     }
     // The sentence on top counts every stretch of the table that hides a slow heart, also the ones nobody decided yet.
-    const slow = (await page.locator('.sheet td[data-name^="Slow heart"]').allTextContents()).filter((t) =>
-      /\d/.test(t),
+    const slow = (await page.locator('.sheet td[data-name^="Hidden slow heart"]').allTextContents()).filter(
+      (t) => /\d/.test(t),
     ).length;
     expect(slow).toBeGreaterThan(1);
     await expect(page.locator('.sheet .danger')).toContainText(

@@ -1,9 +1,9 @@
 import type { Decision } from '../core/moments';
 import type { Kept } from './kept';
 
-/** Example decisions for the birth of the first page: whose heart it was, with a second inside each stretch. They show a finished record to someone who has not decided anything yet. */
+/** Example decisions for the birth of the first page: whose heart it was, with a second inside each stretch. They show a finished record to someone who has not decided anything yet. The third number is the marked second where it is not the usual one: at 1:59:20 the first page asks its question. */
 const BIRTH = 'DopMHRTrain0157',
-  DECISIONS: [number, Decision][] = [
+  DECISIONS: [number, Decision, number?][] = [
     [1820, 'mother'],
     [1980, 'mother'],
     [2075, 'unclear'],
@@ -11,7 +11,7 @@ const BIRTH = 'DopMHRTrain0157',
     [4365, 'neither'],
     [4765, 'neither'],
     [6665, 'changed'],
-    [7160, 'mother'],
+    [7160, 'mother', 7160],
     [7300, 'mother'],
     [7430, 'mother'],
     [7550, 'mother'],
@@ -30,7 +30,8 @@ export function filled(
   if (birth === BIRTH)
     for (const m of stretches) {
       const said = DECISIONS.find(([s]) => s >= m.from && s < m.to);
-      if (said && !all.has(m.from)) all.set(m.from, { at: m.at, decision: said[1], example: true });
+      if (said && !all.has(m.from))
+        all.set(m.from, { at: said[2] ?? m.at, decision: said[1], example: true });
     }
   return all;
 }

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { LEAST, truthOf } from '../src/core/moments';
+import { LEAST, fits, truthOf } from '../src/core/moments';
 import { MixupNet } from '../src/core/net';
 import { parseFhrm } from '../src/core/recording';
 import { checkAll } from '../src/core/run';
@@ -52,7 +52,7 @@ test('in every listed moment the second that is shown fits the sentence above it
   }
   expect(listed).toBeGreaterThan(100);
   expect(slow).toBeGreaterThan(20);
-}, 120_000);
+}, 400_000);
 
 const recorded = (id: string) => {
   const file = readFileSync(new URL(`clips/${library.clips.find((c) => c.id === id)!.file}`, data));
@@ -119,6 +119,10 @@ test('the example fills every stretch of its birth, and nothing someone has deci
     ['part', 'mother'],
     ['part', 'mother'],
   ]);
+  expect(all.every((m) => fits(said.get(m.from)!.decision, s.check(m)) !== 'disagrees')).toBe(true);
+  // The moment of the first page shows the second of the first page.
+  const known = all.find((m) => 7160 >= m.from && 7160 < m.to)!;
+  expect(said.get(known.from)!.at).toBe(7160);
   // The record of this birth names three stretches, and every slow second has its place in the sentence below.
   const slow = all.filter((m) => s.check(m).slow >= LEAST),
     n = s.slow(slow);

@@ -1,10 +1,15 @@
-import { LEAST, type Check, type SlowHeart } from '../core/moments';
+import { LEAST, type Check, type Fit, type SlowHeart } from '../core/moments';
 import { clock } from './plot';
 
 export const long = (s: number) =>
   s < 60
     ? `${s} ${s === 1 ? 'second' : 'seconds'}`
     : `${Math.floor(s / 60)} min ${s % 60 ? `${s % 60} s` : ''}`.trim();
+/** The same for a narrow column. */
+export const brief = (s: number) =>
+  long(s)
+    .replace(/ seconds?$/, '\u00a0s')
+    .replace(/(\d) (?=min|s\b)/g, '$1\u00a0');
 export const many = (n: number, one: string) =>
   `${n} ${one}${n === 1 ? '' : /(s|ch)$/.test(one) ? 'es' : 's'}`;
 export const listed = (all: string[]) =>
@@ -38,24 +43,63 @@ export function slowThen(c: Check): string {
     `${c.slow >= c.wrong * 0.8 ? 'The baby’s heart was slow in these seconds' : `In ${long(c.slow)} the baby’s heart was slow`}: ${rate}.`,
   );
 }
-/** How long the heart was slow in all. The parts add up to the whole, and parts without a second are left out. */
+/** How long the heart was slow in all, and how much of it a normal number hid. */
 export function slowInAll(s: SlowHeart): string {
+  const behind = s.hidden + s.brief + s.near;
+  return s.slow
+    ? whole(
+        `In all, the electrode measured a slow heart for ${long(s.slow)}. ${behind === s.slow ? 'All that time the monitor showed a normal number.' : behind ? `For ${long(behind)} of that time the monitor showed a normal number.` : 'The monitor never showed a normal number then.'}`,
+      )
+    : '';
+}
+/** The rest of that count, for the note under the table. The parts add up to the whole, and parts without a second are left out. */
+export function slowParts(s: SlowHeart): string {
   if (!s.slow) return '';
-  const same = [
-    s.low && `for ${long(s.low)} of that time the monitor showed a slow number too`,
-    s.none && `for ${long(s.none)}${s.low ? ' it' : ' of that time the monitor'} showed none`,
-  ].filter(Boolean) as string[];
-  const rest = s.hidden + s.brief + s.near,
-    loose = s.brief + s.near,
+  const loose = s.brief + s.near,
     why = [s.brief && 'in short pieces', s.near && 'within 20 beats of the baby’s number']
       .filter(Boolean)
-      .join(' or ');
-  const other = !rest
-    ? ''
-    : ` ${same.length ? 'For the other' : 'For'} ${long(rest)} it showed 110 or more${!s.hidden ? `, ${why}` : loose ? `: ${long(s.hidden)} in the ${s.stretches === 1 ? 'stretch' : 'stretches'} above, and ${long(loose)} ${why}` : `, in the ${s.stretches === 1 ? 'stretch' : 'stretches'} above`}.`;
+      .join(' or '),
+    hidden = [
+      s.hidden && `${long(s.hidden)} in the ${s.stretches === 1 ? 'stretch' : 'stretches'} named at the top`,
+      loose && `${long(loose)} ${why}`,
+    ].filter(Boolean),
+    parts = [
+      hidden.length && `a normal number for ${long(s.hidden + loose)} (${hidden.join(', ')})`,
+      s.low && `a slow number too for ${long(s.low)}`,
+      s.none && `no number for ${long(s.none)}`,
+    ].filter(Boolean) as string[];
   return whole(
-    `${s.hidden && s.slow > s.hidden ? 'The heart was slow for longer than that. ' : ''}In all, the electrode measured under 110 for ${long(s.slow)} of the ${long(s.read)} in which it gave a number.${same.length ? ` ${same.join(', and ').replace(/^f/, 'F')}.` : ''}${other}`,
+    `The electrode gave a number for ${long(s.read)}. In the ${long(s.slow)} in which it was under 110, the monitor showed ${listed(parts)}.`,
   );
+}
+const upper = (t: string) => t[0].toUpperCase() + t.slice(1);
+/** How the answers fit the electrode, so that nobody has to work it out from the table. An answer the electrode leaves open is not counted as wrong. */
+export function agreed(
+  { agrees, disagrees, open }: Record<Fit, number>,
+  whose: 'yours' | 'example' | 'both',
+  changed = false,
+): string {
+  const n = agrees + disagrees + open;
+  if (!n) return '';
+  const { one, some, every } = {
+      yours: { one: 'your answer', some: `your ${n} answers`, every: 'your answers' },
+      example: { one: 'the example answer', some: `the ${n} example answers`, every: 'the example answers' },
+      both: { one: 'the answer', some: `these ${n} answers`, every: 'these answers' },
+    }[whose],
+    all = n === 1 ? one : `${n === 2 ? 'both' : `all ${n}`} of ${every}`;
+  let said: string;
+  if (agrees === n) said = `agrees with ${all}`;
+  else if (open === n) return n === 1 ? `${upper(one)} stays open.` : `${upper(all)} stay open.`;
+  else if (disagrees === n) said = n === 1 ? `disagrees with ${one}` : `agrees with none of ${some}`;
+  else if (!open) said = `agrees with ${agrees} of ${some}`;
+  else {
+    const sides = [agrees && `agrees with ${agrees}`, disagrees && `disagrees with ${disagrees}`].filter(
+      Boolean,
+    );
+    sides[0] += ` of ${some}`;
+    said = `${sides.join(', ')}, and ${open} ${open === 1 ? 'stays' : 'stay'} open`;
+  }
+  return `It ${said}.${changed ? ' Where you changed an answer after that, the first one counts.' : ''}`;
 }
 /** Without an electrode the result is what the visitor decided. */
 export function hers(moments: { from: number; to: number }[]): string {

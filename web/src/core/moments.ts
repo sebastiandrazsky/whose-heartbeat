@@ -117,6 +117,17 @@ export const truthOf = (c: Check): Truth =>
           ? 'right'
           : 'mixed';
 
+/** Whether the electrode agrees with a decision. It can show that the number was wrong, not whose it was, so "neither" fits as well as "the mother's". "Can't tell" is no mistake, and "it changed" fits a stretch that was partly the baby. Whatever the electrode does not settle stays open. */
+export type Fit = 'agrees' | 'disagrees' | 'open';
+export function fits(d: Decision, c: Check): Fit {
+  const says = truthOf(c);
+  if (d === 'unclear' || says === 'none' || says === 'mixed') return 'open';
+  if (d === 'changed') return says === 'part' && c.right >= LEAST ? 'agrees' : 'open';
+  if (says === 'right') return d === 'baby' ? 'agrees' : 'disagrees';
+  if (c.wrong * 2 < c.read) return 'open';
+  return d === 'baby' ? 'disagrees' : 'agrees';
+}
+
 type Numbers = (second: number) => { screen: number; mother: number; baby: number };
 const WRONG = 20,
   SAME = 8;

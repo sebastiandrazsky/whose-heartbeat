@@ -1,10 +1,12 @@
 import {
+  fits,
   LEAST,
   SAYS,
   toCsv,
   truthOf,
   type Check,
   type Decision,
+  type Fit,
   type Judged,
   type Suspect,
 } from '../core/moments';
@@ -19,7 +21,19 @@ import { carried, keep, review } from './kept';
 import { Player } from './player';
 import { clock } from './plot';
 import { meanings, STATES, tally, Whole, trace } from './record';
-import { beyond, hers, hid, listed, long, many, slowInAll, slowThen } from './words';
+import {
+  agreed,
+  beyond,
+  brief,
+  hers,
+  hid,
+  listed,
+  long,
+  many,
+  slowInAll,
+  slowParts,
+  slowThen,
+} from './words';
 
 interface Tested {
   births: number;
@@ -47,11 +61,17 @@ function reply(d: Decision, c: Check): string {
       ? `The electrode gave a number in only ${long(c.read)}, too little to check it.`
       : 'The electrode gave no number here, so nothing can confirm it.';
   if (says === 'mixed') return 'The electrode does not settle it.';
-  if (says === 'right')
-    return `The electrode ${d === 'baby' ? 'agrees' : 'says'}: this was the baby. The software was wrong to doubt it.`;
-  if (c.wrong * 2 < c.read) return 'The electrode says: partly the baby, partly not.';
-  const much = says === 'wrong' ? 'this' : 'most of this';
-  return `${d === 'baby' ? `The electrode disagrees: ${much} was not the baby.` : d === 'mother' || d === 'neither' ? `The electrode agrees that ${much} was not the baby.` : `The electrode says: ${says === 'wrong' ? '' : 'mostly '}not the baby.`}`;
+  const fit = fits(d, c),
+    it = `The electrode ${fit === 'open' ? 'says' : fit}`,
+    much = says === 'wrong' ? 'this' : 'most of this';
+  if (says === 'right') return `${it}: this was the baby. The software was wrong to doubt it.`;
+  if (d === 'changed' && fit === 'agrees') return `${it}: partly the baby, partly not.`;
+  if (c.wrong * 2 < c.read) return `${it}: partly the baby, partly not.`;
+  return fit === 'agrees'
+    ? `${it} that ${much} was not the baby.`
+    : fit === 'disagrees'
+      ? `${it}: ${much} was not the baby.`
+      : `${it}: ${says === 'wrong' ? '' : 'mostly '}not the baby.`;
 }
 /** The seconds behind that answer. */
 function counted(c: Check): string {
@@ -225,6 +245,34 @@ export async function reviewView(
     list[0];
   // It opens with that answer, and the way on leads to the next open moment.
   const first = handed && seen ? seen : opening();
+  /** The review starts where the electrode can answer, and comes back to the moments before that at the end. Whoever sees "Moment 7 of 11" first has to know why. */
+  const canCheck = (m: Item) => check(m).read >= LEAST,
+    span = (a: number, b: number) => (a === b ? `moment ${a}` : `moments ${a} to ${b}`);
+  let returned: Item | null = null;
+  function order(m: Item): string {
+    const k = list.indexOf(m);
+    if (m === returned) {
+      let to = k;
+      while (list[to + 1] && !decided.has(list[to + 1].from) && !canCheck(list[to + 1])) to++;
+      return `Now ${span(k + 1, to + 1)}. No electrode can check ${to === k ? 'it' : 'them'}. `;
+    }
+    const early = list.findIndex(canCheck);
+    if (m !== first || early < 0 || (decided.size && !handed) || decided.size > 1) return '';
+    const known = seen && !handed ? list.indexOf(seen) + 1 : 0,
+      later = early && list.slice(0, early).every((x) => !decided.has(x.from));
+    const end = !later
+      ? ''
+      : `${span(1, early).replace('m', 'M')} ${early === 1 ? 'comes' : 'come'} at the end`;
+    if (handed)
+      return end && k === early
+        ? ` ${end}, because no electrode can check ${early === 1 ? 'it' : 'them'}.`
+        : '';
+    if (known)
+      return `You have already seen the answer to moment ${known}${end && canCheck(m) ? `, so we start with moment ${k + 1}. ${end}` : ''}. `;
+    return end && k === early
+      ? `We start with moment ${k + 1}, because the electrode can check it. ${end}. `
+      : '';
+  }
   const example = asked.has('example');
   if (example) {
     decided = filled(
@@ -318,6 +366,7 @@ export async function reviewView(
     job++;
     now = m;
     again = false;
+    if (m !== returned) returned = null;
     show(
       at,
       !!m.missed || decided.has(m.from),
@@ -453,7 +502,11 @@ export async function reviewView(
       return button(
         now ? `Next, ${open.length} to decide` : `Go on, ${open.length} to decide`,
         cls,
-        () => go(after(open)),
+        () => {
+          const next = after(open);
+          if (now && next.from < now.from && !canCheck(next) && list.some(canCheck)) returned = next;
+          go(next);
+        },
         key,
       );
     if (over.length)
@@ -490,7 +543,6 @@ export async function reviewView(
     back.disabled = k <= 0;
     skip.disabled = k >= walk.length - 1;
     because.textContent = '';
-    because.classList.remove('routine');
     talk.classList.remove('open');
     talk.classList.toggle('on', !!now);
     if (!now) {
@@ -519,12 +571,22 @@ export async function reviewView(
       what.textContent = now.missed
         ? `In ${c.wrong} of ${c.read} seconds the electrode does not match. Whose heartbeat was on the screen?`
         : 'Whose heartbeat was on the screen?';
-      because.textContent = again
-        ? `${now.missed || c.read < LEAST ? '' : 'You have seen the electrode. '}${d?.example ? 'Your answer replaces the example.' : 'Your first answer stays in the record.'}`
-        : now.missed
-          ? `The screen showed ${c.screen}, the electrode ${c.baby}.${near(c)}`
-          : `${now === first && seen && !decided.size ? `You have already seen the answer to moment ${list.indexOf(seen) + 1}. ` : now === first && k > 0 && !decided.size && c.read >= LEAST ? 'The first one the electrode can check. ' : ''}Decide first. Then the alarm${c.read >= LEAST ? ', the software and the electrode' : ' and the software'} answer.`;
-      because.classList.toggle('routine', !again && !now.missed);
+      because.replaceChildren(
+        ...(again
+          ? [
+              `${now.missed || c.read < LEAST ? '' : 'You have seen the electrode. '}${d?.example ? 'Your answer replaces the example.' : 'Your first answer stays in the record.'}`,
+            ]
+          : now.missed
+            ? [`The screen showed ${c.screen}, the electrode ${c.baby}.${near(c)}`]
+            : [
+                order(now),
+                h(
+                  'span',
+                  { class: 'routine' },
+                  `Decide first. Then the alarm${c.read >= LEAST ? ', the software and the electrode' : ' and the software'} answer.`,
+                ),
+              ]),
+      );
       swap(choose);
       return;
     }
@@ -541,7 +603,7 @@ export async function reviewView(
       counted(c) +
       (now.missed
         ? `${weak ? 'The software flagged part of it, but without a number from the mother’s sensor. Such moments are in the box below.' : flags ? `The software flagged ${flags} of these ${now.to - now.from} seconds, too few for its list${doubts ? `, and was unsure in ${doubts}` : ''}.` : doubts ? `The software flagged nothing here and was unsure for ${long(doubts)}.` : 'The software noticed nothing here.'}${near(c)}`
-        : `${handed && now === seen ? 'This was your answer on the first page. ' : ''}The software: ${said(session.at(now.at)).replace(/[^?]$/, '$&.')}${reason}`);
+        : `${handed && now === seen ? `This was your answer on the first page.${order(now)} ` : ''}The software: ${said(session.at(now.at)).replace(/[^?]$/, '$&.')}${reason}`);
     swap([
       forward(),
       button('Change', 'plain', () => {
@@ -648,6 +710,11 @@ export async function reviewView(
     const cell = (name: string, cls: string, ...t: (Node | string | null)[]) =>
         h('td', { class: cls, 'data-name': name }, ...t),
       small = (t: string) => h('span', { class: 'quiet' }, t);
+    /** No number in the marked second, although the sensor gave some in the stretch. */
+    const none = (some: number): (Node | string)[] => [
+      'none',
+      ...(some >= LEAST ? [small('at this second')] : []),
+    ];
     const items = shown().sort((a, b) => a.from - b.from);
     rows.replaceChildren(
       ...judged().map((j, k) => {
@@ -667,11 +734,11 @@ export async function reviewView(
           ),
           h('td', { class: 'picture' }, trace(session.recording, m, c.at, j.open)),
           cell('Screen', 'number', String(c.screen || 'none')),
-          cell('Mother', 'number', String(c.mother || 'none')),
+          cell('Mother', 'number', ...(c.mother ? [String(c.mother)] : none(c.met))),
           cell(
             'Electrode',
             `number ${!j.open && c.baby ? 'blue' : 'quiet'}`,
-            j.open ? '' : String(c.baby || 'none'),
+            ...(j.open ? [''] : c.baby ? [String(c.baby)] : none(c.read)),
           ),
           cell(
             'Electrode says',
@@ -683,9 +750,9 @@ export async function reviewView(
                 : [small(c.read ? 'too little to check' : 'no electrode')]),
           ),
           cell(
-            'Slow heart behind a normal number',
+            'Hidden slow heart',
             '',
-            ...(j.open || c.slow < LEAST ? [] : [`${long(c.slow)}, around ${c.slowAt}`]),
+            ...(j.open || c.slow < LEAST ? [] : [`${brief(c.slow)}, about ${c.slowAt}`]),
           ),
           cell(
             'Software',
@@ -701,6 +768,7 @@ export async function reviewView(
               ? `${WORDS[j.decision]}${!j.first ? '' : j.first === j.decision ? ', changed and changed back' : `, at first ${WORDS[j.first]}`}`
               : '',
             (j.example && small('example')) || null,
+            (j.decision && fits(j.decision, c) === 'disagrees' && small('the electrode disagrees')) || null,
           ),
         );
       }),
@@ -727,9 +795,21 @@ export async function reviewView(
       : hers(done.filter((m) => decided.get(m.from)!.decision === 'mother'));
     danger.hidden = !danger.textContent;
     // While a moment is open, a total would tell how much still hides in it.
-    inAll.textContent = left().length ? '' : slowInAll(session.slow(slow.map(([m]) => m)));
+    const total = left().length ? null : session.slow(slow.map(([m]) => m));
+    inAll.textContent = total ? slowInAll(total) : '';
     inAll.hidden = !inAll.textContent;
     rest.textContent = beyond(...session.beyond(list), list.length > 0);
+    // What someone said before the electrode answered is their answer, also when they changed it later.
+    const fit: Record<Fit, number> = { agrees: 0, disagrees: 0, open: 0 },
+      judgedOnes = done.filter(canCheck);
+    let own = 0,
+      changed = false;
+    for (const m of judgedOnes) {
+      const k = decided.get(m.from)!;
+      fit[fits(k.first ?? k.decision, check(m))]++;
+      if (!k.example) own++;
+      if (k.first && k.first !== k.decision) changed = true;
+    }
     const filledIn = [...decided.values()].filter((k) => k.example).length,
       yours = decided.size - filledIn;
     note.hidden = !filledIn;
@@ -738,7 +818,7 @@ export async function reviewView(
     note.firstChild!.textContent = yours
       ? `${filledIn} of these ${decided.size} are example decisions. `
       : 'Example decisions. ';
-    sum.textContent = `${!filledIn ? 'You decided' : yours ? 'You and the example decided' : 'The example decides'} ${done.length} of ${many(list.length, 'moment')} the software listed${!gaps.length ? '' : left().length ? `. ${many(gaps.length, 'stretch')} it left out ${gaps.length === 1 ? 'follows' : 'follow'} at the end` : gaps.length === 1 ? `, ${over.length ? 'and' : 'but not'} the one stretch it left out` : `, and ${over.length} of ${many(gaps.length, 'stretch')} it left out`}.${!electrode ? ' The recording has no electrode signal, so nothing here was checked against the baby’s own heart.' : !done.length ? '' : can ? ` The electrode could check ${can === done.length ? (can === 1 ? 'it' : can === 2 ? 'both' : `all ${can}`) : can} of the listed ones: ${says}.`.replace('could check it of the listed ones', 'could check it') : ' The electrode could check none of the listed ones.'}`;
+    sum.textContent = `${!filledIn ? 'You decided' : yours ? 'You and the example decided' : 'The example decides'} ${done.length} of ${many(list.length, 'moment')} the software listed${!gaps.length ? '' : left().length ? `. ${many(gaps.length, 'stretch')} it left out ${gaps.length === 1 ? 'follows' : 'follow'} at the end` : gaps.length === 1 ? `, ${over.length ? 'and' : 'but not'} the one stretch it left out` : `, and ${over.length} of ${many(gaps.length, 'stretch')} it left out`}.${!electrode ? ' The recording has no electrode signal, so nothing here was checked against the baby’s own heart.' : !done.length ? '' : can ? ` The electrode could check ${can === done.length ? (can === 1 ? 'it' : can === 2 ? 'both' : `all ${can}`) : can} of the listed ones: ${says}.`.replace('could check it of the listed ones', 'could check it') + ` ${agreed(fit, !own ? 'example' : own === judgedOnes.length ? 'yours' : 'both', changed)}` : ' The electrode could check none of the listed ones.'}`;
     const short = stray - kin.reduce((n, g) => n + check(g).wrong, 0),
       lacks = (['mother', 'monitor', 'numbers'] as const)
         .map((w) => [w, dark.filter((b) => missing(b) === w).length] as const)
@@ -747,7 +827,7 @@ export async function reviewView(
       h(
         'p',
         {},
-        'Times count from the start of the recording. The numbers belong to the second marked in the picture. “Not the baby” means that the screen was more than 20 beats away from the electrode in at least 80% of the seconds it could check, “partly” in at least 15 seconds or half of them. “Slow” means under 110 while the screen showed 110 or more, with the middle value. “Like the mother” means within 10 beats of her pulse. An electrode can slip, miscount or pick up the mother’s heart too: where the blue line jumps, look twice.',
+        'Times count from the start of the recording. The numbers belong to the second marked in the picture. “Not the baby” means that the screen was more than 20 beats away from the electrode in at least 80% of the seconds it could check, “partly” in at least 15 seconds or half of them. “Hidden slow heart” means that the electrode was under 110 while the screen showed 110 or more, and more than 20 beats away. The number is the middle value. “Like the mother” means within 10 beats of her pulse. An electrode can slip, miscount or pick up the mother’s heart too: where the blue line jumps, look twice.',
       ),
       ...(electrode
         ? [
@@ -758,6 +838,7 @@ export async function reviewView(
                 ? `Outside the listed moments the electrode shows the screen wrong for another ${long(stray)}.${gaps.length && left().length ? '' : gaps.length ? ` ${short > 0 ? `${long(stray - short)} of it stand in the table, the rest is in pieces of less than 15 seconds` : 'All of it stands in the table'}.` : ' No single stretch reaches 15 seconds.'}`
                 : 'Outside the listed moments the electrode shows no wrong number.',
             ),
+            ...(total?.slow ? [h('p', {}, slowParts(total))] : []),
           ]
         : []),
       ...(dark.length
@@ -864,7 +945,7 @@ export async function reviewView(
             'Mother',
             'Electrode',
             'Electrode says',
-            'Slow heart behind a normal number',
+            'Hidden slow heart',
             'Software',
             'You decided',
           ].map((t, k) => h('th', { scope: 'col', class: k > 1 && k < 5 ? 'number' : null }, t)),
@@ -960,7 +1041,7 @@ export async function reviewView(
         h(
           'p',
           { class: 'quiet' },
-          'In the row of the software, a tall black mark means likely not the baby, a low grey one that it is not sure. The bracket is the time it waits before it answers. One black block can hold several moments. “Neither” is for noise, or for one heart counted twice or half. “It changed” is for a stretch in which the screen went over from one heart to the other.',
+          'In the row of the software, a tall black mark means likely not the baby, a low grey one that it is unsure. The bracket is the time it waits before it answers. One black block can hold several moments. “Neither” is for noise, or for one heart counted twice or half. “It changed” is for a stretch in which the screen went over from one heart to the other.',
         ),
         h(
           'p',

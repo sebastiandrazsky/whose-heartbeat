@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { check, slowHeart } from '../src/core/moments';
 import { HZ, type Recording } from '../src/core/recording';
 import { Session } from '../src/core/session';
-import { beyond, hers, hid, slowInAll, slowThen } from '../src/ui/words';
+import { agreed, beyond, hers, hid, slowInAll, slowParts, slowThen } from '../src/ui/words';
 
 /** The sentences keep a number and its unit on one line. Here the spaces do not matter. */
 const plain = (t: string) => t.replaceAll('\u00a0', ' ');
@@ -33,23 +33,26 @@ test('a slow heart is counted over the whole recording, and every second has one
   });
   expect(n.low + n.none + n.hidden + n.brief + n.near).toBe(n.slow);
   expect(plain(slowInAll(n))).toBe(
-    'The heart was slow for longer than that. In all, the electrode measured under 110 for 2 min 22 s of the 3 min 2 s in which it gave a number. For 22 seconds of that time the monitor showed a slow number too, and for 18 seconds it showed none. For the other 1 min 42 s it showed 110 or more: 30 seconds in the stretch above, and 1 min 12 s in short pieces or within 20 beats of the baby’s number.',
+    'In all, the electrode measured a slow heart for 2 min 22 s. For 1 min 42 s of that time the monitor showed a normal number.',
+  );
+  expect(plain(slowParts(n))).toBe(
+    'The electrode gave a number for 3 min 2 s. In the 2 min 22 s in which it was under 110, the monitor showed a normal number for 1 min 42 s (30 seconds in the stretch named at the top, 1 min 12 s in short pieces or within 20 beats of the baby’s number), a slow number too for 22 seconds and no number for 18 seconds.',
   );
 });
 
 test('a slow heart: parts without a second are left out, and what is left still adds up', () => {
   const none = { read: 600, slow: 0, low: 0, none: 0, hidden: 0, brief: 0, near: 0, stretches: 0 };
-  expect(slowInAll(none)).toBe('');
-  // The monitor showed all of it. Nothing was hidden, so nothing stands above.
+  expect(slowInAll(none) + slowParts(none)).toBe('');
+  // The monitor showed all of it. Nothing was hidden.
   expect(plain(slowInAll({ ...none, slow: 90, low: 90 }))).toBe(
-    'In all, the electrode measured under 110 for 1 min 30 s of the 10 min in which it gave a number. For 1 min 30 s of that time the monitor showed a slow number too.',
+    'In all, the electrode measured a slow heart for 1 min 30 s. The monitor never showed a normal number then.',
   );
-  expect(plain(slowInAll({ ...none, slow: 45, none: 40, near: 5 }))).toBe(
-    'In all, the electrode measured under 110 for 45 seconds of the 10 min in which it gave a number. For 40 seconds of that time the monitor showed none. For the other 5 seconds it showed 110 or more, within 20 beats of the baby’s number.',
+  expect(plain(slowParts({ ...none, slow: 45, none: 40, near: 5 }))).toBe(
+    'The electrode gave a number for 10 min. In the 45 seconds in which it was under 110, the monitor showed a normal number for 5 seconds (5 seconds within 20 beats of the baby’s number) and no number for 40 seconds.',
   );
-  // The stretches above are all there is.
+  // The stretches the record names are all there is.
   expect(plain(slowInAll({ ...none, slow: 50, hidden: 50, stretches: 2 }))).toBe(
-    'In all, the electrode measured under 110 for 50 seconds of the 10 min in which it gave a number. For 50 seconds it showed 110 or more, in the stretches above.',
+    'In all, the electrode measured a slow heart for 50 seconds. All that time the monitor showed a normal number.',
   );
   expect(slowHeart(0, [], () => ({ screen: 0, mother: 0, baby: 0 }))).toEqual({ ...none, read: 0 });
 });
@@ -126,4 +129,32 @@ test('how slow the heart was: a value for many seconds, and a lowest one only if
     'The baby’s heart was slow in these seconds: between 60 and 103.',
   );
   expect(said([70, 70, 70, 70])).toBe('');
+});
+
+test('how the answers fit the electrode: whoever is always wrong reads it, and what stays open is not counted as wrong', () => {
+  const said = (
+    agrees: number,
+    disagrees: number,
+    open: number,
+    whose: 'yours' | 'example' | 'both' = 'yours',
+  ) => agreed({ agrees, disagrees, open }, whose);
+  expect(said(0, 0, 0)).toBe('');
+  expect(said(2, 1, 0)).toBe('It agrees with 2 of your 3 answers.');
+  expect(said(0, 3, 0)).toBe('It agrees with none of your 3 answers.');
+  expect(said(3, 0, 0)).toBe('It agrees with all 3 of your answers.');
+  expect(said(2, 0, 0)).toBe('It agrees with both of your answers.');
+  expect(said(1, 1, 1)).toBe('It agrees with 1 of your 3 answers, disagrees with 1, and 1 stays open.');
+  expect(said(0, 1, 2)).toBe('It disagrees with 1 of your 3 answers, and 2 stay open.');
+  expect(said(0, 0, 2)).toBe('Both of your answers stay open.');
+  expect([said(1, 0, 0), said(0, 1, 0), said(0, 0, 1)]).toEqual([
+    'It agrees with your answer.',
+    'It disagrees with your answer.',
+    'Your answer stays open.',
+  ]);
+  expect(said(3, 0, 0, 'example')).toBe('It agrees with all 3 of the example answers.');
+  expect(said(2, 1, 0, 'example')).toBe('It agrees with 2 of the 3 example answers.');
+  expect(said(2, 1, 0, 'both')).toBe('It agrees with 2 of these 3 answers.');
+  expect(agreed({ agrees: 0, disagrees: 2, open: 1 }, 'yours', true)).toBe(
+    'It disagrees with 2 of your 3 answers, and 1 stays open. Where you changed an answer after that, the first one counts.',
+  );
 });

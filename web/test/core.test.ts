@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { coincidence } from '../src/core/alarm';
 import { evidence } from '../src/core/evidence';
-import { check, outside, suspects, toCsv, truthOf } from '../src/core/moments';
+import { check, fits, outside, suspects, toCsv, truthOf, type Decision } from '../src/core/moments';
 import { beltSeconds, dropHolds, HZ, parseFhrm, type Recording } from '../src/core/recording';
 import { MixupNet } from '../src/core/net';
 import { checkAll } from '../src/core/run';
@@ -444,4 +444,27 @@ describe('one second at a time', () => {
         .at(-1)!,
     );
   });
+});
+
+test('a decision fits the electrode, contradicts it, or stays open', () => {
+  const all: Decision[] = ['baby', 'mother', 'neither', 'changed', 'unclear'],
+    /** Seconds in which the electrode is 60 beats away, on the same number, and silent. */
+    stretch = (wrong: number, right: number, silent = 0) =>
+      check({ from: 0, to: wrong + right + silent, at: 0 }, (s) => ({
+        screen: 140,
+        mother: 138,
+        baby: s < wrong ? 80 : s < wrong + right ? 140 : 0,
+      })),
+    row = (wrong: number, right: number, silent?: number) =>
+      all.map((d) => fits(d, stretch(wrong, right, silent)));
+  // The electrode shows that it was not the baby, but not whose number it was. So "neither" fits as well.
+  expect(row(30, 0)).toEqual(['disagrees', 'agrees', 'agrees', 'open', 'open']);
+  expect(row(0, 30)).toEqual(['agrees', 'disagrees', 'disagrees', 'open', 'open']);
+  // Most of it was not the baby, and part of it was: "it changed" fits too.
+  expect(row(20, 12)).toEqual(['disagrees', 'agrees', 'agrees', 'agrees', 'open']);
+  // Less than half was not the baby. Every plain answer is partly right.
+  expect(row(16, 30)).toEqual(['open', 'open', 'open', 'agrees', 'open']);
+  // Too short, or nothing to compare.
+  expect(row(8, 30)).toEqual(['open', 'open', 'open', 'open', 'open']);
+  expect(row(3, 0, 40)).toEqual(['open', 'open', 'open', 'open', 'open']);
 });
