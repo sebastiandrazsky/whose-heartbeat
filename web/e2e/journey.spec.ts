@@ -550,7 +550,7 @@ test('the first screen and a shared link tell a stranger what goes wrong and wha
   await expect(page).toHaveTitle('Evidence – Whose Heartbeat?');
 });
 
-test('the last words of the first page say why it was built, far below the moment', async ({ page }) => {
+test('the personal note stands at the end of the first page, far below the moment', async ({ page }) => {
   await page.goto('/');
   const line = page.locator('.why');
   await expect(page.locator('.hands')).toBeVisible();

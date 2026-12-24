@@ -805,7 +805,7 @@ select {
   margin-top: 44px;
 }
 
-/* why it was built: the last words of the page, above the footer */
+/* the personal note: the last words of the page, above the footer */
 .why {
   max-width: 42em;
   font: 450 clamp(19px, 1.7vw, 24px)/1.4 var(--voice);
