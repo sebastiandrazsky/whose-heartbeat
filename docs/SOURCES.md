@@ -12,7 +12,7 @@ How each row was checked, on 24 December 2026:
 
 | Figure | What it counts | Where it stands | Checked |
 |---|---|---|---|
-| 721 of 1,313 (55%) | Recordings of women in labour with a belt monitor, Ottawa Hospital, October 2011 to March 2012. In 721 of them the mother's heart rate lay on the baby's line at least once, however briefly | Results of [Paquette et al., 2014](https://doi.org/10.1016/S1701-2163%2815%2930408-4) | abstract |
+| 721 of 1,313 (55%) | Recordings of women in labour with a belt monitor, Ottawa Hospital, October 2011 to March 2012. In 721 of them the mother's heart rate lay on the baby's line at least once | Results of [Paquette et al., 2014](https://doi.org/10.1016/S1701-2163%2815%2930408-4) | abstract |
 | 35 | Those of the 721 with an episode that might have led to harm. In 33 the mother's heart rate hid an abnormal line of the baby, in 2 a normal one. The paper does not say that harm happened | same | abstract |
 | 34 cases | Closed legal cases in Canada, 2011 to 2020: babies born at term who had brain damage from a lack of oxygen, cerebral palsy, or were stillborn. These are not all births | Methods and Results of [Oppenheimer et al., 2025](https://doi.org/10.1016/j.jogc.2025.103128) | abstract |
 | 13 of the 34 | Cases in which the experts judged that the mix-up had delayed the birth | same, Results | abstract |
@@ -38,7 +38,7 @@ All from [Boudet et al., 2022](https://doi.org/10.3390/bios12090691).
 | Figure | What it counts | Where it stands | Checked |
 |---|---|---|---|
 | 53% | False signals of the belt that their network found, with the electrode as the judge: 45 periods of about 20 minutes | Section 4.4 and abstract (53.3%) | full text |
-| About 1% false flags | Correct signals their network flagged in the same test. The paper does not print it. I worked it out from 53.3% found, 62.4% of its flags right and 96.6% true signals: 1.1% | my calculation | full text |
+| About 1% false flags | Correct signals their network flagged in the same test. The text names no figure for it. It follows from 53.3% found, 62.4% of its flags right and 96.6% true signals: 1.1% | worked out from Section 4.4 and the abstract | full text. Figure 8, a picture with the exact counts, was not read |
 | 16% and 61% | What two experts, an obstetrician and a midwife, found in the same 45 periods without seeing the electrode | Section 3.2 and abstract (15.7% and 60.7%) | full text |
 | 93% | False signals their network found in 30 recordings from daily work, picked at random. Experts were the judges | Abstract (93.1%) | full text |
 | 635 recordings, 38 of them from pregnancy | What their networks were trained on | Section 2.2 | full text |
