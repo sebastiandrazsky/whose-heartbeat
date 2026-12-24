@@ -281,17 +281,17 @@ export async function resultsView(
         figure(
           pct(m.danger_missed),
           `against ${pct(reminder.danger_missed)}`,
-          'of the seconds in which a normal number hid a slow heart went by without a word from the AI and from the alarm. This alarm also reminds staff when the mother’s sensor is silent.',
+          'of the seconds in which a normal number hid a slow heart passed without a word from the AI and the alarm. This alarm also reminds staff when the mother’s sensor is silent.',
         ),
         figure(
           `${events[1].caught}`,
           `against ${events[0].caught}`,
-          `of ${events[1].events} wrong stretches of 15 seconds or more caught by the AI and by the alarm, with the settings of this site.`,
+          `of ${events[1].events} wrong stretches of 15 seconds or more caught by the AI and the alarm, with the settings of this site.`,
         ),
         figure(
           one(m.false_flag),
           `and ${pct(m.right_doubted)}`,
-          `is the price with these settings: correct seconds flagged by mistake, and correct seconds answered with “can’t tell”. The alarm flags ${one(a.false_flag)} by mistake.`,
+          `is the price: correct seconds flagged by mistake, and correct ones answered with “can’t tell”. The alarm flags ${one(a.false_flag)} by mistake.`,
         ),
       ),
       h(

@@ -2554,9 +2554,9 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
   // The same result in three pairs of numbers. Each says at which settings it holds, and the last one is the price.
   const [same] = stats.same_false_flags;
   await expect(page.locator('.figures li')).toHaveText([
-    `${Math.round(all.rates[ai].danger_missed * 100)}% against ${Math.round(all.rates[reminded].danger_missed * 100)}%of the seconds in which a normal number hid a slow heart went by without a word from the AI and from the alarm. This alarm also reminds staff when the mother’s sensor is silent.`,
-    `${events[ai].caught} against ${events[alarm].caught}of ${events[ai].events} wrong stretches of 15 seconds or more caught by the AI and by the alarm, with the settings of this site.`,
-    `${share(all.rates[ai].false_flag)} and ${Math.round(all.rates[ai].right_doubted * 100)}%is the price with these settings: correct seconds flagged by mistake, and correct seconds answered with “can’t tell”. The alarm flags ${share(all.rates[alarm].false_flag)} by mistake.`,
+    `${Math.round(all.rates[ai].danger_missed * 100)}% against ${Math.round(all.rates[reminded].danger_missed * 100)}%of the seconds in which a normal number hid a slow heart passed without a word from the AI and the alarm. This alarm also reminds staff when the mother’s sensor is silent.`,
+    `${events[ai].caught} against ${events[alarm].caught}of ${events[ai].events} wrong stretches of 15 seconds or more caught by the AI and the alarm, with the settings of this site.`,
+    `${share(all.rates[ai].false_flag)} and ${Math.round(all.rates[ai].right_doubted * 100)}%is the price: correct seconds flagged by mistake, and correct ones answered with “can’t tell”. The alarm flags ${share(all.rates[alarm].false_flag)} by mistake.`,
   ]);
   await expect(page.locator('#part-test .facts')).toContainText(
     `A small neural network with ${parameters.toLocaleString('en-GB')} parameters, trained from scratch for this one question. It runs in your browser, and no recording leaves the computer.`,
