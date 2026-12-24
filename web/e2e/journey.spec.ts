@@ -1518,6 +1518,64 @@ test('review: the birth offered as the next one opens with a normal number that 
   await expect(because).not.toContainText('picked by hand');
 });
 
+test('review: the question, its chart and all five answers are in the window together', async ({
+  page,
+  isMobile,
+}) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [width, height] of isMobile
+    ? [
+        [390, 844],
+        [390, 664],
+      ]
+    : [
+        [1440, 900],
+        [1440, 800],
+        [1366, 650],
+        [1280, 800],
+        [1280, 720],
+        [1280, 680],
+        [1024, 768],
+      ]) {
+    const at = `at ${width} by ${height}`;
+    await page.setViewportSize({ width: width!, height: height! });
+    await page.goto('about:blank');
+    await page.goto('/#review?birth=DopMHRTrain0198&at=1064');
+    await expect(asks(page)).toBeVisible();
+    await expect(page.locator('.dock .acts button')).toHaveCount(5);
+    for (const b of await page.locator('.dock .acts button').all())
+      await expect(b, at).toBeInViewport({ ratio: 1 });
+    await expect(asks(page), at).toBeInViewport({ ratio: 1 });
+    // The answers never lie over the chart, and nothing beside it is cut off by the edge of the window.
+    const seen = await page.evaluate(() => {
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect(),
+        words = document.createRange();
+      words.selectNodeContents(document.querySelector('.track')!);
+      return {
+        over: box('.instrument').bottom - box('.dock').top,
+        top: box('.instrument').top,
+        right: words.getBoundingClientRect().right,
+      };
+    });
+    expect(seen.over, at).toBeLessThanOrEqual(1);
+    expect(seen.top, at).toBeGreaterThanOrEqual(0);
+    expect(seen.right, at).toBeLessThanOrEqual(width!);
+    // After the answer the name of the stretch before it does not lie under the label of the usual range either.
+    await page.getByRole('button', { name: /^The baby’s/ }).click();
+    await expect(page.locator('.what')).toContainText('You decided');
+    const met = await page.evaluate(() => {
+      const u = document.querySelector('.usual')!.getBoundingClientRect(),
+        later = [...document.querySelectorAll('.art text.later')].map((e) => e.getBoundingClientRect());
+      return later.filter(
+        (r) => r.left < u.right && r.right > u.left && r.top + 3 < u.bottom && r.bottom - 3 > u.top,
+      ).length;
+    });
+    expect(met, at).toBe(0);
+    await page.evaluate(() => sessionStorage.clear());
+  }
+});
+
 test('review: where the number is low, the page says why the AI only asks', async ({ page }) => {
   await page.goto('/#review?birth=DopMHRTrain0158&at=3496');
   await expect(page.getByText(/^Moment 7 of 12/)).toBeVisible();

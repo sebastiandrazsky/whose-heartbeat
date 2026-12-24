@@ -394,11 +394,11 @@ export async function reviewView(
     sheet();
     if (move) clear();
   }
-  /** On a phone the answer stays at the lower edge. If it covers the chart, the page moves up until both can be seen. */
-  function clear(): void {
+  /** The answers stay at the lower edge of a small window. If they cover the chart, the page moves up until both can be seen. */
+  function clear(fast = calm()): void {
     const over = plot.root.getBoundingClientRect().bottom - talk.parentElement!.getBoundingClientRect().top;
     if (over > 0 && getComputedStyle(talk.parentElement!).position === 'sticky')
-      scrollBy({ top: over + 4, behavior: calm() ? 'auto' : 'smooth' });
+      scrollBy({ top: over + 4, behavior: fast ? 'instant' : 'smooth' });
   }
   const step = (d: number) => {
     const walk = shown(),
@@ -1164,6 +1164,8 @@ export async function reviewView(
     return;
   }
   if (at > 0 && !picked) look(at);
-  else if (first) go(first, undefined, false);
-  else show(75, true);
+  else if (first) {
+    go(first, undefined, false);
+    clear(true);
+  } else show(75, true);
 }
