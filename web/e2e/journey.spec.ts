@@ -449,18 +449,18 @@ test('the first screen and a shared link tell a stranger what goes wrong, that i
   await expect(page).toHaveTitle('Evidence – Whose Heartbeat?');
 });
 
-test('the last line of the first page says why it was built, far below the moment', async ({ page }) => {
+test('the last words of the first page say why it was built, far below the moment', async ({ page }) => {
   await page.goto('/');
-  const line = page.getByText(
-    'I was at a birth where the technology failed. That is why I built this. Who it was stays private.',
-    {
-      exact: true,
-    },
-  );
+  const line = page.locator('.why');
   await expect(page.locator('.hands')).toBeVisible();
   await expect(line).toBeHidden();
   await took(page).click();
   await expect(line).toBeVisible();
+  await expect(line.locator('p')).toHaveText([
+    'I was there when someone was being born. The technology failed. They almost didn’t make it.',
+    'I won’t say who it was, or what failed.',
+    'I can’t go back to that birth. My AI goes back through others.',
+  ]);
   await expect(page.getByRole('heading', { name: /^Why not just compare the two numbers/ })).toBeVisible();
   // Nothing but the footer comes after it, and it is several screens away from the numbers.
   expect(await line.evaluate((e) => e.nextElementSibling)).toBeNull();

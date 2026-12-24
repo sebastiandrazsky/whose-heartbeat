@@ -806,10 +806,14 @@ select {
   margin-top: 44px;
 }
 
-/* one quiet line at the very end, above the footer */
+/* why it was built: the last words of the page, above the footer */
 .why {
-  color: var(--soft);
-  font-size: 15px;
+  max-width: 42em;
+  font: 450 clamp(19px, 1.7vw, 24px)/1.4 var(--voice);
+  text-wrap: pretty;
+}
+.why p + p {
+  margin-top: 0.5em;
 }
 
 /* the main result: every wrong second of the test, a column for each birth */

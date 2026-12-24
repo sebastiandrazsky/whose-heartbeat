@@ -1005,9 +1005,15 @@ export async function momentView(
     part('Four more moments', others),
     compare,
     h(
-      'p',
+      'div',
       { class: 'part why' },
-      'I was at a birth where the technology failed. That is why I built this. Who it was stays private.',
+      h(
+        'p',
+        {},
+        'I was there when someone was being born. The technology failed. They almost didn’t make it.',
+      ),
+      h('p', {}, 'I won’t say who it was, or what failed.'),
+      h('p', {}, 'I can’t go back to that birth. My AI goes back through others.'),
     ),
   );
   store.json<Results>('test').then(
