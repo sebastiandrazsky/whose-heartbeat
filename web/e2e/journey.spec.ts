@@ -18,8 +18,12 @@ const { where_the_gain_is: gain } = JSON.parse(
 ) as { where_the_gain_is: { false_flag: number } };
 const stats = JSON.parse(readFileSync(new URL('../public/data/test.json', import.meta.url), 'utf8')) as {
   events: Record<string, { events: number; caught: number }>;
-  all: { rates: Record<string, { false_flag: number }> };
+  all: { rates: Record<string, { false_flag: number; right_doubted: number }> };
+  same_false_flags: { false_flag: number; model_caught: number; alarm_caught: number }[];
 };
+const opponents = JSON.parse(
+  readFileSync(new URL('../public/data/opponents.json', import.meta.url), 'utf8'),
+) as { same_false_flags: { caught: Record<string, number> }[] };
 const outside = new WeakMap<Page, string[]>();
 
 /** Every page must work without another server, a microphone, a camera or any attached device. */
@@ -2107,7 +2111,7 @@ test('own file: a real recording, a table, and files that do not work', async ({
   await expect(page.locator('.births tbody tr')).toHaveCount(2);
   // The files are still there after a look at another page.
   await page.getByRole('link', { name: 'Evidence' }).click();
-  await expect(page.locator('.compare').first()).toBeVisible();
+  await expect(page.locator('.all-wrong')).toBeVisible();
   await page.getByRole('link', { name: 'Review a birth' }).click();
   await expect(page.locator('.births tbody tr')).toHaveCount(2);
   await page.getByRole('link', { name: 'mine' }).click();
@@ -2239,16 +2243,18 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
     [alarm, , ai] = Object.keys(events),
     share = (v: number) => `${(v * 100).toFixed(1)}%`,
     came = ordinary['design births, when the answer to a caught stretch came'];
-  await expect(page.locator('.counted')).toHaveText(
-    `Counted by stretch, with the settings of this site: of ${events[ai].events} wrong stretches of 15 seconds or more, the AI caught ${events[ai].caught} and the alarm ${events[alarm].caught}. The AI also flagged more of the correct seconds by mistake, ${share(all.rates[ai].false_flag)} against ${share(all.rates[alarm].false_flag)}.`,
-  );
-  await expect(page.locator('.evidence')).toContainText(
-    `The AI is a small neural network with ${parameters.toLocaleString('en-GB')} parameters, trained from scratch for this one question. It runs in your browser.`,
+  // The same result in three pairs of numbers. Each says at which settings it holds, and the last one is the price.
+  const [same] = stats.same_false_flags;
+  await expect(page.locator('.figures li')).toHaveText([
+    `${Math.round(same.model_caught * 100)}% against ${Math.round(same.alarm_caught * 100)}%of the wrong seconds noticed by the AI and by the alarm, with equally many false flags: ${share(same.false_flag)} of the correct seconds.`,
+    `${events[ai].caught} against ${events[alarm].caught}of ${events[ai].events} wrong stretches of 15 seconds or more caught by the AI and by the alarm, with the settings of this site.`,
+    `${share(all.rates[ai].false_flag)} and ${Math.round(all.rates[ai].right_doubted * 100)}%is the price with these settings: correct seconds flagged by mistake, and correct seconds answered with “can’t tell”. The alarm flags ${share(all.rates[alarm].false_flag)} by mistake.`,
+  ]);
+  await expect(page.locator('#part-test .facts')).toContainText(
+    `A small neural network with ${parameters.toLocaleString('en-GB')} parameters, trained from scratch for this one question. It runs in your browser, and no recording leaves the computer.`,
   );
   const fresh = came['after 30 seconds without a wrong number'];
-  await expect(
-    page.locator('section', { hasText: 'Could it warn during a birth?' }).locator('p').first(),
-  ).toContainText(
+  await expect(page.locator('#part-live p').first()).toContainText(
     `The AI caught ${events[ai].fresh_caught} of them, half of those ${events[ai].fresh_caught} after ${came.shortest_delay_s} seconds. That is the shortest delay possible here: a first flag takes 19 seconds, and a catch needs 5 flagged seconds in a row. When a mix-up is over sooner, the answer comes after its end. On the design births this was so in ${fresh.answered_after_the_end} of the ${fresh.caught} it caught.`,
   );
   await expect(page.locator('footer').getByRole('link', { name: 'Source code on GitHub' })).toHaveAttribute(
@@ -2259,7 +2265,8 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
   await expect(page.locator('.evidence')).toContainText(
     `That was ${near('design births')} of the wrong seconds on the 25 design births, ${near('locked births')} on the 50 test births.`,
   );
-  await expect(page.locator('.facts')).toContainText(
+  const checked = page.locator('#part-test .facts');
+  await expect(checked).toContainText(
     `(${Math.round(counts['locked births'].false_alarms_with_both_hearts_alike * 100)}% on the 50 test births)`,
   );
   // Births with few wrong numbers, and how many moments on the list are real there. The unfavourable number comes first.
@@ -2273,28 +2280,32 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
   // What "noticed" and "caught" count, beside the numbers they belong to.
   const { 'under 110': low, '110 or more': high } =
     ordinary['design births, wrong seconds by the number on the screen'];
-  await expect(page.locator('.evidence')).toContainText(
-    `Every flagged second counts as noticed, also one with a number under 110. There the site never says “not the baby”, it asks whose number it is. On the design births, ${pct(low.share_of_wrong)} of the wrong seconds showed such a low number. Of the others, the AI noticed ${pct(high.model_caught)} and the alarm ${pct(high.alarm_caught)}, with equally many false flags overall. A stretch counts as caught when five seconds in a row are flagged in the finished recording. If it is shorter than ${came.shortest_delay_s} seconds, the AI’s answer comes after its end.`,
+  await expect(checked).toContainText(
+    'Every flagged second, also one with a number under 110. There the site never says “not the baby”, it asks whose number it is.',
   );
-  await expect(
-    page.locator('section', { hasText: 'And in a birth with few wrong numbers?' }).locator('p'),
-  ).toHaveText([
+  await expect(checked).toContainText(
+    `Five flagged seconds in a row, in the finished recording. If the wrong stretch is shorter than ${came.shortest_delay_s} seconds, the AI’s answer comes after its end.`,
+  );
+  await expect(page.locator('#part-low')).toContainText(
+    `These questions count as noticed too. On the design births, ${pct(low.share_of_wrong)} of the wrong seconds showed such a low number. The AI noticed ${pct(low.model_caught)} of them and the alarm ${pct(low.alarm_caught)}. Of the others, the AI noticed ${pct(high.model_caught)} and the alarm ${pct(high.alarm_caught)}, with equally many false flags overall.`,
+  );
+  const { '5 to 30%': middle, '30% or more': most } = ordinary['locked births'];
+  await expect(page.locator('#part-few p')).toHaveText([
     `Only ${few.real} of the ${few.checked} moments on the AI’s list that the electrode could check were real there: the screen was wrong for at least half of the checked time. In ${few.never_wrong} it was not wrong for a single second. That was in ${few.births} of the ${every.births} design births, on which the AI’s settings had been chosen. There the screen was wrong in under 5% of the checked seconds, and the list held ${few.moments} moments in ${Math.round(few.hours)} hours. On all ${every.births}, ${every.real} of ${every.checked} were real.`,
-    `Of the 50 test births, ${rare.births} had so few wrong numbers: with equal false flags over all 50, as in the comparison above, the AI noticed ${pct(rare.model_caught)} of the wrong seconds there and the simulated alarm ${pct(rare.alarm_caught)}, and they flagged ${share(rare.model_false)} and ${share(rare.alarm_false)} of the correct ones by mistake.`,
+    `Of the 50 test births, ${rare.births} had so few wrong numbers: with equal false flags over all 50, as in the picture at the top, the AI noticed ${pct(rare.model_caught)} of the wrong seconds there and the simulated alarm ${pct(rare.alarm_caught)}, and they flagged ${share(rare.model_false)} and ${share(rare.alarm_false)} of the correct ones by mistake. In the ${middle.births} births with 5 to 30% it was ${pct(middle.model_caught)} against ${pct(middle.alarm_caught)}, and in the ${most.births} births with 30% or more ${pct(most.model_caught)} against ${pct(most.alarm_caught)}.`,
   ]);
-  const row = page.getByRole('row', { name: 'With more false flags allowed' });
+  const row = page.locator('tr', { hasText: 'With more false flags allowed' });
   await expect(row).toContainText(`${five.alarm_tolerance} beats`);
   await expect(row.locator('strong')).toHaveText([pct(five.alarm_caught), pct(five.model_caught)]);
-  await expect(page.locator('.facts')).toContainText(
+  await expect(checked).toContainText(
     `Leaving such seconds out helps the alarm, because that is where it makes its mistakes. Then it is wrong in only ${clear.alarm_false_seconds} of ${clear.right_seconds.toLocaleString('en-GB')} correct seconds on the 25 design births, and notices ${pct(clear.alarm_caught)} of the wrong ones. With as few false flags the AI notices only ${pct(clear.model_caught_at_the_alarms_share)}. To notice as many as the alarm, it is wrong in ${clear.model_false_seconds_for_as_much}. At 1% false flags it notices ${pct(clear.model_caught_at_one_percent)}.`,
   );
   // The heading holds only while both numbers are there. What lies in the gaps of her pulse is part of the last row, and its price stands beside it.
-  const pulse = page.locator('section', {
-    has: page.getByRole('heading', {
-      name: 'While both numbers are there and the screen follows the mother’s pulse, comparing them is just as good.',
-    }),
-  });
-  await expect(pulse.getByRole('row').last()).toContainText('Her sensor gives no number');
+  const pulse = page.locator('#part-gain');
+  await expect(pulse.locator('summary')).toHaveText(
+    'While both numbers are there and the screen follows the mother’s pulse, comparing them is just as good',
+  );
+  await expect(pulse.locator('tr').last()).toContainText('Her sensor gives no number');
   await expect(pulse).toContainText(
     `Part of the last row: in ${pct(gap.share_of_wrong)} of the wrong seconds of these 25 births her sensor had dropped out for up to five minutes, and the screen stayed within 10 beats of a straight line across that gap in her pulse. The line is only an estimate, but there the simulated alarm can’t ring and the AI noticed ${pct(gap.model_caught)}. The AI also flagged ${pct(gap.model_false)} of the correct seconds that lay as close to the line, against ${share(gain.false_flag)} of all.`,
   );
@@ -2303,6 +2314,127 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
   );
   await page.getByRole('link', { name: 'Here it misses a mix-up' }).click();
   await expect(page.getByRole('heading', { name: 'Whose heartbeat is on that screen?' })).toBeVisible();
+});
+
+test('evidence: what stays open is short and names every weakness, the rest says its result in a closed line', async ({
+  page,
+}) => {
+  await page.goto('/#evidence');
+  await expect(page.locator('.all-wrong')).toBeVisible();
+  // What was tested and who the judge was comes before the first percentage.
+  const all = (await page.locator('.evidence').innerText()).replace(/\s+/g, ' ');
+  expect(
+    all.indexOf(
+      'Tested once, on 50 births the AI had never seen. The judge was a sensor on the baby’s head, the electrode.',
+    ),
+  ).toBeLessThan(all.indexOf('%'));
+  expect(all.split(' ').filter((t) => /[\p{L}\p{N}]/u.test(t)).length).toBeLessThan(700);
+  const pct = (v: number) => `${Math.round(v * 100)}%`,
+    { 'under 5%': rare, '30% or more': most } = ordinary['locked births'],
+    normal = ordinary['design births, wrong seconds by the number on the screen']['110 or more'],
+    faults = page.locator('.faults');
+  for (const said of [
+    `Most of the result comes from ${most.births} births`,
+    `They hold ${pct(most.share_of_all_the_model_caught)} of all the seconds the AI noticed. In the ${rare.births} births with the fewest wrong numbers it noticed only ${pct(rare.model_caught)}, and the alarm ${pct(rare.alarm_caught)}.`,
+    `Where the wrong number was 110 or more, the AI noticed ${pct(normal.model_caught)} and the alarm ${pct(normal.alarm_caught)}. This was counted on the 25 births used to design it.`,
+    'One hospital, one make of monitor',
+    'No midwife or doctor has tried it, and it was never used during a birth.',
+    'Its authors report 93% on 30 routine recordings judged by experts, and 53% where the electrode was the judge. A race on these test births would not be fair, because that network learned from them.',
+  ])
+    await expect(faults).toContainText(said);
+  const lines = page.locator('.fold');
+  await expect(lines).toHaveCount(12);
+  await expect(page.locator('.fold[open]')).toHaveCount(0);
+  const lists = ordinary['design births, moments on the list']['under 5%'];
+  await expect(page.locator('#part-few summary')).toHaveText(
+    `In births with few wrong numbers, only ${lists.real} of ${lists.checked} checked moments on its list were real`,
+  );
+  const { caught } = opponents.same_false_flags[0];
+  await expect(page.locator('#part-opponents summary')).toHaveText(
+    `Boosted trees, a simpler AI, come close: ${pct(caught['Decision trees'])} against ${pct(caught['This model'])}`,
+  );
+  // Closed text is only skipped, not taken away. That is what lets the browser's own search find it and open the line.
+  expect(
+    await lines.evaluateAll((all) =>
+      all.map((e) => {
+        const { display, contentVisibility } = getComputedStyle(e, '::details-content');
+        return `${display} ${contentVisibility}`;
+      }),
+    ),
+  ).toEqual(Array(12).fill('block hidden'));
+});
+
+test('evidence: a closed line opens by keyboard, by a link and by its address', async ({ page }) => {
+  await page.goto('/#evidence');
+  const line = (part: string) => page.locator(`#part-${part}`),
+    head = (part: string) => line(part).locator('summary');
+  await head('births').focus();
+  await page.keyboard.press('Enter');
+  await expect(line('births').getByRole('table')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(head('few')).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(line('few').locator('p').first()).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect(line('few').locator('p').first()).toBeHidden();
+  // Every link to a line has a line to open.
+  const links = await page
+    .locator('.evidence a[href^="#evidence?part="]')
+    .evaluateAll((all) => all.map((a) => a.getAttribute('href')!.split('=')[1]));
+  expect(links.length).toBeGreaterThan(1);
+  for (const part of links) await expect(line(part)).toHaveCount(1);
+  const compare = page.getByRole('link', { name: 'How the two compare' });
+  await compare.click();
+  await expect(page).toHaveURL(/#evidence\?part=lille$/);
+  await expect(line('lille').locator('p').first()).toBeInViewport();
+  await expect(head('lille')).toBeFocused();
+  // Closed again by hand, the same link still opens it.
+  await head('lille').click();
+  await expect(line('lille')).not.toHaveAttribute('open');
+  await compare.click();
+  await expect(line('lille')).toHaveAttribute('open');
+  await expect(head('lille')).toBeInViewport();
+  // The way back keeps what the visitor opened, and leads to where the link was.
+  await page.goBack();
+  await expect(page).toHaveURL(/#evidence$/);
+  await expect(compare).toBeInViewport();
+  await expect(line('births')).toHaveAttribute('open');
+  // The menu leads to a fresh page.
+  await page.goForward();
+  await expect(head('lille')).toBeInViewport();
+  await page.getByRole('link', { name: 'Evidence', exact: true }).click();
+  await expect(page).toHaveURL(/#evidence$/);
+  await expect(page.locator('.fold[open]')).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+  // A direct load with the address, and one with a line that does not exist.
+  await page.goto('about:blank');
+  await page.goto('/#evidence?part=opponents');
+  await expect(line('opponents').getByRole('table')).toBeVisible();
+  await expect(head('opponents')).toBeInViewport();
+  await expect(head('opponents')).toBeFocused();
+  await page.goto('about:blank');
+  await page.goto('/#evidence?part=nothing');
+  await expect(page.locator('.all-wrong')).toBeVisible();
+  await expect(page.locator('.fold[open]')).toHaveCount(0);
+});
+
+test('evidence: with every line open, no table and no picture runs out of the page', async ({ page }) => {
+  for (const width of [0, 320, 768, 1024]) {
+    if (width) await page.setViewportSize({ width, height: 800 });
+    await page.goto('/#evidence');
+    await expect(page.locator('.all-wrong')).toBeVisible();
+    const out = await page.evaluate(() => {
+      for (const d of document.querySelectorAll<HTMLDetailsElement>('.fold')) d.open = true;
+      return [...document.querySelectorAll('.evidence *')]
+        .filter((e) => !e.closest('.unseen, .compare thead'))
+        .filter((e) => {
+          const { left, right, width } = e.getBoundingClientRect();
+          return width > 0 && (left < 0 || right > document.documentElement.clientWidth + 0.5);
+        })
+        .map((e) => `${e.tagName} ${e.className} ${e.textContent!.slice(0, 40)}`);
+    });
+    expect(out, `at ${width || 'the usual width'}`).toEqual([]);
+  }
 });
 
 test('a failed load says so and can be tried again', async ({ page }) => {

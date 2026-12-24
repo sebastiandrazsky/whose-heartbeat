@@ -3,7 +3,7 @@ import { Store } from './core/store';
 import { archiveView } from './ui/archive';
 import { h } from './ui/dom';
 import { momentView } from './ui/moment';
-import { resultsView } from './ui/results';
+import { openPart, resultsView } from './ui/results';
 import { reviewView } from './ui/review';
 
 type View = (
@@ -74,6 +74,10 @@ document.querySelector('.skip')!.addEventListener('click', (e) => {
   view.focus();
 });
 addEventListener('hashchange', () => {
+  // From one place on the evidence page to another, and back: the page stays as the visitor left it.
+  const [name, query = ''] = location.hash.slice(1).split('?');
+  if (name === 'evidence' && view.dataset.page === name && view.querySelector('.evidence'))
+    return openPart(view, new URLSearchParams(query).get('part'));
   scrollTo(0, 0);
   view.focus({ preventScroll: true });
   void show();
@@ -81,8 +85,9 @@ addEventListener('hashchange', () => {
 // The name and the menu lead to a fresh page, also from that page itself.
 document.querySelector('.top')!.addEventListener('click', (e) => {
   const a = (e.target as Element).closest('a');
-  if (a && a.hash === location.hash) {
+  if (a && (a.hash === location.hash || location.hash.startsWith(`${a.hash}?part=`))) {
     e.preventDefault();
+    if (a.hash !== location.hash) history.pushState(null, '', a.hash);
     scrollTo(0, 0);
     void show();
   }

@@ -116,7 +116,7 @@ export function fates(rows: [string, Rates][]): HTMLElement {
       h(
         'div',
         { class: 'fate-row' },
-        h('h3', {}, name),
+        h('h4', {}, name),
         bar('Of the wrong seconds', r.caught, r.cannot_tell),
         bar('Of the correct seconds', r.false_flag, r.right_doubted),
       ),
@@ -125,9 +125,18 @@ export function fates(rows: [string, Rates][]): HTMLElement {
 }
 export const pct = (v: number) => `${Math.round(v * 100)}%`;
 
+/** The births in which the screen was wrong at all, the longest first. */
+const wrongOnes = (r: Results) =>
+  r.by_birth.births.filter((b) => b.wrong_s > 0).sort((a, b) => b.wrong_s - a.wrong_s);
+/** How much the picture below holds. It stands under it, so that both rows fit on a phone. */
+export function howMuch(r: Results): string {
+  const births = wrongOnes(r),
+    none = r.births - births.length;
+  return `The columns hold ${Math.round(r.same_false_flags[0].wrong_minutes)} minutes from ${births.length} births, up to ${Math.round(births[0].wrong_s / 60)} in one.${none ? ` In the other ${none} no checked second was wrong.` : ''}`;
+}
 /** The main result as one picture: all wrong seconds of the test laid side by side, one column for each birth, and black for what was noticed. */
 export function allWrong(r: Results): HTMLElement {
-  const births = [...r.by_birth.births].filter((b) => b.wrong_s > 0).sort((a, b) => b.wrong_s - a.wrong_s),
+  const births = wrongOnes(r),
     same = r.same_false_flags[0];
   const lane = (share: number, who: string, caught: (b: Birth) => number) =>
     h(
@@ -152,7 +161,7 @@ export function allWrong(r: Results): HTMLElement {
     h(
       'figcaption',
       {},
-      `Every column is one birth, as wide as the time its screen was wrong: ${Math.round(same.wrong_minutes)} minutes in ${births.length} births, up to ${Math.round(births[0].wrong_s / 60)} in one. ${births.length < r.births ? `In the other ${r.births - births.length} no checked second was wrong. ` : ''}Black was noticed, white was missed.`,
+      'Each column is one birth, as wide as the time its screen was wrong. Black was noticed, white was missed.',
     ),
     lane(same.alarm_caught, 'noticed by the simulated alarm', (b) => b.alarm_caught_s),
     lane(same.model_caught, 'noticed by the AI', (b) => b.model_caught_s),

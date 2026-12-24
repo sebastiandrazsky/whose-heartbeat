@@ -170,7 +170,7 @@ async function journey(chromium, dist, breakIt) {
     need(seen.table[1]?.includes('mother') || seen.table.length > 1, 'the saved table is empty');
     // 4. The evidence.
     await page.getByRole('link', { name: 'Evidence' }).click();
-    await page.locator('.compare').first().waitFor();
+    await page.locator('.all-wrong').waitFor();
     seen.results = await text('h1');
     need(!errors.length, `errors on the page: ${errors}`);
     need(!outside.length, `asked another server: ${outside}`);
