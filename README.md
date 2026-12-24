@@ -10,7 +10,7 @@ This mix-up can delay help. In 13 of 34 closed legal cases in Canada in which ba
 
 *One moment, picked by hand.* The monitor says 137, a normal number for a baby. In the same second, the sensor on the baby's head (electrode) says 61. The monitor had most likely found the mother's heart. The recording does not say whether anyone noticed, or how the baby did. In the demo my AI also flags more correct seconds by mistake than the alarm, 6.0% against 3.3%.
 
-**Does it work?** On 50 births it had never seen, my AI found **58% of the wrong seconds**. A simulated monitor alarm with the same share of false flags found 31%. Wrong numbers that look normal are harder: of those it found about a third. [Results and limits](#results)
+**Does it work?** On 50 births it had never seen, my AI found **58% of the wrong seconds**. A simulated monitor alarm with the same share of false flags found 31%. Wrong numbers that look normal are harder: on the 25 births I designed with, my AI found a third of those. [Results and limits](#results)
 
 ## Why this matters to me
 
@@ -26,7 +26,7 @@ A birth monitor listens through a belt on the mother's belly, and the belt can f
 
 - **It is common.** In one hospital in [Ottawa](https://doi.org/10.1016/S1701-2163%2815%2930408-4), it happened at least once in 721 of 1,313 recordings (55%). In 35 of them this might have led to harm.
 - **It is easy to miss.** In the [34 Canadian cases](https://doi.org/10.1016/j.jogc.2025.103128), the records showed no sign that staff had noticed. British guidance asks staff to tell the two hearts apart at least every five minutes in the second stage of labour ([NICE NG229, 1.4.35](https://www.nice.org.uk/guidance/ng229/chapter/Recommendations)).
-- **People search for it by hand.** For the Canadian study, three experts went through the last two hours of every birth in steps of ten minutes. They conclude that such harm may be preventable, by teaching staff about the mix-up and by routinely using technology that detects it.
+- **People search for it by hand.** For the Canadian study, three experts went through the last two hours of every birth in steps of ten minutes. They conclude that such harm may be preventable, by teaching staff about the mix-up and by routinely using technology that detects it. My AI comes after the birth, so it can help with the teaching.
 
 [Where each figure comes from](docs/SOURCES.md)
 
@@ -52,7 +52,7 @@ The recipe for the network and the test were [written down first](docs/PROTOCOL.
 | Boosted trees, a simpler AI * | 50% |
 | **My AI** | **58%** |
 
-If the births are drawn again at random, my lead over the simulated alarm stays between 18 and 38 points. My AI found more in 29 births, the alarm in 4, and in 12 they were equal. My lead over the trees could be chance: its range goes from -2 to +18 points.
+My AI found more in 29 births, the alarm in 4, and in 12 they were equal. In the other 5 nothing was wrong. If the births are drawn again at random, my lead over the simulated alarm lies between 18 and 38 points in 95 of 100 draws. My lead over the trees could be chance: its range goes from -2 to +18 points.
 
 \* [Run later](docs/PROTOCOL.md#after-the-locked-test), outside the plan. These figures were noted by hand, the output of that run was not kept. For the 25 births I designed with, the same comparison is [stored](results/opponents.json): the rule found 26%, the trees 42% and my AI 48%.
 
@@ -60,6 +60,8 @@ If the births are drawn again at random, my lead over the simulated alarm stays 
 |---|---|---|---|
 | The 27 births with few wrong numbers, under 5% of the checked seconds | 7% | **26%** | 1.6% and 1.4% |
 | Settings of the demo, fixed in advance on other births | 31% | **70%** | 3.3% and 6.0% |
+
+With the settings of the demo my AI caught 108 of the 132 wrong stretches that lasted 15 seconds or more, the alarm 53.
 
 **The dangerous seconds** are those in which a normal number hides a slow heart. With the settings of the demo my AI let 8% of them pass without a flag or a "can't tell", the simulated alarm 82%, and an alarm that also reports a silent sensor 58%. On the design births (the 25 births I designed it with, no test result), my AI flagged 39% of these seconds and the alarm 2%. In another 49% my AI said "can't tell".
 
@@ -71,7 +73,7 @@ If the births are drawn again at random, my lead over the simulated alarm stays 
 - Not every moment on its list is real. On the design births the electrode could check 83 of them, and [52 were](docs/METHOD.md#results). In births with few wrong numbers it was only 2 of 10. The list also misses some: 34 wrong stretches in the 11 births of the demo.
 - *Found* also counts a flagged number under 110, where my AI only asks whose it is. On the design births that was 67% of what it found. A wrong number of 110 or more looks normal and is harder to find: there it found 33% and the alarm 3%.
 - It is careful at a price: with the settings of the demo it also answers "can't tell" in 28% of the correct seconds.
-- The alarm is simulated. Makers use different rules.
+- The alarm is simulated, and makers use different rules. Its mistakes are mild ones: 97% of its false flags are seconds in which both hearts beat almost equally fast. [Without such seconds](docs/METHOD.md#scope), on the design births, the alarm found 15% with almost no false flags, and with as few my AI found only 8%.
 - All recordings come from one hospital and one brand of monitor. They have no patient numbers, so I can't rule out that another hour of a test birth was in the training.
 - Before the split into design and test births, one early test of a simpler model looked at all 75. No choice was taken from it ([the protocol](docs/PROTOCOL.md#births) tells it).
 
@@ -81,13 +83,13 @@ If the births are drawn again at random, my lead over the simulated alarm stays 
 
 It is a [small network of my own](pipeline/heartbeat/model.py), not a chatbot: 11 layers, 65,857 parameters, trained on a laptop with about 700 recording files. For every second it looks back over about eleven minutes of the belt, the mother's pulse and the contractions. The contractions brought no measurable gain, their real use was to match the files. Then it says how likely it is that the number on the screen is not the baby's. It [never sees the electrode](web/test/blind.test.ts), and it runs in your browser.
 
-**Why not simply compare the two heart rates?** In half of the wrong seconds there was nothing to compare the screen with, because the mother's sensor gave no number. After more than a minute without one, the alarm found 0% and my AI 44%. In this silent time it also flagged 12% of the correct seconds.
+**Why not simply compare the two heart rates?** In half of the wrong seconds the mother's sensor gave no number to compare with. After more than a minute without one, the alarm found 0% and my AI 44%. In this silent time it also flagged 12% of the correct seconds, and to all the rest it said "can't tell". A simple rule that may read the whole recording, before and after each second, comes closer: 38% against my 48% on the design births. [That lead could be chance](docs/METHOD.md#results).
 
-**Who told it the truth?** The recordings from the belt and from the electrode were public, but as separate files without a list of what belongs together. Both hold the same contraction curve, number for number. That is how I [found the pairs](docs/decisions/0001-pair-the-public-files.md) of 75 births. So the electrode could teach my AI, beside the labels of the hospital's experts, and anyone can repeat the test with it as the judge.
+**Who told it the truth?** The recordings from the belt and from the electrode were public, but as separate files without a list of what belongs together. Both hold the same contraction curve, number for number. That is how I [found the pairs](docs/decisions/0001-pair-the-public-files.md) of 75 births. So the electrode could teach my AI, beside the labels of the hospital's experts, and anyone can repeat the test with it as the judge. My first network had learned from the experts' labels alone. It found 90% of what they had marked, but in 80% of the time in which a baby's heart really was slow, it said "the mother" ([stored figures](results/early_networks.json)).
 
-**Why another network?** For a finished recording, the one the Lille team published in 2022 is probably the stronger detector ([how the two compare](docs/METHOD.md#results)). But it learned from these same recordings, so it can't be tested fairly on them. Mine was scored only on births it had not learned from. It also looks only 18 seconds ahead, so one day it could be tested beside a running monitor.
+**Why not use the network from Lille?** For a finished recording, the one that team published in 2022 is probably the stronger detector ([how the two compare](docs/METHOD.md#results)). But it learned from these same recordings, so it can't be tested fairly on them. I don't claim the best detector. What I add is a test that anyone can repeat, and a review in which a person decides. Another network could be put into both. Mine answers after 18 seconds, so one day it could be tested beside a running monitor.
 
-**It knows when to stop.** Without enough to go on it says "can't tell". Under 110 it only asks whose number it is, because that could also be a baby in trouble. [No answer ever says that the baby is fine](docs/decisions/0002-never-say-the-baby-is-fine.md).
+**It knows when to stop.** Without enough to go on it says "can't tell". If the monitor shows less than 110, it only asks whose heart that is, because it could be the baby's own, slowing down. [No answer ever says that the baby is fine](docs/decisions/0002-never-say-the-baby-is-fine.md).
 
 ## Run it
 

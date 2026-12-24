@@ -169,6 +169,7 @@ const files = {
           'counts',
           'ordinary',
           'demo_list',
+          'early_networks',
         ].map((n) => [n, json(root, `results/${n}.json`)]),
       ),
       claims = json(root, 'claims.json'),

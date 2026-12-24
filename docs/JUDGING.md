@@ -14,19 +14,19 @@
 
 - **75 births in which belt and electrode belong together.** The files were public, but nothing said which ones are from the same birth. Their contraction curves did.
 - **A test that anyone can repeat**, with the baby's own electrode as the judge.
-- **A review in which a person decides before the AI speaks.**
+- **A review in which a person judges each moment before any answer is shown.** The AI only picks the moments.
 
-Networks for this mix-up exist. For a finished recording the one the Lille team published in 2022 is probably the stronger detector, but it learned from these same recordings, so it can't be tested fairly on them. [How the two compare](METHOD.md#results).
+Networks for this mix-up exist. For a finished recording the one the Lille team published in 2022 is probably the stronger detector, but it learned from these same recordings, so it can't be tested fairly on them. It could be put into this test and this review. [How the two compare](METHOD.md#results).
 
 ## The five criteria, and where the proof is
 
 | Criterion | What to look at | Proof |
 |---|---|---|
-| Real-World Impact & Relevance | A known cause of delay at births, and a list that shows a review team where to look: 153 moments in 22 hours of recording | [The problem](../README.md#the-problem), [where its figures come from](SOURCES.md) |
+| Real-World Impact & Relevance | A known cause of delay at births, and a list that shows a review team where to look, in recordings they now search by hand | [The problem](../README.md#the-problem), [where its figures come from](SOURCES.md) |
 | Technical Implementation & AI Use | My own network, trained for this one question and scored once on 50 births it had never seen: 58% of the wrong seconds found, by a simulated alarm 31%, with equally many false flags | [The network](../pipeline/heartbeat/model.py), [test plan](PROTOCOL.md), [result](../results/test.json), [a test that it never sees the electrode or the future](../web/test/blind.test.ts) |
-| Innovation & Creativity | Two public sets of files, joined by their contraction curves, so that the baby's own sensor is the judge. A person decides before the AI speaks | [How they were matched](decisions/0001-pair-the-public-files.md), [the code](../pipeline/heartbeat/pair.py), [why the person decides first](decisions/0005-the-person-decides-first.md) |
+| Innovation & Creativity | Two public sets of files, joined by their contraction curves, so that the baby's own sensor is the judge. A person judges each moment before any answer is shown | [How they were matched](decisions/0001-pair-the-public-files.md), [the code](../pipeline/heartbeat/pair.py), [why the person decides first](decisions/0005-the-person-decides-first.md) |
 | Execution & Completeness | A question to answer, 11 births to review, a record to print, your own files. No server | [The demo](https://sebastiandrazsky.github.io/whose-heartbeat/), [the tests that click through it](../web/e2e/journey.spec.ts), [run it yourself](../README.md#run-it) |
-| Presentation & Communication | A film under three minutes, this tour, and a list of my mistakes | [The film in words](TRANSCRIPT.md), [what went wrong](CORRECTIONS.md) |
+| Presentation & Communication | A film under three minutes, this tour, and a list of what went wrong | [The film in words](TRANSCRIPT.md), [what went wrong](CORRECTIONS.md) |
 
 ## What is real
 

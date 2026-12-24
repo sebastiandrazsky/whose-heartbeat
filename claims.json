@@ -119,7 +119,7 @@
   ]
  },
  {
-  "as": "After more than a minute without one, the alarm found {%}% and my AI {%}%. In this silent time it also flagged {%}% of the correct seconds.",
+  "as": "After more than a minute without one, the alarm found {%}% and my AI {%}%. In this silent time it also flagged {%}% of the correct seconds",
   "from": [
    "test/sensor off/rates/Simulated monitor alarm/caught",
    "test/sensor off/rates/This model/caught",
@@ -751,10 +751,8 @@
   ]
  },
  {
-  "as": "If the births are drawn again at random, my lead over the simulated alarm stays between {%} and {%} points. My AI found more in {n} births, the alarm in {n}, and in {n} they were equal.",
+  "as": "My AI found more in {n} births, the alarm in {n}, and in {n} they were equal.",
   "from": [
-   "test/same_false_flags_interval_95/difference/0",
-   "test/same_false_flags_interval_95/difference/1",
    "test/same_false_flags_interval_95/births_where_more_was_caught_by/model",
    "test/same_false_flags_interval_95/births_where_more_was_caught_by/alarm",
    "test/same_false_flags_interval_95/births_where_more_was_caught_by/equal"
@@ -782,6 +780,66 @@
    "ordinary/design births, moments on the list/all/real",
    "ordinary/design births, moments on the list/under 5%/real",
    "ordinary/design births, moments on the list/under 5%/checked"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "If the births are drawn again at random, my lead over the simulated alarm lies between {%} and {%} points in 95 of 100 draws.",
+  "from": [
+   "test/same_false_flags_interval_95/difference/0",
+   "test/same_false_flags_interval_95/difference/1"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "With the settings of the demo my AI caught {n} of the {n} wrong stretches that lasted 15 seconds or more, the alarm {n}.",
+  "from": [
+   "test/events/This model/caught",
+   "test/events/This model/events",
+   "test/events/Simulated monitor alarm/caught"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "{%}% of its false flags are seconds in which both hearts beat almost equally fast.",
+  "from": [
+   "counts/locked births/false_alarms_with_both_hearts_alike"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "on the design births, the alarm found {%}% with almost no false flags, and with as few my AI found only {%}%.",
+  "from": [
+   "ordinary/design births, without seconds with both hearts alike/alarm_caught",
+   "ordinary/design births, without seconds with both hearts alike/model_caught_at_the_alarms_share"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "comes closer: {%}% against my {%}% on the design births.",
+  "from": [
+   "opponents/looking_both_ways/same_false_flags/0/caught/Rule that looks both ways",
+   "opponents/looking_both_ways/same_false_flags/0/caught/This model"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "It found {%}% of what they had marked, but in {%}% of the time in which a baby's heart really was slow, it said \"the mother\"",
+  "from": [
+   "early_networks/networks/0/expert_labels_found",
+   "early_networks/networks/0/slow_baby_dismissed"
   ],
   "in": [
    "README.md"
