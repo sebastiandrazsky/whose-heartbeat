@@ -33,25 +33,12 @@
   ]
  },
  {
-  "as": "On the {n} births I designed it with (*design births*, no test result), my AI flagged {%}% of these seconds and the alarm {%}%. In another {%}% my AI said \"can't tell\".",
+  "as": "On the design births (the {n} births I designed it with, no test result), my AI flagged {%}% of these seconds and the alarm {%}%. In another {%}% my AI said \"can't tell\".",
   "from": [
    "dev/births",
    "ordinary/design births, a normal number over a slow heart/This model/flagged",
    "ordinary/design births, a normal number over a slow heart/Simulated monitor alarm/flagged",
    "ordinary/design births, a normal number over a slow heart/This model/cannot_tell"
-  ],
-  "in": [
-   "README.md"
-  ]
- },
- {
-  "as": "A simple rule that may look five minutes ahead as well as back found {%}% on the design births, my AI {%}%. That lead could be chance too, but in the {n} births with few wrong numbers the rule found {%}% and my AI {%}%.",
-  "from": [
-   "opponents/looking_both_ways/same_false_flags/0/caught/Rule that looks both ways",
-   "opponents/looking_both_ways/same_false_flags/0/caught/This model",
-   "opponents/looking_both_ways/births_with_few_wrong_numbers/births",
-   "opponents/looking_both_ways/births_with_few_wrong_numbers/caught/Rule that looks both ways",
-   "opponents/looking_both_ways/births_with_few_wrong_numbers/caught/This model"
   ],
   "in": [
    "README.md"
@@ -676,11 +663,13 @@
   ]
  },
  {
-  "as": "The {%}% comes mostly from {n} births in which the screen was wrong very often. They hold {%}% of all wrong seconds.",
+  "as": "The {%}% comes mostly from {n} births in which the screen was wrong very often. They hold {%}% of all wrong seconds. There my AI also flagged {%}% of the correct seconds by mistake, the alarm {%}%.",
   "from": [
    "test/same_false_flags/0/model_caught",
    "ordinary/locked births/30% or more/births",
-   "ordinary/locked births/30% or more/share_of_all_wrong_seconds"
+   "ordinary/locked births/30% or more/share_of_all_wrong_seconds",
+   "ordinary/locked births/30% or more/model_false",
+   "ordinary/locked births/30% or more/alarm_false"
   ],
   "in": [
    "README.md"
@@ -729,7 +718,7 @@
   ]
  },
  {
-  "as": "But my lead over the trees could be chance: its range goes from {%} to +{%} points.",
+  "as": "My lead over the trees could be chance: its range goes from {%} to +{%} points.",
   "from": [
    "by_hand/model_minus_trees_95/0",
    "by_hand/model_minus_trees_95/1"
@@ -759,6 +748,43 @@
   ],
   "in": [
    "docs/METHOD.md"
+  ]
+ },
+ {
+  "as": "If the births are drawn again at random, my lead over the simulated alarm stays between {%} and {%} points. My AI found more in {n} births, the alarm in {n}, and in {n} they were equal.",
+  "from": [
+   "test/same_false_flags_interval_95/difference/0",
+   "test/same_false_flags_interval_95/difference/1",
+   "test/same_false_flags_interval_95/births_where_more_was_caught_by/model",
+   "test/same_false_flags_interval_95/births_where_more_was_caught_by/alarm",
+   "test/same_false_flags_interval_95/births_where_more_was_caught_by/equal"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "For the {n} births I designed with, the same comparison is [stored](results/opponents.json): the rule found {%}%, the trees {%}% and my AI {%}%.",
+  "from": [
+   "opponents/births",
+   "opponents/same_false_flags/0/caught/Patient rule",
+   "opponents/same_false_flags/0/caught/Decision trees",
+   "opponents/same_false_flags/0/caught/This model"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "On the design births the electrode could check {n} of them, and [{n} were](docs/METHOD.md#results). In births with few wrong numbers it was only {n} of {n}.",
+  "from": [
+   "ordinary/design births, moments on the list/all/checked",
+   "ordinary/design births, moments on the list/all/real",
+   "ordinary/design births, moments on the list/under 5%/real",
+   "ordinary/design births, moments on the list/under 5%/checked"
+  ],
+  "in": [
+   "README.md"
   ]
  }
 ]

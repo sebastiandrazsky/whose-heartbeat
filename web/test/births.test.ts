@@ -65,16 +65,19 @@ test('what the lists of the eleven births hold is stored in results/demo_list.js
     moments: 0,
     stretches_left_out: 0,
     minutes: 0,
+    minutes_on_the_list: 0,
     minutes_marked_cannot_tell: 0,
     five_minute_marks: { look_again: 0, cannot_tell: 0, no_mixup_found: 0 },
   };
   let seconds = 0,
+    held = 0,
     open = 0;
   for (const c of library.clips) {
     const s = birth(c.id),
       deaf = s.deaf(),
       list = s.moments().filter((m) => m.sure || deaf);
     n.moments += list.length;
+    held += list.reduce((t, m) => t + m.to - m.from, 0);
     n.stretches_left_out += s.outside(list).stretches.length;
     seconds += s.recording.seconds;
     for (const b of s.record()) {
@@ -85,6 +88,7 @@ test('what the lists of the eleven births hold is stored in results/demo_list.js
     }
   }
   n.minutes = seconds / 60;
+  n.minutes_on_the_list = held / 60;
   n.minutes_marked_cannot_tell = open / 60;
   await expect(`${JSON.stringify(n, null, 1)}\n`).toMatchFileSnapshot('../../results/demo_list.json');
   // The README calls it almost a third.

@@ -281,7 +281,7 @@ function video(path) {
 
 async function repository() {
   const list = (await run('git', ['ls-files'], ROOT)).trim().split('\n');
-  const names = ['kickoff', 'needs_user', 'perks_and_awards', '.env', 'vault/'];
+  const names = ['.env', 'vault/', 'private/', ...(process.env.PRIVATE_NAMES ?? '').split(',').filter(Boolean)];
   const bad = list.filter((f) => names.some((n) => f.toLowerCase().includes(n)));
   need(!bad.length, `private files are tracked: ${bad}`);
   const past = (await run('git', ['log', '--all', '--name-only', '--format=%ae'], ROOT)).toLowerCase();

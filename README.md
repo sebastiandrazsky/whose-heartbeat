@@ -10,9 +10,9 @@ This mix-up can delay help. In 13 of 34 closed legal cases in Canada in which ba
 
 *One moment, picked by hand.* The monitor says 137, a normal number for a baby. In the same second, the sensor on the baby's head (electrode) says 61. The monitor had most likely found the mother's heart. The recording does not say whether anyone noticed, or how the baby did. In the demo my AI also flags more correct seconds by mistake than the alarm, 6.0% against 3.3%.
 
-**Does it work?** On 50 births it had never seen, my AI found **58% of the wrong seconds**. A simulated monitor alarm with the same share of false flags found 31%. [Results and limits](#results)
+**Does it work?** On 50 births it had never seen, my AI found **58% of the wrong seconds**. A simulated monitor alarm with the same share of false flags found 31%. Wrong numbers that look normal are harder: of those it found about a third. [Results and limits](#results)
 
-## Why I built this
+## Why this matters to me
 
 I was there when someone was being born. There was a major complication. The technology failed. They almost didn't make it.
 
@@ -52,29 +52,28 @@ The recipe for the network and the test were [written down first](docs/PROTOCOL.
 | Boosted trees, a simpler AI * | 50% |
 | **My AI** | **58%** |
 
-Fixed rules found fewer, methods that learn found more. But my lead over the trees could be chance: its range goes from -2 to +18 points.
+If the births are drawn again at random, my lead over the simulated alarm stays between 18 and 38 points. My AI found more in 29 births, the alarm in 4, and in 12 they were equal. My lead over the trees could be chance: its range goes from -2 to +18 points.
 
-\* [Run later](docs/PROTOCOL.md#after-the-locked-test), outside the plan. These figures were noted by hand, the output of that run was not kept.
+\* [Run later](docs/PROTOCOL.md#after-the-locked-test), outside the plan. These figures were noted by hand, the output of that run was not kept. For the 25 births I designed with, the same comparison is [stored](results/opponents.json): the rule found 26%, the trees 42% and my AI 48%.
 
 | Share of wrong seconds found | Simulated monitor alarm | My AI | Correct seconds flagged by mistake |
 |---|---|---|---|
 | The 27 births with few wrong numbers, under 5% of the checked seconds | 7% | **26%** | 1.6% and 1.4% |
 | Settings of the demo, fixed in advance on other births | 31% | **70%** | 3.3% and 6.0% |
 
-**The dangerous seconds** are those in which a normal number hides a slow heart. With the settings of the demo my AI let 8% of them pass without a flag or a "can't tell", the simulated alarm 82%, and an alarm that also reports a silent sensor 58%. On the 25 births I designed it with (*design births*, no test result), my AI flagged 39% of these seconds and the alarm 2%. In another 49% my AI said "can't tell".
-
-A simple rule that may look five minutes ahead as well as back found 38% on the design births, my AI 48%. That lead could be chance too, but in the 13 births with few wrong numbers the rule found 0% and my AI 44%.
+**The dangerous seconds** are those in which a normal number hides a slow heart. With the settings of the demo my AI let 8% of them pass without a flag or a "can't tell", the simulated alarm 82%, and an alarm that also reports a silent sensor 58%. On the design births (the 25 births I designed it with, no test result), my AI flagged 39% of these seconds and the alarm 2%. In another 49% my AI said "can't tell".
 
 *Wrong* means more than 20 beats a minute away from the electrode, for whatever reason. In 38% of these seconds the screen was within 10 beats of the mother's pulse. In 50% of the wrong seconds the mother's sensor gave no number. The rest can be noise, or a slow heart counted twice.
 
 **Where it is weak**
 
-- The 58% comes mostly from 11 births in which the screen was wrong very often. They hold 66% of all wrong seconds.
-- In births with few wrong numbers, most moments on its list are false alarms. The list also misses some: 34 wrong stretches in the 11 births of the demo.
+- The 58% comes mostly from 11 births in which the screen was wrong very often. They hold 66% of all wrong seconds. There my AI also flagged 19% of the correct seconds by mistake, the alarm 14%.
+- Not every moment on its list is real. On the design births the electrode could check 83 of them, and [52 were](docs/METHOD.md#results). In births with few wrong numbers it was only 2 of 10. The list also misses some: 34 wrong stretches in the 11 births of the demo.
 - *Found* also counts a flagged number under 110, where my AI only asks whose it is. On the design births that was 67% of what it found. A wrong number of 110 or more looks normal and is harder to find: there it found 33% and the alarm 3%.
 - It is careful at a price: with the settings of the demo it also answers "can't tell" in 28% of the correct seconds.
 - The alarm is simulated. Makers use different rules.
 - All recordings come from one hospital and one brand of monitor. They have no patient numbers, so I can't rule out that another hour of a test birth was in the training.
+- Before the split into design and test births, one early test of a simpler model looked at all 75. No choice was taken from it ([the protocol](docs/PROTOCOL.md#births) tells it).
 
 ## How my AI works
 
@@ -82,11 +81,11 @@ A simple rule that may look five minutes ahead as well as back found 38% on the 
 
 It is a [small network of my own](pipeline/heartbeat/model.py), not a chatbot: 11 layers, 65,857 parameters, trained on a laptop with about 700 recording files. For every second it looks back over about eleven minutes of the belt, the mother's pulse and the contractions. The contractions brought no measurable gain, their real use was to match the files. Then it says how likely it is that the number on the screen is not the baby's. It [never sees the electrode](web/test/blind.test.ts), and it runs in your browser.
 
-**Why another network?** For a finished recording, the network the Lille team published in 2022 is probably the stronger detector ([how the two compare](docs/METHOD.md#results)). Two things were missing: a test that anyone can repeat, with the baby's own electrode as the judge, and a review in which a person decides before the AI speaks. Mine also looks only 18 seconds ahead, so one day it could be tested beside a running monitor.
-
 **Why not simply compare the two heart rates?** In half of the wrong seconds there was nothing to compare the screen with, because the mother's sensor gave no number. After more than a minute without one, the alarm found 0% and my AI 44%. In this silent time it also flagged 12% of the correct seconds.
 
-**Who told it the truth?** The recordings from the belt and from the electrode were public, but as separate files without a list of what belongs together. Both hold the same contraction curve, number for number. That is how I [found the pairs](docs/decisions/0001-pair-the-public-files.md) of 75 births. So the electrode could teach my AI, beside the labels of the hospital's experts.
+**Who told it the truth?** The recordings from the belt and from the electrode were public, but as separate files without a list of what belongs together. Both hold the same contraction curve, number for number. That is how I [found the pairs](docs/decisions/0001-pair-the-public-files.md) of 75 births. So the electrode could teach my AI, beside the labels of the hospital's experts, and anyone can repeat the test with it as the judge.
+
+**Why another network?** For a finished recording, the one the Lille team published in 2022 is probably the stronger detector ([how the two compare](docs/METHOD.md#results)). But it learned from these same recordings, so it can't be tested fairly on them. Mine was scored only on births it had not learned from. It also looks only 18 seconds ahead, so one day it could be tested beside a running monitor.
 
 **It knows when to stop.** Without enough to go on it says "can't tell". Under 110 it only asks whose number it is, because that could also be a baby in trouble. [No answer ever says that the baby is fine](docs/decisions/0002-never-say-the-baby-is-fine.md).
 
