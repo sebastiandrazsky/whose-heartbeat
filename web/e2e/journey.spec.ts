@@ -2589,7 +2589,9 @@ test('own file: what came of it is on the screen and has the keyboard, on a phon
   const input = page.locator('#files'),
     problems = page.locator('.problems'),
     photo = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(90_000, 0xa7)]),
-    table = Buffer.from('belt,mother\n' + '140,80\n'.repeat(4 * 700));
+    table = Buffer.from(
+      'seconds,belt,mother\n' + Array.from({ length: 2800 }, (_, i) => `${i / 4},140,80\n`).join(''),
+    );
   for (const [name, buffer] of [
     ['photo.jpg', photo],
     ['small.jpg', photo.subarray(0, 20)],
@@ -2621,8 +2623,16 @@ test('own file: what came of it is on the screen and has the keyboard, on a phon
   );
   await expect(problems).toBeInViewport({ ratio: 1 });
   await expect(page.locator('.births tbody tr')).toHaveCount(2);
+  // So is one without any time.
+  const bare = 'belt,mother\n' + '140,80\n'.repeat(1200);
+  await input.setInputFiles([{ name: 'bare.csv', mimeType: 'text/csv', buffer: Buffer.from(bare) }]);
+  await expect(problems).toHaveText(
+    'bare.csv: Check that this recording is 5 minutes long. The table has no times, so four rows were read as one second.',
+  );
+  await expect(problems).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.births tbody tr')).toHaveCount(3);
   await input.setInputFiles([
-    { name: 'delivery-room-2-monday-night.csv', mimeType: 'text/csv', buffer: table.subarray(0, -7) },
+    { name: 'delivery-room-2-monday-night.csv', mimeType: 'text/csv', buffer: table.subarray(0, -14) },
   ]);
   await expect(go).toHaveText('Go through delivery-…-night');
   await go.click();
