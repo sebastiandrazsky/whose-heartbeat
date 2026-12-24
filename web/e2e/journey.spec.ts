@@ -1557,6 +1557,50 @@ test('review: an answer from the first page about a stretch the AI left out is k
   await expect(row).not.toContainText('answer seen before');
 });
 
+test(
+  'review: only what was really on the screen counts as seen, and the first answer on the first page stays',
+  { tag: '@laptop' },
+  async ({ page }) => {
+    const because = page.locator('.because'),
+      row = (at: string) => page.locator('.sheet tbody tr').filter({ hasText: at }),
+      say = (name: string) => page.getByRole('button', { name, exact: true }).click();
+    // A second answer to the same question does not replace the first one.
+    await page.goto('/#moment?case=1');
+    await say('The mother’s');
+    await expect(page.getByRole('button', { name: 'See what came after' })).toBeVisible();
+    await page.goto('/#moment?case=2');
+    await expect(page.getByRole('button', { name: 'Neither' })).toBeVisible();
+    await page.goto('/#moment?case=1');
+    await say('The baby’s');
+    // The replay is left just after the AI's first flag, 19 seconds into moment 8.
+    await say('See what came after');
+    await expect(page.locator('.caption')).toHaveText(/^It happened again a minute later/);
+    await page.goto('/#review?birth=DopMHRTrain0157');
+    await expect(because).toContainText(
+      'This was your answer on the first page. You have seen the answer to moment 8. Moments 1 to 6 come at the end',
+    );
+    await expect(row('1:59:01')).toContainText('the mother’s');
+    await expect(row('1:59:01')).not.toContainText('answer seen before');
+    // Whoever lets time run on the first page sees more than the minute.
+    await page.goto('/#moment?case=5');
+    await say('The baby’s');
+    await say('Play it second by second');
+    await page.getByRole('slider', { name: 'Time in the recording' }).press('End');
+    await page.goto('/#review?birth=DopMHRTrain0154');
+    await expect(because).toContainText('You have seen the answers to moments 30 and 32.');
+    // An answer after the electrode's is marked.
+    await page.goto('/#moment?case=2');
+    await say('Just show me');
+    await expect(page.locator('.caption')).toContainText('The blue line is from an electrode');
+    await page.goto('/#moment?case=3');
+    await expect(page.getByRole('button', { name: 'Neither' })).toBeVisible();
+    await page.goto('/#moment?case=2');
+    await say('The mother’s');
+    await page.goto('/#review?birth=DopMHRTrain0147');
+    await expect(row('2:28:09')).toContainText('the mother’sanswer seen before');
+  },
+);
+
 test('review after the finished record: nothing there is new any more, and the page says so', async ({
   page,
 }) => {
