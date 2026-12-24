@@ -142,9 +142,7 @@ export function opens(now: Open, mine: boolean, open: Open[], picked = false): s
     fresh = open.filter((m) => !m.known),
     names = (some: Open[]) => moments(some.map((m) => m.n)),
     them = (some: Open[]) => (some.length === 1 ? 'it' : 'them'),
-    seen =
-      known.length > 0 &&
-      `You have already seen the answer${known.length === 1 ? '' : 's'} to ${names(known)}`;
+    seen = known.length > 0 && `You have seen the answer${known.length === 1 ? '' : 's'} to ${names(known)}`;
   if (seen && stale(open))
     return `${seen}.${fresh.length ? ` ${upper(names(fresh))} ${fresh.length === 1 ? 'is' : 'are'} new, but no electrode can check ${them(fresh)}.` : ''}`;
   const first = picked ? now.n : Math.min(...[now, ...open].filter((m) => m.can).map((m) => m.n)),

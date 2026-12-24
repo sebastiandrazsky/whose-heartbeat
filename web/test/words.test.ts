@@ -271,14 +271,14 @@ test('where a review opens, it says which answers were seen before and which mom
   const seven = list(11, [7, 8, 9, 10, 11], [7, 8, 9]);
   expect(stale(seven)).toBe(true);
   expect(said(seven, 7, true)).toBe(
-    'You have already seen the answers to moments 8 to 11. Moments 1 to 6 are new, but no electrode can check them.',
+    'You have seen the answers to moments 8 to 11. Moments 1 to 6 are new, but no electrode can check them.',
   );
   expect(said(seven, 7)).toBe(
-    'You have already seen the answers to moments 7 to 11. Moments 1 to 6 are new, but no electrode can check them.',
+    'You have seen the answers to moments 7 to 11. Moments 1 to 6 are new, but no electrode can check them.',
   );
   // Only the minute of the first page was seen.
   expect(said(list(11, [7], [7, 8, 9]), 8)).toBe(
-    'You have already seen the answer to moment 7, so we start with moment 8. Moments 1 to 6 come at the end.',
+    'You have seen the answer to moment 7, so we start with moment 8. Moments 1 to 6 come at the end.',
   );
   expect(said(list(11, [7], [7, 8, 9]), 7, true)).toBe(
     'Moments 1 to 6 come at the end, because no electrode can check them.',
@@ -291,12 +291,12 @@ test('where a review opens, it says which answers were seen before and which mom
   );
   expect(stale(five)).toBe(false);
   expect(said(five, 2)).toBe(
-    'You have already seen the answer to moment 19, so we start with moment 2. Moment 1 comes at the end.',
+    'You have seen the answer to moment 19, so we start with moment 2. Moment 1 comes at the end.',
   );
   // After the finished record nothing is new. In an own file nothing was seen, with an electrode or without one.
-  expect(said(list(3, [1, 2, 3], [2]), 2)).toBe('You have already seen the answers to moments 1 to 3.');
+  expect(said(list(3, [1, 2, 3], [2]), 2)).toBe('You have seen the answers to moments 1 to 3.');
   expect(said(list(4, [3, 4], [3]), 3)).toBe(
-    'You have already seen the answers to moments 3 and 4. Moments 1 and 2 are new, but no electrode can check them.',
+    'You have seen the answers to moments 3 and 4. Moments 1 and 2 are new, but no electrode can check them.',
   );
   expect(said(list(3, [], [2, 3]), 2)).toBe(
     'We start with moment 2, because the electrode can check it. Moment 1 comes at the end.',

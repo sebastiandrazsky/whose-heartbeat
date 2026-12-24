@@ -2109,6 +2109,30 @@ summary {
   justify-content: flex-start;
   gap: 8px;
 }
+/* Three buttons beside the text would leave it too little room, so they stand under it, like the answers. */
+@media (min-width: 1180px) {
+  .dock:has(.offer) {
+    grid-template-columns: auto 1fr;
+    column-gap: 20px;
+  }
+  .dock:has(.offer) .talk {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    min-height: 0;
+  }
+  .dock:has(.offer) .because {
+    max-width: none;
+  }
+}
+/* On a smaller screen that would push them over the edge. There the third one gets a line of its own. */
+@media (max-width: 1179px) {
+  .dock .acts:has(.offer) {
+    max-width: 350px;
+  }
+  .dock .acts > .offer {
+    order: 1;
+  }
+}
 .dock:has(.open) .acts .outlined {
   padding: 0 13px 2px;
 }

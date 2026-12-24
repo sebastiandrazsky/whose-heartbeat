@@ -624,10 +624,11 @@ export async function reviewView(
     const begins = handed && now === seen ? order(now) : [];
     because.replaceChildren(
       ...(handed && now === seen ? ['This was your answer on the first page. ', ...begins] : []),
-      h('span', { class: begins.length ? 'routine' : null }, rest),
+      ...(begins.length ? [] : [rest]),
     );
     swap([
       forward(),
+      ...(begins.length && offers() ? [another('outlined offer')] : []),
       button('Change', 'plain', () => {
         again = true;
         refresh();

@@ -1329,11 +1329,38 @@ test('review after the replay: it says what was seen before, marks it in the rec
     sum = page.locator('.sheet .sum').last(),
     first = page.getByText('Decide first.', { exact: false }),
     other = page.getByRole('link', { name: 'Review a birth you have not seen' });
-  // The first answer came before the electrode's. The moments after it were in the replay.
-  await expect(because).toContainText(
-    'This was your answer on the first page. You have already seen the answers to moments 8 to 11. Moments 1 to 6 are new, but no electrode can check them. Review a birth you have not seen.',
+  // The first answer came before the electrode's. The moments after it were in the replay. The first page has just told the counts.
+  await expect(because).toHaveText(
+    'This was your answer on the first page. You have seen the answers to moments 8 to 11. Moments 1 to 6 are new, but no electrode can check them. ',
   );
-  await expect(other).toBeInViewport({ ratio: 1 });
+  // The better way on is a button beside the first one, and nothing of the answer is cut off.
+  await expect(page.locator('.dock .acts > *')).toHaveText([
+    /^Next, 10 to decide/,
+    'Review a birth you have not seen',
+    'Change',
+  ]);
+  await expect(other).toHaveClass(/outlined/);
+  for (const [width, height] of isMobile
+    ? [[390, 844]]
+    : [
+        [1280, 720],
+        [1440, 900],
+      ]) {
+    await page.setViewportSize({ width, height });
+    for (const e of [
+      page.locator('.what'),
+      because,
+      other,
+      ...(await page.locator('.dock button:visible').all()),
+    ])
+      await expect(e, `at ${width} by ${height}`).toBeInViewport({ ratio: 1 });
+  }
+  if (!isMobile) {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    for (const e of await page.locator('.dock .acts > *').all())
+      await expect(e, 'at 1024 by 768').toBeInViewport({ ratio: 1 });
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
   await expect(row('1:59:01')).toContainText('the baby’s');
   await expect(page.locator('.sheet').getByText('answer seen before')).toHaveCount(0);
   await page.getByRole('button', { name: /^Next/ }).click();
@@ -1371,7 +1398,7 @@ test('review after the replay: it says what was seen before, marks it in the rec
   await page.goto('/#review?birth=DopMHRTrain0158');
   await expect(asks(page)).toBeVisible();
   await expect(because).toContainText('We start with moment 5, because the electrode can check it.');
-  await expect(because).not.toContainText('already seen');
+  await expect(because).not.toContainText('You have seen');
   if (!isMobile) await expect(first).toBeVisible();
 });
 
@@ -1490,7 +1517,7 @@ test('review after the finished record: nothing there is new any more, and the p
   await page.getByRole('button', { name: 'Clear the example' }).click();
   await expect(asks(page)).toBeVisible();
   await expect(page.locator('.because')).toHaveText(
-    'You have already seen the answers to moments 1 to 11. Review a birth you have not seen. ',
+    'You have seen the answers to moments 1 to 11. Review a birth you have not seen. ',
   );
   await page.getByRole('button', { name: /^The mother’s/ }).click();
   await expect(page.locator('.sheet tr[aria-current]')).toContainText('answer seen before');
