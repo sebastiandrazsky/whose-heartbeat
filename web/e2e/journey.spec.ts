@@ -383,7 +383,7 @@ test(
     await expect(page.locator('.caption')).toContainText(BLUE.trim());
     // So does the way back from the evidence.
     await page.getByRole('link', { name: 'See how it was tested' }).click();
-    await expect(page.locator('.compare').first()).toBeVisible();
+    await expect(page.locator('.all-wrong')).toBeVisible();
     await page.goBack();
     await expect(page.locator('.caption')).toContainText(BLUE.trim());
     // The name of the site leads back to the first question, however often.
@@ -2342,6 +2342,11 @@ test('evidence: what stays open is short and names every weakness, the rest says
     'Its authors report 93% on 30 routine recordings judged by experts, and 53% where the electrode was the judge. A race on these test births would not be fair, because that network learned from them.',
   ])
     await expect(faults).toContainText(said);
+  // From here the way goes on to a birth.
+  await expect(page.getByRole('link', { name: 'Go through a birth yourself' })).toHaveAttribute(
+    'href',
+    '#review',
+  );
   const lines = page.locator('.fold');
   await expect(lines).toHaveCount(12);
   await expect(page.locator('.fold[open]')).toHaveCount(0);
