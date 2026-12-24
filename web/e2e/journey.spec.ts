@@ -530,7 +530,7 @@ test('the first screen and a shared link tell a stranger what goes wrong and wha
   for (const name of ['meta[name="description"]', 'meta[property="og:description"]'])
     await expect(page.locator(name)).toHaveAttribute(
       'content',
-      "During a birth, the heart monitor can pick up the mother's heartbeat and show it as the baby's. A baby in trouble can then look fine. This AI goes through the recording afterwards and marks where this may have happened, so that midwives and doctors can learn from it.",
+      "During a birth, the heart monitor can pick up the mother's heartbeat and show it as the baby's. A baby in trouble can then look fine. This AI goes through the recording afterwards and marks where to look, so that midwives and doctors can learn from it.",
     );
   // Right under the headline, in view without scrolling.
   const says = page.locator('.task p');
