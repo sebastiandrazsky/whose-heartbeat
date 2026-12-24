@@ -91,13 +91,13 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
       h('span', { class: 'unseen' }, 'Every five minutes'),
       scale,
     ),
-    state = h('p', { class: 'state', role: 'status' }),
+    state = h('p', { class: 'state', role: 'status', tabindex: -1 }),
     problems = h('ul', { class: 'problems', tabindex: -1 });
   let sums: Block[] = [],
     total = 0,
     busy = false;
   const key = h('div', { class: 'key' });
-  /** What has been read so far, in words and as the sum of all blocks. A recording that needed a second try counts as soon as it is there. */
+  /** What has been read so far, in words and as the sum of all boxes. A recording that needed a second try counts as soon as it is there. */
   function tell(spent = 0): void {
     const length = Math.round(total / 60),
       much =
@@ -109,7 +109,13 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
       ? `${much} of recording read${spent ? ` in ${spent} ${spent === 1 ? 'second' : 'seconds'}` : ''}, on this computer.`
       : 'No recording has been read yet.';
   }
-  let rows: { row: HTMLTableRowElement; look: number; sheet: Sheet }[] = [],
+  let rows: {
+      id: string;
+      row: HTMLTableRowElement;
+      look: number;
+      sheet: Sheet;
+      /** Only while it is not read. */ complain?: () => void;
+    }[] = [],
     longest = 1;
   const watch = new ResizeObserver(() => {
     hourMarks(scale, longest);
@@ -117,6 +123,43 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
   });
   watch.observe(axis);
   signal.addEventListener('abort', () => watch.disconnect());
+
+  /** The solid button: the birth to start with, or the visitor's own file. When that one could not be read it leads nowhere. */
+  const start = h('a', { class: 'solid' });
+  let latest = '';
+  function lead(): void {
+    const own = list.own ? (opened.find((o) => o.id === latest) ?? opened.at(-1)) : undefined;
+    start.textContent = own
+      ? `Go through ${own.name.length > 18 ? `${own.name.slice(0, 9)}…${own.name.slice(-6)}` : own.name}`
+      : `Start with Birth ${clips.findIndex((c) => c.id === UNSEEN.birth) + 1}`;
+    if (rows.find((r) => r.id === (own?.id ?? UNSEEN.birth))?.complain) {
+      start.removeAttribute('href');
+      start.setAttribute('role', 'link');
+      start.setAttribute('aria-disabled', 'true');
+      return;
+    }
+    start.setAttribute('href', own ? `#review?birth=${encodeURIComponent(own.id)}` : OFFERED);
+    start.removeAttribute('role');
+    start.removeAttribute('aria-disabled');
+  }
+  /** Said once for all that are missing. */
+  function missing(n: number): void {
+    state.replaceChildren(
+      `${n < rows.length ? `${n} of the ${rows.length} recordings could not` : n === 1 ? 'The recording could not' : 'None of the recordings could'} be read. ${reason.replace(/^Could not load the recording\. | and try again(?=\.$)/g, '')} `,
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'plain',
+          onclick: () => {
+            state.focus();
+            void show(list.own);
+          },
+        },
+        'Try again',
+      ),
+    );
+  }
 
   /** One birth on the sheet. Its line is there as soon as the file is, and turns black where the AI doubts it when the AI has read it. A recording that did not load can be tried again. Gives the seconds read. */
   function line(e: Entry): Promise<number> {
@@ -148,9 +191,10 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
       ),
       bar,
     );
-    const mine = { row, look: -1, sheet },
+    const mine: (typeof rows)[number] = { id: e.id, row, look: -1, sheet },
       read = (): Promise<number> => {
         said.textContent = 'Reading';
+        mine.complain = undefined;
         void e.recording().then(
           (r) => sheet.trace(r),
           () => {},
@@ -170,7 +214,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
               h(
                 'span',
                 { class: 'unseen' },
-                `, ${Math.round(e.seconds / 60)} minutes: ${n('look')} blocks of five minutes to look at again, ${n('open')} it can’t tell`,
+                `, ${Math.round(e.seconds / 60)} minutes: ${n('look')} boxes of five minutes to look at again, ${n('open')} it can’t tell`,
               ),
             );
             mine.look = n('look') / blocks.length;
@@ -179,6 +223,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
           },
           (error: Error) => {
             said.textContent = 'Not read';
+            reason = error.message;
             const again = h(
               'p',
               { class: 'quiet' },
@@ -195,13 +240,15 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
                         total += n;
                         if (!busy) tell();
                       }
+                      if (!n) mine.complain?.();
+                      lead();
                     });
                   },
                 },
                 'Try again',
               ),
             );
-            bar.replaceChildren(again);
+            mine.complain = () => bar.replaceChildren(again);
             return 0;
           },
         );
@@ -211,7 +258,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
     sheet.draw();
     return read();
   }
-  /** Puts the recordings with the largest share of blocks to look at again first. Only on request, so that no row moves while someone aims at it. */
+  /** Puts the recordings with the largest share of boxes to look at again first. Only on request, so that no row moves while someone aims at it. */
   const order = h(
     'select',
     { 'aria-label': 'Order' },
@@ -224,7 +271,8 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
     );
   order.addEventListener('change', rank);
 
-  let batch = 0;
+  let batch = 0,
+    reason = '';
   /** A newer list replaces an older one, even while the older one is still being read. */
   async function readAll(entries: Entry[], what: string): Promise<void> {
     const mine = ++batch,
@@ -253,7 +301,11 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
     );
     if (over()) return;
     busy = false;
+    lead();
     tell(Math.max(1, Math.round((performance.now() - started) / 1000)));
+    const unread = rows.filter((r) => r.complain);
+    if (unread.length > 1 || unread.length === rows.length) missing(unread.length);
+    else unread[0]?.complain?.();
   }
 
   const mine = (o: Opened): Entry => ({
@@ -314,6 +366,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
     const failed = problems.childElementCount > 0;
     open(failed);
     if (!good) return bring(problems);
+    latest = good;
     waiting.hidden = true;
     const reading = show(true);
     bring(failed ? problems : lists, failed ? problems : body.querySelector(`a[href$="=${good}"]`));
@@ -333,6 +386,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
   /** The recordings of the visitor, or the public births. Both stay one click away from each other. */
   async function show(own: boolean): Promise<void> {
     list.own = own && opened.length > 0;
+    lead();
     table.classList.toggle('own', list.own);
     about.textContent = list.own
       ? `These are your recordings. They are read by a sixth network, which learned from all ${store.library.births} public recordings.`
@@ -457,7 +511,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
         h(
           'p',
           {},
-          'A .fhrm file, the format of the public recordings from Lille. Or a .csv table with four rows for every second and the columns belt and mother, in beats a minute. The columns contractions and electrode are optional. Leave a cell empty when the monitor showed nothing. With a column seconds, the time of each row, the page also notices when rows are missing. Without it, it can’t. A belt number that repeats without any change for three seconds counts as held, not as new.',
+          'A .fhrm file, the format of the public recordings from Lille. Or a .csv table with four rows for every second and the columns belt and mother, in beats a minute. The columns contractions and electrode are optional. Leave a cell empty when the monitor showed nothing. With a column seconds, the time of each row, the page can also tell when rows are missing. Without it, it can’t. A belt number that repeats without any change for three seconds counts as held, not as new.',
         ),
         h(
           'p',
@@ -489,17 +543,13 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
         h(
           'p',
           { class: 'lede' },
-          'Every mark is five minutes. Black: look again. Striped: can’t tell. Pick a birth and decide each moment yourself.',
+          'Every box is five minutes. Black: look again. Striped: can’t tell. Pick a birth and decide each moment yourself.',
         ),
       ),
       h(
         'div',
         { class: 'tools' },
-        h(
-          'a',
-          { class: 'solid', href: OFFERED },
-          `Start with Birth ${clips.findIndex((c) => c.id === UNSEEN.birth) + 1}`,
-        ),
+        start,
         h('a', { class: 'plain', href: FINISHED }, 'See a finished record'),
         opener,
       ),
