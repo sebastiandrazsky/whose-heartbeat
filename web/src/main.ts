@@ -14,7 +14,7 @@ type View = (
 ) => void | Promise<void>;
 const view = document.querySelector<HTMLElement>('#view')!;
 const pages: Record<string, { title: string; show: View }> = {
-  moment: { title: 'Whose Heartbeat?', show: momentView },
+  moment: { title: 'Whose Heartbeat? When a birth monitor shows the wrong heart', show: momentView },
   review: {
     title: 'Review a birth',
     show: (root, data, signal, asked) =>

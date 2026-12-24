@@ -432,12 +432,30 @@ test(
   },
 );
 
+test('the first screen and a shared link tell a stranger what goes wrong, that it looks normal, and what the AI does', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle('Whose Heartbeat? When a birth monitor shows the wrong heart');
+  for (const name of ['meta[name="description"]', 'meta[property="og:description"]'])
+    await expect(page.locator(name)).toHaveAttribute(
+      'content',
+      "During a birth, the heart monitor can pick up the mother's heartbeat and show it as the baby's. A baby in trouble then looks fine. This AI goes through the recording afterwards and finds those minutes, so that midwives and doctors can learn from them.",
+    );
+  await expect(page.locator('.about')).toHaveText(
+    'A birth monitor can show the mother’s heartbeat as the baby’s. A baby in trouble then looks fine. Afterwards this AI finds those minutes in the recording, for midwives and doctors.',
+  );
+  await page.goto('/#evidence');
+  await expect(page).toHaveTitle('Evidence – Whose Heartbeat?');
+});
+
 test('two hearts: nothing overlaps, and everything is on the first screen', async ({ page, isMobile }) => {
   test.slow();
   for (const [width, height] of isMobile
     ? [
         [390, 844],
         [390, 664],
+        [375, 667],
         [360, 740],
         [320, 640],
       ]
@@ -490,6 +508,8 @@ test('two hearts: nothing overlaps, and everything is on the first screen', asyn
     expect.soft(await clash(words), `start ${at}`).toEqual([]);
     for (const b of await page.locator('.hands button').all())
       await expect.soft(b, at).toBeInViewport({ ratio: 0.95 });
+    // Beside the buttons the sentence about the AI is in view as well. On a phone it stands below them.
+    if (!isMobile) await expect.soft(page.locator('.about'), at).toBeInViewport({ ratio: 0.95 });
     for (const heart of ['baby', 'mother'] as const) {
       await slideTo(page, heart, isMobile ? 'touch' : 'mouse');
       expect.soft(await clash(words), `${heart} ${at}`).toEqual([]);
@@ -1110,7 +1130,7 @@ test('every case tells the truth about its second, and no words overlap', async 
     await page.goto(`/#moment?case=${i + 1}`);
     // Before the answer there is no blue line, so nothing speaks of one.
     await expect(page.locator('.purpose')).toContainText(
-      'finds the minutes in which a birth monitor was not showing the baby',
+      'A birth monitor can show the mother’s heartbeat as the baby’s. A baby in trouble then looks fine. Afterwards this AI finds those minutes in the recording, for midwives and doctors. It does not warn during a birth, and that has never been tried.',
     );
     await expect(page.getByText(/blue line/)).toHaveCount(0);
     await page.getByRole('button', { name: c.wrong ? 'The mother’s' : 'The baby’s', exact: true }).click();

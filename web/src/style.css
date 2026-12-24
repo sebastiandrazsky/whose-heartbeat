@@ -1311,9 +1311,11 @@ h2.large {
   left: var(--inset);
   margin-left: -4px;
 }
+/* wide enough for two lines on a laptop: a fourth would push the buttons beside it over the edge */
 .about {
+  flex: 1 1 27em;
+  max-width: 43em;
   margin-left: auto;
-  max-width: 25em;
   font-size: 17px;
   line-height: 1.35;
 }

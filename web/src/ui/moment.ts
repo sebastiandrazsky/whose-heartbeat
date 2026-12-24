@@ -347,14 +347,19 @@ export async function momentView(
         ),
     ),
     controls = h('div', { class: 'bar', hidden: true }),
+    /** For someone who knows nothing about it: what goes wrong, that it looks normal, and what the AI does, when and for whom. */
     FINDS =
-      'Whose Heartbeat? is an AI that finds the minutes in which a birth monitor was not showing the baby.',
+      'A birth monitor can show the mother’s heartbeat as the baby’s. A baby in trouble then looks fine. Afterwards this AI finds those minutes in the recording, for midwives and doctors.',
     MADE_FOR =
       'is made for midwives and doctors who go back through a birth to learn what happened. It does not warn during one, and that has never been tried.',
     /** Beside a count like “29 of 31”, or it would be read as the usual result. On the first page it stands under the belly, on a phone in short under the buttons and again below the belly. */
     PICKED = 'This is one of five moments picked by hand, not the average.',
     REPLAY = 'This is a replay. The AI has read recordings only, it has never listened during a birth.',
-    purpose = h('div', { class: 'purpose' }, h('p', {}, `${FINDS} It ${MADE_FOR}`)),
+    purpose = h(
+      'div',
+      { class: 'purpose' },
+      h('p', {}, `${FINDS} It does not warn during a birth, and that has never been tried.`),
+    ),
     /** What stands under the buttons, one or more paragraphs. */
     below = (...parts: (Node | string)[][]) => purpose.replaceChildren(...parts.map((t) => h('p', {}, ...t))),
     /** After the answer the headline has said what the AI does. On a narrow screen it leaves the blue line to this text. */
