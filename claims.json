@@ -539,5 +539,44 @@
   "in": [
    "docs/PROTOCOL.md"
   ]
+ },
+ {
+  "as": "In {%}% of these seconds the screen was within 10 beats of the mother's pulse.",
+  "from": [
+   "counts/locked births/wrong_seconds_near_the_mother"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "With the settings of the demo the AI also answers \"can't tell\" in {%}% of the correct seconds.",
+  "from": [
+   "test/all/rates/This model/right_doubted"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "The {%}% comes mostly from {n} births in which the screen was wrong very often. They hold {%}% of all wrong seconds.",
+  "from": [
+   "test/same_false_flags/0/model_caught",
+   "ordinary/locked births/30% or more/births",
+   "ordinary/locked births/30% or more/share_of_all_wrong_seconds"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "The list also misses some: {n} wrong stretches in the {n} births of the demo.",
+  "from": [
+   "demo_list/stretches_left_out",
+   "demo_list/births"
+  ],
+  "in": [
+   "README.md"
+  ]
  }
 ]
