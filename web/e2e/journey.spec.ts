@@ -932,7 +932,13 @@ test('two hearts: what the AI did stands on the first screen, and the chart stay
     await expect(caption, at).toHaveText(/My AI never saw this electrode/, { useInnerText: true });
     // Three lines on a laptop, four on a phone, five on a small one, where the question is as high.
     expect(await lines(page), at).toBeLessThanOrEqual(isMobile ? (width < 375 ? 5 : 4) : 3);
-    if (!isMobile) await expect(next, at).toBeInViewport({ ratio: 1 });
+    // The way on is in view without scrolling, also on a phone, where the belly makes room for it.
+    await expect(next, at).toBeInViewport({ ratio: 1 });
+    if (isMobile) {
+      const top = (what: string) => page.locator(what).evaluate((e) => e.getBoundingClientRect().top);
+      expect(await top('.belly'), at).toBeGreaterThan(await top('.bar'));
+      await expect(page.locator('.belly'), at).toBeVisible();
+    }
     // The chart may give way by a hair, from the question to the end of the answer.
     const tops = (await frames(page)).map((f) => f.chart);
     expect(Math.max(...tops) - Math.min(...tops), at).toBeLessThan(5);

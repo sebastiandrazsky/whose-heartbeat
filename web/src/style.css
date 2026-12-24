@@ -1281,7 +1281,7 @@ h2.large {
 .settled ~ .made-up .picked {
   opacity: 1;
 }
-/* On a phone there is room for three words of it: a second line would push the buttons off the screen. The rest stands below them. */
+/* On a phone there is room for three words of it: a second line would push the belly further off the screen. The rest stands below it. */
 .picked .brief,
 .purpose .by-hand {
   display: none;
@@ -1581,6 +1581,29 @@ h2.large {
   }
   .sought:not(.seeking) .caption {
     min-height: 0;
+  }
+  /* The answer has a way on, and it has to be in view. So the buttons stand right under the chart, and the belly below them. */
+  .sought:not(.seeking) {
+    display: flex;
+    flex-direction: column;
+  }
+  .sought:not(.seeking) .stage:not(.away, .running) {
+    display: contents;
+  }
+  .sought:not(.seeking) > .bar {
+    order: 1;
+    min-height: 120px;
+    align-content: flex-start;
+  }
+  .sought:not(.seeking) .made-up {
+    order: 2;
+  }
+  .sought:not(.seeking) .belly {
+    order: 3;
+    flex: none;
+  }
+  .sought:not(.seeking) > :is(.purpose, .problems, .rest) {
+    order: 4;
   }
   .belly {
     transition: margin-top 500ms var(--out);

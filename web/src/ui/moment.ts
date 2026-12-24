@@ -351,7 +351,7 @@ export async function momentView(
       'Whose Heartbeat? is an AI that finds the minutes in which a birth monitor was not showing the baby.',
     MADE_FOR =
       'is made for midwives and doctors who go back through a birth to learn what happened. It does not warn during one, and that has never been tried.',
-    /** Beside a count like “29 of 31”, or it would be read as the usual result. On the first page it stands under the belly, on a phone in short and again below the buttons. */
+    /** Beside a count like “29 of 31”, or it would be read as the usual result. On the first page it stands under the belly, on a phone in short under the buttons and again below the belly. */
     PICKED = 'This is one of five moments picked by hand, not the average.',
     REPLAY = 'This is a replay. The AI has read recordings only, it has never listened during a birth.',
     purpose = h('p', { class: 'purpose' }, `${FINDS} It ${MADE_FOR}`),
@@ -866,7 +866,7 @@ export async function momentView(
                 type: 'button',
                 class: 'plain',
                 onclick: () => {
-                  stage.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' });
+                  plot.root.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' });
                   void later();
                 },
               },
