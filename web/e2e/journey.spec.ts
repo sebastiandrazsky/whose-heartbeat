@@ -1510,7 +1510,8 @@ test('review: decide on a moment, then the electrode answers, then save', async 
   );
   // Neither the chart, the table nor the spoken text gives the answer away before the decision.
   const row = page.locator('.sheet tr[aria-current]');
-  await expect(page.locator('.track').first()).toHaveText(/hidden until you decide/);
+  // The line says it in one word where the column is narrow.
+  await expect(page.locator('.track').first()).toHaveText(/hidden( until you decide)?$/);
   await expect(page.locator('.column')).not.toContainText('61');
   await expect(slider(page)).not.toHaveAttribute('aria-valuetext', /electrode/);
   await expect(row).toContainText('hidden until you decide');

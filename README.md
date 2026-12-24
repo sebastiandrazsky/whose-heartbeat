@@ -6,7 +6,7 @@ This mix-up can delay help. In 13 of 34 closed legal cases in Canada in which ba
 
 **[Open it in your browser](https://sebastiandrazsky.github.io/whose-heartbeat/)**. No login, nothing to install, nothing to connect. Judging? [This three-minute tour](docs/JUDGING.md) says where to click and where the proof for each criterion is.
 
-![A recorded birth at 1:59:20. The monitor says 137. The electrode on the baby's head says 61. The mother's pulse, a dotted line, runs close to the monitor's line. The headline says: My AI caught 29 of these 31 seconds. A simulated alarm caught 3.](docs/images/reveal.png)
+![A recorded birth at 1:59:20. The monitor says 137. The electrode on the baby's head says 61. The mother's pulse, a dotted line, runs close to the monitor's line. The headline says: You took 137 for the baby's heart. It was most likely the mother's. My AI caught 29 of these 31 seconds, a simulated alarm 3.](docs/images/reveal.png)
 
 *One moment, picked by hand.* The monitor says 137, a normal number for a baby. In the same second, the sensor on the baby's head (electrode) says 61. The monitor had most likely found the mother's heart.
 
