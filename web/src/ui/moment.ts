@@ -1033,7 +1033,7 @@ export async function momentView(
         {},
         'I was there when someone was being born. The technology failed. They almost didn’t make it.',
       ),
-      h('p', {}, 'I won’t say who it was, or what failed.'),
+      h('p', {}, 'I won’t say who it was, or what failed, and nothing here is a hint.'),
       h(
         'p',
         {},

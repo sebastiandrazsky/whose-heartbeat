@@ -4,13 +4,13 @@
 
 This mix-up can delay help. In 13 of 34 closed legal cases in Canada in which babies were harmed or died, experts judged that it had delayed the birth, by about 44 minutes on average ([Oppenheimer et al., 2025](https://doi.org/10.1016/j.jogc.2025.103128)).
 
-**[Open it in your browser](https://sebastiandrazsky.github.io/whose-heartbeat/)**. No login, nothing to install, nothing to connect. It needs no new hardware, only the numbers a birth monitor already stores. Judging? [This three-minute tour](docs/JUDGING.md) says where to click and where the proof for each criterion is.
+**[Open it in your browser](https://sebastiandrazsky.github.io/whose-heartbeat/)**. No login, nothing to install, nothing to connect. Or [run it yourself](#run-it). It needs no new hardware, only the numbers a birth monitor already stores. Judging? [This three-minute tour](docs/JUDGING.md) says where to click and where the proof for each criterion is.
 
 ![A recorded birth at 1:59:20. The monitor says 137. The electrode on the baby's head says 61. The mother's pulse, a dotted line, runs close to the monitor's line. The headline says: You took 137 for the baby's heart. It was most likely the mother's. My AI caught 29 of these 31 seconds, a simulated alarm 3. Below, a mother lies on her back: the belt was on the left dot, most likely the mother, and the blue dot is the baby.](docs/images/reveal.png)
 
 *One moment, picked by hand.* The monitor says 137, a normal number for a baby. In the same second, the sensor on the baby's head (electrode) says 61. The mother's pulse was 127 just before and 134 just after, so the 137 was most likely hers. The recording does not say whether anyone noticed, or how the baby did.
 
-**Does it work?** I tested it once, on 50 birth recordings it had never seen. It found **58%** of the seconds in which the monitor was wrong. A simulated monitor alarm found **31%**, with equally many false flags. It misses some, and not every moment it lists is real. A person decides. [Results and limits](#results)
+**Does it work?** My AI is a small neural network that I trained myself, no language model. I tested it once, on 50 birth recordings it had never seen. It found **58%** of the seconds in which the monitor was wrong. Some monitors already warn when the two hearts show nearly the same number. I simulated such an alarm: it found **31%**, with equally many false flags. My AI misses some, and not every moment it lists is real. A person decides. [Results and limits](#results)
 
 ## Why this matters to me
 
@@ -28,7 +28,7 @@ A birth monitor listens through a belt on the mother's belly, and the belt can f
 - **It is easy to miss.** In the [34 Canadian cases](https://doi.org/10.1016/j.jogc.2025.103128), the records showed no sign that staff had noticed. British guidance asks staff to tell the two hearts apart at least every five minutes in the second stage of labour ([NICE NG229, 1.4.35](https://www.nice.org.uk/guidance/ng229/chapter/Recommendations)).
 - **It is hard to find.** For [a study in Lille](https://doi.org/10.3390/bios12090691), two experts read the same recordings without seeing the electrode: one found 61% of the false signals, the other only 16%. For the Canadian study, three experts went through the last two hours of every birth in steps of ten minutes. They conclude that such harm may be preventable, by teaching staff about the mix-up and by routinely using technology that detects it. My AI comes after the birth, so it can help with the teaching.
 
-**Why not put an electrode on every baby?** It can only be attached after the waters have broken, and it can pass on an infection. Where a baby has one, nobody needs my AI. The demo uses births with an electrode only so that you can see whether my AI was right.
+**Why not put an electrode on every baby?** It can only be attached after the waters have broken, and it can pass on an infection. Where a baby has one, it is far more reliable than the belt, and my AI is meant for the births without one. The demo uses births with an electrode only so that you can see whether my AI was right.
 
 [Where each figure comes from](docs/SOURCES.md)
 
@@ -39,7 +39,7 @@ A birth monitor listens through a belt on the mother's belly, and the belt can f
 1. **Hold the sensor.** The first page puts you in one second of a real birth. Slide the monitor's sensor from one heart to the other and choose. Then the electrode answers.
 2. **Review a birth.** My AI reads 11 births, 22 hours, in a few seconds. It marks every five-minute box *look again*, *can't tell* or *no mix-up found*, and lists the moments it doubts: [153 of them](results/demo_list.json), together about two and a half hours. For 7 of the 22 hours it says "can't tell". You decide first. Then my AI and a simulated alarm answer, and in 77 of the moments the electrode can answer too.
 3. **Leave with a record.** One row per moment with your decision, to print or save as a table. Where the baby had an electrode, it also says how long a normal number hid a slow heart.
-4. **Open your own file.** The hospital's research format (`.fhrm`) or [a table](docs/METHOD.md#what-it-does) (`.csv`). It never leaves your computer. The network that reads it was trained on all 75 births and has no test score of its own.
+4. **Open your own file.** The hospital's research format (`.fhrm`) or [a table](docs/METHOD.md#what-it-does) (`.csv`). It never leaves your computer. Exports from hospital systems don't work yet. The network that reads it was trained on all 75 births and has no test score of its own.
 
 ![The review of Birth 5, 156 minutes in 32 boxes: 11 black for look again, 3 striped for can't tell, 18 white for no mix-up found. Below, one listed moment after the decision. The monitor's line falls from about 170 into the usual range and then runs along the mother's dotted pulse, while the blue line of the electrode lies near 80. At the marked second the monitor says 143 and the electrode 84. The page says: You decided: the mother's. The electrode agrees that this was not the baby. In 31 of the 49 wrong seconds the baby's heart was slow: mostly around 84, lowest 72.](docs/images/review.png)
 
@@ -61,7 +61,7 @@ It is a [small network of my own](pipeline/heartbeat/model.py), not a chatbot: 1
 
 ## Results
 
-The recipe for the network and the test were [written down first](docs/PROTOCOL.md). Then my AI was [scored once](results/test.json) on the 50 test births, with the electrode as the judge. Each birth was read by a network trained without it, but with the other 40.
+The recipe for the network and the test were [written down first](docs/PROTOCOL.md). Then my AI was [scored once](results/test.json) on the 50 test births, with the electrode as the judge. Each birth was read by a network trained without it, but with the other 40. Before I split the births, one early test of a simpler model had looked at all 75. No choice was taken from it ([the protocol](docs/PROTOCOL.md#births) tells it).
 
 ![Two rows of columns. Each column is one birth, as wide as the time its monitor was wrong. Black was found, white was missed. Top row, my AI: most of the wide columns are black, some narrow ones stay almost white. Bottom row, the simulated alarm: about half as much black.](docs/images/evidence.png)
 
@@ -109,13 +109,12 @@ I had used the 25 [design births](results/opponents.json) to build it, so only t
 |---|---|---|---|
 | The 27 births with few wrong numbers, under 5% of the checked seconds | 7% | **26%** | 1.6% and 1.4% |
 | Settings of the demo, fixed in advance on other births | 31% | **70%** | 3.3% and 6.0% |
-| The same, while the mother's sensor was working | 39% | **76%** | 4.2% and 4.4% |
+| The same, up to a minute after the last number from the mother's sensor | 39% | **76%** | 4.2% and 4.4% |
 
 The simulated alarm rings at once when the baby's and the mother's number are within 5 beats of each other. Real monitors use different rules, and some wait longer.
 
 - The alarm is simulated, and makers use different rules. Its mistakes are mild ones: 97% of its false flags are seconds in which both hearts beat almost equally fast. [Without such seconds](docs/METHOD.md#scope), on the design births, the alarm found 15% with almost no false flags, and with as few my AI found only 8%.
 - It is careful at a price: with the settings of the demo it also answers "can't tell" in 28% of the correct seconds.
-- Before the split into design and test births, one early test of a simpler model looked at all 75. No choice was taken from it ([the protocol](docs/PROTOCOL.md#births) tells it).
 
 </details>
 

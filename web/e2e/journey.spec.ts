@@ -559,7 +559,7 @@ test('the personal note stands at the end of the first page, far below the momen
   await expect(line).toBeVisible();
   await expect(line.locator('p')).toHaveText([
     'I was there when someone was being born. The technology failed. They almost didn’t make it.',
-    'I won’t say who it was, or what failed.',
+    'I won’t say who it was, or what failed, and nothing here is a hint.',
     'I can’t go back to that birth, and I don’t claim that this project would have helped. The births here are others, from public recordings. My AI goes back through them.',
   ]);
   await expect(page.getByRole('heading', { name: /^Why not just compare the two numbers/ })).toBeVisible();

@@ -1,6 +1,6 @@
 [
  {
-  "as": "I tested it once, on {n} birth recordings it had never seen. It found **{%}%** of the seconds in which the monitor was wrong. A simulated monitor alarm found **{%}%**, with equally many false flags.",
+  "as": "I tested it once, on {n} birth recordings it had never seen. It found **{%}%** of the seconds in which the monitor was wrong. Some monitors already warn when the two hearts show nearly the same number. I simulated such an alarm: it found **{%}%**, with equally many false flags.",
   "from": [
    "test/births",
    "test/same_false_flags/0/model_caught",
@@ -865,7 +865,7 @@
   ]
  },
  {
-  "as": "| The same, while the mother's sensor was working | {%}% | **{%}%** | {.%}% and {.%}% |",
+  "as": "| The same, up to a minute after the last number from the mother's sensor | {%}% | **{%}%** | {.%}% and {.%}% |",
   "from": [
    "test/sensor on/rates/Simulated monitor alarm/caught",
    "test/sensor on/rates/This model/caught",
