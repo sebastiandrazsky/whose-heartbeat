@@ -12,6 +12,6 @@ If the number on the screen is under 110, every answer changes. A slow reading m
 - The model sees no mix-up: "Low number. No mix-up found."
 - A recording is played, and the number has no answer yet: "Low number. Whose is it?" The answer about an earlier, normal number does not stand beside it.
 
-The network can be wrong about slow readings, so nothing important may depend on it there. The words describe a recording. They give no instructions, because nobody at a bed should follow them.
+A low number can be the baby's own heart, slowing down. So under 110 the screen asks, whatever the network finds. The words describe a recording. They give no instructions, because nobody at a bed should follow them.
 
 The model never hides the trace and never shows a corrected heart rate.

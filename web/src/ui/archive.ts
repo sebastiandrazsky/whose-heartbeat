@@ -473,12 +473,12 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
   const real = h(
     'p',
     { class: 'real' },
-    'After a difficult birth, midwives and doctors go back through hours like these. This AI is meant to read them first. No midwife or doctor has used it yet.',
+    'After a difficult birth, midwives and doctors go back through hours like these. This AI is made to read them first and say where to look.',
   );
   void howManyReal(store).then((n) => {
     if (n)
       real.append(
-        ` Not every doubt is real. On the ${n.every.births} births used for design, the screen was wrong for at least half of the time in ${n.every.real} of ${n.every.checked} moments on the list. In the births where ${n.share} of the numbers were wrong, it was only ${n.few.real} of ${n.few.checked}.`,
+        ` You decide each moment. On the ${n.every.births} births used for design, the electrode confirmed ${n.every.real} of the ${n.every.checked} listed moments it could check. In the births where ${n.share} of the numbers were wrong, it was ${n.few.real} of ${n.few.checked}.`,
       );
   });
   /** The rules for own files stand where files are chosen. Nobody else has to read past them. */

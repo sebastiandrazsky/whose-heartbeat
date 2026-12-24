@@ -149,12 +149,10 @@ test('the bold sentence: with an electrode what it shows, without one what the v
 
 test('what the list leaves out is always said', () => {
   expect(plain(beyond(36, 418, true))).toBe(
-    'Outside the listed moments the AI flagged 36 seconds and was unsure for 7 minutes. A mix-up can hide there too.',
+    'Outside the listed moments the AI flagged 36 seconds and was unsure for 7 minutes.',
   );
-  expect(plain(beyond(0, 61, true))).toBe(
-    'Outside the listed moments the AI was unsure for 1 min 1 s. A mix-up can hide there too.',
-  );
-  expect(plain(beyond(0, 0, false))).toBe('The AI flagged nothing. A mix-up can hide there too.');
+  expect(plain(beyond(0, 61, true))).toBe('Outside the listed moments the AI was unsure for 1 min 1 s.');
+  expect(plain(beyond(0, 0, false))).toBe('The AI flagged nothing.');
 });
 
 test('how slow the heart was: a value for many seconds, and a lowest one only if it can be trusted', () => {
@@ -227,7 +225,7 @@ test('the electrode speaks for a moment only if it checked half of it, and calls
   );
   const right = { wrong: 2, right: 50 };
   expect(said('baby', right)).toBe(
-    'The electrode agrees where it could check: the baby in 50 of 57 seconds. There the AI was wrong to doubt it.',
+    'The electrode agrees where it could check: the baby in 50 of 57 seconds. There the monitor was right.',
   );
   expect(said('mother', right)).toMatch(
     /^The electrode disagrees where it could check: the baby in 50 of 57/,
@@ -242,7 +240,7 @@ test('the electrode speaks for a moment only if it checked half of it, and calls
   expect(said('unclear', { wrong: 50 }, 60)).toBe('The electrode says: not the baby.');
   expect(said('changed', {}, 60)).toBe('The electrode agrees: partly the baby, partly not.');
   expect(said('mother', right, 60)).toBe(
-    'The electrode disagrees: this was the baby. The AI was wrong to doubt it.',
+    'The electrode disagrees: this was the baby. The monitor was right.',
   );
   // Too little to say anything stays what it was.
   expect(said('mother', { read: 3 })).toBe(
@@ -335,7 +333,9 @@ test('where a review opens, it says which answers were seen before and which mom
 });
 
 test('beside the question about a low number stands why the AI only asks', () => {
-  expect(ONLY_ASKS).toBe('Under 110 the AI only asks, because a low number can also be a baby in trouble.');
+  expect(ONLY_ASKS).toBe(
+    'Under 110 the AI asks instead of deciding, because a low number can also be a baby in trouble.',
+  );
 });
 
 test('how the answers fit the electrode: whoever is always wrong reads it, and what stays open is not counted as wrong', () => {
@@ -391,19 +391,18 @@ test('the headline answers the question of the page, for whoever was right and f
     ]);
 });
 
-test('below the headline: what the AI did without the electrode, as plainly when it missed as when it caught it', () => {
+test('below the headline: what the AI did without the electrode, in one form whether it caught much or little', () => {
   const n = {
     ...{ seconds: 40, met: 0, near: 0, read: 0, off: 0, right: 0, doubted: 0 },
     ...{ alarm: 0, falsely: 0, flagged: 20, unsure: 15 },
   };
   expect(without(true, { ...n, alarm: 5 })).toBe('My AI caught 20 of these 40 seconds, a simulated alarm 5.');
   expect(without(true, n)).toBe('My AI caught 20 of these 40 seconds, a simulated alarm none.');
-  // Less than half is a miss, also with many unsure seconds. Then both are counted by what they missed.
-  expect(without(true, { ...n, flagged: 19 })).toBe(
-    'My AI missed 21 of these 40 seconds, a simulated alarm 40.',
+  expect(without(true, { ...n, flagged: 3, alarm: 3 })).toBe(
+    'My AI caught 3 of these 40 seconds, a simulated alarm 3.',
   );
   expect(without(true, { ...n, flagged: 0, alarm: 30, falsely: 2 })).toBe(
-    'My AI missed 40 of these 40 seconds, a simulated alarm 10.',
+    'My AI caught none of these 40 seconds, a simulated alarm 30.',
   );
   // The monitor was right. Then every doubt speaks against the AI, and an alarm was a mistake if the electrode agreed in all its seconds.
   expect(without(false, { ...n, flagged: 1, alarm: 3, falsely: 3 })).toBe(
@@ -412,14 +411,13 @@ test('below the headline: what the AI did without the electrode, as plainly when
   expect(without(false, { ...n, flagged: 0, unsure: 0, alarm: 3, falsely: 2 })).toBe(
     'My AI found no mix-up in the last 40 seconds. A simulated alarm rang in 3.',
   );
-  // After the replay no flag is counted here: only a part of them could be checked, and that is said. So is that right numbers were doubted too.
+  // After the replay no flag is counted here: only a part of the seconds could be checked, and that is said.
   const c = { ...n, read: 10, off: 4, right: 3, doubted: 2 };
   expect(stayed(12, c, 40)).toEqual([
-    'It happened again, and the simulated alarm rang first.',
-    'It rang on and off. In this replay my AI needed 12 seconds, then doubted the number almost all the time.',
-    'It doubted right numbers too, and only 10 of the 40 shaded seconds could be checked.',
+    'It happened again. My AI kept doubting the number.',
+    'The simulated alarm rang first. In this replay my AI took 12 seconds, then doubted nearly every one.',
+    'The electrode could check 10 of the 40 shaded seconds.',
   ]);
-  expect(stayed(12, { ...c, doubted: 1 }, 40)[2]).toBe('Only 10 of the 40 shaded seconds could be checked.');
 });
 
 test('the whole birth: the headline says what a black box means, and names only the boxes that are there', () => {

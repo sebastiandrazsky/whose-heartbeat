@@ -169,6 +169,7 @@ const files = {
           'dev',
           'opponents',
           'experiments',
+          'dev_short_memory',
           'published_network',
           'counts',
           'ordinary',

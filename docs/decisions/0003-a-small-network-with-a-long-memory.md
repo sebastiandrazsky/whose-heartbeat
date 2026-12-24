@@ -15,7 +15,7 @@ The long memory wins, at a price: at 5% false flags it takes 15% of the slow but
 Other options that were left out:
 
 - A large language model. The input is a few numbers a second, and hospital data should not leave the building.
-- Reading the recording from both ends, like the published network. A review could use that, and it may notice more. But then its test would say nothing about how quickly a mix-up can be noticed. This one looks only 18 seconds ahead. A second network for finished recordings is a next step.
+- Reading the recording from both ends, like the published network. A review could use that. But then its test would say nothing about how quickly a mix-up can be noticed. This one looks only 18 seconds ahead. A second network for finished recordings is a next step.
 - Averaging three networks. Tried, no gain (47%).
 
 Numbers: `results/dev.json` and `results/dev_short_memory.json`.

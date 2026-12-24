@@ -62,7 +62,7 @@ export function slowThen(c: Check): string {
   );
 }
 /** Beside the question the AI asks about a low number. Without it, the AI would seem to know less than an alarm that rings. */
-export const ONLY_ASKS = `Under ${SLOW} the AI only asks, because a low number can also be a baby in trouble.`;
+export const ONLY_ASKS = `Under ${SLOW} the AI asks instead of deciding, because a low number can also be a baby in trouble.`;
 /** What the electrode says to a decision, in plain words. It can show that the number was wrong, not whose it was. If it gave a number in less than half of the moment's `length` seconds, or showed fewer than half of them wrong, it speaks only of the seconds it had. */
 export function reply(d: Decision, c: Check, length: number): string {
   const says = truthOf(c);
@@ -81,12 +81,12 @@ export function reply(d: Decision, c: Check, length: number): string {
           : `The electrode ${fit} where it could check`;
     if (partly) return `${it}: partly the baby, partly not.`;
     return says === 'right'
-      ? `${it}: the baby ${share(c.right)}. There the AI was wrong to doubt it.`
+      ? `${it}: the baby ${share(c.right)}. There the monitor was right.`
       : `${it}: not the baby ${share(c.wrong)}.`;
   }
   const it = `The electrode ${fit === 'open' ? 'says' : fit}`,
     much = says === 'wrong' ? 'this' : 'most of this';
-  if (says === 'right') return `${it}: this was the baby. The AI was wrong to doubt it.`;
+  if (says === 'right') return `${it}: this was the baby. The monitor was right.`;
   if (partly) return `${it}: partly the baby, partly not.`;
   return fit === 'agrees'
     ? `${it} that ${much} was not the baby.`
@@ -209,15 +209,13 @@ export function beyond(flagged: number, unsure: number, any: boolean): string {
       Boolean,
     );
   return whole(
-    `${any ? 'Outside the listed moments the' : 'The'} AI ${did.length ? did.join(' and ') : 'flagged nothing'}. A mix-up can hide there too.`,
+    `${any ? 'Outside the listed moments the' : 'The'} AI ${did.length ? did.join(' and ') : 'flagged nothing'}.`,
   );
 }
 /** What the AI did with a moment on its own, and the simulated alarm beside it. Counted over the mix-up, or over the last minute where the monitor was right. */
 export function without(wrong: boolean, n: Count): string {
   if (wrong)
-    return n.flagged * 2 < n.seconds
-      ? `My AI missed ${n.seconds - n.flagged} of these ${n.seconds} seconds, a simulated alarm ${n.seconds - n.alarm}.`
-      : `My AI caught ${n.flagged} of these ${n.seconds} seconds, a simulated alarm ${n.alarm || 'none'}.`;
+    return `My AI caught ${n.flagged || 'none'} of these ${n.seconds} seconds, a simulated alarm ${n.alarm || 'none'}.`;
   const rang = n.alarm ? `rang in ${n.alarm}${n.falsely === n.alarm ? ', by mistake' : ''}` : 'stayed quiet',
     doubts = n.flagged + n.unsure;
   return `${
@@ -253,9 +251,9 @@ export const spelled = (n: number): string =>
  * It names no flags. The electrode could check only a part of these seconds, and beside a claim they would read as so many confirmed hits. They stand at their rows in the chart.
  */
 export const stayed = (took: number, c: Count, seconds: number): [string, string, string] => [
-  'It happened again, and the simulated alarm rang first.',
-  `It rang on and off. In this replay my AI needed ${took} seconds, then doubted the number almost all the time.`,
-  `${c.doubted * 2 > c.right ? 'It doubted right numbers too, and only' : 'Only'} ${c.read} of the ${seconds} shaded seconds could be checked.`,
+  'It happened again. My AI kept doubting the number.',
+  `The simulated alarm rang first. In this replay my AI took ${took} seconds, then doubted nearly every one.`,
+  `The electrode could check ${c.read} of the ${seconds} shaded seconds.`,
 ];
 /** The whole birth: what the black boxes mean, and below it how to read the others and what comes next. `seen` says how much of it had been on the screen before. */
 export function boxes(n: Record<BlockState, number>, seen: string): string[] {

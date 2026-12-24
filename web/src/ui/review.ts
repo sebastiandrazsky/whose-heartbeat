@@ -21,7 +21,6 @@ import { answer, carried, keep, review, showed, wasShown, whatStays } from './ke
 import { Player } from './player';
 import { clock } from './plot';
 import { meanings, STATES, tally, Whole, trace } from './record';
-import { howManyReal } from './sum';
 import {
   agreed,
   beyond,
@@ -144,7 +143,6 @@ export async function reviewView(
           ];
         }),
       ) as Record<State, string>);
-  const proven = await howManyReal(store);
   if (signal.aborted) return;
 
   const key = own?.key ?? id;
@@ -543,7 +541,9 @@ export async function reviewView(
       );
     if (over.length)
       return button(
-        now?.missed ? `Next, ${over.length} to decide` : `See ${many(over.length, 'moment')} it left out`,
+        now?.missed
+          ? `Next, ${over.length} to decide`
+          : `See ${many(over.length, 'moment')} the electrode adds`,
         cls,
         () => go(now?.missed ? after(over) : over[0]),
         key,
@@ -699,8 +699,8 @@ export async function reviewView(
       'p',
       { class: 'also quiet' },
       electrode
-        ? `Only the electrode on the baby’s head can show that a normal number hid a slow heart. It gave numbers for ${Math.round(on / 60)} of the ${minutes} minutes. The AI alone can’t know it.`
-        : 'Only an electrode on the baby’s head could show that a normal number hid a slow heart. This recording has none, and the AI alone can’t know it.',
+        ? `That a normal number hid a slow heart is shown by the electrode on the baby’s head. It gave numbers for ${Math.round(on / 60)} of the ${minutes} minutes.`
+        : 'Whether a normal number hid a slow heart is shown by an electrode on the baby’s head. This recording has none.',
     ),
     rest = h('p', { class: 'also quiet' }),
     note = h(
@@ -1077,7 +1077,7 @@ export async function reviewView(
       h(
         'p',
         { class: 'intro' },
-        `${proven && list.length ? `On the ${proven.every.births} design births, ${proven.every.real} of ${proven.every.checked} doubts were real. In births with few wrong numbers it was only ${proven.few.real} of ${proven.few.checked}. ` : 'The AI lists the moments it doubts. '}${electrode ? `The electrode can check ${Math.round(on / 60)} of ${minutes} minutes.` : 'Without an electrode nothing can check it here.'}`,
+        `${list.length ? `My AI lists ${many(list.length, 'moment')} to check, and you decide. ` : 'The AI lists the moments it doubts. '}${electrode ? `The electrode can check ${Math.round(on / 60)} of ${minutes} minutes.` : 'This recording has no electrode.'}`,
       ),
       h('div', { class: 'strip' }, whole.root),
       plot.root,

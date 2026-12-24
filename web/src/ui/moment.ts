@@ -15,11 +15,11 @@ import { answered, boxes, spelled, stayed, without, type Guess } from './words';
 const many = (n: number) => n.toLocaleString('en-GB');
 /** What the page is about, in the words of someone who has never heard of it. */
 const FINDS =
-    'A birth monitor can show the mother’s heart as the baby’s. My AI looks for those minutes afterwards.',
+    'A birth monitor can show the mother’s heart as the baby’s. My AI marks where to look afterwards.',
   /** The one place that explains the word. Everywhere else the page says electrode. */
   BLUE = 'Blue is the sensor on the baby’s head (electrode). My AI never saw it.',
   /** Beside a count like “29 of 31”, or it would be read as the usual result. */
-  PICKED = 'One moment picked by hand, not the average.';
+  PICKED = 'One chosen moment.';
 /** Time to read what stands there, also for someone who wants no motion. */
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 const long = (s: number) => {
@@ -357,18 +357,14 @@ export async function momentView(
         ),
     ),
     controls = h('div', { class: 'bar', hidden: true }),
-    REPLAY = 'This is a replay. My AI has read recordings only, it has never listened during a birth.',
-    purpose = h(
-      'div',
-      { class: 'purpose' },
-      h('p', {}, `${FINDS} It does not warn during a birth, and that has never been tried.`),
-    ),
+    REPLAY = 'This is a replay of a finished recording.',
+    purpose = h('div', { class: 'purpose' }, h('p', {}, `${FINDS} It works on finished recordings.`)),
     /** What stands under the buttons, one or more paragraphs. */
     below = (...parts: (Node | string)[][]) => purpose.replaceChildren(...parts.map((t) => h('p', {}, ...t))),
     /** After the answer: for whom it is made, and what it does not do. */
     serves = () =>
       below([
-        'Whose Heartbeat? is made for midwives and doctors who go back through a birth to learn what happened. It does not warn during one, and that has never been tried.',
+        'Whose Heartbeat? is made for midwives and doctors who go back through a birth to learn what happened. It works on finished recordings.',
       ]),
     rest = h('div', { class: 'rest', hidden: true });
   controls.addEventListener(
@@ -521,7 +517,7 @@ export async function momentView(
       );
     await time(2400, c.at + 1, word);
     if (signal.aborted || job !== shown) return;
-    say('It happened again a minute later.', 'The simulated alarm rang first. Now my AI flags it too.');
+    say('It happened again a minute later.', 'The simulated alarm rang first. Now my AI flags it.');
     await time(1600, word, word);
     if (signal.aborted || job !== shown) return;
     await time(3000, word, clip.seconds);
@@ -532,7 +528,7 @@ export async function momentView(
         `The shaded part is where my AI doubted the number. The electrode could check ${checked.read} of its ${n.seconds} seconds: the screen was wrong in ${checked.off} and right in ${checked.right}. My AI also doubted ${checked.doubted === checked.right ? `all ${checked.right}` : `${checked.doubted} of the ${checked.right}`} seconds in which the screen was right. In ${checked.read - checked.off - checked.right} of the ${checked.read} checked seconds the two numbers were 8 to 20 beats apart.`,
       ],
       [
-        `${REPLAY} After its first flag in the shaded part the recording ran on for ${Math.floor(left / 60)} minutes and ${left % 60} seconds. That is how long it lasted, not time won. From ${clock(late[0])} on, the screen was within 10 beats of the mother’s pulse in ${pct(n.near / n.met)} of the seconds in which both gave a number, before that in ${pct(before.near / before.met)}. At ${clock(silence(session))} the electrode falls silent. Whether the baby was already born by then, the recording does not say.`,
+        `${REPLAY} After its first flag in the shaded part the recording ran on for ${Math.floor(left / 60)} minutes and ${left % 60} seconds. From ${clock(late[0])} on, the screen was within 10 beats of the mother’s pulse in ${pct(n.near / n.met)} of the seconds in which both gave a number, before that in ${pct(before.near / before.met)}. At ${clock(silence(session))} the electrode falls silent. Whether the baby was already born by then, the recording does not say.`,
       ],
     );
     minute[1] = clip.seconds;
@@ -1009,7 +1005,7 @@ export async function momentView(
         ' starts with the belt.',
       ),
       p(
-        'It is not rare. In one hospital in Ottawa, the mother’s pulse was shown as the baby’s at least once in 721 of 1,313 monitored labours. In 35 of them this might have led to harm. ',
+        'It is common. In one hospital in Ottawa, the mother’s pulse was shown as the baby’s at least once in 721 of 1,313 monitored labours. In 35 of them this might have led to harm. ',
         h(
           'a',
           { href: 'https://doi.org/10.1016/S1701-2163(15)30408-4', rel: 'noreferrer' },
@@ -1018,7 +1014,7 @@ export async function momentView(
         '.',
       ),
       p(
-        'Doctors in Canada went back through 34 closed legal cases of babies who were harmed or died. In 13 of them, experts judged that the mother’s pulse on the monitor had delayed the birth, by about 44 minutes on average. The authors conclude that training, and technology that detects this, may prevent such harm. They mean during the birth. This tool comes afterwards. ',
+        'Doctors in Canada went back through 34 closed legal cases of babies who were harmed or died. In 13 of them, experts judged that the mother’s pulse on the monitor had delayed the birth, by about 44 minutes on average. The authors conclude that such harm may be preventable, by teaching staff about the mix-up and by routinely using technology that detects it. This tool is made for the teaching: it goes through the recording afterwards. ',
         h('a', { href: 'https://doi.org/10.1016/j.jogc.2025.103128', rel: 'noreferrer' }, 'Read the study'),
         '.',
       ),

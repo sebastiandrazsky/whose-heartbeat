@@ -1,6 +1,6 @@
 # How the model is tested
 
-Written before any locked birth was scored. After the commit called "Lock", no code, threshold or split in `pipeline/` changed until the scoring. The last section lists what changed on the way, and why. After the scoring this text was edited for clarity, the notes on makers' alarms, on the reminder and on the delay were added, and the sentence on who tried to break the test was reworded. The original is in revision 0936074.
+Written before any locked birth was scored. After the commit called "Lock", no code, threshold or split in `pipeline/` changed until the scoring. The last section lists what changed on the way, and why. After the scoring this text was edited for clarity, the notes on makers' alarms, on the reminder, on the delay and on the run with the authors' test folders were added, and the sentence on who tried to break the test was reworded. The original is in revision 0936074.
 
 Result files name commits by the id they had when they were written. The commit messages were edited before publication, so the published ids differ; [results/revisions.json](../results/revisions.json) lists both. Files, order and dates are the same.
 
@@ -26,6 +26,8 @@ The files carry no dates and no patient numbers. So shared signal can be ruled o
 The recordings in the demo come from locked births, each read by a network that was not trained on it. The five moments on the first page were picked by hand to show five different situations, among them a mix-up the model misses and a right number it doubts. They are examples, not a measurement. The questions of the first version of the demo also came from locked births. They were picked by hand from the recorded signals before the lock and before this project's alarm or network had been run on them. No threshold, network or number in the results was changed because of any of these.
 
 An early exploratory test looked at all pairs before the split existed. Boosted trees noticed 41% of the wrong time at 5% false flags where the mother's sensor worked, and a simple rule about 16 to 22%. No choice was taken from it.
+
+(Added on 24 December, moved here from [decision 1](decisions/0001-pair-the-public-files.md).) While the matching command was written, one run also compared the contraction curves in the authors' own test folders. Nothing from it was kept, and the command leaves those folders out.
 
 ## Training for the locked test
 
