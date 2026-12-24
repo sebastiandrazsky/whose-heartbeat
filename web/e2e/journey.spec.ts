@@ -1490,7 +1490,7 @@ test('the browser’s way back leads from the whole birth to the answer, and not
   await expect(page.getByRole('button', { name: 'Back to the minute' })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeVisible();
-  await expect(page.locator('.column')).toContainText('61');
+  await expect(page).toHaveURL(/#moment\?case=1&shown=1$/);
 });
 
 test('review: decide on a moment, then the electrode answers, then save', async ({ page, isMobile }) => {
