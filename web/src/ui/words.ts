@@ -1,8 +1,10 @@
+import type { Block } from '../core/record';
 import { fits, LEAST, truthOf, type Check, type Decision, type Fit, type SlowHeart } from '../core/moments';
 import { SLOW } from '../core/verdict';
 import { clock } from './plot';
 import type { Count } from './tail';
 
+type BlockState = Block['state'];
 export const long = (s: number) =>
   s < 60
     ? `${s} ${s === 1 ? 'second' : 'seconds'}`
@@ -210,24 +212,37 @@ export function beyond(flagged: number, unsure: number, any: boolean): string {
 }
 /** What the AI did with a moment on its own, and the simulated alarm beside it. Counted over the mix-up, or over the last minute where the monitor was right. */
 export function without(wrong: boolean, n: Count): string {
-  const rang = n.alarm
-      ? `rang in ${n.alarm}${!wrong && n.falsely === n.alarm ? ', by mistake' : ''}`
-      : 'stayed quiet',
-    doubts = n.flagged + n.unsure,
-    did = !wrong
-      ? doubts
-        ? `My AI still doubted the monitor in ${doubts} of the last ${n.seconds} seconds.`
-        : `My AI found no mix-up in the last ${n.seconds} seconds.`
-      : n.flagged * 2 < n.seconds
-        ? `My AI missed most of this mix-up. It flagged ${n.flagged || 'none'} of ${n.seconds} seconds.`
-        : `My AI never saw this electrode. It flagged ${n.flagged} of the mix-up’s ${n.seconds} seconds.`;
-  return `${did} A simulated alarm ${rang}.`;
+  if (wrong)
+    return n.flagged * 2 < n.seconds
+      ? `My AI missed ${n.seconds - n.flagged} of these ${n.seconds} seconds. A simulated alarm missed ${n.seconds - n.alarm}.`
+      : `My AI caught ${n.flagged} of these ${n.seconds} seconds. A simulated alarm caught ${n.alarm || 'none'}.`;
+  const rang = n.alarm ? `rang in ${n.alarm}${n.falsely === n.alarm ? ', by mistake' : ''}` : 'stayed quiet',
+    doubts = n.flagged + n.unsure;
+  return `${
+    doubts
+      ? `My AI still doubted the monitor in ${doubts} of the last ${n.seconds} seconds.`
+      : `My AI found no mix-up in the last ${n.seconds} seconds.`
+  } A simulated alarm ${rang}.`;
 }
+/** A small number as a word. */
+export const spelled = (n: number): string =>
+  ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? String(n);
 /**
- * The end of the replay: what happened, who noticed first, and who kept doubting. Without motion nothing else of the replay is read, so it stands alone. `took` is how long the AI needed for its first flag.
- * It names no count. The electrode could check only a part of these seconds, and beside a claim the flags would read as so many confirmed hits. They stand at their rows in the chart.
+ * The end of the replay: what happened and who noticed first, and below it who kept doubting. Without motion nothing else of the replay is read, so it stands alone. `took` is how long the AI needed for its first flag.
+ * It names no flags. The electrode could check only a part of these seconds, and beside a claim they would read as so many confirmed hits. They stand at their rows in the chart.
  */
-export const stayed = (took: number): [string, string] => [
-  'It happened again. In this replay the simulated alarm rang first, but on and off.',
-  `My AI needed ${took} seconds, then doubted the number almost all the time.`,
+export const stayed = (took: number, c: Count, seconds: number): [string, string, string] => [
+  'It happened again, and the simulated alarm rang first.',
+  `It rang on and off. In this replay my AI needed ${took} seconds, then doubted the number almost all the time.`,
+  `${c.doubted * 2 > c.right ? 'It doubted right numbers too, and only' : 'Only'} ${c.read} of the ${seconds} shaded seconds could be checked.`,
 ];
+/** The whole birth: what the black boxes mean, and below it how to read the others and what comes next. `seen` says how much of it had been on the screen before. */
+export function boxes(n: Record<BlockState, number>, seen: string): string[] {
+  return [
+    n.look
+      ? `In the ${n.look === 1 ? 'one black box' : `${n.look} black boxes`} my AI doubts whose heart was on the screen.`
+      : 'My AI marks no part of this birth to look at again.',
+    `${seen} Every box is five minutes.${n.clear ? ' White: no mix-up found.' : ''}${n.open ? ' Striped: the AI can’t tell.' : ''}`,
+    ...(n.look ? ['Go through them moment by moment: you decide first, then the AI answers.'] : []),
+  ];
+}

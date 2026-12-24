@@ -4,9 +4,10 @@ import { calm, h, run } from './dom';
 import type { Instrument } from './instrument';
 
 type Heart = 'baby' | 'mother';
-/** The heart someone took for the baby's, or null when they only had it shown. */
+/** The heart someone took for the baby's, or null when they only had it shown. `astray`: the sensor lies on the other heart than the real one did. */
 export interface Found {
   took: Heart | null;
+  astray: boolean;
 }
 
 /** Where the two hearts lie, from 0 under the breast to 1 above the thigh, and how far from there the sensor hears them. This is made up. What the sensor hears there is recorded. */
@@ -41,7 +42,7 @@ export function find(
   flip: boolean,
   signal: AbortSignal,
   done: (f: Found) => void,
-): { belly: HTMLElement; hands: HTMLElement; tell: () => void } {
+): { belly: HTMLElement; hands: HTMLElement; home: () => Promise<void>; tell: () => void } {
   const { belt, electrode } = session.recording,
     stop = (at + 1) * 4,
     place = (k: Heart) => (flip ? 1 - PLACE[k] : PLACE[k]),
@@ -347,9 +348,17 @@ export function find(
 
   function end(took: Heart | null): void {
     if (over) return;
-    over = true;
     trip++;
     cancelAnimationFrame(frame);
+    const astray = goal === 'baby';
+    // Whoever has found the baby keeps the sensor and its number, until the sensor goes back to where it was in this birth.
+    u = place(goal);
+    if (astray) {
+      heart = goal;
+      since = -Infinity;
+      step(performance.now());
+    } else plot.set({ heard: null });
+    over = true;
     beat.follow(0);
     beat.release();
     belly.classList.add('still');
@@ -357,9 +366,20 @@ export function find(
     slide.hidden = true;
     sound.remove();
     hear.remove();
-    hands.remove();
-    plot.set({ heard: null });
-    done({ took });
+    // The buttons leave their room until the answer comes, or the page would get shorter under the finger.
+    hands.inert = true;
+    hands.style.visibility = 'hidden';
+    rest();
+    done({ took, astray });
+  }
+  /** The sensor slides back to the heart the belt had found. The monitor gets its own number again when it arrives. */
+  async function home(): Promise<void> {
+    const from = u;
+    u = place('mother');
+    slide.textContent = 'The real monitor was here.';
+    slide.hidden = false;
+    await run(900, (p) => rest(from + (u - from) * p * p * (3 - 2 * p)), signal);
+    if (!signal.aborted) plot.set({ heard: null });
   }
   const watch = new ResizeObserver(layout);
   watch.observe(belly);
@@ -370,8 +390,10 @@ export function find(
   return {
     belly,
     hands,
+    home,
     tell: () => {
       belly.classList.add('told');
+      slide.hidden = true;
       names.hidden = false;
       layout();
     },
