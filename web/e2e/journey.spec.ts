@@ -54,9 +54,11 @@ test.afterEach(async ({ page }) => {
 });
 const slider = (page: Page) => page.getByRole('slider', { name: 'Time in the recording' });
 
-/** From the answer to what came after, and from there to the whole recording. */
-async function whole(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'See what came after' }).click();
+/** From the answer to all minutes of the birth. */
+const whole = (page: Page) => page.getByRole('button', { name: 'See all 129 minutes' }).click();
+/** The same, with a look at the replay before. */
+async function replayed(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Replay the next nine minutes' }).click();
   await page.getByRole('button', { name: 'See all 129 minutes' }).click({ timeout: 12_000 });
 }
 const asks = (page: Page) => page.getByText('Whose heartbeat was on the screen?');
@@ -114,13 +116,14 @@ async function swipe(page: Page, [x, y]: [number, number], [a, b]: [number, numb
   await send('touchEnd');
   await cdp.detach();
 }
-const BLUE = ' The blue line is from an electrode on the baby’s head.',
+const BLUE =
+    ' Blue is the sensor on the baby’s head. My AI never saw it. One moment picked by hand, not the average.',
   /** What the AI did without the electrode, in the five example moments. The test further down counts them again. */
   WITHOUT = [
-    'My AI never saw this electrode. It flagged 29 of the mix-up’s 31 seconds. A simulated alarm rang in 3.',
-    'My AI never saw this electrode. It flagged 25 of the mix-up’s 40 seconds. A simulated alarm rang in 5.',
+    'My AI caught 29 of these 31 seconds. A simulated alarm caught 3.',
+    'My AI caught 25 of these 40 seconds. A simulated alarm caught 5.',
     'My AI found no mix-up in the last 60 seconds. A simulated alarm rang in 3, by mistake.',
-    'My AI missed most of this mix-up. It flagged 3 of 65 seconds. A simulated alarm rang in 3.',
+    'My AI missed 62 of these 65 seconds. A simulated alarm missed 62.',
     'My AI still doubted the monitor in 56 of the last 60 seconds. A simulated alarm stayed quiet.',
   ],
   /** The row beside the marks speaks of the minute on view. The mix-up began in it and went on after it. */
@@ -133,31 +136,31 @@ const BLUE = ' The blue line is from an electrode on the baby’s head.',
   ];
 /** Without motion this is the only headline of the replay, so it names the event, and that it is a replay. */
 const STAYED =
-  'It happened again. In this replay the simulated alarm rang first, but on and off. My AI needed 19 seconds, then doubted the number almost all the time.';
+  'It happened again, and the simulated alarm rang first. It rang on and off. In this replay my AI needed 19 seconds, then doubted the number almost all the time. It doubted right numbers too, and only 110 of the 467 shaded seconds could be checked.';
 const ENDINGS: { name: string; path: ('baby' | 'mother')[]; press: string; told: string }[] = [
   {
     name: 'the first heart taken for the baby',
     path: [],
     press: 'That’s the baby',
-    told: 'You most likely chose the mother. So did the monitor.',
+    told: 'You took 137 for the baby’s heart. So did the monitor. It was most likely the mother’s.',
   },
   {
     name: 'the mother taken after both',
     path: ['baby', 'mother'],
     press: 'That’s the baby',
-    told: 'You most likely chose the mother. So did the monitor.',
+    told: 'You took 137 for the baby’s heart. So did the monitor. It was most likely the mother’s.',
   },
   {
     name: 'the baby found',
     path: ['baby'],
     press: 'That’s the baby',
-    told: 'You found the baby. The monitor had not.',
+    told: 'You found the baby. The real monitor had not: its 137 was most likely the mother’s heart.',
   },
   {
     name: 'only shown',
     path: [],
     press: 'Just show me',
-    told: 'The monitor most likely showed the mother.',
+    told: 'The monitor took 137 for the baby’s heart. It was most likely the mother’s.',
   },
 ];
 for (const way of ['mouse', 'touch', 'keys'] as const)
@@ -188,28 +191,102 @@ for (const way of ['mouse', 'touch', 'keys'] as const)
             await page.keyboard.press('Tab');
           await page.keyboard.press('Enter');
         }
-        await expect(page.locator('.caption')).toHaveText(`${told}${BLUE} ${WITHOUT[0]}`);
+        // The result stands large. Whose heart it was, what is blue, and that this moment was picked stand small below it, at every size.
+        await expect(page.locator('.caption')).toHaveText(`${WITHOUT[0]} ${told}${BLUE}`, {
+          useInnerText: true,
+        });
+        await expect(page.locator('.caption .big')).toHaveText(WITHOUT[0]);
         await expect(page.locator('.caption')).toBeInViewport({ ratio: 1 });
         await expect(says(page)).toContainText('61');
         await expect(slider(page)).toHaveAttribute(
           'aria-valuetext',
-          /^1:59:20\. Monitor 137\. Baby’s electrode 61\./,
+          /^1:59:20\. Monitor 137\. Baby’s sensor 61\./,
         );
         await expect(page.locator('.names')).toContainText('the babymost likely the mother');
         await expect(page.locator('.belly input')).toBeDisabled();
         await expect(page.locator('.bar button').first()).toBeFocused();
         await expect(page.locator('main h1')).toHaveCount(1);
         await expect(page.locator('.made-up')).toHaveText(
-          isMobile
-            ? 'Real heart rates, made-up places. Picked by hand.'
-            : 'Real recorded heart rates, made-up places. One moment picked by hand, not the average.',
+          isMobile ? 'Real heart rates, made-up places.' : 'Real recorded heart rates, made-up places.',
           { useInnerText: true },
         );
-        await expect(page.locator('.picked')).toHaveCSS('opacity', '1');
-        // On a phone the whole sentence stands below the buttons.
-        await expect(page.locator('.purpose .by-hand')).toBeVisible({ visible: isMobile });
+        // The page says “sensor” until here. Under the buttons it explains the short word that everything below uses.
+        await expect(page.locator('.purpose')).toContainText(
+          'The sensor on the baby’s head is called an electrode.',
+        );
       },
     );
+
+test('two hearts: whoever found the baby reads it at once, and the number changes only where the real monitor was', async ({
+  page,
+  isMobile,
+}) => {
+  type Seen = { words: string; tag: string; number: string; way: number; blue: boolean; told: boolean };
+  for (const motion of ['no-preference', 'reduce'] as const)
+    for (const label of ['That’s the baby', 'Just show me']) {
+      const at = `${label}, ${motion}`;
+      await page.emulateMedia({ reducedMotion: motion });
+      await page.goto('about:blank');
+      await page.goto('/');
+      await slideTo(page, 'baby', isMobile ? 'touch' : 'mouse');
+      await page.evaluate(() => {
+        const w = window as unknown as { seen: Seen[] },
+          x = (q: string) => {
+            const r = document.querySelector(q)!.getBoundingClientRect();
+            return r.x + r.width / 2;
+          };
+        w.seen = [];
+        const look = () => {
+          const told = !!document.querySelector('.belly.told'),
+            from = x('.belly .his'),
+            tag = document.querySelector<HTMLElement>('.belly > .tag'),
+            now = {
+              words: document.querySelector('.caption')!.textContent!.trim(),
+              tag: tag && !tag.hidden ? tag.textContent! : '',
+              number: document.querySelector('.sentence .n')!.textContent!,
+              // 0 on the baby's heart, 1 on the mother's. With the answer the sensor is gone.
+              way: told ? 1 : Math.round(((x('.halo') - from) / (x('.belly .hers') - from)) * 100) / 100 + 0,
+              told,
+              blue: !!document.querySelector('.art path.baby')!.getAttribute('d'),
+            };
+          if (JSON.stringify(w.seen.at(-1)) !== JSON.stringify(now)) w.seen.push(now);
+          if (!told) requestAnimationFrame(look);
+        };
+        look();
+      });
+      await page.getByRole('button', { name: label }).click();
+      await expect(page.locator('.belly.told'), at).toBeVisible();
+      const all = (await page.evaluate(() => (window as unknown as { seen: Seen[] }).seen)).filter(
+          (s) => s.words,
+        ),
+        found = label === 'That’s the baby';
+      // Whoever only wants to see it and wants no motion has the sensor and its number back at once, together.
+      expect(all[0], at).toMatchObject({
+        words: found ? 'You found the baby.' : 'The real monitor was on the other heart.',
+        ...(found || motion !== 'reduce' ? { number: '61', way: 0 } : { number: '137', way: 1 }),
+        blue: false,
+      });
+      // As long as the sensor is not back, the number is the one it was taken for.
+      expect(
+        all.filter((s) => s.way < 1 && (s.number !== '61' || s.blue)),
+        at,
+      ).toEqual([]);
+      expect(all.some((s) => s.way > 0.1 && s.way < 0.9) || motion === 'reduce', at).toBe(true);
+      expect(
+        all.filter((s) => s.way > 0 && !s.told && s.tag !== 'The real monitor was here.'),
+        at,
+      ).toEqual([]);
+      // Then the number of the real monitor stands there for a moment, and after that the blue line comes.
+      const back = all.findIndex((s) => s.number === '137'),
+        blue = all.findIndex((s) => s.blue);
+      expect(all[back], at).toMatchObject({ way: 1, blue: false });
+      expect(blue, at).toBeGreaterThan(back);
+      // Without motion the line stands there at once, together with the result.
+      expect(all[blue].words, at).toMatch(
+        motion === 'reduce' ? /^My AI caught/ : /^The sensor on the baby’s head answers\.$/,
+      );
+    }
+});
 
 test('before the answer, the page shows 61 only as one of two hearts and never says whose it is', async ({
   page,
@@ -238,6 +315,8 @@ test('before the answer, the page shows 61 only as one of two hearts and never s
   await expect(page.locator('.art path.baby')).toHaveAttribute('d', '');
   await expect(page.locator('.belly .his')).toHaveCSS('opacity', '0');
   await slideTo(page, 'mother', way);
+  // The number runs along the line until it is drawn. Then the page says the new one.
+  await expect(page.getByRole('status').filter({ hasText: '137 beats a minute' })).toHaveCount(1);
   expect(await text()).not.toMatch(/\b61\b/);
 });
 
@@ -287,8 +366,8 @@ test(
   async ({ page }) => {
     const still = async () => {
       await page.waitForTimeout(700);
-      await expect(page.locator('.caption')).toContainText(/So did the monitor|The monitor most likely/);
-      await expect(page.getByRole('button', { name: 'See what came after' })).toBeVisible({ timeout: 8000 });
+      await expect(page.locator('.caption')).toContainText(/So did the monitor|The monitor took 137/);
+      await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeVisible({ timeout: 8000 });
       await expect(slider(page)).toHaveValue('7160');
     };
     for (const motion of ['no-preference', 'reduce'] as const) {
@@ -310,7 +389,7 @@ test(
         await page.mouse.click(x, y);
         await page.waitForTimeout(200);
         await page.mouse.click(x, y);
-        await expect(page.getByRole('button', { name: 'See what came after' })).toBeVisible({
+        await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeVisible({
           timeout: 8000,
         });
         await expect(slider(page)).toHaveValue('7160');
@@ -347,7 +426,7 @@ test(
       await took(page).click();
       await expect(page.locator('.caption')).toBeInViewport({ ratio: 1 });
       await whole(page);
-      await expect(page.locator('.caption')).toContainText('In the 7 black parts');
+      await expect(page.locator('.caption')).toContainText('In the 7 black boxes');
       await expect(page.locator('.caption')).toBeInViewport({ ratio: 1 });
     }
   },
@@ -393,7 +472,7 @@ test(
         page.getByRole('heading', { name: 'Two hearts beat here. Which one is the baby’s?' }),
       ).toBeVisible();
       await page.getByRole('button', { name: 'Just show me' }).click();
-      await expect(page.locator('.caption')).toContainText('The monitor most likely showed the mother.');
+      await expect(page.locator('.caption')).toContainText('The monitor took 137 for the baby’s heart.');
     }
   },
 );
@@ -626,12 +705,12 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   await expect(page.locator('.sentence .b, .sentence .blue').first()).toHaveCSS('opacity', '0');
   await page.getByRole('button', { name: 'The baby’s', exact: true }).click();
   await expect(page.locator('.caption')).toHaveText(
-    `The monitor said so too. It was most likely the mother’s.${BLUE} ${WITHOUT[0]}`,
+    `${WITHOUT[0]} The monitor said so too. It was most likely the mother’s.${BLUE}`,
   );
   await expect(page.locator('.sentence')).toContainText('61');
   await expect(slider(page)).toHaveAttribute(
     'aria-valuetext',
-    /^1:59:20\. Monitor 137\. Baby’s electrode 61\. Mother’s pulse 127\. Simulated alarm not ringing\. AI: likely not the baby, answered 18 seconds later\.$/,
+    /^1:59:20\. Monitor 137\. Baby’s sensor 61\. Mother’s pulse 127\. Simulated alarm not ringing\. AI: likely not the baby, answered 18 seconds later\.$/,
   );
   await expect(page.getByRole('heading', { name: 'The mix-up lasted about 31 seconds.' })).toBeVisible();
   await expect(page.getByText('3 seconds of the mix-up in which the simulated alarm rang')).toBeVisible();
@@ -683,8 +762,19 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   expect(drawn!.length).toBeGreaterThan(20);
   await page.getByRole('button', { name: 'On 1 s' }).click();
   await expect(slider(page)).toHaveValue(String(at + 1));
-  // The answer given here stands in the record of the birth, and the review goes on with another moment.
-  await page.getByRole('button', { name: 'See what came after' }).click();
+  // The filled button leads to the whole birth, the outlined one to a replay that is named as one, and a link to the player.
+  await page.getByRole('button', { name: 'See the reveal again' }).click();
+  await expect(page.locator('.bar button')).toHaveText([
+    'See all 129 minutes',
+    'Replay the next nine minutes',
+    'Play it second by second',
+  ]);
+  expect(await page.locator('.bar button').evaluateAll((all) => all.map((e) => e.className))).toEqual([
+    'solid',
+    'outlined',
+    'plain',
+  ]);
+  await page.getByRole('button', { name: 'Replay the next nine minutes' }).click();
   // Time runs on as if the AI had been listening. Who noticed, and for how long, is said at the end.
   await expect(page.locator('.caption')).toHaveText(
     'It happened again a minute later. The simulated alarm rang first. Now my AI flags it too.',
@@ -710,48 +800,53 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   ).toBeVisible();
   await expect(page.locator('.tail')).toContainText('rang in 203 of');
   await expect(page.locator('.tail')).toContainText('flagged 448 of');
-  // The flags are no confirmed hits. What the electrode could check stands in the chart and below the buttons, not in a fold.
-  // Nobody can hear the chart, so what a wide screen shows only there is still in the text for everyone who listens.
+  // The flags are no confirmed hits. How little the electrode could check stands in the headline, the rest below the buttons, not in a fold.
   await expect(page.locator('.purpose p').first()).toHaveText(
-    'The shaded part is where the AI doubted the number. The electrode could check 110 of its 467 seconds: the screen was wrong in 59 and right in 25. The AI also doubted 21 of the 25 seconds in which the screen was right. In 26 of the 110 checked seconds the two numbers were 8 to 20 beats apart.',
+    'The shaded part is where the AI doubted the number. The sensor on the baby’s head, called an electrode, could check 110 of its 467 seconds: the screen was wrong in 59 and right in 25. The AI also doubted 21 of the 25 seconds in which the screen was right. In 26 of the 110 checked seconds the two numbers were 8 to 20 beats apart.',
   );
-  await expect(page.locator('.purpose .charted')).toHaveCSS('position', isMobile ? 'static' : 'absolute');
   await page.getByRole('button', { name: 'See all 129 minutes' }).click();
-  await expect(
-    page.getByText('All 129 minutes. In the 7 black parts the AI doubts whose heart was on the screen.'),
-  ).toBeVisible();
+  // The headline says what black means, and how to read the other boxes.
+  const read =
+    'Every box is five minutes. White: no mix-up found. Striped: the AI can’t tell. Go through them moment by moment: you decide first, then the AI answers.';
+  await expect(page.locator('.caption')).toHaveText(
+    `In the 7 black boxes my AI doubts whose heart was on the screen. Those were ten minutes of 129. ${read}`,
+  );
   await expect(page.locator('.stage .five.look')).toHaveCount(7);
   await page.getByRole('button', { name: 'Back to the minute' }).click();
   await expect(page.locator('.sentence')).toContainText('61');
   await whole(page);
+  await expect(page.locator('.caption')).toHaveText(
+    `In the 7 black boxes my AI doubts whose heart was on the screen. That was one minute of 129. ${read}`,
+  );
+  // The answer given at the start stands in the record of the birth, and the review goes on with another moment.
   await page.locator('.bar').getByRole('link', { name: 'Go through this birth' }).click();
   await expect(page.getByText('This was your answer on the first page.')).toBeVisible();
   await expect(page.locator('.sheet tbody tr').filter({ hasText: '1:59:01' })).toContainText('the baby’s');
   await expect(page.getByText(/^You decided 1 of/)).toBeVisible();
 });
 
+/** One frame: the words, and where the chart begins, on the page and in the window. */
+type Frame = { words: string; chart: number; stands: number; over: boolean };
 /** Records what stands on the page in every frame, until `until` finds its text on a button. */
 const watch = (page: Page) =>
   page.evaluate(() => {
-    const w = window as unknown as { frames: { words: string; chart: number; over: boolean }[] };
+    const w = window as unknown as { frames: Frame[] };
     w.frames = [];
     const look = () => {
       const text = (q: string) =>
           [...document.querySelectorAll<HTMLElement>(q)].map((e) => e.innerText ?? e.textContent).join(' '),
         words = `${text('.caption')} | ${text('.purpose')} | ${text('.tail .row, .tail .to-come, .tail .blue')}`,
+        stands = Math.round(document.querySelector('.instrument')!.getBoundingClientRect().top),
         chart = Math.round(document.querySelector('.instrument')!.getBoundingClientRect().top + scrollY),
         over = [...document.querySelectorAll('.bar button')].some((e) => /^See all/.test(e.textContent!)),
         last = w.frames.at(-1);
-      if (last?.words !== words || last.chart !== chart || last.over !== over)
-        w.frames.push({ words: words.replace(/\s+/g, ' '), chart, over });
+      if (last?.words !== words || last.chart !== chart || last.stands !== stands || last.over !== over)
+        w.frames.push({ words: words.replace(/\s+/g, ' '), chart, stands, over });
       requestAnimationFrame(look);
     };
     look();
   });
-const frames = (page: Page) =>
-  page.evaluate(
-    () => (window as unknown as { frames: { words: string; chart: number; over: boolean }[] }).frames,
-  );
+const frames = (page: Page) => page.evaluate(() => (window as unknown as { frames: Frame[] }).frames);
 
 /** Where the shaded part of the chart begins and ends, zeros if there is none. */
 const shade = (page: Page) =>
@@ -763,12 +858,13 @@ const shade = (page: Page) =>
 const lines = (page: Page) =>
   page.locator('.caption').evaluate((e) => {
     const range = document.createRange(),
-      all = new Set<number>();
+      all: number[] = [];
     for (const t = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); t.nextNode();) {
       range.selectNodeContents(t.currentNode);
-      for (const q of range.getClientRects()) if (q.width > 6) all.add(Math.round(q.top / 6));
+      for (const q of range.getClientRects()) if (q.width > 6) all.push(q.top);
     }
-    return all.size;
+    // Two pieces of one line never stand more than a few pixels apart, two lines always do.
+    return all.sort((a, b) => a - b).filter((y, i) => !i || y - all[i - 1] > 6).length;
   });
 
 test(
@@ -781,11 +877,13 @@ test(
         await page.goto('about:blank');
         await page.goto(`/#moment?case=${i + 1}`);
         await page.getByRole('button', { name: label, exact: true }).click();
-        await expect(page.locator('.caption')).toContainText(`${BLUE} ${WITHOUT[i]}`);
+        await expect(page.locator('.caption .big')).toHaveText(WITHOUT[i]);
+        await expect(page.locator('.caption')).toContainText(BLUE.trim());
         // One second cannot be right and wrong: whoever agrees with the electrode reads it, and nobody else does.
         const right = label === (c.wrong ? 'The mother’s' : 'The baby’s') || (c.wrong && label === 'Neither');
-        if (!(await page.locator('.caption').innerText()).includes('not clearly the mother’s'))
-          expect((await page.locator('.caption').innerText()).startsWith('You were right.')).toBe(right);
+        const reply = await page.locator('.caption .small').first().innerText();
+        if (!reply.includes('not clearly the mother’s'))
+          expect(reply.startsWith('You were right.')).toBe(right);
       }
       // The answer shows a minute that ends with this second. What of it belongs to the mix-up is shaded and named.
       await expect(page.locator('.track').first()).toHaveText(`Simulated alarm: ${RANG[i]}`);
@@ -813,13 +911,17 @@ test(
         minute = all.filter(({ t }) => t >= c.at - 60 && t < c.at),
         n = (what: RegExp, among: typeof all) => among.filter((e) => what.test(e.says)).length,
         numbers = (words: string) => (words.match(/\d+/g) ?? []).map(Number);
-      const said = c.wrong ? inside : all.filter(({ t }) => t > c.at - 60 && t <= c.at);
+      const said = c.wrong ? inside : all.filter(({ t }) => t > c.at - 60 && t <= c.at),
+        flags = n(c.wrong ? /AI: likely not/ : /AI: (likely not|unsure|low number, unsure)/, said),
+        rings = n(/alarm ringing/, said),
+        // Where the AI flagged less than half of the mix-up, both counts say how much was missed.
+        missed = c.wrong && flags * 2 < said.length;
+      expect(WITHOUT[i].includes('missed'), c.clip).toBe(missed);
       expect(numbers(WITHOUT[i]), c.clip).toEqual(
-        [
-          n(c.wrong ? /AI: likely not/ : /AI: (likely not|unsure|low number, unsure)/, said),
-          said.length,
-          n(/alarm ringing/, said),
-        ].filter((x) => c.wrong || x),
+        (missed
+          ? [said.length - flags, said.length, said.length - rings]
+          : [flags, said.length, rings]
+        ).filter((x) => c.wrong || x),
       );
       const rang = n(/alarm ringing/, minute),
         within = n(
@@ -842,7 +944,7 @@ test(
 
 test('the replay, by button: no count shows before it has ended, and nothing moves', async ({ page }) => {
   await page.goto('/#moment?case=1&shown=1');
-  const next = page.getByRole('button', { name: 'See what came after' });
+  const next = page.getByRole('button', { name: 'Replay the next nine minutes' });
   await expect(next).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('.caption')).toContainText(WITHOUT[0]);
   const stood = await page.evaluate(() =>
@@ -868,7 +970,7 @@ test('the replay, by button: no count shows before it has ended, and nothing mov
   expect(during.length).toBeGreaterThan(2);
   expect(during.filter((f) => /\d/.test(f.words)).map((f) => f.words)).toEqual([]);
   expect(during.every((f) => f.words.includes('it has never listened during a birth.'))).toBe(true);
-  expect(during.at(-1)!.words).toMatch(/\| Simulated alarm AI (Here the|The) electrode falls silent\.$/);
+  expect(during.at(-1)!.words).toMatch(/\| Simulated alarm AI baby Here the sensor falls silent\.$/);
   expect([...new Set(seen.map((f) => f.chart))]).toEqual([stood]);
   // One thing after the other.
   expect([...new Set(seen.map((f) => f.words.split(' |')[0]))]).toEqual([
@@ -887,13 +989,13 @@ test('the replay, by button: no count shows before it has ended, and nothing mov
   // Without motion the last headline is the only one. It stands there at once and says what happened.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();
-  await expect(page.locator('.caption')).toContainText(`${BLUE} ${WITHOUT[0]}`);
+  await expect(page.locator('.caption')).toContainText(BLUE.trim());
   await next.click();
   await expect(page.locator('.caption')).toHaveText(STAYED);
-  await expect(page.locator('.caption')).toHaveText(/^It happened again\. In this replay/);
+  await expect(page.locator('.caption')).toHaveText(/^It happened again, and .* In this replay/);
 });
 
-test('the end of the replay: what the electrode could check is in view, and no words overlap', async ({
+test('the end of the replay: what the electrode could check is in view, every line has its name, and no words overlap', async ({
   page,
   isMobile,
 }) => {
@@ -917,21 +1019,22 @@ test('the end of the replay: what the electrode could check is in view, and no w
     await page.setViewportSize({ width, height });
     await page.goto('about:blank');
     await page.goto('/#moment?case=1&shown=1');
-    await page.getByRole('button', { name: 'See what came after' }).click();
+    await page.getByRole('button', { name: 'Replay the next nine minutes' }).click();
     const all = page.getByRole('button', { name: 'See all 129 minutes' }),
-      blue = page.locator('.tail .blue');
+      names = page.locator('.tail :is(.name, .blue)');
     await expect(all).toBeVisible();
+    // How little could be checked stands in the headline, beside what the AI doubted.
     await expect(page.locator('.caption'), at).toHaveText(STAYED);
-    expect(await lines(page), at).toBeLessThanOrEqual(width < 375 ? 5 : isMobile ? 4 : width < 1000 ? 3 : 2);
+    await expect(page.locator('.caption'), at).toBeInViewport({ ratio: 1 });
+    expect(await lines(page), at).toBeLessThanOrEqual(width < 375 ? 8 : isMobile ? 7 : width < 1000 ? 4 : 3);
     await expect(all, at).toBeInViewport({ ratio: 1 });
-    expect((await blue.allTextContents()).join(' '), at).toMatch(
-      isMobile
-        ? width < 350
-          ? /110 s checked: 59 wrong, 25 right/
-          : /Checked: 110 s, screen wrong in 59, right in 25/
-        : /^Here the electrode falls silent\. It could check 110 of the 467 shaded seconds\. The screen was wrong in 59 and right in 25\.$/,
-    );
-    for (const line of await blue.all()) await expect(line, at).toBeInViewport({ ratio: 1 });
+    expect((await names.allTextContents()).sort(), at).toEqual([
+      'Here the sensor falls silent.',
+      'baby',
+      'monitor',
+      'mother',
+    ]);
+    for (const line of await names.all()) await expect(line, at).toBeInViewport({ ratio: 0.99 });
     const met = await page.evaluate(() => {
       const r = [...document.querySelectorAll('.caption > span, .tail text')].map((e) => {
         const b = e.getBoundingClientRect(),
@@ -964,6 +1067,7 @@ test('two hearts: what the AI did stands on the first screen, and the chart stay
         [360, 740],
       ]
     : [
+        [1280, 720],
         [1366, 680],
         [1440, 810],
         [1440, 900],
@@ -974,17 +1078,26 @@ test('two hearts: what the AI did stands on the first screen, and the chart stay
     await page.goto('about:blank');
     await page.goto('/');
     await expect(says(page)).toContainText('137');
+    await took(page).scrollIntoViewIfNeeded();
     await watch(page);
     await took(page).click();
     const caption = page.locator('.caption'),
-      next = page.getByRole('button', { name: 'See what came after' });
+      next = page.getByRole('button', { name: 'See all 129 minutes' });
     await expect(next).toBeVisible();
     await expect(caption, at).toContainText(WITHOUT[0]);
     await expect(caption, at).toBeInViewport({ ratio: 1 });
-    // Whoever clicks once has to read there who knew it: the word electrode stands in the headline itself.
-    await expect(caption, at).toHaveText(/My AI never saw this electrode/, { useInnerText: true });
-    // Three lines on a laptop, four on a phone, five on a small one, where the question is as high.
-    expect(await lines(page), at).toBeLessThanOrEqual(isMobile ? (width < 375 ? 5 : 4) : 3);
+    // Whoever clicks once has to read there who knew it: what is blue, and that the AI never saw it, stand in the headline itself.
+    await expect(caption, at).toHaveText(
+      /Blue is the sensor on the baby’s head\. My AI never saw it\. One moment picked by hand, not the average\.$/,
+      { useInnerText: true },
+    );
+    // One large line and two small ones on a laptop. Two large ones and four or five small ones on a phone.
+    expect(await lines(page), at).toBeLessThanOrEqual(isMobile ? 7 : 3);
+    const size = (what: string) =>
+      page.locator(what).evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+    expect(await size('.caption .big'), at).toBeGreaterThan(
+      (await size('.caption .small >> nth=0')) * (isMobile ? 1.15 : 1.5),
+    );
     // The way on is in view without scrolling, also on a phone, where the belly makes room for it.
     await expect(next, at).toBeInViewport({ ratio: 1 });
     if (isMobile) {
@@ -992,8 +1105,8 @@ test('two hearts: what the AI did stands on the first screen, and the chart stay
       expect(await top('.belly'), at).toBeGreaterThan(await top('.bar'));
       await expect(page.locator('.belly'), at).toBeVisible();
     }
-    // The chart may give way by a hair, from the question to the end of the answer.
-    const tops = (await frames(page)).map((f) => f.chart);
+    // The chart may give way by a hair, from the question to the end of the answer. On a low phone the page scrolls with the longer text, and the chart stands still in the window.
+    const tops = (await frames(page)).map((f) => (height < 700 && isMobile ? f.stands : f.chart));
     expect(Math.max(...tops) - Math.min(...tops), at).toBeLessThan(5);
   }
 });
@@ -1023,11 +1136,13 @@ test('every example moment, by button: the room for the answer is there before t
     await answer.click();
     await expect(page.getByRole('button', { name: 'Play it second by second' })).toBeVisible();
     if (i === 1) {
-      await expect(page.locator('.caption')).not.toContainText('My AI');
+      await expect(page.locator('.caption .big')).toHaveText('My AI is still reading the recording.');
       send();
     }
     await expect(page.locator('.caption')).toContainText(WITHOUT[i]);
-    expect(await lines(page), c.clip).toBeLessThanOrEqual(isMobile ? 4 : 3);
+    // On a phone one of them needs four large lines and four small ones. The way on stays in view all the same.
+    expect(await lines(page), c.clip).toBeLessThanOrEqual(isMobile ? 8 : 4);
+    await expect(page.getByRole('button', { name: /^See all/ }), c.clip).toBeInViewport({ ratio: 1 });
     expect(new Set((await frames(page)).map((f) => f.chart)).size, c.clip).toBe(1);
     expect(await collisions(page), c.clip).toEqual([]);
   }
@@ -1037,7 +1152,6 @@ test('all minutes: the line is grey, each doubted part turns black with its mark
   page,
 }) => {
   await page.goto('/#moment?case=1&shown=1');
-  await page.getByRole('button', { name: 'See what came after' }).click({ timeout: 20_000 });
   const all = page.getByRole('button', { name: 'See all 129 minutes' });
   await expect(all).toBeVisible({ timeout: 20_000 });
   type Seen = { state: string; marks: number; lines: number; line: string; baby: string };
@@ -1075,7 +1189,7 @@ test('all minutes: the line is grey, each doubted part turns black with its mark
   expect(new Set(before.map((s) => s.baby))).toEqual(new Set(['0']));
   expect(before.every((s) => !s.marks && !s.lines)).toBe(true);
   // The end: black in the doubted blocks, the grey of the list of births elsewhere, and the electrode.
-  await expect(page.locator('.caption')).toContainText('In the 7 black parts');
+  await expect(page.locator('.caption')).toContainText('In the 7 black boxes');
   await expect(root.locator('.screen')).toHaveCSS('stroke', 'rgb(133, 119, 112)');
   await expect(root.locator('.doubted')).toHaveCSS('stroke', 'rgb(23, 19, 15)');
   await expect(root.locator('.doubted')).toHaveCSS('opacity', '1');
@@ -1098,14 +1212,18 @@ test('the moment, by keyboard alone', async ({ page }) => {
   )
     await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('button', { name: 'See what came after' })).toBeFocused();
-  await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('.bar').getByRole('link', { name: 'Go through this birth' })).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await page.getByRole('button', { name: 'Back to the minute' }).press('Enter');
-  await expect(page.getByRole('button', { name: 'See what came after' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Replay the next nine minutes' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeFocused();
+  await page.getByRole('button', { name: 'Back to the minute' }).press('Enter');
+  await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeFocused();
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   await page.keyboard.press('ArrowRight');
   await expect(slider(page)).toHaveValue('7161');
@@ -1156,14 +1274,19 @@ test('every case tells the truth about its second, and no words overlap', async 
     await expect(page.locator('.purpose')).toContainText(
       'A birth monitor can show the mother’s heartbeat as the baby’s. A baby in trouble then looks fine. Afterwards this AI finds those minutes in the recording, for midwives and doctors. It does not warn during a birth, and that has never been tried.',
     );
-    await expect(page.getByText(/blue line/)).toHaveCount(0);
+    await expect(page.getByText(/Blue is/)).toHaveCount(0);
     await page.getByRole('button', { name: c.wrong ? 'The mother’s' : 'The baby’s', exact: true }).click();
     await expect(page.getByText(/^(You were right|It was not the baby’s, but)/)).toBeVisible();
+    await expect(page.locator('.caption')).toContainText('One moment picked by hand, not the average.');
     await expect(page.locator('.purpose')).toContainText(
-      'picked by hand, not the average. Whose Heartbeat? is made for midwives and doctors',
+      'The sensor on the baby’s head is called an electrode. Whose Heartbeat? is made for midwives and doctors',
     );
     await expect(page.locator('.sentence')).toContainText(
-      c.wrong ? / (below|above) the monitor/ : /lectrode agrees/,
+      c.wrong
+        ? / (below|above) the monitor/
+        : isMobile
+          ? /Baby’s sensor: \d+\./
+          : /The sensor on the baby’s head agrees/,
     );
     await expect(page.locator('.track').last()).toContainText(/likely not the baby|unsure|no mix-up found/i);
     // A hollow number means one thing: the electrode shows another heart.
@@ -1383,7 +1506,7 @@ test('review after the replay: it says what was seen before, marks it in the rec
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#moment?case=1');
   await page.getByRole('button', { name: 'The baby’s', exact: true }).click();
-  await whole(page);
+  await replayed(page);
   await page.locator('.bar').getByRole('link', { name: 'Go through this birth' }).click();
   const because = page.locator('.because'),
     row = (at: string) => page.locator('.sheet tbody tr').filter({ hasText: at }),
@@ -1470,7 +1593,7 @@ test('review: the birth offered as the next one opens with a normal number that 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#moment?case=1');
   await page.getByRole('button', { name: 'The baby’s', exact: true }).click();
-  await whole(page);
+  await replayed(page);
   await page.locator('.bar').getByRole('link', { name: 'Go through this birth' }).click();
   await page.getByRole('link', { name: 'Review a birth you have not seen' }).click();
   const because = page.locator('.because'),
@@ -1676,13 +1799,13 @@ test(
     // A second answer to the same question does not replace the first one.
     await page.goto('/#moment?case=1');
     await say('The mother’s');
-    await expect(page.getByRole('button', { name: 'See what came after' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeVisible();
     await page.goto('/#moment?case=2');
     await expect(page.getByRole('button', { name: 'Neither' })).toBeVisible();
     await page.goto('/#moment?case=1');
     await say('The baby’s');
     // The replay is left just after the AI's first flag, 19 seconds into moment 8.
-    await say('See what came after');
+    await say('Replay the next nine minutes');
     await expect(page.locator('.caption')).toHaveText(/^It happened again a minute later/);
     await page.goto('/#review?birth=DopMHRTrain0157');
     await expect(because).toContainText(
@@ -1700,7 +1823,7 @@ test(
     // An answer after the electrode's is marked.
     await page.goto('/#moment?case=2');
     await say('Just show me');
-    await expect(page.locator('.caption')).toContainText('The blue line is from an electrode');
+    await expect(page.locator('.caption')).toContainText('Blue is the sensor on the baby’s head.');
     await page.goto('/#moment?case=3');
     await expect(page.getByRole('button', { name: 'Neither' })).toBeVisible();
     await page.goto('/#moment?case=2');

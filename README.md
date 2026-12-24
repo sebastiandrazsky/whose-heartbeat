@@ -44,7 +44,7 @@ British guidance asks staff to tell the two hearts apart at least every five min
 
 ## What you can do with it
 
-1. **Hold the sensor.** The first page puts you in one second of a real birth. Slide the monitor's sensor from one heart to the other, choose, and the sensor on the baby's head answers. Then watch what came after.
+1. **Hold the sensor.** The first page puts you in one second of a real birth. Slide the monitor's sensor from one heart to the other, choose, and the sensor on the baby's head answers. Then see the whole birth on one line, black where the AI doubts the number.
 2. **Review a birth.** The AI reads 11 births, 22 hours, in a few seconds and marks every five minutes: *look again*, *can't tell* or *no mix-up found*. It brings you to the moments it doubts. It never answers before you do. These are the test births in which the monitor was wrong for at least 20 seconds in a row, so they are not typical, and no network reads a birth it was trained on.
 3. **Leave with a record.** One row per moment with your decision, to print or save as a table. Where the baby had a sensor on its head, it also says how long a normal number hid a slow heart and asks about the stretches the AI left out.
 4. **Open your own file.** The hospital's research format (`.fhrm`) or a table (`.csv`, four rows a second, columns `belt` and `mother`, and `contractions` and `electrode` if there are any). It never leaves your computer.

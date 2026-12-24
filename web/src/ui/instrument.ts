@@ -90,6 +90,8 @@ export class Instrument {
   readonly slider: HTMLInputElement;
   /** Calls every grey mark unsure. */ hedges = false;
   /** What the shaded stretch is called on the chart. */ named = '';
+  /** What the sensor on the baby's head is called. The first page uses the plain word. */ judge:
+    'electrode' | 'sensor' = 'electrode';
   view: View = {
     from: 0,
     at: 0,
@@ -693,7 +695,7 @@ export class Instrument {
       !v.truth
         ? ''
         : agree
-          ? `${narrow ? 'Electrode' : 'The electrode'} agrees: ${Math.round(i.baby)}.`
+          ? `${narrow ? 'Baby’s sensor:' : 'The sensor on the baby’s head agrees:'} ${Math.round(i.baby)}.`
           : `${narrow ? '' : 'That is '}${Math.abs(off)}${narrow ? '' : ' beats'} ${off > 0 ? 'below' : 'above'} the monitor.`,
     );
     const fresh = this.session.fresh(i.second),
@@ -843,12 +845,14 @@ export class Instrument {
                 : this.view.live || this.session.fresh(i.second)
                   ? 'the mother’s pulse'
                   : 'her last number',
-              baby: narrow ? 'electrode' : 'the baby’s electrode',
+              baby: !narrow ? `the baby’s ${this.judge}` : this.judge === 'sensor' ? 'baby' : this.judge,
             }[k]
           : {
               screen: narrow ? 'monitor: none' : 'no number on the monitor',
               mother: narrow ? 'mother: none' : 'no number from the mother',
-              baby: narrow ? 'baby: none' : 'no number from the electrode',
+              baby: narrow
+                ? 'baby: none'
+                : `no number from the ${this.judge === 'sensor' ? 'baby’s sensor' : this.judge}`,
             }[k],
       );
       e.classList.toggle('none', !(value > 0));
@@ -939,6 +943,6 @@ export class Instrument {
   /** The same second in words, for a screen reader. */
   spoken(i = this.now()): string {
     const n = (v: number, none: string) => (v > 0 ? String(Math.round(v)) : none);
-    return `${clock(i.second)}. Monitor ${n(i.screen, 'blank')}.${this.view.truth ? `${this.view.electrode && !this.hides(i.second) ? ` Baby’s electrode ${n(i.baby, 'no reading')}.` : ''} Mother’s pulse ${n(i.mother, 'no number')}. Simulated alarm ${this.view.asking || this.hides(i.second) ? 'after you decide' : i.alarm ? 'ringing' : 'not ringing'}. AI: ${this.view.asking || this.hides(i.second) ? 'answers after you decide' : `${this.says(i)}, answered ${this.session.late} seconds later`}.` : ''}`;
+    return `${clock(i.second)}. Monitor ${n(i.screen, 'blank')}.${this.view.truth ? `${this.view.electrode && !this.hides(i.second) ? ` Baby’s ${this.judge} ${n(i.baby, 'no reading')}.` : ''} Mother’s pulse ${n(i.mother, 'no number')}. Simulated alarm ${this.view.asking || this.hides(i.second) ? 'after you decide' : i.alarm ? 'ringing' : 'not ringing'}. AI: ${this.view.asking || this.hides(i.second) ? 'answers after you decide' : `${this.says(i)}, answered ${this.session.late} seconds later`}.` : ''}`;
   }
 }

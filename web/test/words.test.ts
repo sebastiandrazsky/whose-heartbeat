@@ -6,6 +6,7 @@ import { count } from '../src/ui/tail';
 import {
   agreed,
   beyond,
+  boxes,
   hers,
   hid,
   moments,
@@ -16,6 +17,7 @@ import {
   slowInAll,
   slowParts,
   slowThen,
+  spelled,
   stale,
   stayed,
   without,
@@ -370,14 +372,15 @@ test('the headline: what the AI did without the electrode, as plainly when it mi
     ...{ alarm: 0, falsely: 0, flagged: 20, unsure: 15 },
   };
   expect(without(true, { ...n, alarm: 5 })).toBe(
-    'My AI never saw this electrode. It flagged 20 of the mix-up’s 40 seconds. A simulated alarm rang in 5.',
+    'My AI caught 20 of these 40 seconds. A simulated alarm caught 5.',
   );
-  // Less than half is a miss, also with many unsure seconds.
+  expect(without(true, n)).toBe('My AI caught 20 of these 40 seconds. A simulated alarm caught none.');
+  // Less than half is a miss, also with many unsure seconds. Then both are counted by what they missed.
   expect(without(true, { ...n, flagged: 19 })).toBe(
-    'My AI missed most of this mix-up. It flagged 19 of 40 seconds. A simulated alarm stayed quiet.',
+    'My AI missed 21 of these 40 seconds. A simulated alarm missed 40.',
   );
   expect(without(true, { ...n, flagged: 0, alarm: 30, falsely: 2 })).toBe(
-    'My AI missed most of this mix-up. It flagged none of 40 seconds. A simulated alarm rang in 30.',
+    'My AI missed 40 of these 40 seconds. A simulated alarm missed 10.',
   );
   // The monitor was right. Then every doubt speaks against the AI, and an alarm was a mistake if the electrode agreed in all its seconds.
   expect(without(false, { ...n, flagged: 1, alarm: 3, falsely: 3 })).toBe(
@@ -386,11 +389,33 @@ test('the headline: what the AI did without the electrode, as plainly when it mi
   expect(without(false, { ...n, flagged: 0, unsure: 0, alarm: 3, falsely: 2 })).toBe(
     'My AI found no mix-up in the last 40 seconds. A simulated alarm rang in 3.',
   );
-  // After the replay no flag is counted here: only a part of them could be checked.
-  expect(stayed(12)).toEqual([
-    'It happened again. In this replay the simulated alarm rang first, but on and off.',
-    'My AI needed 12 seconds, then doubted the number almost all the time.',
+  // After the replay no flag is counted here: only a part of them could be checked, and that is said. So is that right numbers were doubted too.
+  const c = { ...n, read: 10, off: 4, right: 3, doubted: 2 };
+  expect(stayed(12, c, 40)).toEqual([
+    'It happened again, and the simulated alarm rang first.',
+    'It rang on and off. In this replay my AI needed 12 seconds, then doubted the number almost all the time.',
+    'It doubted right numbers too, and only 10 of the 40 shaded seconds could be checked.',
   ]);
+  expect(stayed(12, { ...c, doubted: 1 }, 40)[2]).toBe('Only 10 of the 40 shaded seconds could be checked.');
+});
+
+test('the whole birth: the headline says what a black box means, and names only the boxes that are there', () => {
+  const next = 'Go through them moment by moment: you decide first, then the AI answers.';
+  expect(boxes({ look: 7, open: 1, clear: 18 }, 'That was one minute of 129.')).toEqual([
+    'In the 7 black boxes my AI doubts whose heart was on the screen.',
+    'That was one minute of 129. Every box is five minutes. White: no mix-up found. Striped: the AI can’t tell.',
+    next,
+  ]);
+  expect(boxes({ look: 1, open: 0, clear: 2 }, 'One.').slice(0, 2)).toEqual([
+    'In the one black box my AI doubts whose heart was on the screen.',
+    'One. Every box is five minutes. White: no mix-up found.',
+  ]);
+  // It never says that a birth without a black box was fine, and it names nothing to go through.
+  expect(boxes({ look: 0, open: 3, clear: 0 }, 'One.')).toEqual([
+    'My AI marks no part of this birth to look at again.',
+    'One. Every box is five minutes. Striped: the AI can’t tell.',
+  ]);
+  expect([1, 9, 10, 11].map(spelled)).toEqual(['one', 'nine', 'ten', '11']);
 });
 
 test('the seconds in the headline: flags and doubts are counted apart, and so are the alarms in which the electrode agreed', () => {
