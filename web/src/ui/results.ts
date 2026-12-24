@@ -315,7 +315,7 @@ export async function resultsView(
           ),
           fault(
             'It misses most wrong numbers that look normal',
-            `Where the wrong number was 110 or more, the AI noticed ${pct(shown['110 or more'].model_caught)} and the alarm ${pct(shown['110 or more'].alarm_caught)}. This was counted on the ${extra.births} births used to design it.`,
+            `Where the wrong number was 110 or more, the AI noticed ${pct(shown['110 or more'].model_caught)} and the alarm ${pct(shown['110 or more'].alarm_caught)}. Counted on the ${extra.births} births used to design it.`,
           ),
           fault(
             'One hospital, one make of monitor',

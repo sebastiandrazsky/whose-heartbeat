@@ -1,6 +1,6 @@
 # The film, in words
 
-This is everything that can be heard and seen in the film (2:52 minutes). The words are Sebastian's own voice. The heartbeats, the tones and the music are made by a computer, and the beats follow the recorded heart rates.
+This is everything that can be heard and seen in the film (2:53 minutes). The words are Sebastian's own voice. The heartbeats, the tones and the music are made by a computer, and the beats follow the recorded heart rates.
 
 | Time | What you see | What you hear or read |
 |---|---|---|
@@ -24,16 +24,16 @@ This is everything that can be heard and seen in the film (2:52 minutes). The wo
 | 1:14 | 34 bars, 13 of them bright: "13 of 34 legal cases of babies harmed at birth in Canada". Then: "44 minutes of delay, on average. Oppenheimer and colleagues, 2025." | "In 13 legal cases in Canada, babies were harmed, and experts said this mix-up had delayed the birth." |
 | 1:22 | Two hours of a recording run past behind him and stop at 137: "still says the recording". | "When a midwife or a doctor goes back through the recording to find out what really happened, the wrong number is still there, and it still looks normal." |
 | 1:31 | A drawing of the network: "In half of the wrong seconds, the mother's sensor gave no number. So my own network looks back over eleven minutes." | "So I trained my own AI for this one job." |
-| 1:36 | The app reads a whole birth. Parts of the grey line turn black. | "It reads the whole recording, and wherever it turns black, it doubts that this is the baby." |
+| 1:36 | The app reads a whole birth. Parts of the grey line turn black. In the 7 black boxes my AI doubts whose heart was on the screen, says the page. | "It reads the whole recording, and wherever it turns black, it doubts that this is the baby." |
 | 1:42 | The app asks whose heartbeat it was. A click on "The mother's". Then the alarm, the AI and the sensor on the baby's head answer: "You decide first. Then the baby's own sensor answers." Then the record of this birth, three lines of it close up: "What comes out is a record. Three times, a normal number hid a slow heart. 76 seconds, checked with the sensor on the baby's head. The data does not say how this baby did." | "Then a midwife or a doctor can look at that part and decide." |
 | 1:55 | In real time, 11 births are read one after the other: "It marks 153 moments: two and a half of the 22 hours. For seven more hours it says that it can't tell." | "My software analyzed all of them in seconds, entirely on this laptop." |
-| 2:00 | Two curves from two files, one from the belt, one from the sensor on the baby's head. "Each file also holds the contractions." | "The hospital in France had published both sensors, but not which recordings belonged together." |
-| 2:06 | The curves slide together and fit: "Same contractions, same birth. So the baby's own sensor can teach my AI, and check it." | "So I matched them by their contractions, like fingerprints." |
-| 2:11 | 50 bars: "50 births it had never seen. Each was read by a network trained without it." | "Then I tested it on 50 births it had never seen." |
+| 2:01 | Two curves from two files, one from the belt, one from the sensor on the baby's head. "Each file also holds the contractions." | "The hospital in France had published both sensors, but not which recordings belonged together." |
+| 2:07 | The curves slide together and fit: "Same contractions, same birth. So the baby's own sensor can teach my AI, and check it." | "So I matched them by their contractions, like fingerprints." |
+| 2:12 | 50 bars: "50 births it had never seen. Each was read by a network trained without it." | "Then I tested it on 50 births it had never seen." |
 | 2:15 | "Almost twice as many found." 58% of the wrong seconds found by my AI, 31% by the simulated alarm. "Each column is one birth, as wide as its wrong time. Black was found. Both flag 3.3% of the correct seconds. My AI still missed 42% of the wrong seconds. And it has never been used during a birth." | "It detected almost twice as many incorrect readings as a simulated monitor alarm, at the same false alarm rate." |
 | 2:27 | Sebastian. The number 137 from the beginning becomes hollow: "is likely not the baby, says my AI." A white bar marks it. | "This number still looks normal, but now it's marked." |
-| 2:32 | Black. The first picture comes back: his silent face. Silence. | On screen, not spoken: **I can't go back to the birth I was at.** |
-| 2:35 | The light ground of the software. One chord. | On screen, not spoken: **My AI goes back through others.** |
-| 2:38 | Sebastian again, with the marked number beside him. The light, quick heartbeat runs under his words and stops before the question. | "So the next time you see a heartbeat on a screen, ask yourself one question." |
+| 2:33 | Black. The first picture comes back: his silent face. Silence. | On screen, not spoken: **I can't go back to the birth I was at.** |
+| 2:36 | The light ground of the software. One chord. | On screen, not spoken: **My AI goes back through others.** |
+| 2:39 | Sebastian again, with the marked number beside him. The light, quick heartbeat runs under his words and stops before the question. | "So the next time you see a heartbeat on a screen, ask yourself one question." |
 | 2:44 | Large beside him: "Whose is it?" Silence. | "Whose is it?" |
 | 2:47 | The title on a light ground, two lines that come apart: "Whose Heartbeat? Try it yourself, no login: sebastiandrazsky.github.io/whose-heartbeat". Below: "A research demo, not a medical device. Recordings: Boudet and colleagues, Lille Catholic Hospitals. The sound of the heartbeats is made by a computer." | The chord fades out. |

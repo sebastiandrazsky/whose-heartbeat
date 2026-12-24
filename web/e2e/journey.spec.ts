@@ -638,6 +638,19 @@ test(
     await swipe(page, [300, belly.y + 60], [300, belly.y - 140]);
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(60);
     expect(await sensor(page).inputValue()).toBe(before);
+    // Nobody taps while the page is still moving.
+    let last = -1;
+    await expect
+      .poll(
+        async () => {
+          const y = await page.evaluate(() => scrollY),
+            still = y === last;
+          last = y;
+          return still;
+        },
+        { intervals: [150] },
+      )
+      .toBe(true);
     // A tap anywhere on the belly puts the sensor there.
     const [x, y] = await middle(page, '.belly .his');
     await page.touchscreen.tap(x, y + 30);
@@ -2644,7 +2657,7 @@ test('evidence: what stays open is short and names every weakness, the rest says
   for (const said of [
     `Most of the result comes from ${most.births} births`,
     `They hold ${pct(most.share_of_all_the_model_caught)} of all the seconds the AI noticed. In the ${rare.births} births with the fewest wrong numbers it noticed only ${pct(rare.model_caught)}, and the alarm ${pct(rare.alarm_caught)}.`,
-    `Where the wrong number was 110 or more, the AI noticed ${pct(normal.model_caught)} and the alarm ${pct(normal.alarm_caught)}. This was counted on the 25 births used to design it.`,
+    `Where the wrong number was 110 or more, the AI noticed ${pct(normal.model_caught)} and the alarm ${pct(normal.alarm_caught)}. Counted on the 25 births used to design it.`,
     'One hospital, one make of monitor',
     'No midwife or doctor has tried it, and it was never used during a birth.',
     'Its authors report 93% on 30 routine recordings judged by experts, and 53% where the electrode was the judge. A race on these test births would not be fair, because that network learned from them.',
