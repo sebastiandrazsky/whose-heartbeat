@@ -282,7 +282,7 @@ export async function resultsView(
         h(
           'p',
           { class: 'lede' },
-          `Tested once, on ${r.births} birth recordings my AI had never seen. The judge was a sensor on the baby’s head, the electrode.`,
+          `Tested once, on ${r.births} recordings my AI had never seen. The judge was a sensor on the baby’s head (electrode).`,
         ),
       ),
       allWrong(r),
