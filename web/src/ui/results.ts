@@ -831,7 +831,11 @@ export async function resultsView(
           ),
         ),
       ),
-      h('p', { class: 'onward' }, h('a', { class: 'outlined', href: '#review' }, 'Review a birth yourself')),
+      h(
+        'p',
+        { class: 'onward' },
+        h('a', { class: 'outlined', href: '#review' }, 'Go through a birth yourself'),
+      ),
     ),
   );
   openPart(root, asked.get('part'));
