@@ -1265,14 +1265,16 @@ test('review: decide on a moment, then the electrode answers, then save', async 
   });
   // Before the first decision the visitor learns that not every moment on the list is real, where a birth is chosen and, if there is room, above the record.
   const { all, 'under 5%': calm } = ordinary['design births, moments on the list'];
-  await expect(page.locator('.lede')).toContainText(
-    `in ${all.real} of ${all.checked} such moments, but only in ${calm.real} of ${calm.checked} where under 5% of the numbers were wrong.`,
+  await expect(page.locator('.archive .real')).toContainText(
+    `in ${all.real} of ${all.checked} moments on the list. In the births where under 5% of the numbers were wrong, it was only ${calm.real} of ${calm.checked}.`,
   );
+  await expect(page.locator('.archive .real')).toBeVisible();
   await expect(page.locator('.births tbody tr')).toHaveCount(library.clips.length);
-  await expect(page.locator('.births tbody tr').first()).toContainText('11 moments, 3 can be checked');
+  await expect(page.locator('.births tbody tr').nth(6)).toContainText('11 moments, 3 can be checked');
   // Someone without a recording of their own finds one to try, next to the button that opens it.
+  await page.getByRole('button', { name: 'Open your own file' }).click();
   const sample = page.waitForEvent('download');
-  await page.locator('.tools').getByRole('button', { name: 'Save an example table' }).click();
+  await page.locator('.own-files').getByRole('button', { name: 'Save an example table' }).click();
   expect(readFileSync((await (await sample).path())!, 'utf8')).toMatch(/^\S*belt,mother/);
   await page.goto('/#review?birth=DopMHRTrain0157&at=7160');
   await expect(page.getByText(/Whose heartbeat was on the screen\?/)).toBeVisible();
@@ -1944,17 +1946,60 @@ test('the slow heart was not counted twice: the first page leads to the seconds 
   expect(await stored(page)).toEqual([]);
 });
 
+test('the sheet of births: it says what to do first, and every name is a link one can see', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/#review');
+  await expect(page.locator('.lede')).toHaveText(
+    'Every mark is five minutes. Black: look again. Striped: can’t tell. Pick a birth and decide each moment yourself.',
+  );
+  const start = page.getByRole('link', { name: 'Start with Birth 10' }),
+    rows = page.locator('.births tbody tr');
+  await expect(start).toHaveClass(/solid/);
+  await expect(start).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.sheet-row').first()).toBeInViewport({ ratio: 1 });
+  // In the order the page names, and the ones it speaks of are marked.
+  await expect(page.getByLabel('Order')).toHaveValue('as');
+  await expect(page.getByLabel('Order').locator('option').first()).toHaveText('by number');
+  await expect(rows.locator('a')).toHaveText(library.clips.map((_, k) => `Birth ${k + 1}`));
+  await expect(rows.nth(6)).toContainText('the one from the first page');
+  await expect(rows.nth(9)).toContainText('picked by hand to start with');
+  const lines = await rows.locator('a').evaluateAll((all) =>
+    all.map((a) => {
+      const s = getComputedStyle(a);
+      return `${s.textDecorationLine} ${s.textDecorationColor === s.color}`;
+    }),
+  );
+  expect(new Set(lines)).toEqual(new Set(['underline true']));
+  // The rules for own files wait where files are chosen.
+  const rules = page.getByText('They stay on this computer.', { exact: false }),
+    opener = page.getByRole('button', { name: 'Open your own file' });
+  await expect(rules).toBeHidden();
+  await expect(opener).toHaveAttribute('aria-expanded', 'false');
+  if (isMobile) await opener.tap();
+  else await opener.press('Enter');
+  await expect(opener).toHaveAttribute('aria-expanded', 'true');
+  await expect(rules).toBeVisible();
+  // The button and the name in the list lead to the same moment.
+  await expect(rows.nth(9).locator('a')).toHaveAttribute('href', (await start.getAttribute('href'))!);
+  await start.click();
+  await expect(page.getByText(/^Moment 7 of 9/)).toBeVisible();
+  await expect(asks(page)).toBeVisible();
+});
+
 test('the sheet of births: a click on a line opens the birth at that minute', async ({ page }) => {
   await page.goto('/#review');
   await expect(page.locator('.births .inked')).toHaveCount(library.clips.length);
-  const row = page.locator('.sheet-row').first(),
-    box = (await row.boundingBox())!;
+  const row = page.locator('.sheet-row').nth(6);
+  await row.scrollIntoViewIfNeeded();
+  const box = (await row.boundingBox())!;
   const at = async (share: number) => {
     await row.click({ position: { x: box.width * share, y: 20 } });
     await expect(page).toHaveURL(/#review\?birth=.*&at=\d+/);
     return new URL(page.url()).hash.match(/at=(\d+)/)![1]!;
   };
-  // Birth 7 stands first. Its middle is quiet, its end is black: there the nearest listed moment opens.
+  // This is Birth 7. Its middle is quiet, its end is black: there the nearest listed moment opens.
   await expect(slider(page)).toHaveCount(0);
   const quiet = await at(0.5);
   await expect(slider(page)).toHaveValue(quiet);
@@ -2119,6 +2164,36 @@ test('own file: a real recording, a table, and files that do not work', async ({
   await expect(
     page.getByText('In this birth there is no moment to look at again.', { exact: false }),
   ).toBeVisible();
+});
+
+test('own file: what came of it is on the screen and has the keyboard, on a phone too', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#review');
+  await page.getByRole('button', { name: 'Open your own file' }).click();
+  const input = page.locator('#files'),
+    problems = page.locator('.problems'),
+    photo = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(90_000, 0xa7)]),
+    table = Buffer.from('belt,mother\n' + '140,80\n'.repeat(4 * 700));
+  for (const [name, buffer] of [
+    ['photo.jpg', photo],
+    ['small.jpg', photo.subarray(0, 20)],
+  ] as const) {
+    await input.setInputFiles([{ name, mimeType: 'image/jpeg', buffer }]);
+    await expect(problems).toHaveText(`${name}: This is not a recording. Choose a .fhrm or .csv file.`);
+    await expect(problems).toBeFocused();
+    await expect(problems).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText('Choose files')).toBeInViewport({ ratio: 1 });
+  }
+  // The births of the site are still there, and so is the way to another file.
+  await expect(page.locator('.births tbody tr')).toHaveCount(library.clips.length);
+  await input.setInputFiles([{ name: 'mine.csv', mimeType: 'text/csv', buffer: table }]);
+  const mine = page.getByRole('link', { name: 'mine', exact: true });
+  await expect(mine).toBeFocused();
+  await expect(mine).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.births tbody tr')).toHaveCount(1);
+  await expect(page.locator('.archive .state')).toBeInViewport({ ratio: 1 });
+  await expect(problems).toBeHidden();
+  await expect(page.getByLabel('Order').locator('option').first()).toHaveText('as you opened them');
 });
 
 test('own file without the mother’s sensor: it says so, offers what it is unsure about, and claims no more', async ({

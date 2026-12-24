@@ -4,8 +4,8 @@ import { beltSeconds, fingerprint, parseFhrm, type Recording } from '../core/rec
 import { Session } from '../core/session';
 import type { Store } from '../core/store';
 import { parseTable, toTable } from '../core/table';
-import { h } from './dom';
-import { FINISHED } from './example';
+import { calm, h } from './dom';
+import { FINISHED, OFFERED, UNSEEN } from './example';
 import { hourMarks, meanings, Sheet } from './record';
 import { howManyReal } from './sum';
 
@@ -31,13 +31,38 @@ let numbered = 0;
 export const list = { own: false, waiting: '' };
 const LIMIT = 12_000_000;
 
-/** Reads one chosen file. The error says what to do about it. */
-async function readFile(f: File): Promise<Recording> {
+/** Reads one chosen file. The error says what to do about it. A photo or a letter is no recording that went wrong, so nobody is told about its length or its heart rates. */
+export async function readFile(f: File): Promise<Recording> {
+  const none = new Error('This is not a recording. Choose a .fhrm or .csv file.'),
+    kind = /\.(fhrm|csv|txt)$/i.exec(f.name)?.[1]?.toLowerCase();
   if (f.size > LIMIT)
-    throw new Error(
-      'This file is larger than 12 MB. A birth recording is usually under 1 MB, or 4 MB as a table.',
-    );
-  const r = /\.(csv|txt)$/i.test(f.name) ? parseTable(await f.text()) : parseFhrm(await f.arrayBuffer());
+    throw kind
+      ? new Error(
+          'This file is larger than 12 MB. A birth recording is usually under 1 MB, or 4 MB as a table.',
+        )
+      : none;
+  if (kind && kind !== 'fhrm') {
+    const text = await f.text();
+    // No table has a zero byte or many signs that are not text.
+    if (text.includes('\0') || (text.match(/\uFFFD/g)?.length ?? 0) * 50 > text.length) throw none;
+    return whole(parseTable(text));
+  }
+  const bytes = await f.arrayBuffer();
+  if (picture(bytes)) throw none;
+  try {
+    return whole(parseFhrm(bytes));
+  } catch (e) {
+    // Without the ending .fhrm the file may still be a recording. If it can't be read as one, it is something else.
+    throw kind ? e : none;
+  }
+}
+/** Photos, PDFs and packed files, also under another name: their first bytes say so. */
+function picture(bytes: ArrayBuffer): boolean {
+  const start = String.fromCharCode(...new Uint8Array(bytes.slice(0, 12)));
+  return /^(\xFF\xD8\xFF|\x89PNG|GIF8|%PDF|PK\x03\x04|RIFF|.{4}ftyp)/s.test(start);
+}
+/** Long enough, and with heart rates in it. */
+function whole(r: Recording): Recording {
   if (r.seconds < 60) throw new Error('This recording is too short. It needs at least a minute.');
   beltSeconds(r);
   return r;
@@ -49,6 +74,7 @@ interface Entry {
   seconds: number;
   recording: () => Promise<Recording>;
   load: () => Promise<Session>;
+  /** Where it opens, if not at its first moment. */ href?: string;
   note?: string;
   /** Takes an own recording off the list. */ drop?: () => void;
 }
@@ -66,7 +92,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
       scale,
     ),
     state = h('p', { class: 'state', role: 'status' }),
-    problems = h('ul', { class: 'problems' });
+    problems = h('ul', { class: 'problems', tabindex: -1 });
   let sums: Block[] = [],
     total = 0,
     busy = false;
@@ -105,7 +131,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
       h(
         'th',
         { scope: 'row' },
-        h('a', { href: `#review?birth=${encodeURIComponent(e.id)}` }, e.name),
+        h('a', { href: e.href ?? `#review?birth=${encodeURIComponent(e.id)}` }, e.name),
         e.note ? h('span', { class: 'quiet' }, e.note) : null,
         said,
         e.drop &&
@@ -189,7 +215,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
   const order = h(
     'select',
     { 'aria-label': 'Order' },
-    h('option', { value: 'as' }, 'in their own order'),
+    h('option', { value: 'as' }, 'by number'),
     h('option', { value: 'most' }, 'most to look at first'),
   );
   const rank = () =>
@@ -207,6 +233,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
     rows = [];
     longest = Math.max(...entries.map((e) => e.seconds));
     order.value = 'as';
+    order.options[0].text = list.own ? 'as you opened them' : 'by number';
     hourMarks(scale, longest);
     const started = performance.now();
     let done = 0;
@@ -255,16 +282,17 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
   });
   /** Every file gets a number of its own before it is read, so two quick drops can never share one. */
   async function take(files: File[]): Promise<void> {
+    if (!files.length) return;
     problems.replaceChildren();
-    let good = 0;
+    let good = '';
     for (const f of files) {
       try {
         const id = `file-${++numbered}`,
           recording = await readFile(f),
           file = f.name.replace(/\.\w+$/, ''),
           key = `${file} ${recording.seconds} ${fingerprint(recording)}`;
-        good++;
-        if (opened.some((o) => o.key === key)) continue;
+        good = opened.find((o) => o.key === key)?.id ?? id;
+        if (good !== id) continue;
         opened.push({ id, key, recording, name: named(file, key) });
         try {
           sessionStorage.setItem(`name ${id}`, file);
@@ -282,9 +310,25 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
         );
       }
     }
-    if (!good || signal.aborted) return;
+    if (signal.aborted) return;
+    const failed = problems.childElementCount > 0;
+    open(failed);
+    if (!good) return bring(problems);
     waiting.hidden = true;
-    await show(true);
+    const reading = show(true);
+    bring(failed ? problems : lists, failed ? problems : body.querySelector(`a[href$="=${good}"]`));
+    await reading;
+  }
+  /** Moves the page and the keyboard to what has just happened. On a phone it would otherwise happen below the edge. */
+  function bring(e: HTMLElement, to: HTMLElement | null = e): void {
+    const { top, bottom } = e.getBoundingClientRect();
+    // Around an error the button for another file stays in sight. Under the head of the list comes the recording.
+    if (top < 0 || bottom > innerHeight * 0.75)
+      e.scrollIntoView({
+        block: e === problems ? 'center' : 'start',
+        behavior: calm() ? 'auto' : 'smooth',
+      });
+    to?.focus({ preventScroll: true });
   }
   /** The recordings of the visitor, or the public births. Both stay one click away from each other. */
   async function show(own: boolean): Promise<void> {
@@ -304,25 +348,28 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
         opened.map(mine),
         opened.length === 1 ? 'your recording' : `your ${opened.length} recordings`,
       );
-    // The birth from the first page stands first, under its own number.
     else
       await readAll(
-        clips
-          .map((c, i) => ({
-            id: c.id,
-            name: `Birth ${i + 1}`,
-            note: c.id === known ? 'the one from the first page' : '',
-            seconds: c.seconds,
-            recording: () => store.recording(c.id),
-            load: async () =>
-              new Session(
-                await store.recording(c.id),
-                store.delay,
-                store.library.policy,
-                await store.readings(c.id),
-              ),
-          }))
-          .sort((a, b) => Number(b.id === known) - Number(a.id === known)),
+        clips.map((c, i) => ({
+          id: c.id,
+          name: `Birth ${i + 1}`,
+          note:
+            c.id === known
+              ? 'the one from the first page'
+              : c.id === UNSEEN.birth
+                ? 'picked by hand to start with'
+                : '',
+          ...(c.id === UNSEEN.birth ? { href: OFFERED } : {}),
+          seconds: c.seconds,
+          recording: () => store.recording(c.id),
+          load: async () =>
+            new Session(
+              await store.recording(c.id),
+              store.delay,
+              store.library.policy,
+              await store.readings(c.id),
+            ),
+        })),
         `${clips.length} births, ${hours} hours`,
       );
   }
@@ -365,29 +412,32 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
     body,
   );
 
-  const lede = h(
+  /** What a doubt is worth, below the list where the births are chosen. */
+  const real = h(
     'p',
-    { class: 'lede' },
-    'Every mark is five minutes long. Striped means it can’t tell. After a difficult birth, midwives and doctors go back through hours like these. The AI reads them first, and you decide each moment.',
+    { class: 'real' },
+    'After a difficult birth, midwives and doctors go back through hours like these. The AI reads them first.',
   );
   void howManyReal(store).then((n) => {
     if (n)
-      lede.append(
-        ` Not every doubt is real. On the ${n.every.births} births used for design, the screen was wrong for at least half of the time in ${n.every.real} of ${n.every.checked} such moments, but only in ${n.few.real} of ${n.few.checked} where ${n.share} of the numbers were wrong.`,
+      real.append(
+        ` Not every doubt is real. On the ${n.every.births} births used for design, the screen was wrong for at least half of the time in ${n.every.real} of ${n.every.checked} moments on the list. In the births where ${n.share} of the numbers were wrong, it was only ${n.few.real} of ${n.few.checked}.`,
       );
   });
-
-  root.replaceChildren(
-    h(
+  /** The rules for own files stand where files are chosen. Nobody else has to read past them. */
+  const own = h(
       'div',
-      { class: 'archive part' },
-      h('header', {}, h('h1', {}, 'Where the line is black, the AI doubts whose heart it was.'), lede),
+      { class: 'own-files', id: 'own' },
+      h(
+        'p',
+        {},
+        'Choose one or several files, .fhrm or .csv. They stay on this computer. They have to hold the mother’s pulse as a continuous signal, from a finger clip or the belt. If you have no pulse, leave the column “mother” empty. The AI then mostly says “can’t tell”.',
+      ),
       h(
         'div',
         { class: 'tools' },
         input,
-        h('label', { for: 'files', class: 'outlined' }, 'Open your recordings'),
-        h('a', { class: 'plain', href: FINISHED }, 'See a finished record'),
+        h('label', { for: 'files', class: 'outlined' }, 'Choose files'),
         h(
           'button',
           {
@@ -399,37 +449,68 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
           },
           'Save an example table',
         ),
+      ),
+      h(
+        'details',
+        {},
+        h('summary', {}, 'Which files work'),
         h(
           'p',
           {},
-          'Several at once, .fhrm or .csv. They stay on this computer. They have to hold the mother’s pulse as a continuous signal, from a finger clip or the belt. If you have no pulse, leave the column “mother” empty. The AI then mostly says “can’t tell”.',
+          'A .fhrm file, the format of the public recordings from Lille. Or a .csv table with four rows for every second and the columns belt and mother, in beats a minute. The columns contractions and electrode are optional. Leave a cell empty when the monitor showed nothing. With a column seconds, the time of each row, the page also notices when rows are missing. Without it, it can’t. A belt number that repeats without any change for three seconds counts as held, not as new.',
+        ),
+        h(
+          'p',
+          {},
+          `Your files are read by a sixth network, which learned from all ${store.library.births} public recordings. The test on the evidence page was done with the other five.`,
         ),
       ),
-      waiting,
-      h('div', { role: 'alert' }, problems),
-      h('div', { class: 'lists' }, state, h('label', { class: 'order' }, 'Recordings ', order), other),
-      table,
-      key,
+    ),
+    opener = h(
+      'button',
+      { type: 'button', class: 'plain', 'aria-controls': 'own', onclick: () => open(!!own.hidden) },
+      'Open your own file',
+    ),
+    lists = h('div', { class: 'lists' }, state, h('label', { class: 'order' }, 'Recordings ', order), other);
+  function open(yes: boolean): void {
+    own.hidden = !yes;
+    opener.setAttribute('aria-expanded', String(yes));
+  }
+  open(!waiting.hidden);
+
+  root.replaceChildren(
+    h(
+      'div',
+      { class: 'archive part' },
+      h(
+        'header',
+        {},
+        h('h1', {}, 'Where the line is black, the AI doubts whose heart it was.'),
+        h(
+          'p',
+          { class: 'lede' },
+          'Every mark is five minutes. Black: look again. Striped: can’t tell. Pick a birth and decide each moment yourself.',
+        ),
+      ),
       h(
         'div',
-        { class: 'notes' },
-        about,
+        { class: 'tools' },
         h(
-          'details',
-          {},
-          h('summary', {}, 'Which files work'),
-          h(
-            'p',
-            {},
-            'A .fhrm file, the format of the public recordings from Lille. Or a .csv table with four rows for every second and the columns belt and mother, in beats a minute. The columns contractions and electrode are optional. Leave a cell empty when the monitor showed nothing. With a column seconds, the time of each row, the page also notices when rows are missing. Without it, it can’t. A belt number that repeats without any change for three seconds counts as held, not as new.',
-          ),
-          h(
-            'p',
-            {},
-            `Your files are read by a sixth network, which learned from all ${store.library.births} public recordings. The test on the evidence page was done with the other five.`,
-          ),
+          'a',
+          { class: 'solid', href: OFFERED },
+          `Start with Birth ${clips.findIndex((c) => c.id === UNSEEN.birth) + 1}`,
         ),
+        h('a', { class: 'plain', href: FINISHED }, 'See a finished record'),
+        opener,
       ),
+      own,
+      waiting,
+      h('div', { role: 'alert' }, problems),
+      lists,
+      table,
+      key,
+      real,
+      h('div', { class: 'notes' }, about),
     ),
   );
   const drop = (e: DragEvent) => {

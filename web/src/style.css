@@ -1809,12 +1809,27 @@ td.quiet {
   gap: 8px 18px;
   margin-top: 22px;
 }
-.archive .tools p {
-  flex: 0 0 100%;
+.archive .lede {
   max-width: none;
-  padding-right: max(0px, 100% - 48em); /* a line of its own, but not a long one */
-  margin: 0;
+  text-wrap: pretty;
+}
+.archive .tools .plain {
+  margin: 0 -4px;
+}
+.own-files {
+  max-width: 48em;
+  margin-top: 14px;
   color: var(--soft);
+}
+.own-files .tools {
+  margin-top: 12px;
+  color: var(--ink);
+}
+.own-files details {
+  margin-top: 4px;
+}
+.problems:focus {
+  outline: none;
 }
 #files:focus-visible + label {
   outline: 3px solid var(--ink);
@@ -1829,6 +1844,10 @@ td.quiet {
   margin-top: 34px;
   min-height: 118px;
 }
+.real {
+  max-width: 44em;
+  margin-top: 26px;
+}
 .order {
   display: inline-flex;
   align-items: center;
@@ -1840,6 +1859,10 @@ td.quiet {
   align-items: center;
   gap: 4px 28px;
   margin-top: 26px;
+  scroll-margin-top: 16px;
+}
+.order select {
+  min-width: 0;
 }
 .waiting {
   margin-top: 18px;
@@ -1849,6 +1872,7 @@ td.quiet {
   padding: 0;
   margin-top: 16px;
   max-width: 44em;
+  scroll-margin-top: 16px;
 }
 .births {
   margin-top: 10px;
@@ -1868,10 +1892,11 @@ td.quiet {
   display: inline-flex;
   align-items: center;
   min-height: 30px;
-  text-decoration-color: transparent;
 }
-.births tr:hover th a {
-  text-decoration-color: currentColor;
+@media (hover: hover) and (pointer: fine) {
+  .births tr:hover th a {
+    text-decoration-thickness: 3px;
+  }
 }
 .births th .quiet {
   display: block;
