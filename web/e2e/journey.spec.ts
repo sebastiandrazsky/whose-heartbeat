@@ -1385,6 +1385,15 @@ test('the numbers beside the chart never cover each other', async ({ page, isMob
   ).toEqual([]);
 });
 
+test('a double click on a button marks no text', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'a finger does not double click');
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Just show me' }).dblclick();
+  await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeVisible();
+  await page.getByRole('button', { name: 'Replay the next nine minutes' }).dblclick();
+  expect(await page.evaluate(() => String(getSelection()))).toBe('');
+});
+
 test('review: decide on a moment, then the electrode answers, then save', async ({ page, isMobile }) => {
   await page.goto('/#review');
   await expect(page.getByText(/^22 hours of recording read in \d+ seconds?, on this computer/)).toBeVisible({
@@ -1402,7 +1411,12 @@ test('review: decide on a moment, then the electrode answers, then save', async 
   await page.getByRole('button', { name: 'Open your own file' }).click();
   const sample = page.waitForEvent('download');
   await page.locator('.own-files').getByRole('button', { name: 'Save an example table' }).click();
-  expect(readFileSync((await (await sample).path())!, 'utf8')).toMatch(/^\S*belt,mother/);
+  const example = readFileSync((await (await sample).path())!, 'utf8');
+  expect(example).toMatch(/^\S*belt,mother/);
+  // It shows all columns filled, also the one with the baby's own sensor, for 20 minutes.
+  const lines = example.trim().split('\n').slice(1);
+  expect(lines).toHaveLength(20 * 60 * 4);
+  expect(lines.filter((l) => Number(l.split(',')[4]) > 0).length).toBeGreaterThan(lines.length / 2);
   await page.goto('/#review?birth=DopMHRTrain0157&at=7160');
   await expect(page.getByText(/Whose heartbeat was on the screen\?/)).toBeVisible();
   await expect(page.locator('.intro')).toContainText(

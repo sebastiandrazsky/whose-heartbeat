@@ -69,12 +69,14 @@ export function parseTable(text: string): Recording {
   return { belt: dropHolds(belt), mother, toco, electrode: dropHolds(electrode), seconds: n / HZ };
 }
 
-/** The first minutes of a recording as such a table, to show what the program expects. */
-export function toTable(r: Recording, seconds = 1200): string {
-  const n = Math.min(r.seconds, seconds) * HZ,
-    cell = (v: number) => (v > 0 ? String(Math.round(v * 100) / 100) : '');
+/** Twenty minutes of a recording as such a table, to show what the program expects. */
+export function toTable(r: Recording, from = 0, seconds = 1200): string {
+  const start = from * HZ,
+    n = Math.min(r.seconds - from, seconds) * HZ,
+    cell = (s: Float32Array, i: number) =>
+      s[start + i] > 0 ? String(Math.round(s[start + i] * 100) / 100) : '';
   const out = ['seconds,belt,mother,contractions,electrode'];
   for (let i = 0; i < n; i++)
-    out.push([i / HZ, cell(r.belt[i]), cell(r.mother[i]), cell(r.toco[i]), cell(r.electrode[i])].join(','));
+    out.push([i / HZ, cell(r.belt, i), cell(r.mother, i), cell(r.toco, i), cell(r.electrode, i)].join(','));
   return `${out.join('\n')}\n`;
 }

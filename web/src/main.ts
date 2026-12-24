@@ -92,4 +92,14 @@ document.querySelector('.top')!.addEventListener('click', (e) => {
     void show();
   }
 });
+// A double click on a button often ends on the text that took its place. It must not mark that text.
+let pressed = false;
+addEventListener(
+  'mousedown',
+  (e) => {
+    if (e.detail > 1 && pressed) e.preventDefault();
+    else pressed = !!(e.target as Element).closest('button, a, label');
+  },
+  true,
+);
 void show();

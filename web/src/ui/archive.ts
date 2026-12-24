@@ -394,7 +394,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
   const sample = async () => {
     try {
       const url = URL.createObjectURL(
-        new Blob([toTable(await store.recording(clips[0].id))], { type: 'text/csv' }),
+        new Blob([toTable(await store.recording(UNSEEN.birth), 300)], { type: 'text/csv' }),
       );
       h('a', { href: url, download: 'example-recording.csv' }).click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
@@ -431,7 +431,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
       h(
         'p',
         {},
-        'Choose one or several files, .fhrm or .csv. They stay on this computer. They have to hold the mother’s pulse as a continuous signal, from a finger clip or the belt. If you have no pulse, leave the column “mother” empty. The AI then mostly says “can’t tell”.',
+        'Choose one or several files, .fhrm or .csv. They stay on this computer. They have to hold the mother’s pulse as a continuous signal, from a finger clip or the belt. If you have no pulse, leave the column “mother” empty. The AI then mostly says “can’t tell”. The example table holds 20 minutes of Birth 10, with the electrode. The AI for your own files has learned from that birth, so it is no test.',
       ),
       h(
         'div',
