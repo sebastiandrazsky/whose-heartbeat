@@ -279,9 +279,9 @@ export async function resultsView(
         'ul',
         { class: 'figures' },
         figure(
-          pct(same.model_caught),
-          `against ${pct(same.alarm_caught)}`,
-          `of the wrong seconds noticed by the AI and by the alarm, with equally many false flags: ${one(same.false_flag)} of the correct seconds.`,
+          pct(m.danger_missed),
+          `against ${pct(reminder.danger_missed)}`,
+          'of the seconds in which a normal number hid a slow heart went by without a word from the AI and from the alarm. This alarm also reminds staff when the mother’s sensor is silent.',
         ),
         figure(
           `${events[1].caught}`,
