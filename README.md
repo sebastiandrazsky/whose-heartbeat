@@ -26,10 +26,10 @@ The one in the picture is such a birth. Its recording is public, and I picked th
 
 | Criterion | What to look at | Proof |
 |---|---|---|
-| Real-world impact and relevance | A known cause of late decisions at births, and a list of the minutes a review team should look at | [The problem, with its sources](#the-problem), film 0:57 to 1:27 |
-| Technical implementation and AI use | My own network, trained for this one question and tested once on 50 unseen births | [Result](results/test.json), [test plan](docs/PROTOCOL.md), [the network](pipeline/heartbeat/model.py), [a test that it never sees the baby's sensor or the future](web/test/blind.test.ts), film 1:28 and 2:09 |
-| Innovation and creativity | Two public sets of files, joined by their contraction curves, so that the baby itself is the judge | [How the files were matched](docs/decisions/0001-pair-the-public-files.md), [the code](pipeline/heartbeat/pair.py), film 1:58 |
-| Execution and completeness | A question to answer, 11 births to review, a record to print, your own files, an evidence page. No server | [The demo](https://sebastiandrazsky.github.io/whose-heartbeat/), [the tests that click through it](web/e2e/journey.spec.ts), [run it yourself](#run-it), film 0:40 and 1:33 |
+| Real-world impact and relevance | A known cause of late decisions at births, and a list of the minutes a review team should look at | [The problem, with its sources](#the-problem), film 0:59 to 1:30 |
+| Technical implementation and AI use | My own network, trained for this one question and tested once on 50 unseen births | [Result](results/test.json), [test plan](docs/PROTOCOL.md), [the network](pipeline/heartbeat/model.py), [a test that it never sees the baby's sensor or the future](web/test/blind.test.ts), film 1:31 and 2:11 |
+| Innovation and creativity | Two public sets of files, joined by their contraction curves, so that the baby itself is the judge | [How the files were matched](docs/decisions/0001-pair-the-public-files.md), [the code](pipeline/heartbeat/pair.py), film 2:00 |
+| Execution and completeness | A question to answer, 11 births to review, a record to print, your own files, an evidence page. No server | [The demo](https://sebastiandrazsky.github.io/whose-heartbeat/), [the tests that click through it](web/e2e/journey.spec.ts), [run it yourself](#run-it), film 1:03 and 1:36 |
 | Presentation and communication | A film under three minutes, a tour, plain words, and a list of my mistakes | [Tour](docs/JUDGING.md), [film transcript](docs/TRANSCRIPT.md), [corrections](docs/CORRECTIONS.md), [glossary](docs/GLOSSARY.md) |
 
 ## The problem
