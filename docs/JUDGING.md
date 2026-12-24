@@ -14,11 +14,11 @@
 
 | Criterion | What to look at | Proof |
 |---|---|---|
-| Real-World Impact | A known cause of delay at births, and a list of the moments a review team should look at | [The problem](../README.md#the-problem), [where its figures come from](SOURCES.md) |
-| Technical Complexity & AI Implementation | My own network, trained for this one question and scored once on 50 births it had never seen | [The network](../pipeline/heartbeat/model.py), [test plan](PROTOCOL.md), [result](../results/test.json), [a test that it never sees the electrode or the future](../web/test/blind.test.ts) |
+| Real-World Impact & Relevance | A known cause of delay at births, and a list of the moments a review team should look at | [The problem](../README.md#the-problem), [where its figures come from](SOURCES.md) |
+| Technical Implementation & AI Use | My own network, trained for this one question and scored once on 50 births it had never seen | [The network](../pipeline/heartbeat/model.py), [test plan](PROTOCOL.md), [result](../results/test.json), [a test that it never sees the electrode or the future](../web/test/blind.test.ts) |
 | Innovation & Creativity | Two public sets of files, joined by their contraction curves, so that the baby's own sensor is the judge | [How they were matched](decisions/0001-pair-the-public-files.md), [the code](../pipeline/heartbeat/pair.py) |
-| Functionality & Execution | A question to answer, 11 births to review, a record to print, your own files. No server | [The demo](https://sebastiandrazsky.github.io/whose-heartbeat/), [the tests that click through it](../web/e2e/journey.spec.ts), [run it yourself](../README.md#run-it) |
-| Presentation & Demo | A film under three minutes, this tour, and a list of my mistakes | [The film in words](TRANSCRIPT.md), [what went wrong](CORRECTIONS.md) |
+| Execution & Completeness | A question to answer, 11 births to review, a record to print, your own files. No server | [The demo](https://sebastiandrazsky.github.io/whose-heartbeat/), [the tests that click through it](../web/e2e/journey.spec.ts), [run it yourself](../README.md#run-it) |
+| Presentation & Communication | A film under three minutes, this tour, and a list of my mistakes | [The film in words](TRANSCRIPT.md), [what went wrong](CORRECTIONS.md) |
 
 ## What is real
 
