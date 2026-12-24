@@ -7,3 +7,5 @@
 2026-12-22T04:22:04+00:00 dev design checks seeds 2 revision e6c002d82cb487a1f5e8e6dd3983223846da403b
 2026-12-22T04:22:04+00:00 dev design checks seeds 0,1,2 revision e6c002d82cb487a1f5e8e6dd3983223846da403b
 2026-12-22T09:32:53+00:00 dev opponents (rule and trees, model unchanged) revision 826b014c7ec215c458588ea12a3b8332c59617d1
+2026-12-24, time and revision not written down: two opponents, the waiting rule and the boosted trees, run on the locked births outside the plan. No new result of the model, see the end of docs/PROTOCOL.md
+2026-12-24T03:10:10+00:00 dev opponents (rule that looks both ways, model unchanged) revision 54726399e2e5c340c6bb16e8cce4b62b89116a0d

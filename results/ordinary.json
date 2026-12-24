@@ -1,5 +1,5 @@
 {
- "what": "Counted on 23 December 2026, after the locked test. Locked births: only what results/test.json holds, added up in groups. Design births: the frozen networks and thresholds. The groups go by the share of the checked seconds of a birth in which the screen was wrong. A moment is checked if the electrode could judge at least 5 of its seconds, and real if the screen was wrong in at least half of these.",
+ "what": "Counted on 23 and 24 December 2026, after the locked test. Locked births: only what results/test.json holds, added up in groups. Design births: the frozen networks and thresholds. The groups go by the share of the checked seconds of a birth in which the screen was wrong. A moment is checked if the electrode could judge at least 5 of its seconds, and real if the screen was wrong in at least half of these.",
  "locked births": {
   "under 5%": {
    "births": 27,
@@ -135,13 +135,15 @@
    "wrong_seconds": 1576,
    "share_of_wrong": 0.5263861055444222,
    "alarm_caught": 0.25380710659898476,
-   "model_caught": 0.6173857868020305
+   "model_caught": 0.6173857868020305,
+   "share_of_all_the_model_caught": 0.673356401384083
   },
   "110 or more": {
    "wrong_seconds": 1418,
    "share_of_wrong": 0.47361389445557783,
    "alarm_caught": 0.02538787023977433,
-   "model_caught": 0.3328631875881523
+   "model_caught": 0.3328631875881523,
+   "share_of_all_the_model_caught": 0.32664359861591696
   }
  },
  "design births, when the answer to a caught stretch came": {
@@ -155,6 +157,33 @@
    "stretches": 20,
    "caught": 8,
    "answered_after_the_end": 4
+  }
+ },
+ "design births, a normal number over a slow heart": {
+  "seconds": 814,
+  "Simulated monitor alarm": {
+   "flagged_seconds": 19,
+   "cannot_tell_seconds": 0,
+   "passed_seconds": 795,
+   "flagged": 0.02334152334152334,
+   "cannot_tell": 0.0,
+   "passed": 0.9766584766584766
+  },
+  "Simulated alarm plus 'her sensor is off' reminder": {
+   "flagged_seconds": 19,
+   "cannot_tell_seconds": 289,
+   "passed_seconds": 506,
+   "flagged": 0.02334152334152334,
+   "cannot_tell": 0.35503685503685506,
+   "passed": 0.6216216216216216
+  },
+  "This model": {
+   "flagged_seconds": 318,
+   "cannot_tell_seconds": 402,
+   "passed_seconds": 94,
+   "flagged": 0.3906633906633907,
+   "cannot_tell": 0.49385749385749383,
+   "passed": 0.11547911547911548
   }
  }
 }

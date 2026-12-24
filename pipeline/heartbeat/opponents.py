@@ -114,7 +114,7 @@ def limits(v: np.ndarray) -> list[float]:
 
 
 def without_the_scored_birth(rules: list[np.ndarray], birth: np.ndarray, wrong: np.ndarray, alarm: np.ndarray) -> tuple[np.ndarray, dict[str, int]]:
-    """Each birth gets its score from the setting that finds most in the other births."""
+    """Each birth gets its score from the setting that finds most in the other births. All scores are distances in beats, so they can stand side by side."""
     out, chosen = np.zeros(len(birth)), {}
     for b in np.unique(birth):
         k = birth != b
