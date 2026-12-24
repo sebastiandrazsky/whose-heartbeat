@@ -240,14 +240,20 @@ export function find(
     }
     if (heart && p === 1) {
       hear.textContent = `${number} beats a minute. The monitor says this is the baby’s heart.`;
-      range.setAttribute(
-        'aria-valuetext',
-        `${side(heart) ? 'Right' : 'Left'} side, ${number} beats a minute`,
-      );
     }
     beat.follow(number);
     plot.set({ heard: { line, number, level: heart ? level(heart) : 0, full: !!heart && p === 1 } });
     if (heart && p < 1) frame = requestAnimationFrame(step);
+  }
+  /** What a screen reader says of the slider. It has to stand there with the key press, not after the sensor has arrived. */
+  function speak(k: Heart): void {
+    const from = heard(k);
+    let i = stop - 1;
+    while (i > back && !(from[i] > 0)) i--;
+    range.setAttribute(
+      'aria-valuetext',
+      `${side(k) ? 'Right' : 'Left'} side, ${Math.round(from[i])} beats a minute`,
+    );
   }
   function move(to: number): void {
     if (over) return;
@@ -271,6 +277,7 @@ export function find(
       from = u;
     goal = k;
     range.value = String(side(k));
+    speak(k);
     void run(
       calm() ? 0 : 160 + 420 * Math.abs(place(k) - from),
       (p) => {

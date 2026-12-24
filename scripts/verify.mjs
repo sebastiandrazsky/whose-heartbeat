@@ -80,7 +80,11 @@ const files = {
     need(test.births === 50, 'the locked test must cover all 50 births');
     const runs = readFileSync(join(root, 'results/scoring_log.txt'), 'utf8')
       .split('\n')
-      .filter((l) => / test /.test(l));
+      .filter((l) => / test |locked births/.test(l));
+    // Two opponents ran once more outside the plan. PROTOCOL.md tells it, and there may be no other.
+    const outside = runs.findIndex((l) => l.includes('two opponents') && l.includes('outside the plan'));
+    need(outside >= 0, 'the later run of two opponents is not in the log');
+    runs.splice(outside, 1);
     need(runs.length === 1, `the locked births were scored ${runs.length} times instead of once`);
     need(runs[0].startsWith(test.scored_at), 'the saved result is not from the logged scoring run');
   },

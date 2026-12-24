@@ -222,7 +222,7 @@ export async function momentView(
   // Without a case in the address, the visitor holds the sensor first, and most likely makes the monitor's mistake.
   const searching = !asked.has('case') && !asked.has('shown');
   let found: Found | null = null,
-    unread = 'My AI is still reading the recording.';
+    unread = 'My AI is still getting ready.';
   const caption = h('p', { class: 'caption', role: 'status' }),
     trouble = h('p', { class: 'problems', role: 'alert' });
   /** The headline: what matters most stands large, what belongs to it small below. It is read aloud in the same order. Where the large sentences don't fit on one line, each begins its own. After an answer the line below it says what the AI did, in a size between the two. */
@@ -399,7 +399,7 @@ export async function momentView(
     late: [number, number] | null = null;
   const all = Math.round(clip.seconds / 60),
     minutes = (from: number) => spelled(Math.round((clip.seconds - from) / 60)),
-    one = `That was one minute of ${all}.`;
+    one = `The minute you just saw is one of ${all}.`;
   const pull = h(
       'button',
       {

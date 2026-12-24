@@ -292,7 +292,7 @@ export async function resultsView(
         figure(
           pct(m.danger_missed),
           `against ${pct(a.danger_missed)}`,
-          `of the seconds in which a normal number hid a slow heart passed my AI and the simulated alarm without a flag or a “can’t tell”. An alarm that also reports a silent sensor lets ${pct(reminder.danger_missed)} pass. On the ${extra.births} births used to design it, my AI flagged ${pct(hidden.flagged)} of such seconds and said “can’t tell” in ${pct(hidden.cannot_tell)}.`,
+          `of the seconds in which a normal number hid a slow heart passed my AI and the simulated alarm without a flag or a “can’t tell”. An alarm that also reports a silent sensor lets ${pct(reminder.danger_missed)} pass. The price: of the correct seconds my AI flagged ${one(m.false_flag)} by mistake, and in ${pct(m.right_doubted)} it said “can’t tell”.`,
         ),
         figure(
           `${events[1].caught}`,

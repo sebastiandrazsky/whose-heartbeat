@@ -840,13 +840,15 @@
   ]
  },
  {
-  "as": "Of all wrong seconds it found {%}%, a simulated alarm {%}%, with equally many false flags. When a normal number hid a slow heart, the alarm stayed silent in {%}% of those seconds, and an alarm that also reports a silent sensor in {%}%. My AI let {%}% pass",
+  "as": "Of all wrong seconds it found {%}%, a simulated alarm {%}%, with equally many false flags. When a normal number hid a slow heart, the alarm stayed silent in {%}% of those seconds, and an alarm that also reports a silent sensor in {%}%. My AI let {%}% pass. The price: of the correct seconds it flagged {.%}% by mistake, and in {%}% it said \"can't tell\"",
   "from": [
    "test/same_false_flags/0/model_caught",
    "test/same_false_flags/0/alarm_caught",
    "test/all/rates/Simulated monitor alarm/danger_missed",
    "test/all/rates/Simulated alarm plus 'her sensor is off' reminder/danger_missed",
-   "test/all/rates/This model/danger_missed"
+   "test/all/rates/This model/danger_missed",
+   "test/all/rates/This model/false_flag",
+   "test/all/rates/This model/right_doubted"
   ],
   "in": [
    "docs/JUDGING.md"
@@ -922,6 +924,16 @@
   "from": [
    "experiments/where_the_gain_is/wrong_seconds/the screen is within 10 beats of her/alarm_caught",
    "experiments/where_the_gain_is/wrong_seconds/the screen is within 10 beats of her/model_caught"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "The price: of the correct seconds it flags {.%}% by mistake, and in {%}% it answers \"can't tell\".",
+  "from": [
+   "test/all/rates/This model/false_flag",
+   "test/all/rates/This model/right_doubted"
   ],
   "in": [
    "README.md"

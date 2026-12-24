@@ -863,7 +863,7 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   await whole(page);
   await expect(page.getByRole('link', { name: 'Go through this birth' })).toHaveCount(1);
   await expect(page.locator('.caption')).toHaveText(
-    `In the 7 black boxes my AI doubts whose heart was on the screen. That was one minute of 129. ${read}`,
+    `In the 7 black boxes my AI doubts whose heart was on the screen. The minute you just saw is one of 129. ${read}`,
   );
   // The answer given at the start stands in the record of the birth, and the review goes on with another moment.
   await page.locator('.bar').getByRole('link', { name: 'Go through this birth' }).click();
@@ -1223,7 +1223,7 @@ test('every example moment, by button: the room for the answer is there before t
     await answer.click();
     await expect(page.getByRole('button', { name: 'Play it second by second' })).toBeVisible();
     if (i === 1) {
-      await expect(page.locator('.caption .did')).toHaveText('My AI is still reading the recording.');
+      await expect(page.locator('.caption .did')).toHaveText('My AI is still getting ready.');
       send();
     }
     await expect(page.locator('.caption')).toContainText(WITHOUT[i]);
