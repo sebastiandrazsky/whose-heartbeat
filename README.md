@@ -35,7 +35,7 @@ A birth monitor listens through a belt on the mother's belly, and the belt can f
 ## What you can do with it
 
 1. **Hold the sensor.** The first page puts you in one second of a real birth. Slide the monitor's sensor from one heart to the other and choose. Then the electrode answers.
-2. **Review a birth.** My AI reads 11 births, 22 hours, in a few seconds. It marks every five-minute box *look again*, *can't tell* or *no mix-up found*, and lists the moments it doubts. You decide first. Then my AI, a simulated alarm and the electrode answer.
+2. **Review a birth.** My AI reads 11 births, 22 hours, in a few seconds. It marks every five-minute box *look again*, *can't tell* or *no mix-up found*, and lists the moments it doubts: [153 of them](results/demo_list.json), together about two and a half hours. You decide first. Then my AI, a simulated alarm and the electrode answer.
 3. **Leave with a record.** One row per moment with your decision, to print or save as a table. Where the baby had an electrode, it also says how long a normal number hid a slow heart.
 4. **Open your own file.** The hospital's research format (`.fhrm`) or [a table](docs/METHOD.md#what-it-does) (`.csv`). It never leaves your computer.
 
