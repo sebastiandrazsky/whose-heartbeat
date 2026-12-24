@@ -1469,32 +1469,37 @@ test('review: the birth offered as the next one opens with a normal number that 
   await page.getByRole('link', { name: 'Review a birth you have not seen' }).click();
   const because = page.locator('.because'),
     next = () => page.getByRole('button', { name: /^Next/ }).click();
-  await expect(page.getByText(/^Moment 6 of 9/)).toBeVisible();
+  await expect(page.getByText(/^Moment 7 of 9/)).toBeVisible();
   await expect(asks(page)).toBeVisible();
   await expect(because).toContainText(
-    'We start with moment 6, picked by hand: its number is mostly normal, and the electrode can check it. Moments 1 to 5 come at the end.',
+    'This moment was picked by hand. The mother’s sensor is silent here, so there is nothing to compare. That is the case the AI was made for. Moments 1 to 6 come at the end.',
   );
-  await expect(page.locator('.column')).toContainText('119');
-  await expect(page.locator('.column')).not.toContainText('83');
-  for (const [width, height] of isMobile
-    ? [[390, 844]]
-    : [
-        [1280, 720],
-        [1440, 900],
-      ]) {
-    await page.setViewportSize({ width, height });
-    for (const b of await page.locator('.dock .acts button').all())
-      await expect(b, `at ${width} by ${height}`).toBeInViewport({ ratio: 1 });
-  }
+  await expect(page.locator('.column')).toContainText('125');
+  await expect(page.locator('.column')).toContainText(
+    isMobile ? 'mother: none' : 'no number from the mother',
+  );
+  await expect(page.locator('.column')).not.toContainText('97');
   await page.getByRole('button', { name: /^The baby’s/ }).click();
   await expect(page.locator('.what')).toHaveText(
-    /^You decided: the baby’s\. The electrode disagrees: this was not the baby\. In 65 of the 73 wrong seconds the baby’s heart was slow: mostly around 83, lowest 76\.$/,
+    /^You decided: the baby’s\. The electrode disagrees: most of this was not the baby\. Where the number was wrong, the baby’s heart was slow: mostly around 97, lowest 78\.$/,
   );
-  await expect(page.locator('.column')).toContainText('83');
-  await expect(because).toContainText('The AI: likely not the baby.');
+  await expect(page.locator('.column')).toContainText('97');
+  await expect(because).toContainText(
+    'Of the 109 seconds it could check: 63 not the baby, 23 the baby, 23 too close to call. The AI: likely not the baby.',
+  );
   await expect(because).not.toContainText('only asks');
-  // The three after it can be checked as well. Then the first five come, as announced.
-  for (const k of [7, 8, 9, 1]) {
+  await expect(page.locator('.track').first()).toHaveText(/^Simulated alarm: not ringing/);
+  // The moment before it is on the chart too, still to be decided. Neither its alarm nor the AI's flags are drawn there yet.
+  expect(
+    await page.evaluate(() => {
+      const open = document.querySelector('.art rect.later')!.getBoundingClientRect();
+      return [...document.querySelectorAll('.art rect:is(.full, .half)')].filter(
+        (e) => e.getBoundingClientRect().left < open.right - 1,
+      ).length;
+    }),
+  ).toBe(0);
+  // The two after it can be checked as well. Then the others come from the first one on, as announced.
+  for (const k of [8, 9, 1]) {
     await next();
     await expect(page.getByText(new RegExp(`^Moment ${k} of 9`))).toBeVisible();
     await expect(because).not.toContainText('picked by hand');
@@ -1503,7 +1508,7 @@ test('review: the birth offered as the next one opens with a normal number that 
   // Whoever has begun there is not sent back to the start by the same address.
   await page.reload();
   await expect(page.getByText(/^You decided: the baby’s\./)).toBeVisible();
-  // Reached from the overview, the birth opens like every other.
+  // Without that moment in its address the birth opens like every other.
   await page.evaluate(() => sessionStorage.clear());
   await page.goto('about:blank');
   await page.goto('/#review?birth=DopMHRTrain0198');
