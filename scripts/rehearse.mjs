@@ -114,8 +114,8 @@ async function journey(chromium, dist, breakIt) {
     );
     seen.moment = await page.getByRole('slider').getAttribute('aria-valuetext');
     seen.who_noticed = await page.getByRole('heading', { name: /^The mix-up lasted/ }).innerText();
-    need(/Monitor 137\. Baby’s electrode 61\./.test(seen.moment), `the reveal says: ${seen.moment}`);
-    await press('See what came after');
+    need(/Monitor 137\. Baby’s sensor 61\./.test(seen.moment), `the reveal says: ${seen.moment}`);
+    await press('Replay the next nine minutes');
     await page.getByRole('button', { name: 'See all 129 minutes' }).waitFor();
     seen.after = await text('.caption');
     await press('See all 129 minutes');
