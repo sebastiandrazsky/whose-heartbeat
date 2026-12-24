@@ -1,16 +1,18 @@
 # Whose Heartbeat? An AI that finds when a birth monitor was wrong
 
-**During a birth, the heart monitor can pick up the mother's heartbeat and show it as the baby's. The number looks normal, even while the baby is in trouble. My AI goes through the recording afterwards and marks where to look, so that midwives and doctors can learn from it for the next birth.**
+**During a birth, the heart monitor can pick up the mother's heartbeat and show it as the baby's. The number can look normal while the baby is in trouble. My AI goes through the recording afterwards and marks where to look, so that midwives and doctors can learn from it for the next birth.**
 
 This mix-up can delay help. In 13 of 34 closed legal cases in Canada in which babies were harmed or died, experts judged that it had delayed the birth, by about 44 minutes on average ([Oppenheimer et al., 2025](https://doi.org/10.1016/j.jogc.2025.103128)).
 
-**[Open it in your browser](https://sebastiandrazsky.github.io/whose-heartbeat/)**. No login, nothing to install, nothing to connect. Or [run it yourself](#run-it). It needs no new hardware, only the numbers a birth monitor already stores, the mother's pulse among them. Judging? [This three-minute tour](docs/JUDGING.md) says where to click and where the proof for each criterion is.
+**[Open it in your browser](https://sebastiandrazsky.github.io/whose-heartbeat/)**. No login, nothing to install, nothing to connect. Or [run it yourself](#run-it). Judging? [This three-minute tour](docs/JUDGING.md) says where to click and where the proof for each criterion is.
 
 ![A recorded birth at 1:59:20. The monitor says 137. The electrode on the baby's head says 61. The mother's pulse, a dotted line, runs close to the monitor's line. The headline says: You took 137 for the baby's heart. It was most likely the mother's. My AI caught 29 of these 31 seconds, a simulated alarm 3. Below, a mother lies on her back: the belt was on the left dot, most likely the mother, and the blue dot is the baby.](docs/images/reveal.png)
 
 *The moment I chose to open the demo.* The monitor says 137, a normal number for a baby. In the same second, the sensor on the baby's head (electrode) says 61. The mother's pulse was 127 just before and 134 just after, so the 137 was most likely hers. The wrong number stayed for about 31 seconds, and the electrode could check 27 of them. My AI flagged 29 of the 31 without seeing the electrode, a simulated alarm 3. The recording does not say how the baby did.
 
 **Does it work?** My AI is a small neural network that I trained myself, no language model. I tested it once, on 50 birth recordings it had never seen. It found **58%** of the seconds in which the monitor was wrong. Some monitors already warn when the two hearts show nearly the same number. I simulated such an alarm: it found **31%**, with equally many false flags. In the most dangerous seconds, when a normal number hid a slow heart, that alarm let 82% pass. With the more sensitive settings of the demo my AI let 8% pass: it flagged the others or said "can't tell". It marks where to look, and a person decides. [Results and limits](#results)
+
+**Software for the hardware that is already there.** AI makes software easier to build every year. Hardware is still the bottleneck: a new monitor has to be bought and installed, room by room. The weak spot here is physical, a belt that can catch the wrong heart. So I built software that gets more out of the monitors already there. It needs three curves that a monitor can store: the belt, the mother's pulse and the contractions.
 
 **What is new?** 75 births in public files that have both the belt and the electrode, matched by their contraction curves. A test on them that anyone can repeat, with the baby's own sensor as the judge. And a review in which a person decides before the AI answers.
 
@@ -20,9 +22,7 @@ A solo entry by a 17-year-old, built during ForgeHacks.
 
 I was there when someone was being born. There was a major complication. The technology failed. They almost didn't make it.
 
-I won't say who it was, or what failed, and nothing here is a hint. It's personal. I can't go back to that birth, and I don't claim that this project would have helped. But my AI can go back through other births.
-
-Every recording here is from one of those others. They are public, from a hospital in Lille, France.
+I'm keeping private who it was and what failed. I can't go back to that birth. But my AI can go back through other births. Every recording here is from one of those: public data from a hospital in Lille, France.
 
 ## The problem
 

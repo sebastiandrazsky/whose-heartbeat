@@ -1031,11 +1031,11 @@ export async function momentView(
         {},
         'I was there when someone was being born. The technology failed. They almost didn’t make it.',
       ),
-      h('p', {}, 'I won’t say who it was, or what failed, and nothing here is a hint.'),
+      h('p', {}, 'I’m keeping private who it was and what failed.'),
       h(
         'p',
         {},
-        'I can’t go back to that birth, and I don’t claim that this project would have helped. The births here are others, from public recordings. My AI goes back through them.',
+        'I can’t go back to that birth. The births here are others, from public recordings. My AI goes back through them.',
       ),
     ),
   );
