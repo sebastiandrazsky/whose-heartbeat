@@ -115,7 +115,7 @@
   ]
  },
  {
-  "as": "While it did, my AI found {%}% of the wrong seconds and the alarm {%}%, with equally many false flags.",
+  "as": "Where it gave one, my AI found {%}% of the wrong seconds and the alarm {%}%, with equally many false flags.",
   "from": [
    "test/same_false_flags_while_her_sensor_gives_a_number/0/model_caught",
    "test/same_false_flags_while_her_sensor_gives_a_number/0/alarm_caught"
@@ -125,7 +125,7 @@
   ]
  },
  {
-  "as": "After more than a minute without one, the alarm found {%}% and my AI, with the settings of the demo, {%}%. In this silent time it also flagged {%}% of the correct seconds",
+  "as": "When her sensor had been silent for more than a minute, the alarm found {%}% and my AI, with the settings of the demo, {%}%. In this silent time it also flagged {%}% of the correct seconds",
   "from": [
    "test/sensor off/rates/Simulated monitor alarm/caught",
    "test/sensor off/rates/This model/caught",
@@ -904,10 +904,10 @@
   ]
  },
  {
-  "as": "without it the same network found [{%}% instead of {%}%](docs/decisions/0003-a-small-network-with-a-long-memory.md) on the design births.",
+  "as": "On the 25 births I built it with (the design births) it found {%}%, and the same network with layers that look back only 22 seconds [{%}%](docs/decisions/0003-a-small-network-with-a-long-memory.md).",
   "from": [
-   "dev_short_memory/same_false_flags/0/model_caught",
-   "experiments/late_finger_clip/0/model_caught"
+   "experiments/late_finger_clip/0/model_caught",
+   "dev_short_memory/same_false_flags/0/model_caught"
   ],
   "in": [
    "README.md"
@@ -940,17 +940,6 @@
    "ordinary/locked births/30% or more/births",
    "ordinary/locked births/30% or more/model_false",
    "ordinary/locked births/30% or more/alarm_false"
-  ],
-  "in": [
-   "README.md"
-  ]
- },
- {
-  "as": "{%}% in the {n} calmest test births, the alarm {%}%.",
-  "from": [
-   "ordinary/locked births/under 5%/model_caught",
-   "ordinary/locked births/under 5%/births",
-   "ordinary/locked births/under 5%/alarm_caught"
   ],
   "in": [
    "README.md"
