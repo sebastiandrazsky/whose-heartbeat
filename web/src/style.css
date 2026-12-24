@@ -2196,7 +2196,7 @@ summary {
 .review {
   --talk: 102px;
 }
-@media (max-width: 1359px) {
+@media (max-width: 1519px) {
   .review {
     --talk: 126px;
   }
