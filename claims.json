@@ -850,16 +850,6 @@
   ]
  },
  {
-  "as": "In the most dangerous seconds, when a normal number hid a slow heart, that alarm let {%}% pass. With the more sensitive settings of the demo my AI let {%}% pass: it flagged the others or said \"can't tell\".",
-  "from": [
-   "test/all/rates/Simulated monitor alarm/danger_missed",
-   "test/all/rates/This model/danger_missed"
-  ],
-  "in": [
-   "README.md"
-  ]
- },
- {
   "as": "**It is ahead in all three groups of births:** {%}% against {%}% in the {n} births with few wrong numbers, {%}% against {%}% in the {n} births in the middle, {%}% against {%}% in the {n} births with the most, which hold {%}% of all wrong seconds.",
   "from": [
    "ordinary/locked births/under 5%/model_caught",
