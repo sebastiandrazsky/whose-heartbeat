@@ -203,7 +203,8 @@ test('the birth offered as the next one is what the page and docs/JUDGING.md say
     expect(c.slow, `${m.from}`).toBeGreaterThan(20);
     expect(s.about(m.at, c.at).headline, `${m.from}`).toBe('Likely not the baby');
   }
-  // “In moments 7 to 9 the simulated alarm hardly rings.”
+  // “In moment 6 the simulated alarm rings too. In moments 7 to 9 it hardly rings.”
+  expect(rang(four[0]!)).toBeGreaterThan(30);
   expect(four.slice(1).reduce((n, m) => n + rang(m), 0)).toBeLessThan(10);
   // “In moments 1, 2, 3 and 5 the electrode does not settle who was right.”
   expect(list.slice(0, start).map((m) => truthOf(s.check(m)))).toEqual([
