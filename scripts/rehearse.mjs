@@ -100,9 +100,10 @@ async function journey(chromium, dist, breakIt) {
     await page.getByRole('button', { name: 'That’s the baby' }).waitFor();
     await page.getByText('137').first().waitFor();
     seen.first_question_after_s = seconds(t);
-    await page.getByRole('slider', { name: 'Sensor on the mother’s belly' }).press('ArrowRight');
+    const belt = page.getByRole('slider', { name: 'Belt sensor: slide it on the mother’s belly' });
+    await belt.press('ArrowRight');
     await page.locator('.sentence').filter({ hasText: '61is the baby’s heart' }).waitFor();
-    await page.getByRole('slider', { name: 'Sensor on the mother’s belly' }).press('ArrowLeft');
+    await belt.press('ArrowLeft');
     await page.locator('.sentence').filter({ hasText: '137is the baby’s heart' }).waitFor();
     await press('That’s the baby');
     await page.getByRole('button', { name: 'Play it second by second' }).waitFor();
@@ -113,8 +114,8 @@ async function journey(chromium, dist, breakIt) {
       ),
     );
     seen.moment = await page.getByRole('slider').getAttribute('aria-valuetext');
-    seen.who_noticed = await page.getByRole('heading', { name: /^The mix-up lasted/ }).innerText();
-    need(/Monitor 137\. Baby’s sensor 61\./.test(seen.moment), `the reveal says: ${seen.moment}`);
+    seen.how_long = await page.getByRole('heading', { name: /^The mix-up lasted/ }).innerText();
+    need(/Monitor 137\. Electrode 61\./.test(seen.moment), `the reveal says: ${seen.moment}`);
     await press('Replay the next nine minutes');
     await page.getByRole('button', { name: 'See all 129 minutes' }).waitFor();
     seen.after = await text('.caption');
@@ -225,7 +226,7 @@ const same =
       .map((r) =>
         JSON.stringify([
           r.moment,
-          r.who_noticed,
+          r.how_long,
           r.after,
           r.births,
           r.first_answer,

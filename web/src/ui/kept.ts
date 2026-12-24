@@ -3,17 +3,15 @@ import type { Decision } from '../core/moments';
 export interface Kept {
   decision: Decision;
   /** The first answer, if it was changed after the AI, the alarm and perhaps the electrode had answered. */ first?: Decision;
-  /** The second the reviewer was looking at. */ at: number;
   /** Not decided by the visitor, but filled in to show a finished record. */ example?: true;
-  /** The answers to this stretch had been on the screen before the decision. */ seen?: true;
+  /** The answers to this moment had been on the screen before the decision. */ seen?: true;
 }
 /** What is stored for a decision. After every decision the AI answers, so whoever changes it afterwards has seen what the program thinks. The first answer stays beside the new one, also where no electrode could check it. `shown`: the answers had been on the screen before anything was decided. */
-export function answer(d: Decision, at: number, before: Kept | undefined, shown = false): Kept {
+export function answer(d: Decision, before: Kept | undefined, shown = false): Kept {
   const mine = before?.example ? undefined : before,
     first = mine && (mine.first ?? (mine.decision === d ? undefined : mine.decision)),
     seen = mine ? mine.seen : shown;
   return {
-    at: before?.at ?? at,
     decision: d,
     ...(first ? { first } : {}),
     ...(seen ? { seen: true } : {}),
@@ -22,7 +20,7 @@ export function answer(d: Decision, at: number, before: Kept | undefined, shown 
 /** The same for the reader who is about to change an answer. */
 export const whatStays = (before: Kept): string =>
   before.example ? 'Your answer replaces the example.' : 'Your first answer stays in the record.';
-/** One review: decisions by the first second of their stretch, the blocks looked at, and what was written on the record. */
+/** One review: decisions by the first second of their moment, the boxes looked at, and what was written on the record. */
 export interface Review {
   decided: Map<number, Kept>;
   looked: Set<number>;
@@ -89,7 +87,7 @@ function part(id: string): [number, number] {
   }
   return p;
 }
-/** Whether the visitor has seen the answers to any second of this stretch before. */
+/** Whether the visitor has seen the answers to any second of this moment before. */
 export const wasShown = (id: string, from = 0, to = Infinity): boolean =>
   from < part(id)[1] && to > part(id)[0];
 /** Remembers, in this tab, that these seconds were on the screen with their answers. */

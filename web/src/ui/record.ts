@@ -21,7 +21,7 @@ export function boxes(
   const row = h(go ? 'ol' : 'span', {
     class: blocks.length > 150 ? 'boxes many' : 'boxes',
     style: longest > seconds ? `width:${((seconds / longest) * 100).toFixed(2)}%` : null,
-    ...(go ? { 'aria-label': 'The birth in blocks of five minutes' } : { 'aria-hidden': 'true' }),
+    ...(go ? { 'aria-label': 'The birth in boxes of five minutes' } : { 'aria-hidden': 'true' }),
   });
   for (const b of blocks) {
     const size = `flex-grow:${(b.to - b.from) / seconds}`;
@@ -66,7 +66,7 @@ export function hourMarks(row: HTMLElement, seconds: number): void {
   } // in percent, so that they also fit on paper; the last one stays on the page
 }
 
-/** One birth on the sheet of all births: the line of the belt, black in the blocks the AI doubts. All births share one time scale. */
+/** One birth on the sheet of all births: the line of the belt, black in the boxes the AI doubts. All births share one time scale. */
 export class Sheet {
   readonly root = h('div', { class: 'sheet-row', 'aria-hidden': 'true' });
   private readonly pale = piece('svg', { class: 'pale' });

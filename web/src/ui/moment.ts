@@ -10,11 +10,14 @@ import { clock, linePath, type Frame } from './plot';
 import { pct, type Results } from './sum';
 import { count, lastStretch, silence, Tail } from './tail';
 import { Whole } from './whole';
-import { boxes, spelled, stayed, without } from './words';
+import { answered, boxes, spelled, stayed, without, type Guess } from './words';
 
-type Guess = 'baby' | 'mother' | 'neither' | null;
 const many = (n: number) => n.toLocaleString('en-GB');
-const BLUE = 'Blue is the sensor on the baby’s head. My AI never saw it.',
+/** What the page is about, in the words of someone who has never heard of it. */
+const FINDS =
+    'A birth monitor can show the mother’s heart as the baby’s. My AI finds those minutes afterwards.',
+  /** The one place that explains the word. Everywhere else the page says electrode. */
+  BLUE = 'Blue is the sensor on the baby’s head (electrode). My AI never saw it.',
   /** Beside a count like “29 of 31”, or it would be read as the usual result. */
   PICKED = 'One moment picked by hand, not the average.';
 /** Time to read what stands there, also for someone who wants no motion. */
@@ -112,8 +115,8 @@ function twice(s: Session, i: Instant, from: number, to: number): string[] {
   ];
 }
 
-/** Who noticed: the alarm and the AI on one second, in words that hold for every case. A mix-up also comes as one mark for each of its seconds. */
-function noticed(
+/** Who caught it: the AI and the alarm on one second, in words that hold for every case. A mix-up also comes as one mark for each of its seconds. */
+function caught(
   s: Session,
   i: Instant,
 ): { title: string; checked: string; said: string[]; rows?: [number, string, string[]][] } {
@@ -125,10 +128,10 @@ function noticed(
   // Said of a second in which the screen was right. A grey mark is a doubt and no flag.
   const ai =
     i.verdict === 'no-mixup-found'
-      ? 'The AI found no mix-up.'
+      ? 'My AI found no mix-up.'
       : drawn[i.second] === 'likely'
-        ? 'The AI flagged a correct number by mistake.'
-        : 'The AI doubted a correct number.';
+        ? 'My AI flagged a correct number by mistake.'
+        : 'My AI doubted a correct number.';
   const fresh = s.fresh(i.second),
     reason = i.alarm
       ? ''
@@ -146,7 +149,7 @@ function noticed(
     c = s.check({ from, to, at: i.second }),
     { alarm: rung, flagged: kept, unsure } = count(s, from, to);
   // Stands above the counts: not every second they speak of could be checked.
-  const checked = `The electrode gave a number in ${c.read} of them, and ${c.wrong === c.read ? 'every time' : `in ${c.wrong}`} the screen was more than 20 beats away.`;
+  const checked = `The electrode could check ${c.read} of them, and ${c.wrong === c.read ? 'every time' : `in ${c.wrong}`} the screen was more than 20 beats away.`;
   const every = (is: (t: number) => string) => Array.from({ length: to - from }, (_, k) => is(from + k)),
     seconds = (n: number) => (n === 1 ? 'second' : 'seconds');
   return {
@@ -157,14 +160,14 @@ function noticed(
       ? {
           rows: [
             [
+              kept,
+              `${seconds(kept)} of the mix-up flagged by my AI${unsure ? `, ${unsure} more unsure` : ''}`,
+              every((t) => (drawn[t] === 'likely' ? 'look' : drawn[t] === 'unclear' ? 'open' : '')),
+            ],
+            [
               rung,
               `${seconds(rung)} of the mix-up in which the simulated alarm rang`,
               every((t) => (s.alarm[t] ? 'look' : '')),
-            ],
-            [
-              kept,
-              `${seconds(kept)} of the mix-up flagged by the AI${unsure ? `, ${unsure} more unsure` : ''}`,
-              every((t) => (drawn[t] === 'likely' ? 'look' : drawn[t] === 'unclear' ? 'open' : '')),
             ],
           ] as [number, string, string[]][],
         }
@@ -173,12 +176,12 @@ function noticed(
     said: [
       ...(wrong
         ? [
-            'When the electrode falls silent, its last number counts for up to three more seconds. The recording does not say whether staff noticed, or how the baby did.',
+            'When the electrode falls silent, its last number counts for up to three more seconds, here and in the record of a birth. In the test it does not. The recording does not say whether staff saw the mix-up, or how the baby did.',
           ]
         : []),
       ...twice(s, i, from, to),
       `Monitors can warn when their number and the mother’s pulse coincide. Makers use different rules: in the manuals I found, one warns at once and the others after one to three minutes. The alarm here is simulated and speaks up at once: it rings while both sensors deliver new numbers and these are within 5 beats of each other.${reason}${!wrong && !i.alarm && rang ? ` In the minute before, it had rung for ${rang} ${rang === 1 ? 'second' : 'seconds'}${falsely ? ', although the screen was right then too' : ' in all'}.` : ''}`,
-      `The AI is a small neural network that runs in your browser. It gets the belt, the mother’s pulse and the contractions, never the electrode. ${s.late} seconds after this moment it answered: ${hedged(i).replace(/[^?]$/, '$&.')} Under the chart, a tall black mark means flagged, a low grey one unsure.`,
+      `My AI is a small neural network that runs in your browser. It gets the belt, the mother’s pulse and the contractions, never the electrode. ${s.late} seconds after this moment it answered: ${hedged(i).replace(/[^?]$/, '$&.')} Under the chart, a tall black mark means flagged, a low grey one unsure.`,
     ],
   };
 }
@@ -206,15 +209,14 @@ export async function momentView(
         plot.redraw();
         after();
         if (!controls.hidden) bar();
-        if (!rest.hidden && plot.view.words === 'sentence' && !stage.classList.contains('away'))
-          say(...told());
+        if (!rest.hidden && plot.view.words === 'sentence' && !stage.classList.contains('away')) result();
       }
     })
     .catch((e: Error) => {
       if (signal.aborted) return;
       trouble.textContent = e.message;
       unread = 'My AI could not read this recording.';
-      if (!rest.hidden && plot.view.words === 'sentence') say(...told());
+      if (!rest.hidden && plot.view.words === 'sentence') result();
     });
 
   // Without a case in the address, the visitor holds the sensor first, and most likely makes the monitor's mistake.
@@ -223,15 +225,16 @@ export async function momentView(
     unread = 'My AI is still reading the recording.';
   const caption = h('p', { class: 'caption', role: 'status' }),
     trouble = h('p', { class: 'problems', role: 'alert' });
-  /** The headline: what matters most stands large, what belongs to it small below. It is read aloud in the same order. Where the large sentences don't fit on one line, each begins its own. */
-  const lined = ([big, ...small]: string[]) =>
+  /** The headline: what matters most stands large, what belongs to it small below. It is read aloud in the same order. Where the large sentences don't fit on one line, each begins its own. After an answer the line below it says what the AI did, in a size between the two. */
+  const lined = ([big, ...small]: string[], second = 'small') =>
       h(
         'span',
         {},
         h('span', { class: 'big' }, ...(big.match(/[^.]+\.?\s*/g) ?? []).map((t) => h('span', {}, t))),
-        ...small.flatMap((t) => [' ', h('span', { class: 'small' }, t)]),
+        ...small.flatMap((t, k) => [' ', h('span', { class: k ? 'small' : second }, t)]),
       ),
-    say = (...lines: string[]) => caption.replaceChildren(lined(lines));
+    say = (...lines: string[]) => caption.replaceChildren(lined(lines)),
+    result = () => caption.replaceChildren(lined(told(), 'did'));
   let room = 0;
   /**
    * Keeps the room for the longest headline that can still come, from the question on, so that the chart below stands still.
@@ -241,15 +244,15 @@ export async function momentView(
   const hold = () => {
     const n = count(session, ...counted),
       twin = h('p', { class: 'caption' }),
-      tall = (lines: string[]) => {
-        twin.replaceChildren(lined(lines));
+      tall = (lines: string[], second?: string) => {
+        twin.replaceChildren(lined(lines, second));
         return twin.offsetHeight;
       };
     caption.before(twin);
     const most = Math.max(
       room,
       ...replies().flatMap((r) =>
-        [0, n.seconds].map((flagged) => tall(told(r, { ...n, flagged, unsure: 0 }))),
+        [0, n.seconds].map((flagged) => tall(told(r, { ...n, flagged, unsure: 0 }), 'did')),
       ),
       tall(boxes({ look: 9, open: 9, clear: 9 }, one)),
       index ? 0 : tall(stayed(99, { ...n, read: 999, right: 0, doubted: 1 }, 999)),
@@ -294,7 +297,6 @@ export async function momentView(
   };
   plot.hedges = true;
   plot.named = 'the mix-up';
-  plot.judge = 'sensor';
   const player = new Player(plot, () => bar(), signal);
   // Only the mother's heart taken for the baby's is an answer to carry on. Whoever found the baby, or only looked, has said nothing about this screen.
   const search = searching
@@ -334,7 +336,7 @@ export async function momentView(
       'div',
       { class: 'task' },
       h('h1', {}, 'Two hearts beat here. Which one is the baby’s?'),
-      h('p', {}, 'A real birth. The belt listens for the baby.'),
+      h('p', {}, `${FINDS} This birth is real.`),
     );
   const title = h('h1', { class: 'unseen', hidden: true }, 'The sensor on the baby’s head answers'),
     stage = h(
@@ -353,12 +355,7 @@ export async function momentView(
         ),
     ),
     controls = h('div', { class: 'bar', hidden: true }),
-    /** For someone who knows nothing about it: what goes wrong, that it looks normal, and what the AI does, when and for whom. */
-    FINDS =
-      'A birth monitor can show the mother’s heartbeat as the baby’s. A baby in trouble then looks fine. Afterwards this AI finds those minutes in the recording, for midwives and doctors.',
-    MADE_FOR =
-      'is made for midwives and doctors who go back through a birth to learn what happened. It does not warn during one, and that has never been tried.',
-    REPLAY = 'This is a replay. The AI has read recordings only, it has never listened during a birth.',
+    REPLAY = 'This is a replay. My AI has read recordings only, it has never listened during a birth.',
     purpose = h(
       'div',
       { class: 'purpose' },
@@ -366,11 +363,12 @@ export async function momentView(
     ),
     /** What stands under the buttons, one or more paragraphs. */
     below = (...parts: (Node | string)[][]) => purpose.replaceChildren(...parts.map((t) => h('p', {}, ...t))),
-    /** After the answer the headline has said what the AI does. From here on the page uses the short word for the sensor on the head. */
+    /** After the answer: for whom it is made, and what it does not do. */
     serves = () =>
-      below([`The sensor on the baby’s head is called an electrode. Whose Heartbeat? ${MADE_FOR}`]),
+      below([
+        'Whose Heartbeat? is made for midwives and doctors who go back through a birth to learn what happened. It does not warn during one, and that has never been tried.',
+      ]),
     rest = h('div', { class: 'rest', hidden: true });
-  search?.hands.append(h('p', { class: 'about' }, FINDS));
   controls.addEventListener(
     'keydown',
     (e) => {
@@ -428,7 +426,7 @@ export async function momentView(
       'button',
       {
         type: 'button',
-        class: 'outlined',
+        class: 'plain',
         onclick: () => {
           void later();
         },
@@ -522,7 +520,7 @@ export async function momentView(
     say(...end());
     below(
       [
-        `The shaded part is where the AI doubted the number. The sensor on the baby’s head, called an electrode, could check ${checked.read} of its ${n.seconds} seconds: the screen was wrong in ${checked.off} and right in ${checked.right}. The AI also doubted ${checked.doubted === checked.right ? `all ${checked.right}` : `${checked.doubted} of the ${checked.right}`} seconds in which the screen was right. In ${checked.read - checked.off - checked.right} of the ${checked.read} checked seconds the two numbers were 8 to 20 beats apart.`,
+        `The shaded part is where my AI doubted the number. The electrode could check ${checked.read} of its ${n.seconds} seconds: the screen was wrong in ${checked.off} and right in ${checked.right}. My AI also doubted ${checked.doubted === checked.right ? `all ${checked.right}` : `${checked.doubted} of the ${checked.right}`} seconds in which the screen was right. In ${checked.read - checked.off - checked.right} of the ${checked.read} checked seconds the two numbers were 8 to 20 beats apart.`,
       ],
       [
         `${REPLAY} After its first flag in the shaded part the recording ran on for ${Math.floor(left / 60)} minutes and ${left % 60} seconds. That is how long it lasted, not time won. From ${clock(late[0])} on, the screen was within 10 beats of the mother’s pulse in ${pct(n.near / n.met)} of the seconds in which both gave a number, before that in ${pct(before.near / before.met)}. At ${clock(silence(session))} the electrode falls silent. Whether the baby was already born by then, the recording does not say.`,
@@ -537,6 +535,8 @@ export async function momentView(
     if (!session.readings.length) return;
     const from = tail?.root.isConnected ? tail : null,
       job = from ? ++shown : hand();
+    // The same picture and the same way on stand further down. Once is enough.
+    birth.hidden = true;
     serves();
     controls.replaceChildren();
     if (!from) minute[1] = c.at + 1;
@@ -572,7 +572,7 @@ export async function momentView(
     serves();
     minute[0] = plot.view.from;
     controls.replaceChildren();
-    say(...told());
+    result();
     // The way back is one move, whatever lay between.
     if (!over && whole) {
       minute[1] = c.at + 1;
@@ -604,36 +604,23 @@ export async function momentView(
     tail?.root.remove();
   };
   let reply = '';
-  /** What the AI made of the moment on its own, and below it the answer. The first line waits for the AI's readings. */
+  /** The answer, and below it what the AI made of the moment on its own. That line waits for the AI's readings. */
   const told = (r = reply, n = session.readings.length ? count(session, ...counted) : null): string[] => [
-    n ? without(wrong, n) : unread,
     r,
+    n ? without(wrong, n) : unread,
     `${BLUE} ${PICKED}`,
   ];
   /** The replay's last words. */
   const end = (): string[] => stayed(tail!.word - late![0], tail!.checked, late![1] - late![0]);
   /** What the answer to the question gets to hear. */
-  const replyTo = (guess: Guess): string => {
-    const right =
-      guess === 'baby' ? !wrong : guess === 'mother' ? wrong && hers : guess === 'neither' && wrong && !hers;
-    if (!guess && wrong && hers)
-      return `The monitor took ${screen} for the baby’s heart. It was most likely the mother’s.`;
-    if (wrong && guess === 'mother' && !hers) return 'It was not the baby’s, but not clearly the mother’s.';
-    return `${right ? 'You were right. ' : guess === 'baby' ? 'The monitor said so too. ' : ''}${
-      !wrong
-        ? `${guess && !right ? 'It was the baby’s. ' : ''}This time the monitor was right${right ? ' too' : ''}.`
-        : hers
-          ? 'It was most likely the mother’s.'
-          : 'The belt had lost the baby.'
-    }`;
-  };
-  /** What someone took for the baby, and what the monitor had shown in this birth. */
+  const replyTo = (guess: Guess): string => answered(guess, screen, wrong, hers);
+  /** The same after the search. The belly below the chart shows whose heart the monitor had. */
   const ending = (took: Found['took']) =>
     took === 'mother'
-      ? `You took ${screen} for the baby’s heart. So did the monitor. It was most likely the mother’s.`
+      ? replyTo('baby')
       : took === 'baby'
-        ? `You found the baby. The real monitor had not: its ${screen} was most likely the mother’s heart.`
-        : replyTo(null);
+        ? 'You found the baby. The monitor had not.'
+        : `The monitor took ${screen} for the baby’s heart.`;
   const replies = () =>
     searching
       ? (['mother', 'baby', null] as const).map(ending)
@@ -655,7 +642,7 @@ export async function momentView(
       say('You found the baby.');
       await wait(calm() ? 1200 : 900);
       if (signal.aborted) return;
-      say('You found the baby.', 'The real monitor had not.');
+      say('You found the baby. The monitor had not.');
     } else say('The real monitor was on the other heart.');
     await search!.home();
     await wait(calm() ? 1200 : 500);
@@ -736,9 +723,10 @@ export async function momentView(
         },
         signal,
       );
+    // The baby's number has just landed. For a moment nothing else asks to be read.
+    if (wrong && !calm()) await wait(1000);
     if (signal.aborted || job !== shown) return;
-    say(...told());
-    caption.querySelector('.big')!.classList.add('then');
+    result();
     search?.tell();
     plot.set({ line: 1, fall: 1, moment: mixup });
     rest.hidden = false;
@@ -781,7 +769,7 @@ export async function momentView(
       play.textContent = 'Play it second by second';
       play.className = 'plain';
       const had = controls.contains(document.activeElement);
-      controls.replaceChildren(...(session.readings.length ? [pull] : []), ...(late ? [onward] : []), play);
+      controls.replaceChildren(...(session.readings.length ? [pull] : []), play, ...(late ? [onward] : []));
       if (had) (controls.firstElementChild as HTMLElement).focus({ preventScroll: true });
       return;
     }
@@ -800,26 +788,26 @@ export async function momentView(
     if (player.playing)
       say(
         'Black is the monitor, blue the baby, dotted the mother’s pulse.',
-        `The AI answers ${session.late} seconds late, so its row lags behind.`,
+        `My AI answers ${session.late} seconds late, so its row lags behind.`,
       );
     else say(...tell(session.at(v.at)), ...(v.at >= plot.end - 1 ? [ends] : []));
   }
   /** What there is to say about the second under the cursor. */
   function tell(i: Instant): string[] {
     if (!i.screen) return ['The monitor shows no number here.'];
-    if (!i.baby) return ['The sensor on the baby’s head gives no number here.'];
+    if (!i.baby) return ['The electrode gives no number here.'];
     if (Math.abs(i.screen - i.baby) > RIGHT)
       return [`Here the screen is ${Math.abs(i.screen - i.baby)} beats away from the baby.`];
     return i.mother > 0 && Math.abs(i.screen - i.mother) <= RIGHT
       ? [
           'All three are close here.',
-          `The screen could be showing either heart.${i.headline.includes('not the baby') ? ' The AI still doubts the number.' : ''}`,
+          `The screen could be showing either heart.${i.headline.includes('not the baby') ? ' My AI still doubts the number.' : ''}`,
         ]
       : ['Here the screen and the baby agree.'];
   }
-  const ends = 'The recording does not say whether staff noticed, or how the baby did.';
+  const ends = 'The recording does not say whether staff saw the mix-up, or how the baby did.';
 
-  // What comes after the moment: who noticed, why it matters, the whole birth, the other moments, the count.
+  // What comes after the moment: who caught it, why it matters, the whole birth, the other moments, the count.
   const part = (title: string, ...body: Node[]) =>
       h('section', { class: 'part split' }, h('h2', {}, title), h('div', {}, ...body)),
     p = (...t: (Node | string)[]) => h('p', {}, ...t);
@@ -856,7 +844,7 @@ export async function momentView(
     tested = h('section', { class: 'part split' });
   function after(): void {
     if (rest.hidden || !session.readings.length || who.childElementCount) return;
-    const { title, checked, said, rows } = noticed(session, session.at(c.at)),
+    const { title, checked, said, rows } = caught(session, session.at(c.at)),
       blocks = session.record(),
       n = (state: string) => blocks.filter((b) => b.state === state).length;
     if (rows) {
@@ -907,7 +895,7 @@ export async function momentView(
             `From ${clock(late[0])} to ${clock(end)} into the recording, the screen was within 10 beats of the mother’s pulse in ${x.near} of the ${x.met} seconds in which both gave a number. Before that it had been ${many(before.near)} of ${many(before.met)}. The electrode could check ${x.read} seconds: in ${x.off} the screen was more than 20 beats away from the baby, in ${x.right} it was right.`,
           ),
           p(
-            `Then the electrode falls silent, and the number stays close to the mother’s pulse until the recording ends. Whether the baby was already born by then, the recording does not say. The AI flagged ${all.flagged} of these ${all.seconds} seconds, and the simulated alarm rang in ${all.alarm}.`,
+            `Then the electrode falls silent, and the number stays close to the mother’s pulse until the recording ends. Whether the baby was already born by then, the recording does not say. My AI flagged ${all.flagged} of these ${all.seconds} seconds, and the simulated alarm rang in ${all.alarm}.`,
           ),
           p(
             h(
@@ -941,7 +929,7 @@ export async function momentView(
           { class: 'after' },
           h('a', { class: 'solid', href: `#review?birth=${c.clip}` }, 'Go through this birth'),
           p(
-            `The AI reads all of it and marks every five minutes: ${n('look')} to look at again, ${n('open')} it can’t tell, ${n('clear')} without a mix-up found. `,
+            `My AI reads all of it and gives every five minutes a box: ${n('look')} to look at again, ${n('open')} it can’t tell, ${n('clear')} without a mix-up found. `,
             h(
               'a',
               { href: 'https://www.nice.org.uk/guidance/ng229/chapter/Recommendations', rel: 'noreferrer' },
@@ -1038,7 +1026,11 @@ export async function momentView(
         'I was there when someone was being born. The technology failed. They almost didn’t make it.',
       ),
       h('p', {}, 'I won’t say who it was, or what failed.'),
-      h('p', {}, 'I can’t go back to that birth. My AI goes back through others.'),
+      h(
+        'p',
+        {},
+        'I can’t go back to that birth. The births here are others, from public recordings. My AI goes back through them.',
+      ),
     ),
   );
   store.json<Results>('test').then(
@@ -1053,16 +1045,16 @@ export async function momentView(
           `Why not just compare the two numbers? In ${Math.abs(half - 0.5) < 0.02 ? 'half' : pct(half)} of the wrong seconds, there was only one.`,
           p(
             'An alarm compares the screen with the mother’s pulse, and her sensor often gives no number. ',
-            `When it had been silent for more than a minute, the simulated alarm noticed ${silent['Simulated monitor alarm'].caught === 0 ? 'none' : pct(silent['Simulated monitor alarm'].caught)} of the wrong seconds. The AI flagged ${pct(silent['This model'].caught)}, and also ${pct(silent['This model'].false_flag)} of the correct ones.`,
+            `When it had been silent for more than a minute, the simulated alarm found ${silent['Simulated monitor alarm'].caught === 0 ? 'none' : pct(silent['Simulated monitor alarm'].caught)} of the wrong seconds. My AI found ${pct(silent['This model'].caught)}, and also flagged ${pct(silent['This model'].false_flag)} of the correct ones.`,
           ),
           p(h('a', { href: '#moment?case=2' }, 'See such a moment')),
         ).childNodes,
       );
       tested.append(
         ...part(
-          `In ${r.births} births it had never seen, the AI noticed ${pct(same.model_caught)} of the wrong seconds. A simulated alarm noticed ${pct(same.alarm_caught)}.`,
+          `In ${r.births} births it had never seen, my AI found ${pct(same.model_caught)} of the wrong seconds. A simulated alarm found ${pct(same.alarm_caught)}.`,
           p(
-            `The baby’s electrode decided what was wrong. For a fair comparison, both raise a false flag in ${(same.false_flag * 100).toFixed(1)}% of the time in which the screen was right. This site is set to flag more readily: it noticed ${pct(m.caught)}, with false flags in ${(m.false_flag * 100).toFixed(1)}%.`,
+            `The electrode decided what was wrong. For a fair comparison, both raise a false flag in ${(same.false_flag * 100).toFixed(1)}% of the time in which the screen was right. This site is set to flag more readily: it found ${pct(m.caught)}, with false flags in ${(m.false_flag * 100).toFixed(1)}%.`,
           ),
           h(
             'div',

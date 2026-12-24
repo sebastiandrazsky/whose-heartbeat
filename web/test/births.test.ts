@@ -239,7 +239,7 @@ test('the birth offered as the next one is what the page and docs/JUDGING.md say
   }
 });
 
-test('the example fills every stretch of its birth, and nothing someone has decided', () => {
+test('the example fills every moment of its birth, and nothing someone has decided', () => {
   const [, query] = FINISHED.split('?'),
     id = new URLSearchParams(query).get('birth')!,
     recording = recorded(id),
@@ -273,10 +273,11 @@ test('the example fills every stretch of its birth, and nothing someone has deci
     ['part', 'mother'],
   ]);
   expect(all.every((m) => fits(said.get(m.from)!.decision, s.check(m)) !== 'disagrees')).toBe(true);
-  // The moment of the first page shows the second of the first page.
-  const known = all.find((m) => 7160 >= m.from && 7160 < m.to)!;
-  expect(said.get(known.from)!.at).toBe(7160);
-  // The record of this birth names three stretches, and every slow second has its place in the sentence below.
+  // The moment of the first page stands in every record with the same second, also in the example.
+  const known = all.find((m) => 7160 >= m.from && 7160 < m.to)!,
+    { screen, mother, baby } = s.check(known);
+  expect([screen, mother, baby]).toEqual([132, 0, 69]);
+  // The record of this birth names three moments, and every slow second has its place in the sentence below.
   const slow = all.filter((m) => s.check(m).slow >= LEAST),
     n = s.slow(slow);
   expect(n.hidden).toBe(slow.reduce((k, m) => k + s.check(m).slow, 0));
@@ -292,9 +293,9 @@ test('the example fills every stretch of its birth, and nothing someone has deci
   });
   expect(s.beyond(list)).toEqual([36, 418]);
   expect([...said.values()].every((k) => k.example)).toBe(true);
-  const own = new Map([[all[0]!.from, { at: 1, decision: 'baby' as const }]]),
+  const own = new Map([[all[0]!.from, { decision: 'baby' as const }]]),
     both = filled(id, own, all);
-  expect(both.get(all[0]!.from)).toEqual({ at: 1, decision: 'baby' });
+  expect(both.get(all[0]!.from)).toEqual({ decision: 'baby' });
   expect(both.size).toBe(all.length);
   expect(own.size).toBe(1);
   expect(filled('another birth', new Map(), all).size).toBe(0);

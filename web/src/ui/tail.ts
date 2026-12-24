@@ -1,7 +1,7 @@
 import type { Session } from '../core/session';
 import { h } from './dom';
 import { RIGHT } from './instrument';
-import { clock, linePath, stack, stretches, timeMarks, x, type Frame } from './plot';
+import { clock, linePath, stretches, timeMarks, x, type Frame } from './plot';
 import { mix, piece, place, type Start } from './whole';
 
 /** What the numbers of a longer stretch say, in seconds. */
@@ -83,12 +83,19 @@ export function lastStretch(s: Session): [number, number] | null {
 /** When a listening AI could have shown its first doubt about a stretch: never before the recording had run that far. */
 export const spoken = (s: Session, from: number): number => s.at(from).knownAt;
 
-/** The last number of a line. */
-const last = (line: Float32Array): number => {
+/** The last piece of a line, over pauses of up to two seconds: the second in which it ends, its last number and its lowest one. */
+function lastPiece(line: Float32Array): { end: number; number: number; low: number } {
   let i = line.length - 1;
   while (i > 0 && !(line[i] > 0)) i--;
-  return line[i];
-};
+  let low = line[i];
+  for (let k = i, quiet = 0; k >= 0 && quiet < 8; k--) {
+    if (line[k] > 0) {
+      low = Math.min(low, line[k]);
+      quiet = 0;
+    } else quiet++;
+  }
+  return { end: (i + 1) / 4, number: line[i], low };
+}
 
 /** From one minute to the end of the recording. The chart draws together, `draw(1, …)`, and then time runs on: every line is drawn up to `pen`. */
 export class Tail {
@@ -220,21 +227,20 @@ export class Tail {
           narrow ? { x: x1, y: y(172) - 8, 'text-anchor': 'end' } : { x: 0, y: y(172) - 8 },
         ),
       );
-      // Each line has its name where it ends. The blue one ends earlier, where its sensor falls silent.
+      // Each line has its name where it ends. Hers ends before the monitor's, so its name stands beside the foot of her last piece. The blue one ends earlier still, where the electrode falls silent.
       if (done) {
-        const ends = (
-          [
-            ['monitor', y(last(r.belt))],
-            ['mother', y(last(r.mother))],
-          ] as [string, number][]
-        ).sort((p, q) => p[1] - q[1]);
-        stack(
-          ends.map((n) => n[1]),
-          ends.map(() => 10),
-          0,
-          rows[0] - 20,
-        ).forEach((yy, k) =>
-          g.push(words(ends[k][0], { class: 'name', x: x1 + (narrow ? 5 : 10), y: yy + 5 })),
+        const gap = narrow ? 5 : 10,
+          her = lastPiece(r.mother),
+          at = x(f, her.end),
+          high = y(lastPiece(r.belt).number) + 5,
+          low = y(her.low) + 5;
+        g.push(
+          words('monitor', { class: 'name', x: x1 + gap, y: high }),
+          words('mother', {
+            class: 'name',
+            x: at + gap,
+            y: at + 60 < x1 ? low : Math.max(low, high + 20),
+          }),
         );
       }
       // The alarm rang first, but the AI's row begins further left. So it says that it marked these seconds looking back.
@@ -259,10 +265,10 @@ export class Tail {
       if (stop > this.silent + 25) {
         const px = x(f, this.silent),
           py = Math.min(y(Math.min(this.deepest, 70)) + 6, y110 + (rows[0] - y110) * 0.55),
-          left = narrow ? Math.min(px + 10, x1 - 124) : px + 10;
+          left = narrow ? Math.min(px + 10, x1 - 136) : px + 10;
         g.push(
           words('baby', { class: 'blue name', x: left, y: py }),
-          words('Here the sensor falls silent.', { class: 'blue', x: left, y: py + (narrow ? 19 : 21) }),
+          words('Here the electrode falls silent.', { class: 'blue', x: left, y: py + (narrow ? 19 : 21) }),
         );
       }
     }

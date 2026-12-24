@@ -91,7 +91,7 @@ export interface Check {
   /** Screen and mother's sensor both gave a number, and how often they were within 10 beats. */ met: number;
   near: number;
   /** A second that shows what the stretch as a whole shows. */ at: number;
-  /** The three numbers of that second: the ones the reviewer was shown. */ screen: number;
+  /** The three numbers of that second. The review opens the moment with it, and the record keeps these numbers wherever the cursor stood. */ screen: number;
   mother: number;
   baby: number;
   /** 2 when the screen showed about twice the baby's number for most of the time it was wrong, 0.5 for half of it, else 1. A belt can count one heart twice. */ times: number;

@@ -15,7 +15,7 @@ export const brief = (s: number) =>
     .replace(/ seconds?$/, '\u00a0s')
     .replace(/(\d) (?=min|s\b)/g, '$1\u00a0');
 export const many = (n: number, one: string) =>
-  `${n} ${one}${n === 1 ? '' : /(s|ch)$/.test(one) ? 'es' : 's'}`;
+  `${n} ${one}${n === 1 ? '' : /(s|x|ch)$/.test(one) ? 'es' : 's'}`;
 export const listed = (all: string[]) =>
   all.length < 2 ? all.join('') : `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`;
 const upper = (t: string) => t[0].toUpperCase() + t.slice(1);
@@ -34,20 +34,20 @@ export function moments(numbers: number[]): string {
 const whole = (t: string) =>
   t.replace(/(\d) (min|s\b|second|beats)/g, '$1\u00a0$2').replace(/min (?=\d)/g, 'min\u00a0');
 
-/** A few stretches in one breath: "76 seconds together, the longest 27 seconds at 1:59:01 into the recording". */
+/** A few moments in one breath: "76 seconds together, the longest 27 seconds at 1:59:01 into the recording". */
 const together = (all: { from: number; long: number }[], sum = all.reduce((n, m) => n + m.long, 0)) => {
   const most = all.reduce((a, b) => (b.long > a.long ? b : a));
   return `${all.length > 1 ? `${long(sum)} together, the longest ` : ''}${long(most.long)} at ${clock(most.from)} into the recording`;
 };
-/** What matters most: a slow heart behind a normal number. How slow it was stands in the table. Two stretches can share seconds, so the seconds of all of them come counted once. */
-export function hid(stretches: { from: number; long: number }[], seconds?: number): string {
-  return stretches.length
+/** What matters most: a slow heart behind a normal number. How slow it was stands in the table. Two moments can share seconds, so the seconds of all of them come counted once. */
+export function hid(some: { from: number; long: number }[], seconds?: number): string {
+  return some.length
     ? whole(
-        `In ${stretches.length === 1 ? 'one stretch' : many(stretches.length, 'stretch')} a normal number hid a slow heart: ${together(stretches, seconds)}.`,
+        `In ${some.length === 1 ? 'one moment' : many(some.length, 'moment')} a normal number hid a slow heart: ${together(some, seconds)}.`,
       )
     : '';
 }
-/** The same for one stretch, after the decision. Someone who has just read another number for one second learns that this one stands for many. */
+/** The same for one moment, after the decision. Someone who has just read another number for one second learns that this one stands for many. */
 export function slowThen(c: Check): string {
   if (c.slow < LEAST) return '';
   const rate = c.slowMost
@@ -102,7 +102,7 @@ export function slowInAll(s: SlowHeart): string {
       .filter(Boolean)
       .join(' or ');
   if (!s.slow) return '';
-  // The stretches are named in the sentence above this one. The two times have to add up for the reader.
+  // The moments are named in the sentence above this one. The two times have to add up for the reader.
   const parts = !loose
     ? ', as named above'
     : s.hidden
@@ -135,6 +135,8 @@ export interface Open {
   known: boolean;
   can: boolean;
 }
+/** Beside the question where the mother's sensor gave no number. Someone who has just learned to compare the two numbers would look for the second one. */
+export const ONLY_BELIEF = 'You can’t know this from the numbers alone. Say what you would believe. ';
 /** Nothing is left that the visitor could decide without knowing it and that the electrode could check. */
 export const stale = (open: Open[]): boolean =>
   open.some((m) => m.known) && !open.some((m) => !m.known && m.can);
@@ -155,7 +157,7 @@ export function opens(now: Open, mine: boolean, open: Open[], picked = false): s
       .filter(Boolean)
       .join(' ');
   if (picked)
-    return `This moment was picked by hand. The mother’s sensor is silent here, so there is nothing to compare. That is the case the AI was made for.${end ? ` ${end}.` : ''}`;
+    return `This moment was picked by hand. The mother’s sensor is silent here, and that is the case the AI was made for.${end ? ` ${end}.` : ''}`;
   if (seen) return `${seen}${end ? `, so we start with moment ${now.n}. ${end}` : ''}.`;
   return end ? `We start with moment ${now.n}, because the electrode can check it. ${end}.` : '';
 }
@@ -214,15 +216,34 @@ export function beyond(flagged: number, unsure: number, any: boolean): string {
 export function without(wrong: boolean, n: Count): string {
   if (wrong)
     return n.flagged * 2 < n.seconds
-      ? `My AI missed ${n.seconds - n.flagged} of these ${n.seconds} seconds. A simulated alarm missed ${n.seconds - n.alarm}.`
-      : `My AI caught ${n.flagged} of these ${n.seconds} seconds. A simulated alarm caught ${n.alarm || 'none'}.`;
+      ? `My AI missed ${n.seconds - n.flagged} of these ${n.seconds} seconds, a simulated alarm ${n.seconds - n.alarm}.`
+      : `My AI caught ${n.flagged} of these ${n.seconds} seconds, a simulated alarm ${n.alarm || 'none'}.`;
   const rang = n.alarm ? `rang in ${n.alarm}${n.falsely === n.alarm ? ', by mistake' : ''}` : 'stayed quiet',
     doubts = n.flagged + n.unsure;
   return `${
     doubts
-      ? `My AI still doubted the monitor in ${doubts} of the last ${n.seconds} seconds.`
+      ? `My AI doubted the number in ${doubts} of the last ${n.seconds} seconds.`
       : `My AI found no mix-up in the last ${n.seconds} seconds.`
   } A simulated alarm ${rang}.`;
+}
+export type Guess = 'baby' | 'mother' | 'neither' | null;
+/** The headline after the answer: it answers the question the page asked, for whoever was right and for whoever was not. `hers`: her pulse was close to the number on the screen. Otherwise it stays open whose heart that was. */
+export function answered(guess: Guess, screen: number, wrong: boolean, hers: boolean): string {
+  if (!wrong)
+    return guess === 'baby'
+      ? `You were right. ${screen} was the baby’s heart.`
+      : guess === 'mother'
+        ? `You took ${screen} for the mother’s heart. It was the baby’s.`
+        : `This time the monitor was right. ${screen} was the baby’s heart.`;
+  if (guess === 'baby' || !guess)
+    return `${guess ? 'You' : 'The monitor'} took ${screen} for the baby’s heart. ${hers ? 'It was most likely the mother’s.' : 'The belt had lost the baby.'}`;
+  if (guess === 'mother')
+    return hers
+      ? `You were right. ${screen} was most likely the mother’s heart.`
+      : `${screen} was not the baby’s heart, but not clearly the mother’s either.`;
+  return hers
+    ? `${screen} was not the baby’s heart. It was most likely the mother’s.`
+    : `You were right. ${screen} was not the baby’s heart, and not clearly the mother’s.`;
 }
 /** A small number as a word. */
 export const spelled = (n: number): string =>
@@ -242,7 +263,7 @@ export function boxes(n: Record<BlockState, number>, seen: string): string[] {
     n.look
       ? `In the ${n.look === 1 ? 'one black box' : `${n.look} black boxes`} my AI doubts whose heart was on the screen.`
       : 'My AI marks no part of this birth to look at again.',
-    `${seen} Every box is five minutes.${n.clear ? ' White: no mix-up found.' : ''}${n.open ? ' Striped: the AI can’t tell.' : ''}`,
-    ...(n.look ? ['Go through them moment by moment: you decide first, then the AI answers.'] : []),
+    `${seen} Every box is five minutes.${n.clear ? ' White: no mix-up found.' : ''}${n.open ? ' Striped: my AI can’t tell.' : ''}`,
+    ...(n.look ? ['Go through them moment by moment: you decide first, then my AI answers.'] : []),
   ];
 }

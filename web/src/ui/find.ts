@@ -10,6 +10,9 @@ export interface Found {
   astray: boolean;
 }
 
+/** What stands above the sensor until someone has moved it. */
+const SLIDE = 'Belt sensor: slide it';
+
 /** Where the two hearts lie, from 0 under the breast to 1 above the thigh, and how far from there the sensor hears them. This is made up. What the sensor hears there is recorded. */
 const PLACE: Record<Heart, number> = { baby: 0.8, mother: 0.32 },
   REACH = 0.11,
@@ -84,9 +87,9 @@ export function find(
       min: 0,
       max: 1,
       step: 1,
-      'aria-label': 'Sensor on the mother’s belly',
+      'aria-label': `${SLIDE} on the mother’s belly`,
     }),
-    slide = h('span', { class: 'tag' }, 'Slide the sensor on her belly'),
+    slide = h('span', { class: 'tag' }, SLIDE),
     hear = h('p', { class: 'unseen', role: 'status' });
   // Read aloud, the two names would run into one sentence. The text above the chart says who was who.
   const names = h(
@@ -196,7 +199,7 @@ export function find(
   /** What to do with the sensor: slide it, until someone has. With the sound on, hold it. */
   let moved = false;
   const hint = () => {
-    slide.textContent = beat.on ? 'Hold the sensor to listen' : 'Slide the sensor on her belly';
+    slide.textContent = beat.on ? 'Hold the sensor to listen' : SLIDE;
     slide.hidden = moved && !beat.on;
     rest();
   };
