@@ -667,6 +667,19 @@ select {
 .purpose .source {
   display: none;
 }
+.purpose p + p {
+  margin-top: 10px;
+}
+/* the chart above says the same in the same words, but only to the eye */
+@media (min-width: 760px) {
+  .purpose .charted {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
 /* three lines at most: here the text under the chart says what the blue line is */
 @media (max-width: 1179px) {
   .caption .source {

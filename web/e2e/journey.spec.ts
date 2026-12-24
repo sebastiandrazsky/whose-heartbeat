@@ -575,7 +575,7 @@ test(
   },
 );
 
-test('the moment, by button: question, electrode, what happened next', async ({ page }) => {
+test('the moment, by button: question, electrode, what happened next', async ({ page, isMobile }) => {
   await page.goto('/#moment?case=1');
   await expect(page.getByRole('heading', { name: 'Whose heartbeat is on that screen?' })).toBeVisible();
   // Before the answer, no value from the electrode is anywhere on the page.
@@ -646,11 +646,20 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
     'It happened again a minute later. The simulated alarm rang first. Now my AI flags it too.',
   );
   await expect(page.locator('.caption')).toHaveText(STAYED);
-  await expect(page.locator('.tail')).toContainText('ran on for 7 min 28 s');
+  await expect(page.locator('.tail')).toContainText(
+    isMobile ? 'recording ran on 7 min 28 s' : 'After this flag the recording ran on for 7 min 28 s',
+  );
+  // The replay has shown a second one, so the heading below no longer speaks of “the” mix-up.
   await expect(
-    page.getByText(
-      'This is a replay. The AI has read recordings only, it has never listened during a birth. After its first flag the recording ran on for 7 minutes and 28 seconds. That is how long it lasted, not time won. From 2:00:58 on, the screen was within 10 beats of the mother’s pulse in 94% of the seconds in which both gave a number, before that in 6%.',
-    ),
+    page.getByRole('heading', { name: 'The first mix-up lasted about 31 seconds.' }),
+  ).toBeVisible();
+  await expect(page.locator('.purpose p')).toHaveCount(2);
+  await expect(
+    page
+      .locator('.purpose')
+      .getByText(
+        'This is a replay. The AI has read recordings only, it has never listened during a birth. After its first flag in the shaded part the recording ran on for 7 minutes and 28 seconds. That is how long it lasted, not time won. From 2:00:58 on, the screen was within 10 beats of the mother’s pulse in 94% of the seconds in which both gave a number, before that in 6%.',
+      ),
   ).toBeVisible();
   await expect(
     page.getByText('Whether the baby was already born by then, the recording does not say.').first(),
@@ -658,11 +667,11 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   await expect(page.locator('.tail')).toContainText('rang in 203 of');
   await expect(page.locator('.tail')).toContainText('flagged 448 of');
   // The flags are no confirmed hits. What the electrode could check stands in the chart and below the buttons, not in a fold.
-  await expect(
-    page.getByText(
-      'The shaded part is where the AI doubted the number. The electrode could check 110 of its 467 seconds: the screen was wrong in 59 and right in 25. The AI doubted 21 of these 25 too. In the other 26 the two numbers were 8 to 20 beats apart.',
-    ),
-  ).toBeVisible();
+  // Nobody can hear the chart, so what a wide screen shows only there is still in the text for everyone who listens.
+  await expect(page.locator('.purpose p').first()).toHaveText(
+    'The shaded part is where the AI doubted the number. The electrode could check 110 of its 467 seconds: the screen was wrong in 59 and right in 25. The AI also doubted 21 of the 25 seconds in which the screen was right. In 26 of the 110 checked seconds the two numbers were 8 to 20 beats apart.',
+  );
+  await expect(page.locator('.purpose .charted')).toHaveCSS('position', isMobile ? 'static' : 'absolute');
   await page.getByRole('button', { name: 'See all 129 minutes' }).click();
   await expect(
     page.getByText('All 129 minutes. In the 7 black parts the AI doubts whose heart was on the screen.'),

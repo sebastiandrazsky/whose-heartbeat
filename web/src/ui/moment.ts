@@ -354,14 +354,16 @@ export async function momentView(
     /** Beside a count like “29 of 31”, or it would be read as the usual result. On the first page it stands under the belly, on a phone in short under the buttons and again below the belly. */
     PICKED = 'This is one of five moments picked by hand, not the average.',
     REPLAY = 'This is a replay. The AI has read recordings only, it has never listened during a birth.',
-    purpose = h('p', { class: 'purpose' }, `${FINDS} It ${MADE_FOR}`),
+    purpose = h('div', { class: 'purpose' }, h('p', {}, `${FINDS} It ${MADE_FOR}`)),
+    /** What stands under the buttons, one or more paragraphs. */
+    below = (...parts: (Node | string)[][]) => purpose.replaceChildren(...parts.map((t) => h('p', {}, ...t))),
     /** After the answer the headline has said what the AI does. On a narrow screen it leaves the blue line to this text. */
     serves = () =>
-      purpose.replaceChildren(
+      below([
         h('span', { class: 'source' }, `${BLUE} `),
         h('span', { class: searching ? 'by-hand' : '' }, `${PICKED} `),
         `Whose Heartbeat? ${MADE_FOR}`,
-      ),
+      ]),
     rest = h('div', { class: 'rest', hidden: true });
   search?.hands.append(h('p', { class: 'about' }, FINDS));
   controls.addEventListener(
@@ -477,7 +479,8 @@ export async function momentView(
     stage.append(tail.root);
     stage.classList.add('away');
     upper();
-    purpose.textContent = REPLAY;
+    below([REPLAY]);
+    heading.textContent = heading.textContent!.replace(/^The mix-up/, 'The first mix-up');
     const { word, checked } = tail,
       left = clip.seconds - word;
     hold();
@@ -509,7 +512,21 @@ export async function momentView(
     await time(3000, word, clip.seconds);
     if (signal.aborted || job !== shown) return;
     say(...end());
-    purpose.textContent = `The shaded part is where the AI doubted the number. The electrode could check ${checked.read} of its ${n.seconds} seconds: the screen was wrong in ${checked.off} and right in ${checked.right}. The AI doubted ${checked.doubted === checked.right ? `all ${checked.right} of these too` : `${checked.doubted} of these ${checked.right} too`}. In the other ${checked.read - checked.off - checked.right} the two numbers were 8 to 20 beats apart. ${REPLAY} After its first flag the recording ran on for ${Math.floor(left / 60)} minutes and ${left % 60} seconds. That is how long it lasted, not time won. From ${clock(late[0])} on, the screen was within 10 beats of the mother’s pulse in ${pct(n.near / n.met)} of the seconds in which both gave a number, before that in ${pct(before.near / before.met)}. At ${clock(silence(session))} the electrode falls silent. Whether the baby was already born by then, the recording does not say.`;
+    below(
+      [
+        'The shaded part is where the AI doubted the number. ',
+        // On a wide screen the chart right above says this in the same words. Nobody can hear the chart, so it is still read aloud.
+        h(
+          'span',
+          { class: 'charted' },
+          `The electrode could check ${checked.read} of its ${n.seconds} seconds: the screen was wrong in ${checked.off} and right in ${checked.right}. `,
+        ),
+        `The AI also doubted ${checked.doubted === checked.right ? `all ${checked.right}` : `${checked.doubted} of the ${checked.right}`} seconds in which the screen was right. In ${checked.read - checked.off - checked.right} of the ${checked.read} checked seconds the two numbers were 8 to 20 beats apart.`,
+      ],
+      [
+        `${REPLAY} After its first flag in the shaded part the recording ran on for ${Math.floor(left / 60)} minutes and ${left % 60} seconds. That is how long it lasted, not time won. From ${clock(late[0])} on, the screen was within 10 beats of the mother’s pulse in ${pct(n.near / n.met)} of the seconds in which both gave a number, before that in ${pct(before.near / before.met)}. At ${clock(silence(session))} the electrode falls silent. Whether the baby was already born by then, the recording does not say.`,
+      ],
+    );
     minute[1] = clip.seconds;
     controls.replaceChildren(pull, back);
     rests();
@@ -801,6 +818,8 @@ export async function momentView(
     /** One step of the closed account: a heading and what the numbers show. */
     step = (title: string, ...body: Node[]) => [h('h3', {}, title), ...body],
     who = h('div'),
+    /** How long the mix-up was. Once the replay has shown a second one, it calls this one the first. */
+    heading = h('h2', { class: 'large' }),
     again = h('div'),
     birth = h('div'),
     compare = h('section', { class: 'part split' }),
@@ -810,12 +829,13 @@ export async function momentView(
     const { title, checked, said, rows } = noticed(session, session.at(c.at)),
       blocks = session.record(),
       n = (state: string) => blocks.filter((b) => b.state === state).length;
-    if (rows)
+    if (rows) {
+      heading.textContent = title;
       who.append(
         h(
           'section',
           { class: 'part' },
-          h('h2', { class: 'large' }, title),
+          heading,
           p(checked),
           h(
             'div',
@@ -843,7 +863,7 @@ export async function momentView(
           steps ?? null,
         ),
       );
-    else who.append(part(title, ...said.map((t) => p(t))));
+    } else who.append(part(title, ...said.map((t) => p(t))));
     const picture = new Whole(session, c.at, [plot.around(c.at), c.at + 1], () => null, signal, open);
     if (late) {
       const end = silence(session),
