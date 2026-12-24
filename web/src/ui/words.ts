@@ -136,8 +136,8 @@ export interface Open {
 /** Nothing is left that the visitor could decide without knowing it and that the electrode could check. */
 export const stale = (open: Open[]): boolean =>
   open.some((m) => m.known) && !open.some((m) => !m.known && m.can);
-/** Said once, where a review opens: what the visitor has seen already, what is new, and why it does not begin with moment 1. `mine`: it opens with their answer from the first page, so that one is not in `open`. */
-export function opens(now: Open, mine: boolean, open: Open[]): string {
+/** Said once, where a review opens: what the visitor has seen already, what is new, and why it does not begin with moment 1. `mine`: it opens with their answer from the first page, so that one is not in `open`. `picked`: the address led to this moment, chosen by hand. */
+export function opens(now: Open, mine: boolean, open: Open[], picked = false): string {
   const known = open.filter((m) => m.known),
     fresh = open.filter((m) => !m.known),
     names = (some: Open[]) => moments(some.map((m) => m.n)),
@@ -147,13 +147,15 @@ export function opens(now: Open, mine: boolean, open: Open[]): string {
       `You have already seen the answer${known.length === 1 ? '' : 's'} to ${names(known)}`;
   if (seen && stale(open))
     return `${seen}.${fresh.length ? ` ${upper(names(fresh))} ${fresh.length === 1 ? 'is' : 'are'} new, but no electrode can check ${them(fresh)}.` : ''}`;
-  const first = Math.min(...[now, ...open].filter((m) => m.can).map((m) => m.n)),
+  const first = picked ? now.n : Math.min(...[now, ...open].filter((m) => m.can).map((m) => m.n)),
     early = now.can ? open.filter((m) => m.n < first) : [],
     end = early.length > 0 && `${upper(names(early))} ${early.length === 1 ? 'comes' : 'come'} at the end`;
   if (mine)
     return [seen && `${seen}.`, end && `${end}, because no electrode can check ${them(early)}.`]
       .filter(Boolean)
       .join(' ');
+  if (picked)
+    return `We start with moment ${now.n}, picked by hand: its number is mostly normal, and the electrode can check it.${end ? ` ${end}.` : ''}`;
   if (seen) return `${seen}${end ? `, so we start with moment ${now.n}. ${end}` : ''}.`;
   return end ? `We start with moment ${now.n}, because the electrode can check it. ${end}.` : '';
 }

@@ -2045,7 +2045,7 @@ summary {
   color: var(--soft);
 }
 .review .instrument {
-  height: clamp(330px, calc(100svh - 470px), 560px);
+  height: clamp(330px, calc(100svh - 496px), 560px);
 }
 @media (max-height: 799px) {
   .intro {

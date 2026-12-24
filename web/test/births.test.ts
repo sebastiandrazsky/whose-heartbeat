@@ -1,12 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { LEAST, fits, truthOf } from '../src/core/moments';
+import { isLow } from '../src/core/verdict';
 import { MixupNet } from '../src/core/net';
 import { parseFhrm, type Recording } from '../src/core/recording';
 import { checkAll } from '../src/core/run';
 import { Session } from '../src/core/session';
 import type { Library } from '../src/core/store';
-import { filled, FINISHED, UNSEEN } from '../src/ui/example';
+import { filled, FINISHED, OFFERED, UNSEEN } from '../src/ui/example';
 import { count, lastStretch, silence, spoken } from '../src/ui/tail';
 
 // The eleven births of the site, read by the networks of the site.
@@ -174,9 +175,55 @@ test('the replay on the first page: at 2:01:17 the AI could have doubted the num
 }, 60_000);
 
 test('the birth offered as one nobody has seen is on the site, and not on the first page', () => {
-  expect(library.clips.map((c) => c.id)).toContain(UNSEEN);
-  expect(library.cases.map((c) => c.clip)).not.toContain(UNSEEN);
-  expect(FINISHED).not.toContain(UNSEEN);
+  expect(library.clips.map((c) => c.id)).toContain(UNSEEN.birth);
+  expect(library.cases.map((c) => c.clip)).not.toContain(UNSEEN.birth);
+  expect(FINISHED).not.toContain(UNSEEN.birth);
+  expect(OFFERED).toBe('#review?birth=DopMHRTrain0198&at=974');
+});
+
+test('the birth offered as the next one is what the page and docs/JUDGING.md say about it', () => {
+  const s = birth(UNSEEN.birth),
+    list = s.moments().filter((m) => m.sure),
+    seconds = (m: { from: number; to: number }) =>
+      Array.from({ length: m.to - m.from }, (_, k) => s.numbers(m.from + k).screen).filter((v) => v > 0),
+    start = list.findIndex((m) => UNSEEN.at >= m.from && UNSEEN.at < m.to),
+    rang = (m: { from: number; to: number }) => s.alarm.slice(m.from, m.to).reduce((a, b) => a + b, 0);
+  // It opens with moment 6 of 9, at the second the review would show there by itself.
+  expect([start + 1, list.length]).toEqual([6, 9]);
+  expect(s.check(list[start]!).at).toBe(UNSEEN.at);
+  const four = list.slice(start);
+  for (const m of four) {
+    const c = s.check(m),
+      shown = seconds(m);
+    // “its number is mostly normal, and the electrode can check it”
+    expect(shown.filter((v) => v >= 110 && v <= 160).length, `${m.from}`).toBeGreaterThan(shown.length / 2);
+    expect(c.read, `${m.from}`).toBeGreaterThan((m.to - m.from) / 2);
+    // “behind it the baby’s heart is slow for a while”, and the AI does not only ask
+    expect(['wrong', 'part'], `${m.from}`).toContain(truthOf(c));
+    expect(c.slow, `${m.from}`).toBeGreaterThan(20);
+    expect(s.about(m.at, c.at).headline, `${m.from}`).toBe('Likely not the baby');
+  }
+  // “In moments 7 to 9 the simulated alarm hardly rings.”
+  expect(four.slice(1).reduce((n, m) => n + rang(m), 0)).toBeLessThan(10);
+  // “In moments 1, 2, 3 and 5 the electrode does not settle who was right.”
+  expect(list.slice(0, start).map((m) => truthOf(s.check(m)))).toEqual([
+    'mixed',
+    'mixed',
+    'mixed',
+    'wrong',
+    'mixed',
+  ]);
+  // Birth 8 is the other kind: a low number in most of its moments, and there the alarm rings while the AI only asks.
+  const other = birth('DopMHRTrain0158'),
+    low = other
+      .moments()
+      .filter((m) => m.sure)
+      .filter((m) => isLow(other.check(m).screen));
+  expect(low.length * 2).toBeGreaterThan(other.moments().filter((m) => m.sure).length);
+  for (const m of low) {
+    expect(other.about(m.at, other.check(m).at).headline).toBe('Low number. Whose is it?');
+    expect(other.alarm.slice(m.from, m.to).includes(1)).toBe(true);
+  }
 });
 
 test('the example fills every stretch of its birth, and nothing someone has decided', () => {

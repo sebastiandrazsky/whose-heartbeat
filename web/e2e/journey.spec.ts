@@ -1375,6 +1375,114 @@ test('review after the replay: it says what was seen before, marks it in the rec
   if (!isMobile) await expect(first).toBeVisible();
 });
 
+test('review: the birth offered as the next one opens with a normal number that hides a slow heart, and says that it was picked', async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#moment?case=1');
+  await page.getByRole('button', { name: 'The baby’s', exact: true }).click();
+  await whole(page);
+  await page.locator('.bar').getByRole('link', { name: 'Go through this birth' }).click();
+  await page.getByRole('link', { name: 'Review a birth you have not seen' }).click();
+  const because = page.locator('.because'),
+    next = () => page.getByRole('button', { name: /^Next/ }).click();
+  await expect(page.getByText(/^Moment 6 of 9/)).toBeVisible();
+  await expect(asks(page)).toBeVisible();
+  await expect(because).toContainText(
+    'We start with moment 6, picked by hand: its number is mostly normal, and the electrode can check it. Moments 1 to 5 come at the end.',
+  );
+  await expect(page.locator('.column')).toContainText('119');
+  await expect(page.locator('.column')).not.toContainText('83');
+  for (const [width, height] of isMobile
+    ? [[390, 844]]
+    : [
+        [1280, 720],
+        [1440, 900],
+      ]) {
+    await page.setViewportSize({ width, height });
+    for (const b of await page.locator('.dock .acts button').all())
+      await expect(b, `at ${width} by ${height}`).toBeInViewport({ ratio: 1 });
+  }
+  await page.getByRole('button', { name: /^The baby’s/ }).click();
+  await expect(page.locator('.what')).toHaveText(
+    /^You decided: the baby’s\. The electrode disagrees: this was not the baby\. In 65 of the 73 wrong seconds the baby’s heart was slow: mostly around 83, lowest 76\.$/,
+  );
+  await expect(page.locator('.column')).toContainText('83');
+  await expect(because).toContainText('The AI: likely not the baby.');
+  await expect(because).not.toContainText('only asks');
+  // The three after it can be checked as well. Then the first five come, as announced.
+  for (const k of [7, 8, 9, 1]) {
+    await next();
+    await expect(page.getByText(new RegExp(`^Moment ${k} of 9`))).toBeVisible();
+    await expect(because).not.toContainText('picked by hand');
+    await page.getByRole('button', { name: /^I can’t tell/ }).click();
+  }
+  // Whoever has begun there is not sent back to the start by the same address.
+  await page.reload();
+  await expect(page.getByText(/^You decided: the baby’s\./)).toBeVisible();
+  // Reached from the overview, the birth opens like every other.
+  await page.evaluate(() => sessionStorage.clear());
+  await page.goto('about:blank');
+  await page.goto('/#review?birth=DopMHRTrain0198');
+  await expect(page.getByText(/^Moment 1 of 9/)).toBeVisible();
+  await expect(because).not.toContainText('picked by hand');
+});
+
+test('review: where the number is low, the page says why the AI only asks', async ({ page }) => {
+  await page.goto('/#review?birth=DopMHRTrain0158&at=3496');
+  await expect(page.getByText(/^Moment 7 of 12/)).toBeVisible();
+  const because = page.locator('.because'),
+    asks =
+      'The AI: low number. Whose is it? Under 110 the AI only asks, because a low number can also be a baby in trouble.';
+  // Before the decision it would tell what the AI said.
+  await expect(because).not.toContainText('only asks');
+  await page.getByRole('button', { name: /^The mother’s/ }).click();
+  await expect(because).toContainText(asks);
+  await expect(because.getByText(asks)).toBeVisible();
+  await expect(page.locator('.track').first()).toHaveText(/ringing/);
+});
+
+test(
+  'review on a phone: the name of the usual range never covers the line to be judged',
+  { tag: '@phone' },
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    /** Points of the drawn lines that lie under the label, and whether there is a label. */
+    const under = () =>
+      page.evaluate(() => {
+        const label = document.querySelector<HTMLElement>('.instrument .usual')!,
+          r = label.getBoundingClientRect();
+        if (getComputedStyle(label).visibility === 'hidden') return { shown: false, met: 0 };
+        let met = 0;
+        for (const line of document.querySelectorAll<SVGPathElement>('.art :is(.screen, .baby)')) {
+          const at = line.getScreenCTM()!;
+          for (const [, x, y] of (line.getAttribute('d') ?? '').matchAll(
+            /[ML]?\s*(-?[\d.]+)[ ,](-?[\d.]+)/g,
+          )) {
+            const p = new DOMPoint(Number(x), Number(y)).matrixTransform(at);
+            if (p.x > r.left && p.x < r.right && p.y > r.top + 4 && p.y < r.bottom - 4) met++;
+          }
+        }
+        return { shown: true, met };
+      });
+    await page.goto('/#review?birth=DopMHRTrain0158');
+    await expect(page.getByText(/^Moment 5 of 12/)).toBeVisible();
+    await expect(page.locator('.column')).toContainText('161');
+    // The line stands where the label usually is. So the label stands under the band.
+    expect(await under()).toEqual({ shown: true, met: 0 });
+    await page.getByRole('button', { name: /^The baby’s/ }).click();
+    await expect(page.locator('.what')).toContainText('You decided');
+    // Now the electrode's line is there as well, and nothing is free. The scale still says 160 and 110.
+    expect(await under()).toEqual({ shown: false, met: 0 });
+    await expect(page.locator('.instrument .rate').first()).toHaveText('160');
+    // In the next moment there is room again.
+    await page.getByRole('button', { name: /^Next/ }).click();
+    await expect(page.getByText(/^Moment 6 of 12/)).toBeVisible();
+    expect(await under()).toEqual({ shown: true, met: 0 });
+  },
+);
+
 test('review after the finished record: nothing there is new any more, and the page says so', async ({
   page,
 }) => {

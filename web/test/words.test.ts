@@ -303,6 +303,15 @@ test('where a review opens, it says which answers were seen before and which mom
   );
   expect(said(list(3, [], [1, 3]), 1)).toBe('');
   expect(said(list(3, [], []), 1)).toBe('');
+  // A moment to which the page itself leads was picked, and says so. What stands before it comes at the end, although it can be checked.
+  const nine = list(9, [], [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  expect(opens(nine[5]!, false, nine, true)).toBe(
+    'We start with moment 6, picked by hand: its number is mostly normal, and the electrode can check it. Moments 1 to 5 come at the end.',
+  );
+  expect(opens(nine[0]!, false, nine, true)).toBe(
+    'We start with moment 1, picked by hand: its number is mostly normal, and the electrode can check it.',
+  );
+  // The record names how many moments the list has. “4 of these moments” after “your 3 answers” read like 4 of 3.
   expect([
     seenBefore(0, 3, 0),
     seenBefore(1, 1, 0),

@@ -15,7 +15,7 @@ import { Session } from '../core/session';
 import type { Store } from '../core/store';
 import { list as births, opened } from './archive';
 import { calm, h, run } from './dom';
-import { filled, UNSEEN } from './example';
+import { filled, OFFERED, UNSEEN } from './example';
 import { Instrument, said } from './instrument';
 import { answer, carried, keep, review, showed, wasShown, whatStays } from './kept';
 import { Player } from './player';
@@ -234,11 +234,25 @@ export async function reviewView(
   /** The first open moment, if possible one the electrode can answer, and one whose answers nobody has seen. */
   const opening = () =>
     left().find((m) => !knew(m) && canCheck(m)) ?? left().find(canCheck) ?? left()[0] ?? list[0];
+  const at = Number(asked.get('at')),
+    /** The moment to which the page itself leads whoever wants a birth they have not seen. */
+    picked =
+      id === UNSEEN.birth && at === UNSEEN.at && !decided.size
+        ? list.find((m) => at >= m.from && at < m.to)
+        : undefined;
   // It opens with that answer, and the way on leads to the next open moment.
-  const first = handed && seen ? seen : opening();
+  const first = handed && seen ? seen : (picked ?? opening());
   /** The review starts where the electrode can answer, and comes back to the moments before that at the end. Whoever sees "Moment 7 of 11" first has to know why. */
   const about = (m: Item) => ({ n: list.indexOf(m) + 1, known: knew(m), can: canCheck(m) });
   let returned: Item | null = null;
+  /** Whoever has seen all the answers here that an electrode could check can still decide first in another birth. */
+  const offers = () =>
+    id !== UNSEEN.birth &&
+    !wasShown(UNSEEN.birth) &&
+    !review(UNSEEN.birth).decided.size &&
+    stale(left().map(about));
+  const another = (cls?: string) =>
+    h('a', { class: cls ?? null, href: OFFERED }, 'Review a birth you have not seen');
   function order(m: Item): (Node | string)[] {
     if (m === returned) {
       const some = [m];
@@ -250,13 +264,10 @@ export async function reviewView(
       ];
     }
     if (m !== first || (decided.size && !handed) || decided.size > 1) return [];
-    const open = left().map(about),
-      said = opens(about(m), handed, open);
+    const said = opens(about(m), handed, left().map(about), m === picked);
     if (!said) return [];
-    // Whoever has seen all the answers here can still decide first in another birth.
-    return stale(open) && id !== UNSEEN && !wasShown(UNSEEN) && !review(UNSEEN).decided.size
-      ? [`${said} `, h('a', { href: `#review?birth=${UNSEEN}` }, 'Review a birth you have not seen'), '. ']
-      : [`${said} `];
+    // While the question is open, the buttons are its answers. After it the way to the other birth is a button too.
+    return offers() && !decided.has(m.from) ? [`${said} `, another(), '. '] : [`${said} `];
   }
   const example = asked.has('example');
   if (example) {
@@ -1130,14 +1141,13 @@ export async function reviewView(
   );
   // Start where the electrode can answer, so that the first decision gets a reply.
   sheet();
-  const at = Number(asked.get('at'));
   if (example && first && !(at > 0)) {
     go(first, undefined, false);
     record.scrollIntoView({ behavior: 'instant' });
     title.focus({ preventScroll: true });
     return;
   }
-  if (at > 0) look(at);
+  if (at > 0 && !picked) look(at);
   else if (first) go(first, undefined, false);
   else show(75, true);
 }
