@@ -80,7 +80,7 @@ export interface Results {
   'sensor on': Block;
   'sensor off': Block;
 }
-/** What became of every second in which the screen was wrong, and of every second in which it was right. The marks are those of the five-minute blocks. */
+/** What became of every second in which the screen was wrong, and of every second in which it was right. The marks are those of the five-minute boxes. */
 export function fates(rows: [string, Rates][]): HTMLElement {
   const bar = (what: string, flagged: number, doubted: number) => {
     const parts = [
@@ -134,7 +134,7 @@ export function howMuch(r: Results): string {
     none = r.births - births.length;
   return `The columns hold ${Math.round(r.same_false_flags[0].wrong_minutes)} minutes from ${births.length} births, up to ${Math.round(births[0].wrong_s / 60)} in one.${none ? ` In the other ${none} no checked second was wrong.` : ''}`;
 }
-/** The main result as one picture: all wrong seconds of the test laid side by side, one column for each birth, and black for what was noticed. */
+/** The main result as one picture: all wrong seconds of the test laid side by side, one column for each birth, and black for what was found. */
 export function allWrong(r: Results): HTMLElement {
   const births = wrongOnes(r),
     same = r.same_false_flags[0];
@@ -161,9 +161,9 @@ export function allWrong(r: Results): HTMLElement {
     h(
       'figcaption',
       {},
-      'Each column is one birth, as wide as the time its screen was wrong. Black was noticed, white was missed.',
+      'Each column is one birth, as wide as the time its screen was wrong. Black was found, white missed.',
     ),
-    lane(same.alarm_caught, 'noticed by the simulated alarm', (b) => b.alarm_caught_s),
-    lane(same.model_caught, 'noticed by the AI', (b) => b.model_caught_s),
+    lane(same.model_caught, 'found by my AI', (b) => b.model_caught_s),
+    lane(same.alarm_caught, 'found by the simulated alarm', (b) => b.alarm_caught_s),
   );
 }
