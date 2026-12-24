@@ -18,7 +18,7 @@ Scored once on 50 birth recordings it had never seen, my AI found 58% of the sec
 - **A test that anyone can repeat**, with the baby's own electrode as the judge.
 - **A review in which a person judges each moment first.** The AI picks the moments. Its answer, the alarm's and the electrode's come after the person has decided.
 
-This builds on the work of the team in Lille, who published these recordings and, in 2022, a network for this mix-up. My test and my review are open to any network, also to theirs ([its published figures, next to mine](METHOD.md#the-network-from-lille)).
+This builds on the work of the team in Lille, who published these recordings and, in 2022, a network for this mix-up. Data and code are open, so other networks can be tested this way, also theirs ([its published figures, next to mine](METHOD.md#the-network-from-lille)).
 
 ## The five criteria, and where the proof is
 
