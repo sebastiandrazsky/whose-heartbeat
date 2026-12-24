@@ -19,8 +19,10 @@ const BIRTH = 'DopMHRTrain0157',
   ];
 /** The address of the finished record. */
 export const FINISHED = `#review?birth=${BIRTH}&example=1`;
-/** The birth the page offers to start with, and to whoever has seen the answers of the first one: the first page shows nothing of it. Both the birth and the moment it opens with were picked by hand from the lists of the eleven. The mother's sensor gives no number there, so the simulated alarm has nothing to compare and stays silent. The electrode can check it. */
-export const UNSEEN = { birth: 'DopMHRTrain0198', at: 1064 };
+/** The birth the page offers to start with, and to whoever has seen the answers of the first one. Both the birth and the moment it opens with were picked by hand from the lists of the eleven. The monitor's line runs along the mother's pulse there, so a person can answer, and the electrode can check it. */
+export const UNSEEN = { birth: 'DopMHRTrain0147', at: 7796 };
+/** The recording that is offered as an example table. Twenty minutes of it show all columns filled, also the electrode's. */
+export const SAMPLE = 'DopMHRTrain0198';
 /** The address of that moment. */
 export const OFFERED = `#review?birth=${UNSEEN.birth}&at=${UNSEEN.at}`;
 

@@ -406,6 +406,7 @@ export async function momentView(
         type: 'button',
         class: 'solid',
         onclick: () => {
+          further();
           void away();
         },
       },
@@ -417,6 +418,7 @@ export async function momentView(
         type: 'button',
         class: 'plain',
         onclick: () => {
+          mark();
           void near();
         },
       },
@@ -438,6 +440,11 @@ export async function momentView(
   /** Whoever leaves after the answer comes back to the answer, not to the question. */
   const mark = () => {
     if (plot.view.truth) history.replaceState(null, '', `#moment?case=${index + 1}&shown=1`);
+  };
+  /** The whole birth is a step of its own, so the browser's way back leads to the answer and not out of the page. */
+  const further = () => {
+    mark();
+    history.pushState(null, '', `#moment?case=${index + 1}&shown=1&all=1`);
   };
   root.addEventListener(
     'click',
@@ -750,6 +757,7 @@ export async function momentView(
     h('button', { type: 'button', class: 'plain', onclick: does }, label);
   const play = h('button', { type: 'button', class: 'solid', onclick: () => player.toggle() });
   const beyond = small(`See all ${all} minutes`, () => {
+      further();
       void away();
     }),
     moving = [

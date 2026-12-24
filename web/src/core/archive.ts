@@ -36,6 +36,7 @@ export class Archive {
     order: () => Promise<Order>;
     done: (r: Reading[]) => void;
     fail: (e: Error) => void;
+    begins: () => void;
   }[] = [];
   private made = 0;
   private readonly most = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
@@ -43,10 +44,10 @@ export class Archive {
   /** `setup` brings the network. It may still be on its way when the first recording is shown. */
   constructor(private readonly setup: () => Promise<Setup>) {}
 
-  /** `first` puts a recording someone is waiting for ahead of the others. */
-  read(order: () => Promise<Order>, first = false): Promise<Reading[]> {
+  /** `first` puts a recording someone is waiting for ahead of the others. `begins` is called when the recording and the network have arrived and the reading starts. */
+  read(order: () => Promise<Order>, first = false, begins = () => {}): Promise<Reading[]> {
     return new Promise((done, fail) => {
-      this.waiting[first ? 'unshift' : 'push']({ order, done, fail });
+      this.waiting[first ? 'unshift' : 'push']({ order, done, fail, begins });
       this.next();
     });
   }
@@ -102,6 +103,7 @@ export class Archive {
           this.ready.add(mine);
           mine.postMessage(s);
         }
+        job.begins();
         mine.postMessage(o);
       },
       (e: Error) => {

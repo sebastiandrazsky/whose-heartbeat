@@ -221,16 +221,14 @@ describe('recordings as a table', () => {
     expect(timed('clock', (i) => day(i)).doubt).toContain('“clock” rises by 1 in every row');
     // Also when ten minutes are missing in between.
     expect(timed('clock', (i) => (i < 600 ? i : i + 600)).doubt).toContain('rises by 1 in every row');
-    // A quarter of a second, numbers that do not rise evenly, and words say nothing against it.
-    for (const other of [
-      (i: number) => i / HZ,
-      (i: number) => i * 250,
-      () => 97,
-      (i: number) => 97 + (i % 2),
-      (i: number) => Math.floor(i / HZ),
-      () => 'ok',
-    ])
+    // A time under another name that fits raises no question.
+    for (const other of [(i: number) => i / HZ, (i: number) => i * 250, (i: number) => Math.floor(i / HZ)])
       expect(timed('other', other).doubt, String(other)).toBeUndefined();
+    // Without any time nobody can see whether the table has four rows for every second. Then the person is asked.
+    for (const other of [() => 97, (i: number) => 97 + (i % 2), () => 'ok'])
+      expect(timed('other', other).doubt, String(other)).toBe(
+        'Check that this recording is 5 minutes long. The table has no times, so four rows were read as one second.',
+      );
     // With a time that fits, a counter beside it raises no question.
     expect(timed('nr;time', (i) => `${i};${i / HZ}`).doubt).toBeUndefined();
   });

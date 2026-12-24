@@ -10,7 +10,7 @@ This mix-up can delay help. In 13 of 34 closed legal cases in Canada in which ba
 
 *One moment, picked by hand.* The monitor says 137, a normal number for a baby. In the same second, the sensor on the baby's head (electrode) says 61. The mother's pulse was 127 just before and 134 just after, so the 137 was most likely hers. The recording does not say whether anyone noticed, or how the baby did. In the demo my AI also flags more correct seconds by mistake than the alarm, 6.0% against 3.3%.
 
-**Does it work?** I tested it once, on 50 births it had never seen. It found **58%** of the seconds in which the monitor was wrong. A simulated monitor alarm found **31%**, with equally many false flags. The most dangerous seconds are those in which a normal number hides a slow heart. The alarm stayed silent in 82% of them. With the settings of the demo, my AI let 8% pass. To the rest it said "likely not the baby" or, often, only "can't tell". [Results and limits](#results)
+**Does it work?** I tested it once, on 50 births it had never seen. It found **58%** of the seconds in which the monitor was wrong. A simulated monitor alarm found **31%**, with equally many false flags. In the demo it reads 22 hours of recordings in seconds and turns them into a list of 153 moments, about two and a half hours to look at. The list is not complete, and not every moment on it is real. A person decides. [Results and limits](#results)
 
 ## Why this matters to me
 
@@ -28,6 +28,8 @@ A birth monitor listens through a belt on the mother's belly, and the belt can f
 - **It is easy to miss.** In the [34 Canadian cases](https://doi.org/10.1016/j.jogc.2025.103128), the records showed no sign that staff had noticed. British guidance asks staff to tell the two hearts apart at least every five minutes in the second stage of labour ([NICE NG229, 1.4.35](https://www.nice.org.uk/guidance/ng229/chapter/Recommendations)).
 - **It is hard to find.** For [a study in Lille](https://doi.org/10.3390/bios12090691), two experts read the same recordings without seeing the electrode: one found 61% of the false signals, the other only 16%. For the Canadian study, three experts went through the last two hours of every birth in steps of ten minutes. They conclude that such harm may be preventable, by teaching staff about the mix-up and by routinely using technology that detects it. My AI comes after the birth, so it can help with the teaching.
 
+**Why not put an electrode on every baby?** It can only be attached after the waters have broken, and it can pass on an infection. Where a baby has one, nobody needs my AI. The demo uses births with an electrode only so that you can see whether my AI was right.
+
 [Where each figure comes from](docs/SOURCES.md)
 
 **Why only afterwards?** Because that is what my test can support. [Could it warn during a birth?](docs/METHOD.md#could-it-warn-during-a-birth)
@@ -35,7 +37,7 @@ A birth monitor listens through a belt on the mother's belly, and the belt can f
 ## What you can do with it
 
 1. **Hold the sensor.** The first page puts you in one second of a real birth. Slide the monitor's sensor from one heart to the other and choose. Then the electrode answers.
-2. **Review a birth.** My AI reads 11 births, 22 hours, in a few seconds. It marks every five-minute box *look again*, *can't tell* or *no mix-up found*, and lists the moments it doubts: [153 of them](results/demo_list.json), together about two and a half hours. You decide first. Then my AI, a simulated alarm and the electrode answer.
+2. **Review a birth.** My AI reads 11 births, 22 hours, in a few seconds. It marks every five-minute box *look again*, *can't tell* or *no mix-up found*, and lists the moments it doubts: [153 of them](results/demo_list.json), together about two and a half hours. You decide first. Then my AI and a simulated alarm answer, and in half of the moments the electrode can answer too.
 3. **Leave with a record.** One row per moment with your decision, to print or save as a table. Where the baby had an electrode, it also says how long a normal number hid a slow heart.
 4. **Open your own file.** The hospital's research format (`.fhrm`) or [a table](docs/METHOD.md#what-it-does) (`.csv`). It never leaves your computer. The network that reads it was trained on all 75 births and has no test score of its own.
 
@@ -57,9 +59,11 @@ The recipe for the network and the test were [written down first](docs/PROTOCOL.
 | Boosted trees, a simpler AI | 50% * | 42% |
 | **My AI** | **58%** | **48%** |
 
+For this comparison, the limit from which my AI flags a second was set on the test births themselves, so that it makes as many false flags as the alarm. The plan had said so before the test. With the limit I had fixed beforehand it found more, and made more false flags. That is the second row of the next table.
+
 I had used the 25 [design births](results/opponents.json) to build it, so only the test births count as proof. There my AI found more in 29 births, the alarm in 4, and in 12 they were equal, in 9 of these because neither found anything. In the other 5 nothing was wrong. If the births are drawn again at random, my lead over the simulated alarm lies between 18 and 38 points in 95 of 100 draws. My lead over the trees could be chance: its range goes from -2 to +18 points.
 
-\* [Run later](docs/PROTOCOL.md#after-the-locked-test), outside the plan. These figures were noted by hand, the output of that run was not kept.
+\* [Run later](docs/PROTOCOL.md#after-the-locked-test), outside the plan. These figures were noted by hand and the output was not kept, so nobody can check them.
 
 | Share of wrong seconds found | Simulated monitor alarm | My AI | Correct seconds flagged by mistake |
 |---|---|---|---|
@@ -91,7 +95,7 @@ With the settings of the demo my AI caught 108 of the 132 wrong stretches that l
 
 It is a [small network of my own](pipeline/heartbeat/model.py), not a chatbot: 11 layers, 65,857 parameters, trained on a laptop with about 700 recording files. For every second it looks back over about eleven minutes of the belt, the mother's pulse and the contractions. The contractions brought no measurable gain, their real use was to match the files. Then it says how likely it is that the number on the screen is not the baby's. It [never sees the electrode](web/test/blind.test.ts), and it runs in your browser.
 
-**Why not simply compare the two heart rates?** In half of the wrong seconds the mother's sensor gave no number to compare with. After more than a minute without one, the alarm found 0% and my AI 44%. In this silent time it also flagged 12% of the correct seconds, and to all the rest it said "can't tell". A simple rule that may read the whole recording, before and after each second, comes closer: 38% against my 48% on the design births. [That lead could be chance](docs/METHOD.md#results).
+**Why not simply compare the two heart rates?** In half of the wrong seconds the mother's sensor gave no number to compare with. After more than a minute without one, the alarm found 0% and my AI 44%. In this silent time it also flagged 12% of the correct seconds, and to all the rest it said "can't tell". I also tried a simple rule that may read the whole recording, before and after each second. It found 38% on the design births, my AI 48%, and [that lead could be chance](docs/METHOD.md#results). But in the 13 of these births with few wrong numbers the rule found 3% at most, and my AI 44%.
 
 **Who told it the truth?** The recordings from the belt and from the electrode were public, but as separate files without a list of what belongs together. Both hold the same contraction curve, number for number. That is how I [found the pairs](docs/decisions/0001-pair-the-public-files.md) of 75 births. So the electrode could teach my AI, beside the labels of the hospital's experts, and anyone can repeat the test with it as the judge. My first network had learned from the experts' labels alone. It found 90% of what they had marked, but in 80% of the time in which a baby's heart really was slow, it said "the mother" ([figures from my notes](results/early_networks.json)). It would have explained away exactly the heartbeats that matter most. So I started again, with the electrode as the teacher.
 

@@ -112,27 +112,33 @@ export class Store {
     let a = this.answers.get(id);
     if (!a) {
       const model = this.clip(id).model;
-      a = this.archive.read(async () => ({ recording: await this.recording(id), model }), first);
+      a = this.timed(id, async () => ({ recording: await this.recording(id), model }), first);
       this.answers.set(id, a);
-      this.time(id, a);
       a.catch(() => this.answers.delete(id));
     }
     return a;
   }
   /** The same for an opened file, by the network that learned from all public births. */
   read(recording: Recording): Promise<Reading[]> {
-    const a = this.archive.read(async () => ({ recording, model: this.models - 1 }), true);
-    this.time(recording, a);
-    return a;
+    return this.timed(recording, async () => ({ recording, model: this.models - 1 }), true);
   }
-  private time(what: string | Recording, answer: Promise<Reading[]>): void {
-    const from = performance.now();
+  /** The clock runs while the network reads. How long the recording took to arrive says nothing about it. */
+  private timed(
+    what: string | Recording,
+    order: Parameters<Archive['read']>[0],
+    first: boolean,
+  ): Promise<Reading[]> {
+    let from = performance.now();
+    const answer = this.archive.read(order, first, () => {
+      from = performance.now();
+    });
     answer.then(
       () => {
         if (!this.spans.has(what)) this.spans.set(what, [from, performance.now()]);
       },
       () => {},
     );
+    return answer;
   }
   /** The seconds it took to read these recordings, each by its id or, if it is an opened file, by itself. */
   spent(what: (string | Recording)[]): number {

@@ -104,14 +104,24 @@ export function parseTable(text: string): Recording {
       );
   } else {
     // A time under another name, or only a counter: that is for the person to say.
+    let fits = false;
     for (const [c, name] of names.entries()) {
       if (NAMES.some((known) => known === bare(name))) continue;
-      const step = rise(times(c));
-      if (!step || Math.abs(step * HZ - 1) <= 0.02) continue;
+      const time = times(c),
+        step = rise(time);
+      // Four rows for every second, also where the time is written in whole seconds.
+      if (Math.abs((step || pace(time)) * HZ - 1) <= 0.02) {
+        fits = true;
+        continue;
+      }
+      if (!step) continue;
       const minutes = Math.round(n / HZ / 60);
       doubt = `Check that this recording is ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} long, because ${name ? `the column “${name.slice(0, 20)}”` : 'a column without a name'} rises by ${Number(step.toPrecision(2))} in every row, and four rows were read as one second.`;
       break;
     }
+    const minutes = Math.round(n / HZ / 60);
+    if (!fits)
+      doubt ??= `Check that this recording is ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} long. The table has no times, so four rows were read as one second.`;
   }
   const [belt, mother, toco, electrode] = NAMES.map((name) => {
     const c = column(name),

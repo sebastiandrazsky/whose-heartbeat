@@ -5,7 +5,7 @@ import { Session } from '../core/session';
 import type { Store } from '../core/store';
 import { parseTable, toTable } from '../core/table';
 import { calm, h } from './dom';
-import { FINISHED, OFFERED, UNSEEN } from './example';
+import { FINISHED, OFFERED, SAMPLE, UNSEEN } from './example';
 import { hourMarks, meanings, Sheet } from './record';
 import { howManyReal } from './sum';
 
@@ -451,7 +451,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
   const sample = async () => {
     try {
       const url = URL.createObjectURL(
-        new Blob([toTable(await store.recording(UNSEEN.birth), 300)], { type: 'text/csv' }),
+        new Blob([toTable(await store.recording(SAMPLE), 300)], { type: 'text/csv' }),
       );
       h('a', { href: url, download: 'example-recording.csv' }).click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
@@ -473,7 +473,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
   const real = h(
     'p',
     { class: 'real' },
-    'After a difficult birth, midwives and doctors go back through hours like these. The AI reads them first.',
+    'After a difficult birth, midwives and doctors go back through hours like these. This AI is meant to read them first. No midwife or doctor has used it yet.',
   );
   void howManyReal(store).then((n) => {
     if (n)

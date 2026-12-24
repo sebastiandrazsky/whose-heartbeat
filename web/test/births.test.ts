@@ -178,58 +178,49 @@ test('the replay on the first page: at 2:01:17 the AI could have doubted the num
   expect(s.judged(word)).toBe(from);
 }, 60_000);
 
-test('the birth offered as one nobody has seen is on the site, and not on the first page', () => {
+test('the birth offered as the next one is on the site, and it is not the one the first page opens with', () => {
   expect(library.clips.map((c) => c.id)).toContain(UNSEEN.birth);
-  expect(library.cases.map((c) => c.clip)).not.toContain(UNSEEN.birth);
+  expect(library.cases[0]!.clip).not.toBe(UNSEEN.birth);
   expect(FINISHED).not.toContain(UNSEEN.birth);
-  expect(OFFERED).toBe('#review?birth=DopMHRTrain0198&at=1064');
+  expect(OFFERED).toBe('#review?birth=DopMHRTrain0147&at=7796');
+  // Another moment of it stands further down on the first page. The one it opens with does not.
+  for (const c of library.cases)
+    if (c.clip === UNSEEN.birth) expect(Math.abs(c.at - UNSEEN.at)).toBeGreaterThan(600);
 });
 
 test('the birth offered as the next one is what the page and docs/JUDGING.md say about it', () => {
   const s = birth(UNSEEN.birth),
     list = s.moments().filter((m) => m.sure),
-    seconds = (m: { from: number; to: number }) =>
-      Array.from({ length: m.to - m.from }, (_, k) => s.numbers(m.from + k).screen).filter((v) => v > 0),
+    all = (m: { from: number; to: number }) =>
+      Array.from({ length: m.to - m.from }, (_, k) => s.numbers(m.from + k)),
     start = list.findIndex((m) => UNSEEN.at >= m.from && UNSEEN.at < m.to),
     rang = (m: { from: number; to: number }) => s.alarm.slice(m.from, m.to).reduce((a, b) => a + b, 0);
-  // It opens with moment 7 of 9, at the second the review would show there by itself.
-  expect([start + 1, list.length]).toEqual([7, 9]);
+  // It opens with moment 10 of 22, at the second the review would show there by itself.
+  expect([start + 1, list.length]).toEqual([10, 22]);
   expect(s.check(list[start]!).at).toBe(UNSEEN.at);
-  // “The mother’s sensor is silent here”: one number in its last second, none in the others. So the simulated alarm has nothing to compare.
-  const first = list[start]!,
-    heard = Array.from({ length: first.to - first.from }, (_, k) => s.numbers(first.from + k).mother > 0);
-  expect(heard.lastIndexOf(true)).toBe(heard.length - 1);
-  expect(heard.filter(Boolean)).toHaveLength(1);
-  expect(rang(first)).toBe(0);
-  // The screen shows a normal number in every second. The electrode says: wrong in 63 seconds, right in 23.
-  expect(seconds(first).filter((v) => v >= 110 && v <= 160)).toHaveLength(first.to - first.from);
-  expect(s.check(first)).toMatchObject({ read: 109, wrong: 63, right: 23 });
-  // The AI flagged 64 of the 117 seconds and was unsure in the rest.
-  const drawn = [...s.drawn().slice(first.from, first.to)];
-  expect(['likely', 'unclear'].map((w) => drawn.filter((v) => v === w).length)).toEqual([64, 53]);
-  const four = list.slice(start - 1);
-  for (const m of four) {
-    const c = s.check(m),
-      shown = seconds(m);
-    // “its number is mostly normal, and the electrode can check it”
-    expect(shown.filter((v) => v >= 110 && v <= 160).length, `${m.from}`).toBeGreaterThan(shown.length / 2);
-    expect(c.read, `${m.from}`).toBeGreaterThan((m.to - m.from) / 2);
-    // “behind it the baby’s heart is slow for a while”, and the AI does not only ask
-    expect(['wrong', 'part'], `${m.from}`).toContain(truthOf(c));
-    expect(c.slow, `${m.from}`).toBeGreaterThan(20);
-    expect(s.about(m.at, c.at).headline, `${m.from}`).toBe('Likely not the baby');
+  // “The monitor's line runs along the mother's pulse, within 10 beats in 38 of the 39 seconds in which her sensor gave a number.”
+  const first = list[start]!;
+  expect(s.check(first)).toMatchObject({ met: 39, near: 38 });
+  // “In 48 of the 55 seconds the number is a normal one. The electrode says: wrong in 49, right in 2, too close to call in 4. In 31 of the 49 the baby's heart was slow.”
+  expect(all(first)).toHaveLength(55);
+  expect(all(first).filter((v) => v.screen >= 110 && v.screen <= 160)).toHaveLength(48);
+  expect(s.check(first)).toMatchObject({ read: 55, wrong: 49, right: 2, slow: 31 });
+  // “The AI flagged all 55 seconds, and the simulated alarm rang in 35.”
+  expect([...s.drawn().slice(first.from, first.to)].every((v) => v === 'likely')).toBe(true);
+  expect(rang(first)).toBe(35);
+  // “In moments 10 to 14 the electrode mostly disagrees with the screen. In moment 14 the mother's sensor gave one number, and the alarm stayed silent.”
+  for (const m of list.slice(start, start + 5)) {
+    expect(['wrong', 'part'], `${m.from}`).toContain(truthOf(s.check(m)));
+    expect(s.about(m.at, s.check(m).at).headline, `${m.from}`).toBe('Likely not the baby');
   }
-  // “In moment 6 the simulated alarm rings too. In moments 7 to 9 it hardly rings.”
-  expect(rang(four[0]!)).toBeGreaterThan(30);
-  expect(four.slice(1).reduce((n, m) => n + rang(m), 0)).toBeLessThan(10);
-  // “In moments 1, 2, 3 and 5 the electrode does not settle who was right.”
-  expect(list.slice(0, start - 1).map((m) => truthOf(s.check(m)))).toEqual([
-    'mixed',
-    'mixed',
-    'mixed',
-    'wrong',
-    'mixed',
-  ]);
+  const last = list[start + 4]!;
+  expect(all(last).filter((v) => v.mother > 0)).toHaveLength(1);
+  expect(rang(last)).toBe(0);
+  expect(s.check(last)).toMatchObject({ read: 37, wrong: 27, right: 1 });
+  // “In moments 3, 8, 9 and 16 it does not settle who was right, and moment 1 it cannot check.”
+  const kinds = list.map((m) => truthOf(s.check(m)));
+  expect(kinds.flatMap((k, i) => (k === 'mixed' ? [i + 1] : []))).toEqual([3, 8, 9, 16]);
+  expect(kinds.flatMap((k, i) => (k === 'none' ? [i + 1] : []))).toEqual([1]);
   // Birth 8 is the other kind: a low number in most of its moments, and there the alarm rings while the AI only asks.
   const other = birth('DopMHRTrain0158'),
     low = other

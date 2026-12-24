@@ -1,12 +1,10 @@
 [
  {
-  "as": "I tested it once, on {n} births it had never seen. It found **{%}%** of the seconds in which the monitor was wrong. A simulated monitor alarm found **{%}%**, with equally many false flags. The most dangerous seconds are those in which a normal number hides a slow heart. The alarm stayed silent in {%}% of them. With the settings of the demo, my AI let {%}% pass.",
+  "as": "I tested it once, on {n} births it had never seen. It found **{%}%** of the seconds in which the monitor was wrong. A simulated monitor alarm found **{%}%**, with equally many false flags.",
   "from": [
    "test/births",
    "test/same_false_flags/0/model_caught",
-   "test/same_false_flags/0/alarm_caught",
-   "test/all/rates/Simulated monitor alarm/danger_missed",
-   "test/all/rates/This model/danger_missed"
+   "test/same_false_flags/0/alarm_caught"
   ],
   "in": [
    "README.md"
@@ -126,6 +124,19 @@
    "test/sensor off/rates/Simulated monitor alarm/caught",
    "test/sensor off/rates/This model/caught",
    "test/sensor off/rates/This model/false_flag"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "It found {%}% on the design births, my AI {%}%, and [that lead could be chance](docs/METHOD.md#results). But in the {n} of these births with few wrong numbers the rule found {%}% at most, and my AI {%}%.",
+  "from": [
+   "opponents/looking_both_ways/same_false_flags/0/caught/Rule that looks both ways",
+   "opponents/same_false_flags/0/caught/This model",
+   "opponents/looking_both_ways/births_with_few_wrong_numbers/births",
+   "opponents/looking_both_ways/births_with_few_wrong_numbers/caught/The same, setting chosen without the scored birth",
+   "opponents/looking_both_ways/births_with_few_wrong_numbers/caught/This model"
   ],
   "in": [
    "README.md"
@@ -822,16 +833,6 @@
   ]
  },
  {
-  "as": "comes closer: {%}% against my {%}% on the design births.",
-  "from": [
-   "opponents/looking_both_ways/same_false_flags/0/caught/Rule that looks both ways",
-   "opponents/looking_both_ways/same_false_flags/0/caught/This model"
-  ],
-  "in": [
-   "README.md"
-  ]
- },
- {
   "as": "It found {%}% of what they had marked, but in {%}% of the time in which a baby's heart really was slow, it said \"the mother\"",
   "from": [
    "early_networks/networks/0/expert_labels_found",
@@ -842,11 +843,12 @@
   ]
  },
  {
-  "as": "Of all wrong seconds it found {%}%, a simulated alarm {%}%, with equally many false flags. When a normal number hid a slow heart, the alarm stayed silent in {%}% of those seconds. My AI let {%}% pass",
+  "as": "Of all wrong seconds it found {%}%, a simulated alarm {%}%, with equally many false flags. When a normal number hid a slow heart, the alarm stayed silent in {%}% of those seconds, and an alarm that also reports a silent sensor in {%}%. My AI let {%}% pass",
   "from": [
    "test/same_false_flags/0/model_caught",
    "test/same_false_flags/0/alarm_caught",
    "test/all/rates/Simulated monitor alarm/danger_missed",
+   "test/all/rates/Simulated alarm plus 'her sensor is off' reminder/danger_missed",
    "test/all/rates/This model/danger_missed"
   ],
   "in": [

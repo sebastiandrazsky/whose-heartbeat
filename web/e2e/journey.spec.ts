@@ -1480,6 +1480,19 @@ test('a double click on a button marks no text', { tag: '@laptop' }, async ({ pa
   expect(await page.evaluate(() => String(getSelection()))).toBe('');
 });
 
+test('the browser’s way back leads from the whole birth to the answer, and not out of the page', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#moment?case=1');
+  await page.getByRole('button', { name: 'The baby’s', exact: true }).click();
+  await whole(page);
+  await expect(page.getByRole('button', { name: 'Back to the minute' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeVisible();
+  await expect(page.locator('.column')).toContainText('61');
+});
+
 test('review: decide on a moment, then the electrode answers, then save', async ({ page, isMobile }) => {
   await page.goto('/#review');
   await expect(page.getByText(/^22 hours of recording read in \d+ seconds?, on this computer/)).toBeVisible({
@@ -1702,56 +1715,50 @@ test('review: the birth offered as the next one opens with a normal number that 
   await page.getByRole('link', { name: 'Review a birth you have not seen' }).click();
   const because = page.locator('.because'),
     next = () => page.getByRole('button', { name: /^Next/ }).click();
-  await expect(page.getByText(/^Moment 7 of 9/)).toBeVisible();
+  await expect(page.getByText(/^Moment 10 of 22/)).toBeVisible();
   await expect(asks(page)).toBeVisible();
-  await expect(because).toContainText(
-    'This moment was picked by hand. Moments 1 to 6 come at the end. The mother’s sensor gives no number here, so you can’t know this from the numbers alone. Say what you would believe.',
-  );
-  await expect(page.locator('.column')).toContainText('125');
-  await expect(page.locator('.column')).toContainText(
-    isMobile ? 'mother: none' : /mother’s last number: \d+ s ago/,
-  );
-  await expect(page.locator('.column')).not.toContainText('97');
+  await expect(because).toContainText('This moment was picked by hand. Moments 1 to 9 come at the end.');
+  await expect(page.locator('.column')).toContainText('143');
+  await expect(page.locator('.column')).not.toContainText('84');
   await page.getByRole('button', { name: /^The baby’s/ }).click();
   await expect(page.locator('.what')).toHaveText(
-    /^You decided: the baby’s\. The electrode disagrees: most of this was not the baby\. Where the number was wrong, the baby’s heart was slow: mostly around 97, lowest 78\.$/,
+    /^You decided: the baby’s\. The electrode disagrees: this was not the baby\. .*slow: mostly around 84, lowest 72\.$/,
   );
-  await expect(page.locator('.column')).toContainText('97');
+  await expect(page.locator('.column')).toContainText('84');
   await expect(because).toContainText(
-    'Of the 109 seconds it could check: 63 not the baby, 23 the baby, 23 too close to call. The AI: likely not the baby.',
+    'Of the 55 seconds it could check: 49 not the baby, 2 the baby, 4 too close to call. The AI: likely not the baby.',
   );
   await expect(because).not.toContainText('only asks');
-  await expect(because).not.toContainText('Say what you would believe');
-  await expect(page.locator('.track').first()).toHaveText(/^Simulated alarm: not ringing/);
-  // The moment before it is on the chart too, still to be decided. Neither its alarm nor the AI's flags are drawn there yet.
-  expect(
-    await page.evaluate(() => {
-      const open = document.querySelector('.art rect.later')!.getBoundingClientRect();
-      return [...document.querySelectorAll('.art rect:is(.full, .half)')].filter(
-        (e) => e.getBoundingClientRect().left < open.right - 1,
-      ).length;
-    }),
-  ).toBe(0);
-  // The two after it can be checked as well. Then the others come from the first one on, as announced.
-  for (const k of [8, 9, 1]) {
+  // On a wide chart the moment before it stands there too, still to be decided. Neither its alarm nor the AI's flags are drawn there yet.
+  if (!isMobile)
+    expect(
+      await page.evaluate(() => {
+        const open = document.querySelector('.art rect.later')!.getBoundingClientRect();
+        return [...document.querySelectorAll('.art rect:is(.full, .half)')].filter(
+          (e) => e.getBoundingClientRect().left < open.right - 1,
+        ).length;
+      }),
+    ).toBe(0);
+  // Then the ones after it, and after the last the others from the first one on, as announced.
+  for (const k of [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 2]) {
     await next();
-    await expect(page.getByText(new RegExp(`^Moment ${k} of 9`))).toBeVisible();
+    await expect(page.getByText(new RegExp(`^Moment ${k} of 22`))).toBeVisible();
     await expect(because).not.toContainText('picked by hand');
     await page.getByRole('button', { name: /^I can’t tell/ }).click();
   }
   // A reload comes back to the moment that was open.
   await page.reload();
-  await expect(page.getByText(/^Moment 1 of 9/)).toBeVisible();
+  await expect(page.getByText(/^Moment 2 of 22/)).toBeVisible();
   await expect(page.getByText(/^You decided: /)).toBeVisible();
   // Whoever has begun there is not sent back to the start by the first address.
   await page.goto('about:blank');
-  await page.goto('/#review?birth=DopMHRTrain0198&at=1064');
+  await page.goto('/#review?birth=DopMHRTrain0147&at=7796');
   await expect(page.getByText(/^You decided: the baby’s\./)).toBeVisible();
   // Without that moment in its address the birth opens like every other.
   await page.evaluate(() => sessionStorage.clear());
   await page.goto('about:blank');
-  await page.goto('/#review?birth=DopMHRTrain0198');
-  await expect(page.getByText(/^Moment 1 of 9/)).toBeVisible();
+  await page.goto('/#review?birth=DopMHRTrain0147');
+  await expect(page.getByText(/^Moment 2 of 22/)).toBeVisible();
   await expect(because).not.toContainText('picked by hand');
 });
 
@@ -1778,7 +1785,7 @@ test('review: the question, its chart and all five answers are in the window tog
     const at = `at ${width} by ${height}`;
     await page.setViewportSize({ width: width!, height: height! });
     await page.goto('about:blank');
-    await page.goto('/#review?birth=DopMHRTrain0198&at=1064');
+    await page.goto('/#review?birth=DopMHRTrain0147&at=7796');
     await expect(asks(page)).toBeVisible();
     await expect(page.locator('.dock .acts button')).toHaveCount(5);
     for (const b of await page.locator('.dock .acts button').all())
@@ -1808,7 +1815,7 @@ test('review: the question, its chart and all five answers are in the window tog
     await page.getByRole('button', { name: /^The baby’s/ }).click();
     await expect(page.locator('.what')).toContainText('You decided');
     // The way on stands where the answers were, on a phone where their second row was. Then come the ways back.
-    await expect(answers).toHaveText([/^Next, 8 to decide/, 'Change']);
+    await expect(answers).toHaveText([/^Next, 21 to decide/, 'Change']);
     expect(await answers.first().evaluate(place), at).toEqual(was);
     const [change, before] = await Promise.all(
       [answers.nth(1), page.getByRole('button', { name: 'Previous' })].map((b) => b.evaluate(place)),
@@ -2320,7 +2327,7 @@ test('the sheet of births: it says what to do first, and every name is a link on
   await expect(page.locator('.lede')).toHaveText(
     'Every box is five minutes. Black: look again. Striped: can’t tell. Pick a birth and decide each moment yourself.',
   );
-  const start = page.getByRole('link', { name: 'Start with Birth 10' }),
+  const start = page.getByRole('link', { name: 'Start with Birth 5' }),
     rows = page.locator('.births tbody tr');
   await expect(start).toHaveClass(/solid/);
   await expect(start).toBeInViewport({ ratio: 1 });
@@ -2330,7 +2337,7 @@ test('the sheet of births: it says what to do first, and every name is a link on
   await expect(page.getByLabel('Order').locator('option').first()).toHaveText('by number');
   await expect(rows.locator('a')).toHaveText(library.clips.map((_, k) => `Birth ${k + 1}`));
   await expect(rows.nth(6)).toContainText('the one from the first page');
-  await expect(rows.nth(9)).toContainText('picked by hand to start with');
+  await expect(rows.nth(4)).toContainText('picked by hand to start with');
   const lines = await rows.locator('a').evaluateAll((all) =>
     all.map((a) => {
       const s = getComputedStyle(a);
@@ -2348,9 +2355,9 @@ test('the sheet of births: it says what to do first, and every name is a link on
   await expect(opener).toHaveAttribute('aria-expanded', 'true');
   await expect(rules).toBeVisible();
   // The button and the name in the list lead to the same moment.
-  await expect(rows.nth(9).locator('a')).toHaveAttribute('href', (await start.getAttribute('href'))!);
+  await expect(rows.nth(4).locator('a')).toHaveAttribute('href', (await start.getAttribute('href'))!);
   await start.click();
-  await expect(page.getByText(/^Moment 7 of 9/)).toBeVisible();
+  await expect(page.getByText(/^Moment 10 of 22/)).toBeVisible();
   await expect(asks(page)).toBeVisible();
 });
 
@@ -2459,7 +2466,7 @@ test('a connection that is gone for a while leaves nothing hanging', { tag: '@la
     await expect(page.locator('.births .inked')).toHaveCount(library.clips.length);
     await expect(page.getByText(/^22 hours of recording read/)).toBeVisible();
     await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Start with Birth 10' })).toHaveAttribute('href', /birth=/);
+    await expect(page.getByRole('link', { name: 'Start with Birth 5' })).toHaveAttribute('href', /birth=/);
   }
 });
 

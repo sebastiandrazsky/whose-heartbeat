@@ -134,7 +134,9 @@ export function find(
       h('button', { type: 'button', class: 'solid', onclick: () => end(goal) }, 'That’s the baby'),
       h('button', { type: 'button', class: 'plain', onclick: () => end(null) }, 'Just show me'),
     ),
-    belly = h('div', { class: 'belly' }, art, range, slide, names, sound, hear);
+    // On a phone her head and her legs lie outside the picture. A word says what is left.
+    whose = h('span', { class: 'whose', 'aria-hidden': 'true' }, 'the mother’s belly'),
+    belly = h('div', { class: 'belly' }, art, range, slide, names, whose, sound, hear);
 
   let goal: Heart = 'mother',
     heart: Heart | null = goal,

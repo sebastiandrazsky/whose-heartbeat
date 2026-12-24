@@ -1353,6 +1353,17 @@ h2.large {
 .names .tag {
   transform: translate(0, -100%);
 }
+.whose {
+  display: none;
+  position: absolute;
+  bottom: 8px;
+  left: 54%;
+  transform: translateX(-50%);
+  color: var(--soft);
+  font-size: 15px;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .names .left {
   transform: translate(-100%, -100%);
 }
@@ -1700,6 +1711,9 @@ h2.large {
   }
   .tag {
     font-size: 17px;
+  }
+  .belly:not(.told) .whose {
+    display: block;
   }
   .names .tag span {
     display: block;
@@ -3055,6 +3069,7 @@ thead .axis span:nth-child(3) {
   }
   :root {
     --paper: #fff;
+    --lit: #f3eeec; /* on white paper the usual range needs a tone */
     --inset: 0;
     --edge: 0;
   }
