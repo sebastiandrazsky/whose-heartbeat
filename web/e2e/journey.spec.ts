@@ -1237,7 +1237,7 @@ test('review: decide on a moment, then the electrode answers, then save', async 
   await page.goto('/#review?birth=DopMHRTrain0157&at=7160');
   await expect(page.getByText(/Whose heartbeat was on the screen\?/)).toBeVisible();
   await expect(page.locator('.intro')).toContainText(
-    `${all.real} of ${all.checked} doubts were real, where few numbers were wrong only ${calm.real} of ${calm.checked}.`,
+    `${all.real} of ${all.checked} doubts were real. In births with few wrong numbers it was only ${calm.real} of ${calm.checked}.`,
   );
   // Neither the chart, the table nor the spoken text gives the answer away before the decision.
   const row = page.locator('.sheet tr[aria-current]');
