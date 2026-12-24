@@ -53,7 +53,7 @@ The demo holds 11 of the 50 test births, chosen by [a fixed rule](pipeline/heart
 
 ![A drawing of a birth and of what comes afterwards. The mother lies on her back with three sensors on her: one for her pulse, one for contractions, and the belt sensor. All three lead to the birth monitor. The belt sensor's line starts at the mother's heart, not at the baby's, and the monitor shows 137, most likely the mother. In blue, a line from the baby's heart through an electrode on the baby's head shows 61, the baby. Afterwards the stored recording goes to my AI in the browser, then come a list of moments, a person who decides, and a record. A dotted blue line leads from the electrode to the AI: it teaches the AI and checks it, and is never an input.](docs/images/devices.png)
 
-It is a [small network of my own](pipeline/heartbeat/model.py), not a chatbot: 11 layers, 65,857 parameters, trained on a laptop with about 700 recording files. For every second it looks back over about eleven minutes of the belt, the mother's pulse and the contractions. That long memory matters. On the 25 births I built it with (the design births) it found 48%, and the same network with layers that look back only 22 seconds [31%](docs/decisions/0003-a-small-network-with-a-long-memory.md). For each second it says how likely it is that the number on the screen is not the baby's. It [never sees the electrode](web/test/blind.test.ts), and it runs in your browser.
+It is a [small network of my own](pipeline/heartbeat/model.py), not a chatbot: 11 layers, 65,857 parameters, trained on a laptop with about 700 recording files. For every second it looks back over about eleven minutes of the belt, the mother's pulse and the contractions. That long memory matters. On the 25 births I built it with (the design births), my AI found 48% of the wrong seconds. The same network, with layers that look back only 22 seconds, found [31%](docs/decisions/0003-a-small-network-with-a-long-memory.md). For each second it says how likely it is that the number on the screen is not the baby's. It [never sees the electrode](web/test/blind.test.ts), and it runs in your browser.
 
 **Why not simply compare the two heart rates?** Because in half of the wrong seconds of the test, the mother's sensor gave no number to compare with. Where it gave one, my AI found 85% of the wrong seconds and the alarm 62%, with equally many false flags. When her sensor had been silent for more than a minute, the alarm found 0% and my AI, with the settings of the demo, 44%. In this silent time it also flagged 12% of the correct seconds, and to all the rest it said "can't tell". I also built a simple rule that may read the whole recording, before and after each second. It found 38% on the design births, [my AI 48%](docs/METHOD.md#results).
 
@@ -91,7 +91,7 @@ In 45 of the births something was wrong: my AI found more in 29 births, the alar
 **Limits**
 
 - One hospital and one brand of monitor. The recordings carry no patient numbers, so another hour of a test birth may have been in the training.
-- In calm design births the electrode confirmed 2 of 10 listed moments. So a person decides each one.
+- In design births with few wrong numbers, the electrode confirmed 2 of the 10 listed moments it could check. So a person decides each one.
 
 <details>
 <summary><b>All methods, and the settings of the demo</b></summary>

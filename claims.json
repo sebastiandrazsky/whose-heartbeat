@@ -904,7 +904,7 @@
   ]
  },
  {
-  "as": "On the 25 births I built it with (the design births) it found {%}%, and the same network with layers that look back only 22 seconds [{%}%](docs/decisions/0003-a-small-network-with-a-long-memory.md).",
+  "as": "On the 25 births I built it with (the design births), my AI found {%}% of the wrong seconds. The same network, with layers that look back only 22 seconds, found [{%}%](docs/decisions/0003-a-small-network-with-a-long-memory.md).",
   "from": [
    "experiments/late_finger_clip/0/model_caught",
    "dev_short_memory/same_false_flags/0/model_caught"
