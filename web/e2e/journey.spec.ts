@@ -284,10 +284,10 @@ test('two hearts: whoever found the baby reads it at once, and the number change
         blue = all.findIndex((s) => s.blue);
       expect(all[back], at).toMatchObject({ way: 1, blue: false });
       expect(blue, at).toBeGreaterThan(back);
-      // Without motion the line stands there at once, together with the result, or with the word that the AI is still reading.
+      // Without motion the line stands there at once, together with the result, or with the word that the AI is still getting ready.
       expect(all[blue].words, at).toMatch(
         motion === 'reduce'
-          ? /^(You found the baby\. The monitor had not\.|The monitor took 137 for the baby’s heart\.) My AI (caught|is still reading)/
+          ? /^(You found the baby\. The monitor had not\.|The monitor took 137 for the baby’s heart\.) My AI (caught|is still getting ready)/
           : /^The sensor on the baby’s head answers\.$/,
       );
     }
