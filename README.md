@@ -6,6 +6,8 @@ This mix-up can delay help. In 13 of 34 closed legal cases in Canada in which ba
 
 **[Open it in your browser](https://sebastiandrazsky.github.io/whose-heartbeat/)**. No login, nothing to install, nothing to connect. Or [run it yourself](#run-it). Judging? [This three-minute tour](docs/JUDGING.md) says where to click and where the proof for each criterion is.
 
+**[Watch the film](https://youtu.be/NYFdUpCRKh8)**, under three minutes.
+
 **Does it work?** My AI is a small neural network that I trained myself, no language model. I tested it once, on 50 birth recordings it had never seen. It found **58%** of the seconds in which the monitor was wrong. Some monitors already warn when the two hearts show nearly the same number. I simulated such an alarm: it found **31%**, with equally many false flags. My AI marks where to look, and a person decides. [Results and limits](#results)
 
 ![A recorded birth at 1:59:20. The monitor says 137. The electrode on the baby's head says 61. The mother's pulse, a dotted line, runs close to the monitor's line. The headline says: You took 137 for the baby's heart. It was most likely the mother's. My AI caught 29 of these 31 seconds, a simulated alarm 3. Below, a mother lies on her back: the belt was on the left dot, most likely the mother, and the blue dot is the baby.](docs/images/reveal.png)
