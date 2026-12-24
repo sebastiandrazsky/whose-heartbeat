@@ -2325,7 +2325,7 @@ test('evidence: what stays open is short and names every weakness, the rest says
   const all = (await page.locator('.evidence').innerText()).replace(/\s+/g, ' ');
   expect(
     all.indexOf(
-      'Tested once, on 50 births the AI had never seen. The judge was a sensor on the baby’s own head, the electrode.',
+      'Tested once, on 50 births the AI had never seen. The judge was a sensor on the baby’s head, the electrode.',
     ),
   ).toBeLessThan(all.indexOf('%'));
   expect(all.split(' ').filter((t) => /[\p{L}\p{N}]/u.test(t)).length).toBeLessThan(700);

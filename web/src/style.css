@@ -974,12 +974,6 @@ select {
   color: var(--soft);
   max-width: 54em;
 }
-.part .all-wrong + p {
-  margin-top: 22px;
-}
-.part .all-wrong ~ p {
-  max-width: 46em;
-}
 
 /* the seconds of one mix-up, and the whole birth around it */
 h2.large {
@@ -2464,7 +2458,7 @@ kbd {
   max-width: 24em;
 }
 .evidence .lede {
-  max-width: 48em;
+  max-width: 52em;
 }
 .evidence section {
   margin-top: 60px;
