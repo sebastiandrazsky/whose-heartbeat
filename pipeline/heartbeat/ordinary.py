@@ -6,6 +6,7 @@
 4. The mother's sensor drops out and comes back. Seconds in which the screen stayed close to a straight line across that gap, on the design births.
 5. What "noticed" holds: the wrong seconds of the design births with a number under 110 on the screen, where the site only asks whose it is, and those with 110 or more.
 6. What "caught" holds: the wrong stretches of the design births that the AI caught, and how many of them had already ended when its answer came.
+7. The dangerous seconds of the design births, a normal number over a slow heart: how many of them the AI flagged, answered with "can't tell" and let pass.
 
     python -m heartbeat.ordinary        writes results/ordinary.json
 """
@@ -19,7 +20,7 @@ import numpy as np
 
 from .counts import alike
 from .dataset import Second, load
-from .evaluate import ANSWER, CLEAN, RESULTS, ROOT, SLOW, coincidence, mixups, mother_age, plain, rate
+from .evaluate import ANSWER, CLEAN, RESULTS, ROOT, SENSOR_SILENT, SLOW, coincidence, mixups, mother_age, plain, rate, verdicts
 from .experiments import BLOCK, ENOUGH, FOLDS, GAP, LONG, moments
 from .model import DELAY
 from .reader import runs
@@ -118,6 +119,23 @@ def in_time(rows: list[Second], p: dict[str, np.ndarray], policy: dict) -> dict:
     return {"shortest_delay_s": ROW + ANSWER, "all": every, "after 30 seconds without a wrong number": fresh}
 
 
+def dangerous(rows: list[Second], p: dict[str, np.ndarray], policy: dict) -> dict:
+    """The seconds that evaluate.py calls danger: the screen is wrong and shows 110 or more while the baby is under 100. Each one is flagged, answered with "can't tell" or passed."""
+    out: dict = {"seconds": 0}
+    for o in rows:
+        baby = rate(o.electrode)
+        some = (o.truth == 1) & (rate(o.belt) >= SLOW) & (baby > 0) & (baby < 100)
+        out["seconds"] += int(some.sum())
+        answers = verdicts(SimpleNamespace(p=p[o.name], alarm=coincidence(o), sensor=mother_age(o, DELAY) <= SENSOR_SILENT), policy)
+        for method, (flag, doubt) in answers.items():
+            t = out.setdefault(method, {"flagged_seconds": 0, "cannot_tell_seconds": 0, "passed_seconds": 0})
+            for k, v in zip(t, (flag, doubt, ~flag & ~doubt), strict=True):
+                t[k] += int((some & v).sum())
+    for t in list(out.values())[1:]:
+        t |= {k.removesuffix("_seconds"): n / out["seconds"] for k, n in t.items()}
+    return out
+
+
 def by_second(rows: list[Second], p: dict[str, np.ndarray]) -> tuple[dict, dict, dict]:
     cat = lambda f: np.concatenate([f(o)[o.truth >= 0] for o in rows])
     wrong, alarm, q, gap = cat(lambda o: o.truth == 1), cat(coincidence).astype(bool), cat(lambda o: p[o.name]), cat(across)
@@ -126,7 +144,7 @@ def by_second(rows: list[Second], p: dict[str, np.ndarray]) -> tuple[dict, dict,
     level = np.sort(q[wrong])[-alarm[wrong].sum()]  # flagging from here on, the AI notices as many wrong seconds as the alarm
     flag = q > np.quantile(q[~wrong], 1 - alarm[~wrong].mean())
     low = cat(lambda o: rate(o.belt) < SLOW)
-    shown = lambda some: {"wrong_seconds": int(some.sum()), "share_of_wrong": some.sum() / wrong.sum(), "alarm_caught": alarm[some].mean(), "model_caught": flag[some].mean()}
+    shown = lambda some: {"wrong_seconds": int(some.sum()), "share_of_wrong": some.sum() / wrong.sum(), "alarm_caught": alarm[some].mean(), "model_caught": flag[some].mean(), "share_of_all_the_model_caught": flag[some].sum() / flag[wrong].sum()}
     return {
         "right_seconds": int(clear.sum()), "alarm_false_seconds": int(alarm[clear].sum()), "alarm_false": alarm[clear].mean(), "alarm_caught": alarm[wrong].mean(),
         "model_caught_at_the_alarms_share": caught(alarm[clear].mean()), "model_false_seconds_for_as_much": int((q[clear] >= level).sum()), "model_caught_at_one_percent": caught(0.01),
@@ -147,13 +165,14 @@ def design() -> dict:
         "design births, close to a line across a gap in her pulse": gap,
         "design births, wrong seconds by the number on the screen": shown,
         "design births, when the answer to a caught stretch came": in_time(rows, p, policy),
+        "design births, a normal number over a slow heart": dangerous(rows, p, policy),
     }
 
 
 def main() -> None:
     test = json.loads((RESULTS / "test.json").read_text())
     out = {
-        "what": "Counted on 23 December 2026, after the locked test. Locked births: only what results/test.json holds, added up in groups. Design births: the frozen networks and thresholds. The groups go by the share of the checked seconds of a birth in which the screen was wrong. A moment is checked if the electrode could judge at least 5 of its seconds, and real if the screen was wrong in at least half of these.",
+        "what": "Counted on 23 and 24 December 2026, after the locked test. Locked births: only what results/test.json holds, added up in groups. Design births: the frozen networks and thresholds. The groups go by the share of the checked seconds of a birth in which the screen was wrong. A moment is checked if the electrode could judge at least 5 of its seconds, and real if the screen was wrong in at least half of these.",
         "locked births": locked(test["by_birth"]["births"]),
         "locked births, up to 5% false flags": next(x for x in test["same_false_flags"] if x["budget"] == "5%"),
         **design(),

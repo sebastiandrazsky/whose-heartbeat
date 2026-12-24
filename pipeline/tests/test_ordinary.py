@@ -49,6 +49,26 @@ def test_the_stretches_and_the_seconds_are_those_of_the_scored_design_births():
     assert seconds == round(main["wrong_minutes"] * 60) and low["share_of_wrong"] + high["share_of_wrong"] == pytest.approx(1)
     for who in ("model_caught", "alarm_caught"):
         assert (low[who] * low["wrong_seconds"] + high[who] * high["wrong_seconds"]) / seconds == pytest.approx(main[who])
+    for some in (low, high):
+        assert some["share_of_all_the_model_caught"] == pytest.approx(some["model_caught"] * some["wrong_seconds"] / seconds / main["model_caught"])
+
+
+def test_the_dangerous_seconds_are_those_of_the_scored_design_births():
+    kept, rates = stored("ordinary")["design births, a normal number over a slow heart"], stored("dev")["all"]["rates"]
+    for method, r in rates.items():
+        t = kept[method]
+        assert t["flagged_seconds"] + t["cannot_tell_seconds"] + t["passed_seconds"] == kept["seconds"] == round(r["minutes"]["danger"] * 60)
+        assert t["passed"] == pytest.approx(r["danger_missed"]) and t["flagged"] + t["cannot_tell"] + t["passed"] == pytest.approx(1)
+
+
+def test_a_dangerous_second_is_flagged_or_open_or_passed():
+    four = lambda v: np.repeat(np.asarray(v, float)[:, None], 4, 1)
+    #      flagged, can't tell, passed, the baby not slow, a low number, not judged
+    o = SimpleNamespace(name="x", belt=four([130, 130, 130, 130, 105, 130]), electrode=four([70, 70, 70, 105, 70, 70]), mother=four([90] * 6), truth=np.array([1, 1, 1, 1, 1, -1]))
+    now = ordinary.dangerous([o], {"x": np.array([0.9, 0.4, 0.1, 0.9, 0.9, 0.9])}, {"flag": 0.5, "doubt": 0.3})
+    assert now["seconds"] == 3
+    assert [now["This model"][k] for k in ("flagged_seconds", "cannot_tell_seconds", "passed_seconds")] == [1, 1, 1]
+    assert now["Simulated monitor alarm"]["passed"] == 1
 
 
 def test_an_answer_that_comes_after_a_short_stretch_is_counted_as_late():
