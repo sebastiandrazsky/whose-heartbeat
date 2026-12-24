@@ -1713,6 +1713,14 @@ test('review: a finished record can be seen, and leaves nothing behind', async (
   await expect(note).toBeInViewport({ ratio: 1 });
   await expect(rows).toHaveCount(12);
   await expect(rows.filter({ hasText: 'example' })).toHaveCount(12);
+  // The page has put the focus there, so the keys printed on the buttons still work. The first one only leads back to the chart.
+  if (!isMobile) {
+    await page.keyboard.press('n');
+    await expect(page.locator('.dock')).toBeInViewport();
+    await expect(page.getByText(/^Moment 7 of 11/)).toBeVisible();
+    await page.keyboard.press('n');
+    await expect(page.getByText(/^Moment 8 of 11/)).toBeVisible();
+  }
   await expect(rows.filter({ hasText: 'after you decide' })).toHaveCount(0);
   await expect(
     page.getByText(

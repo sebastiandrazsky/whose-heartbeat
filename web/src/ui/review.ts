@@ -1105,8 +1105,9 @@ export async function reviewView(
         (e.target as HTMLElement).matches('select,textarea,input:not([type=range])')
       )
         return;
-      // Whoever has gone on to a link or to the record is not answering the question any more, and the first answer stays.
-      const elsewhere = (e.target as HTMLElement).closest('.sheet, a:not(.acts a)');
+      // Whoever has gone on to a link or to a button of the record is not answering the question any more, and the first answer stays.
+      // The heading of the record does not count: the page itself puts the focus there.
+      const elsewhere = (e.target as HTMLElement).closest('.sheet :is(a, button, label), a:not(.acts a)');
       const does = {
         m: () => {
           void decide('mother');
