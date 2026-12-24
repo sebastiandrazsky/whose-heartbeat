@@ -2452,6 +2452,14 @@ test('own file: what came of it is on the screen and has the keyboard, on a phon
   await expect(page.locator('.archive .state')).toBeInViewport({ ratio: 1 });
   await expect(problems).toBeHidden();
   await expect(page.getByLabel('Order').locator('option').first()).toHaveText('as you opened them');
+  // A table that may have one row a second is read, and the page asks about its length.
+  const counted = 'nr,belt,mother\n' + Array.from({ length: 1200 }, (_, i) => `${i},140,80\n`).join('');
+  await input.setInputFiles([{ name: 'counted.csv', mimeType: 'text/csv', buffer: Buffer.from(counted) }]);
+  await expect(problems).toHaveText(
+    'counted.csv: Check that this recording is 5 minutes long, because the column “nr” rises by 1 in every row, and four rows were read as one second.',
+  );
+  await expect(problems).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.births tbody tr')).toHaveCount(2);
 });
 
 test('own file without the mother’s sensor: it says so, offers what it is unsure about, and claims no more', async ({

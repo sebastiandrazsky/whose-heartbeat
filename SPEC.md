@@ -15,7 +15,7 @@ These rules hold for the code, the page and every text about them. If code and r
 
 7. An answer uses nothing recorded later than 18 seconds after the second it is about.
 8. The electrode on the baby's head is the judge and never an input. In a review it is shown only after the person has decided. A stretch the AI left out is the one exception: only the electrode can find it, so its number stands beside the question.
-9. It reads the belt, the mother's pulse and the contractions, four samples a second. An own table in which a cell is cut in two is refused with the line where it happens. If the table has a column with the time of each row, missing rows are refused as well. Without that column nobody can notice them, and the page says so. Three seconds without any change in the belt or the electrode count as no signal. A steady pulse of the mother does not.
+9. It reads the belt, the mother's pulse and the contractions, four samples a second. An own table in which a cell is cut in two is refused with the line where it happens. If the table has a column with the time of each row, missing rows are refused as well. Without that column nobody can notice them, and the page says so. If another column then rises evenly from row to row by something other than a quarter of a second, the page asks the person to check the length. Three seconds without any change in the belt or the electrode count as no signal. A steady pulse of the mother does not.
 10. A birth in the demo is only read by a network that was trained without it. A visitor's own file is read by the network trained on all births.
 11. It runs completely in the browser. Nothing is sent to another server, and an opened recording never leaves the computer. A review stays in the tab.
 

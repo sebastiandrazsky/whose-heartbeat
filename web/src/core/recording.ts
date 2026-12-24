@@ -7,6 +7,7 @@ export interface Recording {
   /** The mother's own pulse, when her sensor is on. */ mother: Float32Array;
   /** Contraction pressure. */ toco: Float32Array;
   seconds: number;
+  /** What the person who opened this file should check. */ doubt?: string;
 }
 
 const HEADER = 4;

@@ -292,6 +292,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
           recording = await readFile(f),
           file = f.name.replace(/\.\w+$/, ''),
           key = `${file} ${recording.seconds} ${fingerprint(recording)}`;
+        if (recording.doubt) problems.append(h('li', {}, h('strong', {}, f.name), `: ${recording.doubt}`));
         good = opened.find((o) => o.key === key)?.id ?? id;
         if (good !== id) continue;
         opened.push({ id, key, recording, name: named(file, key) });
@@ -459,7 +460,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
         h(
           'p',
           {},
-          'A .fhrm file, the format of the public recordings from Lille. Or a .csv table with four rows for every second and the columns belt and mother, in beats a minute. The columns contractions and electrode are optional. Leave a cell empty when the monitor showed nothing. With a column seconds, the time of each row, the page also notices when rows are missing. Without it, it can’t. A belt number that repeats without any change for three seconds counts as held, not as new.',
+          'A .fhrm file, the format of the public recordings from Lille. Or a .csv table with four rows for every second and the columns belt and mother, in beats a minute. The columns contractions and electrode are optional. Leave a cell empty when the monitor showed nothing. With a column seconds or time, the time of each row, the page also finds out when rows are missing. Without it, it can’t. A belt number that repeats without any change for three seconds counts as held, not as new.',
         ),
         h(
           'p',
