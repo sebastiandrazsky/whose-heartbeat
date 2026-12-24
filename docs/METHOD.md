@@ -113,7 +113,7 @@ In the birth of the first page the wrong number came back a second time. The sim
 All of this was read from recordings, never beside a monitor. There the mother's number may arrive late, and that costs the AI some of its lead (see *a slow finger clip* in [the protocol](PROTOCOL.md)).
 
 <details>
-<summary>More tests: the five-minute marks, stronger opponents, where the gain comes from, the network from Lille</summary>
+<summary>More tests: the five-minute marks, stronger opponents, where the gain comes from</summary>
 
 | Share of wrong seconds found | Simulated monitor alarm | Whose Heartbeat? | Correct seconds flagged by mistake |
 |---|---|---|---|
@@ -131,9 +131,12 @@ All of this was read from recordings, never beside a monitor. There the mother's
 
 **Where the gain comes from**, on the same 25 births: while the screen was within 10 beats of the mother's pulse, comparing the two numbers was just as good (alarm 80%, AI 79%). But that was only 18% of the wrong seconds here (on the 50 test births it was 38%, [counted](../results/counts.json) from the recorded numbers). In another 13% her sensor gave a number and the screen was further away: alarm 0%, AI 56%. In 69% her sensor gave no number: alarm 0%, AI 39%. That includes the 17% in which the screen was within 10 beats of a straight line across a gap of up to five minutes in her pulse. The line is only an estimate. There the AI found 70%, but also flagged 18% of the correct seconds as close to it, against 3.5% of all.
 
-**The network from Lille.** The Lille team published [a network for this problem in 2022](PROTOCOL.md#the-published-network-for-reference). It had learned from these 25 births and it reads a finished recording from both ends, so this is no fair race: here it found 90% of the wrong seconds. On births it had not seen, its authors measured 53% of the false signals at about 1% false flags. At 1% this AI finds 27% on its design births. The births and the rules differ, so the two can't be ranked, but the figures favour theirs.
-
 </details>
+
+### The network from Lille
+
+The Lille team published [a network for this problem in 2022](PROTOCOL.md#the-published-network-for-reference). It had learned from these 25 births and it reads a finished recording from both ends, so this is no fair race: here it found 90% of the wrong seconds. On births it had not seen, its authors measured 53% of the false signals at about 1% false flags. At 1% this AI finds 27% on its design births. The births and the rules differ, so the two can't be ranked, but the figures favour theirs.
+
 <!-- numbers from results/test.json -->
 
 The numbers of the 50 births are in [`results/test.json`](../results/test.json). The method was [written down before the locked births were scored](PROTOCOL.md).

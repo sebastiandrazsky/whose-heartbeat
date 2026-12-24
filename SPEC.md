@@ -29,6 +29,6 @@ These rules hold for the code, the page and every text about them. If code and r
 ## What may be claimed
 
 16. The 50 locked births were scored once. The settings, 0.416 for a flag and 0.036 for a doubt, were chosen on the 25 design births and stay as they are.
-17. Every number in a text comes from a stored result or a named source. The one exception is named where it stands: the figures of two other methods on the test births, noted by hand. The measured error rates stand next to the claims. A birth or a moment that was picked by hand is named as picked, where the page itself leads to it.
+17. Every number in a text comes from a stored result or a named source. The exceptions are named where they stand: the figures of two other methods on the test births were noted by hand, and the stored figures of the first networks and of the network from Lille are records of runs that were not kept. The measured error rates stand next to the claims. A birth or a moment that was picked by hand is named as picked, where the page itself leads to it.
 
 Each rule has a test in `web/test`, `web/e2e`, `pipeline/tests` or `scripts/verify.mjs`, or is checked by reading.

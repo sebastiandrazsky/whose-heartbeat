@@ -2749,14 +2749,14 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
   await expect(page.locator('.all-wrong')).toContainText('58%');
   await expect(page.locator('.all-wrong')).toContainText('31%');
   const { events, all } = stats,
-    [alarm, , ai] = Object.keys(events),
+    [alarm, reminded, ai] = Object.keys(events),
     share = (v: number) => `${(v * 100).toFixed(1)}%`,
     came = ordinary['design births, when the answer to a caught stretch came'],
     hidden = ordinary['design births, a normal number over a slow heart']['This model'];
   // The same result in three pairs of numbers. Each says at which settings it holds, and the last one is the price.
   const [same] = stats.same_false_flags;
   await expect(page.locator('.figures li')).toHaveText([
-    `${Math.round(all.rates[ai].danger_missed * 100)}% against ${Math.round(all.rates[alarm].danger_missed * 100)}%of the seconds in which a normal number hid a slow heart passed my AI and the simulated alarm without a flag or a “can’t tell”. On the ${designed} births used to design it, my AI flagged ${Math.round(hidden.flagged * 100)}% of such seconds and said “can’t tell” in ${Math.round(hidden.cannot_tell * 100)}%.`,
+    `${Math.round(all.rates[ai].danger_missed * 100)}% against ${Math.round(all.rates[alarm].danger_missed * 100)}%of the seconds in which a normal number hid a slow heart passed my AI and the simulated alarm without a flag or a “can’t tell”. An alarm that also reports a silent sensor lets ${Math.round(all.rates[reminded].danger_missed * 100)}% pass. On the ${designed} births used to design it, my AI flagged ${Math.round(hidden.flagged * 100)}% of such seconds and said “can’t tell” in ${Math.round(hidden.cannot_tell * 100)}%.`,
     `${events[ai].caught} against ${events[alarm].caught}of ${events[ai].events} wrong stretches of 15 seconds or more caught by my AI and the alarm, with the settings of this site.`,
     `${share(all.rates[ai].false_flag)} against ${share(all.rates[alarm].false_flag)}of the correct seconds were flagged by mistake. My AI also answered ${Math.round(all.rates[ai].right_doubted * 100)}% of them with “can’t tell”.`,
   ]);
