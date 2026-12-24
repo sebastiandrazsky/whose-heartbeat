@@ -326,7 +326,7 @@ export async function resultsView(
           ),
           fault(
             'It misses most wrong numbers that look normal',
-            `Where the wrong number was 110 or more, my AI found ${pct(shown['110 or more'].model_caught)} and the alarm ${pct(shown['110 or more'].alarm_caught)}. Where it also hid a slow heart, my AI flagged ${pct(hidden.flagged)} of the seconds and said “can’t tell” in ${pct(hidden.cannot_tell)}. Counted on the ${extra.births} births used to design it.`,
+            `Where the wrong number was 110 or more, my AI found ${pct(shown['110 or more'].model_caught)} and the alarm ${pct(shown['110 or more'].alarm_caught)}. Counted on the ${extra.births} births used to design it.`,
           ),
           fault(
             'Stronger opponents come closer',
