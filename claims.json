@@ -22,14 +22,113 @@
   ]
  },
  {
-  "as": "where it was 110 or more, my AI found {%}% and the alarm {%}%, counted on the {n} births it was designed with. That is not a test result.",
+  "as": "On the design births that was {%}% of what it found. A wrong number of 110 or more looks normal and is harder to find: there it found {%}% and the alarm {%}%.",
   "from": [
+   "ordinary/design births, wrong seconds by the number on the screen/under 110/share_of_all_the_model_caught",
    "ordinary/design births, wrong seconds by the number on the screen/110 or more/model_caught",
-   "ordinary/design births, wrong seconds by the number on the screen/110 or more/alarm_caught",
-   "dev/births"
+   "ordinary/design births, wrong seconds by the number on the screen/110 or more/alarm_caught"
   ],
   "in": [
    "README.md"
+  ]
+ },
+ {
+  "as": "On the {n} births I designed it with (*design births*, no test result), it flagged {%}% of these seconds, said \"can't tell\" in {%}% and let {%}% pass.",
+  "from": [
+   "dev/births",
+   "ordinary/design births, a normal number over a slow heart/This model/flagged",
+   "ordinary/design births, a normal number over a slow heart/This model/cannot_tell",
+   "ordinary/design births, a normal number over a slow heart/This model/passed"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "A simple rule that may look five minutes ahead as well as back found {%}% on the design births, my AI {%}%. That lead could be chance too, but in the {n} births with few wrong numbers the rule found {%}% and my AI {%}%.",
+  "from": [
+   "opponents/looking_both_ways/same_false_flags/0/caught/Rule that looks both ways",
+   "opponents/looking_both_ways/same_false_flags/0/caught/This model",
+   "opponents/looking_both_ways/births_with_few_wrong_numbers/births",
+   "opponents/looking_both_ways/births_with_few_wrong_numbers/caught/Rule that looks both ways",
+   "opponents/looking_both_ways/births_with_few_wrong_numbers/caught/This model"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "On the {n} design births there were {n} such seconds ([counted](../results/ordinary.json)): the AI flagged {%}% of them, said \"can't tell\" in {%}% and let {%}% pass.",
+  "from": [
+   "dev/births",
+   "ordinary/design births, a normal number over a slow heart/seconds",
+   "ordinary/design births, a normal number over a slow heart/This model/flagged",
+   "ordinary/design births, a normal number over a slow heart/This model/cannot_tell",
+   "ordinary/design births, a normal number over a slow heart/This model/passed"
+  ],
+  "in": [
+   "docs/METHOD.md"
+  ]
+ },
+ {
+  "as": "On the design births there were {n} of them. With the settings of the demo the model flagged {%}%, said \"can't tell\" in {%}% and let {%}% pass.",
+  "from": [
+   "ordinary/design births, a normal number over a slow heart/seconds",
+   "ordinary/design births, a normal number over a slow heart/This model/flagged",
+   "ordinary/design births, a normal number over a slow heart/This model/cannot_tell",
+   "ordinary/design births, a normal number over a slow heart/This model/passed"
+  ],
+  "in": [
+   "docs/PROTOCOL.md"
+  ]
+ },
+ {
+  "as": "(gaps of up to {n} seconds, {n} seconds to each side) found {%}% of the wrong seconds at the alarm's share of false flags, the network {%}%. At {%}% false flags it was {%}% and {%}%. When the setting for each birth was chosen on the other 24, the rule found {%}%. The range of the network's lead over the best setting goes from {%} to +{%} points, so it could be chance. In the {n} births with few wrong numbers, with one limit for all births, the rule found {%}% and the network {%}%.",
+  "from": [
+   "opponents/looking_both_ways/settings/longest_gap",
+   "opponents/looking_both_ways/settings/half_window",
+   "opponents/looking_both_ways/same_false_flags/0/caught/Rule that looks both ways",
+   "opponents/looking_both_ways/same_false_flags/0/caught/This model",
+   "opponents/looking_both_ways/same_false_flags/1/false_flag",
+   "opponents/looking_both_ways/same_false_flags/1/caught/Rule that looks both ways",
+   "opponents/looking_both_ways/same_false_flags/1/caught/This model",
+   "opponents/looking_both_ways/same_false_flags/0/caught/The same, setting chosen without the scored birth",
+   "opponents/looking_both_ways/model_minus/Rule that looks both ways/0",
+   "opponents/looking_both_ways/model_minus/Rule that looks both ways/1",
+   "opponents/looking_both_ways/births_with_few_wrong_numbers/births",
+   "opponents/looking_both_ways/births_with_few_wrong_numbers/caught/Rule that looks both ways",
+   "opponents/looking_both_ways/births_with_few_wrong_numbers/caught/This model"
+  ],
+  "in": [
+   "docs/METHOD.md"
+  ]
+ },
+ {
+  "as": "At the alarm's share of false flags it found {%}% of the wrong seconds and the model {%}%, at {%}% it was {%}% and {%}%. With the setting for each birth chosen on the other 24 the rule found {%}%. The range for the model's lead over the best setting goes from {%} to +{%} points, so it includes zero. In the {n} births under 5% the rule found {%}% and the model {%}%.",
+  "from": [
+   "opponents/looking_both_ways/same_false_flags/0/caught/Rule that looks both ways",
+   "opponents/looking_both_ways/same_false_flags/0/caught/This model",
+   "opponents/looking_both_ways/same_false_flags/1/false_flag",
+   "opponents/looking_both_ways/same_false_flags/1/caught/Rule that looks both ways",
+   "opponents/looking_both_ways/same_false_flags/1/caught/This model",
+   "opponents/looking_both_ways/same_false_flags/0/caught/The same, setting chosen without the scored birth",
+   "opponents/looking_both_ways/model_minus/Rule that looks both ways/0",
+   "opponents/looking_both_ways/model_minus/Rule that looks both ways/1",
+   "opponents/looking_both_ways/births_with_few_wrong_numbers/births",
+   "opponents/looking_both_ways/births_with_few_wrong_numbers/caught/Rule that looks both ways",
+   "opponents/looking_both_ways/births_with_few_wrong_numbers/caught/This model"
+  ],
+  "in": [
+   "docs/PROTOCOL.md"
+  ]
+ },
+ {
+  "as": "of the wrong seconds the model found at equal false flags, {%}% showed a number under 110.",
+  "from": [
+   "ordinary/design births, wrong seconds by the number on the screen/under 110/share_of_all_the_model_caught"
+  ],
+  "in": [
+   "docs/PROTOCOL.md"
   ]
  },
  {
@@ -494,10 +593,11 @@
   ]
  },
  {
-  "as": "On the {n} design births, {%}% of the wrong seconds showed such a low number. Of the others, the AI found {%}% and the alarm {%}%, with equally many false flags overall. A stretch is caught when five seconds in a row are flagged in the finished recording. The AI's answer to that comes {n} seconds after the start at the earliest, so in a shorter stretch it comes after the end. On the design births this was so in {n} of the {n} it caught.",
+  "as": "On the {n} design births, such low numbers were {%}% of all wrong seconds and {%}% of the ones the AI found. Of the others, the AI found {%}% and the alarm {%}%, with equally many false flags overall. A stretch is caught when five seconds in a row are flagged in the finished recording. The AI's answer to that comes {n} seconds after the start at the earliest, so in a shorter stretch it comes after the end. On the design births this was so in {n} of the {n} it caught.",
   "from": [
    "dev/births",
    "ordinary/design births, wrong seconds by the number on the screen/under 110/share_of_wrong",
+   "ordinary/design births, wrong seconds by the number on the screen/under 110/share_of_all_the_model_caught",
    "ordinary/design births, wrong seconds by the number on the screen/110 or more/model_caught",
    "ordinary/design births, wrong seconds by the number on the screen/110 or more/alarm_caught",
    "ordinary/design births, when the answer to a caught stretch came/shortest_delay_s",

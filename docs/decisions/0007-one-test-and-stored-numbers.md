@@ -1,6 +1,6 @@
 # 7. One test, and numbers only from stored results
 
-50 births were locked away before the network was built. When the recipe was frozen they were scored once, and `results/scoring_log.txt` holds that one entry. What was looked at afterwards stands in the [protocol](../PROTOCOL.md#log).
+50 births were locked away before the network was built. When the recipe was frozen they were scored once, and `results/scoring_log.txt` holds one entry for that. What was looked at afterwards stands in the [protocol](../PROTOCOL.md#log).
 
 - The settings come from the 25 design births. They are not changed because of the locked ones, also not when a different setting would look better there.
 - The one exception was written down before: to compare at the same share of false flags, the AI's threshold for that comparison is set on the test births.
