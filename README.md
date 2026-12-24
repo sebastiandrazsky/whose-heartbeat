@@ -4,7 +4,7 @@
 
 **[Open it in your browser](https://sebastiandrazsky.github.io/whose-heartbeat/)**. No login, nothing to install, nothing to connect. Judging? [This three-minute tour](docs/JUDGING.md) says where to click.
 
-![A recorded birth at 1:59:20. The monitor says 137. The mother's pulse was 127 just before and 134 just after. The electrode on the baby's head says 61. The headline says that the AI flagged nearly all of these seconds without the electrode, and that a simulated alarm rang in few of them.](docs/images/reveal.png)
+![A recorded birth at 1:59:20. The monitor says 137. The electrode on the baby's head says 61. The mother's pulse, a dotted line, runs close to the monitor's line. The headline says: My AI caught 29 of these 31 seconds. A simulated alarm caught 3.](docs/images/reveal.png)
 
 ## Why I built this
 
