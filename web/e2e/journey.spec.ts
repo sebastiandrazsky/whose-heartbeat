@@ -1863,6 +1863,11 @@ test('review: a finished record can be seen, and leaves nothing behind', async (
   ).toBeVisible();
   await expect(
     page.getByText(
+      'Only the electrode on the baby’s head can show that a normal number hid a slow heart. It gave numbers for 14 of the 129 minutes. The AI alone can’t know it.',
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
       /^Outside the listed moments the AI flagged 36\sseconds and was unsure for 7\sminutes\. A mix-up can hide there too\.$/,
     ),
   ).toBeVisible();
@@ -2255,6 +2260,13 @@ test('own file without an electrode: the result is what the visitor decided, and
     result = page.locator('.sheet .danger');
   await expect(unchecked).toBeVisible();
   await expect(result).toBeHidden();
+  // What only the electrode can know is not claimed for the AI, and nothing is explained that this record does not hold.
+  await expect(
+    page.getByText(
+      'Only an electrode on the baby’s head could show that a normal number hid a slow heart. This recording has none, and the AI alone can’t know it.',
+    ),
+  ).toBeVisible();
+  await expect(page.locator('.sheet .notes')).not.toContainText('Hidden slow heart');
   await expect(page.getByText(/^Outside the listed moments the AI flagged/)).toBeVisible();
   await page.getByRole('button', { name: /^The mother’s/ }).click();
   await expect(result).toHaveText(

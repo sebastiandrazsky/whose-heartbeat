@@ -675,6 +675,14 @@ export async function reviewView(
     sum = h('p', { class: 'sum' }),
     danger = h('p', { class: 'sum danger' }),
     inAll = h('p', { class: 'also' }),
+    /** The AI doubts a number. That a slow heart was behind it is known from the electrode alone. */
+    limit = h(
+      'p',
+      { class: 'also quiet' },
+      electrode
+        ? `Only the electrode on the baby’s head can show that a normal number hid a slow heart. It gave numbers for ${Math.round(on / 60)} of the ${minutes} minutes. The AI alone can’t know it.`
+        : 'Only an electrode on the baby’s head could show that a normal number hid a slow heart. This recording has none, and the AI alone can’t know it.',
+    ),
     rest = h('p', { class: 'also quiet' }),
     note = h(
       'p',
@@ -864,7 +872,7 @@ export async function reviewView(
       h(
         'p',
         {},
-        'Times count from the start of the recording. The numbers belong to the second marked in the picture. “Not the baby” means that the screen was more than 20 beats away from the electrode in at least 80% of the seconds it could check, “partly” in at least 15 seconds or half of them. “Hidden slow heart” means that the electrode was under 110 while the screen showed 110 or more, and more than 20 beats away. The number is the middle value. “Like the mother” means within 10 beats of her pulse. When the electrode falls silent, its last number counts for up to three more seconds. An electrode can slip, miscount or pick up the mother’s heart too: where the blue line jumps, look twice.',
+        `Times count from the start of the recording. The numbers belong to the second marked in the picture. “Like the mother” means within 10 beats of her pulse.${electrode ? ' “Not the baby” means that the screen was more than 20 beats away from the electrode in at least 80% of the seconds it could check, “partly” in at least 15 seconds or half of them. “Hidden slow heart” means that the electrode was under 110 while the screen showed 110 or more, and more than 20 beats away. The number is the middle value. When the electrode falls silent, its last number counts for up to three more seconds. An electrode can slip, miscount or pick up the mother’s heart too: where the blue line jumps, look twice.' : ''}`,
         known
           ? ' “Answer seen before” means that the first page or the finished record had already shown what the AI and the electrode say there.'
           : '',
@@ -971,6 +979,7 @@ export async function reviewView(
     inAll,
     sum,
     rest,
+    limit,
     h(
       'table',
       { class: electrode ? null : 'bare' },
