@@ -2854,11 +2854,14 @@ test('evidence: what stays open is short and names every weakness, the rest says
   const pct = (v: number) => `${Math.round(v * 100)}%`,
     { 'under 5%': rare, '30% or more': most } = ordinary['locked births'],
     normal = ordinary['design births, wrong seconds by the number on the screen']['110 or more'],
+    hid = ordinary['design births, a normal number over a slow heart']['This model'],
     faults = page.locator('.faults');
   for (const said of [
     `Most of the result comes from ${most.births} births`,
     `They hold ${pct(most.share_of_all_the_model_caught)} of all the seconds my AI found. In the ${rare.births} births with the fewest wrong numbers it found only ${pct(rare.model_caught)}, and the alarm ${pct(rare.alarm_caught)}.`,
-    `Where the wrong number was 110 or more, my AI found ${pct(normal.model_caught)} and the alarm ${pct(normal.alarm_caught)}. Counted on the 25 births used to design it.`,
+    `Where the wrong number was 110 or more, my AI found ${pct(normal.model_caught)} and the alarm ${pct(normal.alarm_caught)}. Where it also hid a slow heart, my AI flagged ${pct(hid.flagged)} of the seconds and said “can’t tell” in ${pct(hid.cannot_tell)}. Counted on the 25 births used to design it.`,
+    'Stronger opponents come closer',
+    'Its lead over the trees could be chance.',
     'One hospital, one make of monitor',
     'No midwife or doctor has tried it, and it was never used during a birth.',
     'Its authors report 93% on 30 routine recordings judged by experts, and 53% where the electrode was the judge. A race on these test births would not be fair, because that network learned from them.',
