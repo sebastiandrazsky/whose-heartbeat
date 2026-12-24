@@ -1525,6 +1525,22 @@ test(
   },
 );
 
+test('review: whoever opens the account on the first page has read the answers to the moments after it', async ({
+  page,
+}) => {
+  await page.goto('/#moment?case=1');
+  await page.getByRole('button', { name: 'The baby’s', exact: true }).click();
+  await page.getByText('What happened here, step by step').click();
+  await expect(page.getByText(/The AI flagged 448 of these 467 seconds/)).toBeVisible();
+  await page.locator('.rest').getByRole('link', { name: 'Go through this birth' }).click();
+  await expect(page.locator('.because')).toContainText('You have seen the answers to moments 8 to 11.');
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await expect(page.getByText(/^Moment 8 of 11/)).toBeVisible();
+  await expect(page.locator('.because')).toContainText(
+    'You have seen the answer before. The record will say so.',
+  );
+});
+
 test('review after the finished record: nothing there is new any more, and the page says so', async ({
   page,
 }) => {

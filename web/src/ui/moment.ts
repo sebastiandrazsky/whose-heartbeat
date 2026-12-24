@@ -963,6 +963,10 @@ export async function momentView(
       ),
       again,
     );
+  // Whoever opens it reads there what the electrode, the AI and the alarm said until the end of the recording.
+  steps?.addEventListener('toggle', () => {
+    if (steps.open && late) showed(c.clip, ...late);
+  });
   rest.append(
     who,
     part(
