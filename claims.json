@@ -130,13 +130,10 @@
   ]
  },
  {
-  "as": "It found {%}% on the design births, my AI {%}%, and [that lead could be chance](docs/METHOD.md#results). But in the {n} of these births with few wrong numbers the rule found {%}% at most, and my AI {%}%.",
+  "as": "It found {%}% on the design births, my AI {%}%, and [that lead could be chance](docs/METHOD.md#results).",
   "from": [
    "opponents/looking_both_ways/same_false_flags/0/caught/Rule that looks both ways",
-   "opponents/same_false_flags/0/caught/This model",
-   "opponents/looking_both_ways/births_with_few_wrong_numbers/births",
-   "opponents/looking_both_ways/births_with_few_wrong_numbers/caught/The same, setting chosen without the scored birth",
-   "opponents/looking_both_ways/births_with_few_wrong_numbers/caught/This model"
+   "opponents/same_false_flags/0/caught/This model"
   ],
   "in": [
    "README.md"
@@ -676,7 +673,7 @@
   ]
  },
  {
-  "as": "The {%}% comes mostly from {n} births in which the screen was wrong very often. They hold {%}% of all wrong seconds. There my AI also flagged {%}% of the correct seconds by mistake, the alarm {%}%.",
+  "as": "The {%}% comes mostly from {n} births in which the screen was wrong very often. They hold {%}% of all wrong seconds, and only 5 of them are in the demo. There my AI also flagged {%}% of the correct seconds by mistake, the alarm {%}%.",
   "from": [
    "test/same_false_flags/0/model_caught",
    "ordinary/locked births/30% or more/births",
@@ -868,7 +865,7 @@
   ]
  },
  {
-  "as": "On my {n} design births it found {%}% where mine found {%}%, but it had learned from those births",
+  "as": "On my {n} design births, which it knew, it found {%}% where mine found {%}%",
   "from": [
    "published_network/births",
    "published_network/published_caught",
