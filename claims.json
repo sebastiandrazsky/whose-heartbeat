@@ -124,7 +124,7 @@
   ]
  },
  {
-  "as": "Then, on the design births, the simulated alarm noticed {%}% of the wrong seconds with {n} false ones. With as few the AI noticed only {%}%. It needed {n} to notice as many as the alarm, and at 1% false flags it noticed {%}%.",
+  "as": "Then, on the design births, the simulated alarm found {%}% of the wrong seconds with {n} false ones. With as few the AI found only {%}%. It needed {n} to find as many as the alarm, and at 1% false flags it found {%}%.",
   "from": [
    "ordinary/design births, without seconds with both hearts alike/alarm_caught",
    "ordinary/design births, without seconds with both hearts alike/alarm_false_seconds",
@@ -250,7 +250,7 @@
   ]
  },
  {
-  "as": "In the first row the two are {%} to {%} points apart when the births are drawn again. The AI noticed more in {n} births, the alarm in {n}, and in {n} they were equal. To compare at equal false flags, the AI's threshold was set on these births, as the protocol had said before the scoring. The settings of the demo were fixed before, on the design births. With them the AI caught {n} of {n} wrong stretches of 15 seconds or more, the alarm {n}.",
+  "as": "In the first row the two are {%} to {%} points apart when the births are drawn again. The AI found more in {n} births, the alarm in {n}, and in {n} they were equal. To compare at equal false flags, the AI's threshold was set on these births, as the protocol had said before the scoring. The settings of the demo were fixed before, on the design births. With them the AI caught {n} of {n} wrong stretches of 15 seconds or more, the alarm {n}.",
   "from": [
    "test/same_false_flags_interval_95/difference/0",
    "test/same_false_flags_interval_95/difference/1",
@@ -427,7 +427,7 @@
   ]
  },
  {
-  "as": "**Where the gain comes from**, on the same {n} births: while the screen was within 10 beats of the mother's pulse, comparing the two numbers was just as good (alarm {%}%, AI {%}%). But that was only {%}% of the wrong seconds here (on the 50 test births it was {%}%, [counted](../results/counts.json) from the recorded numbers). In another {%}% her sensor gave a number and the screen was further away: alarm {%}%, AI {%}%. In {%}% her sensor gave no number: alarm {%}%, AI {%}%. That includes the {%}% in which the screen was within 10 beats of a straight line across a gap of up to five minutes in her pulse. The line is only an estimate. There the AI noticed {%}%, but also flagged {%}% of the correct seconds as close to it, against {.%}% of all.",
+  "as": "**Where the gain comes from**, on the same {n} births: while the screen was within 10 beats of the mother's pulse, comparing the two numbers was just as good (alarm {%}%, AI {%}%). But that was only {%}% of the wrong seconds here (on the 50 test births it was {%}%, [counted](../results/counts.json) from the recorded numbers). In another {%}% her sensor gave a number and the screen was further away: alarm {%}%, AI {%}%. In {%}% her sensor gave no number: alarm {%}%, AI {%}%. That includes the {%}% in which the screen was within 10 beats of a straight line across a gap of up to five minutes in her pulse. The line is only an estimate. There the AI found {%}%, but also flagged {%}% of the correct seconds as close to it, against {.%}% of all.",
   "from": [
    "experiments/births",
    "experiments/where_the_gain_is/wrong_seconds/the screen is within 10 beats of her/alarm_caught",
@@ -450,7 +450,7 @@
   ]
  },
  {
-  "as": "**The network from Lille.** The Lille team published [a network for this problem in 2022](PROTOCOL.md#the-published-network-for-reference). It had learned from these {n} births and it reads a finished recording from both ends, so this is no fair race: here it noticed {%}% of the wrong seconds. On births it had not seen, its authors measured 53% of the false signals at about 1% false flags. At 1% this AI notices {%}% on its design births. The births and the rules differ, so the two can't be ranked, but the figures favour theirs.",
+  "as": "**The network from Lille.** The Lille team published [a network for this problem in 2022](PROTOCOL.md#the-published-network-for-reference). It had learned from these {n} births and it reads a finished recording from both ends, so this is no fair race: here it found {%}% of the wrong seconds. On births it had not seen, its authors measured 53% of the false signals at about 1% false flags. At 1% this AI finds {%}% on its design births. The births and the rules differ, so the two can't be ranked, but the figures favour theirs.",
   "from": [
    "experiments/births",
    "published_network/published_caught",
@@ -483,7 +483,7 @@
   ]
  },
  {
-  "as": "On the {n} design births, {%}% of the wrong seconds showed such a low number. Of the others, the AI noticed {%}% and the alarm {%}%, with equally many false flags overall. A stretch is caught when five seconds in a row are flagged in the finished recording. The AI's answer to that comes {n} seconds after the start at the earliest, so in a shorter stretch it comes after the end. On the design births this was so in {n} of the {n} it caught.",
+  "as": "On the {n} design births, {%}% of the wrong seconds showed such a low number. Of the others, the AI found {%}% and the alarm {%}%, with equally many false flags overall. A stretch is caught when five seconds in a row are flagged in the finished recording. The AI's answer to that comes {n} seconds after the start at the earliest, so in a shorter stretch it comes after the end. On the design births this was so in {n} of the {n} it caught.",
   "from": [
    "dev/births",
    "ordinary/design births, wrong seconds by the number on the screen/under 110/share_of_wrong",
