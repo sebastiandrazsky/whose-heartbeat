@@ -178,7 +178,7 @@ test('the birth offered as one nobody has seen is on the site, and not on the fi
   expect(library.clips.map((c) => c.id)).toContain(UNSEEN.birth);
   expect(library.cases.map((c) => c.clip)).not.toContain(UNSEEN.birth);
   expect(FINISHED).not.toContain(UNSEEN.birth);
-  expect(OFFERED).toBe('#review?birth=DopMHRTrain0198&at=974');
+  expect(OFFERED).toBe('#review?birth=DopMHRTrain0198&at=1064');
 });
 
 test('the birth offered as the next one is what the page and docs/JUDGING.md say about it', () => {
@@ -188,10 +188,22 @@ test('the birth offered as the next one is what the page and docs/JUDGING.md say
       Array.from({ length: m.to - m.from }, (_, k) => s.numbers(m.from + k).screen).filter((v) => v > 0),
     start = list.findIndex((m) => UNSEEN.at >= m.from && UNSEEN.at < m.to),
     rang = (m: { from: number; to: number }) => s.alarm.slice(m.from, m.to).reduce((a, b) => a + b, 0);
-  // It opens with moment 6 of 9, at the second the review would show there by itself.
-  expect([start + 1, list.length]).toEqual([6, 9]);
+  // It opens with moment 7 of 9, at the second the review would show there by itself.
+  expect([start + 1, list.length]).toEqual([7, 9]);
   expect(s.check(list[start]!).at).toBe(UNSEEN.at);
-  const four = list.slice(start);
+  // “The mother’s sensor is silent here”: one number in its last second, none in the others. So the simulated alarm has nothing to compare.
+  const first = list[start]!,
+    heard = Array.from({ length: first.to - first.from }, (_, k) => s.numbers(first.from + k).mother > 0);
+  expect(heard.lastIndexOf(true)).toBe(heard.length - 1);
+  expect(heard.filter(Boolean)).toHaveLength(1);
+  expect(rang(first)).toBe(0);
+  // The screen shows a normal number in every second. The electrode says: wrong in 63 seconds, right in 23.
+  expect(seconds(first).filter((v) => v >= 110 && v <= 160)).toHaveLength(first.to - first.from);
+  expect(s.check(first)).toMatchObject({ read: 109, wrong: 63, right: 23 });
+  // The AI flagged 64 of the 117 seconds and was unsure in the rest.
+  const drawn = [...s.drawn().slice(first.from, first.to)];
+  expect(['likely', 'unclear'].map((w) => drawn.filter((v) => v === w).length)).toEqual([64, 53]);
+  const four = list.slice(start - 1);
   for (const m of four) {
     const c = s.check(m),
       shown = seconds(m);
@@ -207,7 +219,7 @@ test('the birth offered as the next one is what the page and docs/JUDGING.md say
   expect(rang(four[0]!)).toBeGreaterThan(30);
   expect(four.slice(1).reduce((n, m) => n + rang(m), 0)).toBeLessThan(10);
   // “In moments 1, 2, 3 and 5 the electrode does not settle who was right.”
-  expect(list.slice(0, start).map((m) => truthOf(s.check(m)))).toEqual([
+  expect(list.slice(0, start - 1).map((m) => truthOf(s.check(m)))).toEqual([
     'mixed',
     'mixed',
     'mixed',

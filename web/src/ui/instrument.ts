@@ -543,11 +543,18 @@ export class Instrument {
           { class: 'later', x: this.X(p), y: top - 6, width: w, height: axis - top + 6 },
           this.tracks,
         );
+        // In a low chart the label of the usual range takes that place. Then the words stand above the marks.
+        const low = !narrow && this.bandTop < top + 16 && this.X(p) < end;
         if (w > 104)
-          svg('text', { class: 'later', x: this.X(p) + 8, y: top + 12 }, this.tracks).textContent =
-            'Still to decide';
+          svg(
+            'text',
+            { class: 'later', x: this.X(p) + 8, y: low ? y0 - 12 : top + 12 },
+            this.tracks,
+          ).textContent = 'Still to decide';
       }
-      for (const [a, z] of v.asking ? [] : stretches(v.from, pen, (s) => this.session.alarm[s] === 1))
+      for (const [a, z] of v.asking
+        ? []
+        : stretches(v.from, pen, (s) => this.session.alarm[s] === 1 && !this.hides(s)))
         block(a, z, y0, 14, 'full');
       const until = v.asking ? 0 : Math.min(this.end, Math.floor(judged) + (v.live ? 1 : 0), drawn.length);
       for (const [a, z] of stretches(v.from, until, (s) => drawn[s] === 'unclear' && !this.hides(s)))
@@ -868,21 +875,16 @@ export class Instrument {
       about = v.live ? this.session.live(v.at) : i;
     const [answer, note] = this.rows.ai.querySelectorAll<HTMLElement>('span,em');
     const [ring, before] = this.rows.alarm.querySelectorAll<HTMLElement>('span,em'),
-      told = v.words === 'sentence';
-    text(
-      ring,
-      v.asking
-        ? 'after you decide'
-        : i.alarm
-          ? 'ringing'
-          : told
-            ? this.rang(v.from, v.at, v.moment)
-            : 'not ringing',
-    );
-    text(before, !v.asking && !told && !i.alarm && this.box.column >= 280 ? ` at ${clock(v.at)}` : '');
+      told = v.words === 'sentence',
+      // Beside the chart of a small laptop the longer words would run over the edge.
+      wait = !this.box.narrow && this.box.column < 270 ? 'after you' : 'after you decide',
+      // In a stretch that is still to be decided the alarm keeps its answer back, like the AI.
+      mute = v.asking || this.hides(v.at);
+    text(ring, mute ? wait : i.alarm ? 'ringing' : told ? this.rang(v.from, v.at, v.moment) : 'not ringing');
+    text(before, !mute && !told && !i.alarm && this.box.column >= 280 ? ` at ${clock(v.at)}` : '');
     const quiet = v.asking || this.hides(about.second);
     if (quiet) {
-      text(answer, 'after you decide');
+      text(answer, wait);
       text(note, '');
     } else {
       text(answer, v.live && judged <= v.from ? 'listening' : this.says(about));
@@ -900,7 +902,7 @@ export class Instrument {
       );
     }
     this.root.classList.toggle('told', told);
-    this.rows.alarm.classList.toggle('on', i.alarm && !v.asking);
+    this.rows.alarm.classList.toggle('on', i.alarm && !mute);
     this.rows.ai.classList.toggle('on', !quiet && about.headline.includes('not the baby'));
     const x0 = beside ? cx + 24 : narrow ? 16 : left + plot + 22;
     move(this.rows.alarm, x0, this.rowY(0) - (narrow ? 34 : 10));
@@ -937,6 +939,6 @@ export class Instrument {
   /** The same second in words, for a screen reader. */
   spoken(i = this.now()): string {
     const n = (v: number, none: string) => (v > 0 ? String(Math.round(v)) : none);
-    return `${clock(i.second)}. Monitor ${n(i.screen, 'blank')}.${this.view.truth ? `${this.view.electrode && !this.hides(i.second) ? ` Baby’s electrode ${n(i.baby, 'no reading')}.` : ''} Mother’s pulse ${n(i.mother, 'no number')}. Simulated alarm ${this.view.asking ? 'after you decide' : i.alarm ? 'ringing' : 'not ringing'}. AI: ${this.view.asking || this.hides(i.second) ? 'answers after you decide' : `${this.says(i)}, answered ${this.session.late} seconds later`}.` : ''}`;
+    return `${clock(i.second)}. Monitor ${n(i.screen, 'blank')}.${this.view.truth ? `${this.view.electrode && !this.hides(i.second) ? ` Baby’s electrode ${n(i.baby, 'no reading')}.` : ''} Mother’s pulse ${n(i.mother, 'no number')}. Simulated alarm ${this.view.asking || this.hides(i.second) ? 'after you decide' : i.alarm ? 'ringing' : 'not ringing'}. AI: ${this.view.asking || this.hides(i.second) ? 'answers after you decide' : `${this.says(i)}, answered ${this.session.late} seconds later`}.` : ''}`;
   }
 }

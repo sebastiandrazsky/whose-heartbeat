@@ -153,7 +153,7 @@ export function opens(now: Open, mine: boolean, open: Open[], picked = false): s
       .filter(Boolean)
       .join(' ');
   if (picked)
-    return `We start with moment ${now.n}, picked by hand: its number is mostly normal, and the electrode can check it.${end ? ` ${end}.` : ''}`;
+    return `This moment was picked by hand. The mother’s sensor is silent here, so there is nothing to compare. That is the case the AI was made for.${end ? ` ${end}.` : ''}`;
   if (seen) return `${seen}${end ? `, so we start with moment ${now.n}. ${end}` : ''}.`;
   return end ? `We start with moment ${now.n}, because the electrode can check it. ${end}.` : '';
 }

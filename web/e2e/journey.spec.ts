@@ -1269,14 +1269,16 @@ test('review: decide on a moment, then the electrode answers, then save', async 
   });
   // Before the first decision the visitor learns that not every moment on the list is real, where a birth is chosen and, if there is room, above the record.
   const { all, 'under 5%': calm } = ordinary['design births, moments on the list'];
-  await expect(page.locator('.lede')).toContainText(
-    `in ${all.real} of ${all.checked} such moments, but only in ${calm.real} of ${calm.checked} where under 5% of the numbers were wrong.`,
+  await expect(page.locator('.archive .real')).toContainText(
+    `in ${all.real} of ${all.checked} moments on the list. In the births where under 5% of the numbers were wrong, it was only ${calm.real} of ${calm.checked}.`,
   );
+  await expect(page.locator('.archive .real')).toBeVisible();
   await expect(page.locator('.births tbody tr')).toHaveCount(library.clips.length);
-  await expect(page.locator('.births tbody tr').first()).toContainText('11 moments, 3 can be checked');
+  await expect(page.locator('.births tbody tr').nth(6)).toContainText('11 moments, 3 can be checked');
   // Someone without a recording of their own finds one to try, next to the button that opens it.
+  await page.getByRole('button', { name: 'Open your own file' }).click();
   const sample = page.waitForEvent('download');
-  await page.locator('.tools').getByRole('button', { name: 'Save an example table' }).click();
+  await page.locator('.own-files').getByRole('button', { name: 'Save an example table' }).click();
   expect(readFileSync((await (await sample).path())!, 'utf8')).toMatch(/^\S*belt,mother/);
   await page.goto('/#review?birth=DopMHRTrain0157&at=7160');
   await expect(page.getByText(/Whose heartbeat was on the screen\?/)).toBeVisible();
@@ -1473,32 +1475,37 @@ test('review: the birth offered as the next one opens with a normal number that 
   await page.getByRole('link', { name: 'Review a birth you have not seen' }).click();
   const because = page.locator('.because'),
     next = () => page.getByRole('button', { name: /^Next/ }).click();
-  await expect(page.getByText(/^Moment 6 of 9/)).toBeVisible();
+  await expect(page.getByText(/^Moment 7 of 9/)).toBeVisible();
   await expect(asks(page)).toBeVisible();
   await expect(because).toContainText(
-    'We start with moment 6, picked by hand: its number is mostly normal, and the electrode can check it. Moments 1 to 5 come at the end.',
+    'This moment was picked by hand. The mother’s sensor is silent here, so there is nothing to compare. That is the case the AI was made for. Moments 1 to 6 come at the end.',
   );
-  await expect(page.locator('.column')).toContainText('119');
-  await expect(page.locator('.column')).not.toContainText('83');
-  for (const [width, height] of isMobile
-    ? [[390, 844]]
-    : [
-        [1280, 720],
-        [1440, 900],
-      ]) {
-    await page.setViewportSize({ width, height });
-    for (const b of await page.locator('.dock .acts button').all())
-      await expect(b, `at ${width} by ${height}`).toBeInViewport({ ratio: 1 });
-  }
+  await expect(page.locator('.column')).toContainText('125');
+  await expect(page.locator('.column')).toContainText(
+    isMobile ? 'mother: none' : 'no number from the mother',
+  );
+  await expect(page.locator('.column')).not.toContainText('97');
   await page.getByRole('button', { name: /^The baby’s/ }).click();
   await expect(page.locator('.what')).toHaveText(
-    /^You decided: the baby’s\. The electrode disagrees: this was not the baby\. In 65 of the 73 wrong seconds the baby’s heart was slow: mostly around 83, lowest 76\.$/,
+    /^You decided: the baby’s\. The electrode disagrees: most of this was not the baby\. Where the number was wrong, the baby’s heart was slow: mostly around 97, lowest 78\.$/,
   );
-  await expect(page.locator('.column')).toContainText('83');
-  await expect(because).toContainText('The AI: likely not the baby.');
+  await expect(page.locator('.column')).toContainText('97');
+  await expect(because).toContainText(
+    'Of the 109 seconds it could check: 63 not the baby, 23 the baby, 23 too close to call. The AI: likely not the baby.',
+  );
   await expect(because).not.toContainText('only asks');
-  // The three after it can be checked as well. Then the first five come, as announced.
-  for (const k of [7, 8, 9, 1]) {
+  await expect(page.locator('.track').first()).toHaveText(/^Simulated alarm: not ringing/);
+  // The moment before it is on the chart too, still to be decided. Neither its alarm nor the AI's flags are drawn there yet.
+  expect(
+    await page.evaluate(() => {
+      const open = document.querySelector('.art rect.later')!.getBoundingClientRect();
+      return [...document.querySelectorAll('.art rect:is(.full, .half)')].filter(
+        (e) => e.getBoundingClientRect().left < open.right - 1,
+      ).length;
+    }),
+  ).toBe(0);
+  // The two after it can be checked as well. Then the others come from the first one on, as announced.
+  for (const k of [8, 9, 1]) {
     await next();
     await expect(page.getByText(new RegExp(`^Moment ${k} of 9`))).toBeVisible();
     await expect(because).not.toContainText('picked by hand');
@@ -1507,12 +1514,70 @@ test('review: the birth offered as the next one opens with a normal number that 
   // Whoever has begun there is not sent back to the start by the same address.
   await page.reload();
   await expect(page.getByText(/^You decided: the baby’s\./)).toBeVisible();
-  // Reached from the overview, the birth opens like every other.
+  // Without that moment in its address the birth opens like every other.
   await page.evaluate(() => sessionStorage.clear());
   await page.goto('about:blank');
   await page.goto('/#review?birth=DopMHRTrain0198');
   await expect(page.getByText(/^Moment 1 of 9/)).toBeVisible();
   await expect(because).not.toContainText('picked by hand');
+});
+
+test('review: the question, its chart and all five answers are in the window together', async ({
+  page,
+  isMobile,
+}) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [width, height] of isMobile
+    ? [
+        [390, 844],
+        [390, 664],
+      ]
+    : [
+        [1440, 900],
+        [1440, 800],
+        [1366, 650],
+        [1280, 800],
+        [1280, 720],
+        [1280, 680],
+        [1024, 768],
+      ]) {
+    const at = `at ${width} by ${height}`;
+    await page.setViewportSize({ width: width!, height: height! });
+    await page.goto('about:blank');
+    await page.goto('/#review?birth=DopMHRTrain0198&at=1064');
+    await expect(asks(page)).toBeVisible();
+    await expect(page.locator('.dock .acts button')).toHaveCount(5);
+    for (const b of await page.locator('.dock .acts button').all())
+      await expect(b, at).toBeInViewport({ ratio: 1 });
+    await expect(asks(page), at).toBeInViewport({ ratio: 1 });
+    // The answers never lie over the chart, and nothing beside it is cut off by the edge of the window.
+    const seen = await page.evaluate(() => {
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect(),
+        words = document.createRange();
+      words.selectNodeContents(document.querySelector('.track')!);
+      return {
+        over: box('.instrument').bottom - box('.dock').top,
+        top: box('.instrument').top,
+        right: words.getBoundingClientRect().right,
+      };
+    });
+    expect(seen.over, at).toBeLessThanOrEqual(1);
+    expect(seen.top, at).toBeGreaterThanOrEqual(0);
+    expect(seen.right, at).toBeLessThanOrEqual(width!);
+    // After the answer the name of the stretch before it does not lie under the label of the usual range either.
+    await page.getByRole('button', { name: /^The baby’s/ }).click();
+    await expect(page.locator('.what')).toContainText('You decided');
+    const met = await page.evaluate(() => {
+      const u = document.querySelector('.usual')!.getBoundingClientRect(),
+        later = [...document.querySelectorAll('.art text.later')].map((e) => e.getBoundingClientRect());
+      return later.filter(
+        (r) => r.left < u.right && r.right > u.left && r.top + 3 < u.bottom && r.bottom - 3 > u.top,
+      ).length;
+    });
+    expect(met, at).toBe(0);
+    await page.evaluate(() => sessionStorage.clear());
+  }
 });
 
 test('review: where the number is low, the page says why the AI only asks', async ({ page }) => {
@@ -1860,6 +1925,11 @@ test('review: a finished record can be seen, and leaves nothing behind', async (
   ).toBeVisible();
   await expect(
     page.getByText(
+      'Only the electrode on the baby’s head can show that a normal number hid a slow heart. It gave numbers for 14 of the 129 minutes. The AI alone can’t know it.',
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
       /^Outside the listed moments the AI flagged 36\sseconds and was unsure for 7\sminutes\. A mix-up can hide there too\.$/,
     ),
   ).toBeVisible();
@@ -1887,6 +1957,25 @@ test('review: a finished record can be seen, and leaves nothing behind', async (
   await expect(page.getByText(/^You decided 0 of 11/)).toBeVisible();
   await expect(note).toBeHidden();
 });
+
+test(
+  'review: a finished record has two printed pages, on A4 and on US Letter',
+  { tag: '@laptop' },
+  async ({ page }) => {
+    await page.goto(FINISHED);
+    await expect(page.locator('.sheet tbody tr')).toHaveCount(12);
+    for (const format of ['A4', 'Letter']) {
+      const pages = (await page.pdf({ format })).toString('latin1').match(/\/Type\s*\/Page\b/g);
+      expect(pages, format).toHaveLength(2);
+    }
+    // Where a longer record needs more pages, no paragraph is cut in two.
+    await page.emulateMedia({ media: 'print' });
+    const cut = await page
+      .locator('.sheet p, .sheet ~ .part p, .sheet tr')
+      .evaluateAll((all) => all.filter((e) => getComputedStyle(e).breakInside !== 'avoid').length);
+    expect(cut).toBe(0);
+  },
+);
 
 test('review: the example never replaces what someone decided, and says so once they change something', async ({
   page,
@@ -1943,17 +2032,60 @@ test('the slow heart was not counted twice: the first page leads to the seconds 
   expect(await stored(page)).toEqual([]);
 });
 
+test('the sheet of births: it says what to do first, and every name is a link one can see', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/#review');
+  await expect(page.locator('.lede')).toHaveText(
+    'Every mark is five minutes. Black: look again. Striped: can’t tell. Pick a birth and decide each moment yourself.',
+  );
+  const start = page.getByRole('link', { name: 'Start with Birth 10' }),
+    rows = page.locator('.births tbody tr');
+  await expect(start).toHaveClass(/solid/);
+  await expect(start).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.sheet-row').first()).toBeInViewport({ ratio: 1 });
+  // In the order the page names, and the ones it speaks of are marked.
+  await expect(page.getByLabel('Order')).toHaveValue('as');
+  await expect(page.getByLabel('Order').locator('option').first()).toHaveText('by number');
+  await expect(rows.locator('a')).toHaveText(library.clips.map((_, k) => `Birth ${k + 1}`));
+  await expect(rows.nth(6)).toContainText('the one from the first page');
+  await expect(rows.nth(9)).toContainText('picked by hand to start with');
+  const lines = await rows.locator('a').evaluateAll((all) =>
+    all.map((a) => {
+      const s = getComputedStyle(a);
+      return `${s.textDecorationLine} ${s.textDecorationColor === s.color}`;
+    }),
+  );
+  expect(new Set(lines)).toEqual(new Set(['underline true']));
+  // The rules for own files wait where files are chosen.
+  const rules = page.getByText('They stay on this computer.', { exact: false }),
+    opener = page.getByRole('button', { name: 'Open your own file' });
+  await expect(rules).toBeHidden();
+  await expect(opener).toHaveAttribute('aria-expanded', 'false');
+  if (isMobile) await opener.tap();
+  else await opener.press('Enter');
+  await expect(opener).toHaveAttribute('aria-expanded', 'true');
+  await expect(rules).toBeVisible();
+  // The button and the name in the list lead to the same moment.
+  await expect(rows.nth(9).locator('a')).toHaveAttribute('href', (await start.getAttribute('href'))!);
+  await start.click();
+  await expect(page.getByText(/^Moment 7 of 9/)).toBeVisible();
+  await expect(asks(page)).toBeVisible();
+});
+
 test('the sheet of births: a click on a line opens the birth at that minute', async ({ page }) => {
   await page.goto('/#review');
   await expect(page.locator('.births .inked')).toHaveCount(library.clips.length);
-  const row = page.locator('.sheet-row').first(),
-    box = (await row.boundingBox())!;
+  const row = page.locator('.sheet-row').nth(6);
+  await row.scrollIntoViewIfNeeded();
+  const box = (await row.boundingBox())!;
   const at = async (share: number) => {
     await row.click({ position: { x: box.width * share, y: 20 } });
     await expect(page).toHaveURL(/#review\?birth=.*&at=\d+/);
     return new URL(page.url()).hash.match(/at=(\d+)/)![1]!;
   };
-  // Birth 7 stands first. Its middle is quiet, its end is black: there the nearest listed moment opens.
+  // This is Birth 7. Its middle is quiet, its end is black: there the nearest listed moment opens.
   await expect(slider(page)).toHaveCount(0);
   const quiet = await at(0.5);
   await expect(slider(page)).toHaveValue(quiet);
@@ -2120,6 +2252,36 @@ test('own file: a real recording, a table, and files that do not work', async ({
   ).toBeVisible();
 });
 
+test('own file: what came of it is on the screen and has the keyboard, on a phone too', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#review');
+  await page.getByRole('button', { name: 'Open your own file' }).click();
+  const input = page.locator('#files'),
+    problems = page.locator('.problems'),
+    photo = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(90_000, 0xa7)]),
+    table = Buffer.from('belt,mother\n' + '140,80\n'.repeat(4 * 700));
+  for (const [name, buffer] of [
+    ['photo.jpg', photo],
+    ['small.jpg', photo.subarray(0, 20)],
+  ] as const) {
+    await input.setInputFiles([{ name, mimeType: 'image/jpeg', buffer }]);
+    await expect(problems).toHaveText(`${name}: This is not a recording. Choose a .fhrm or .csv file.`);
+    await expect(problems).toBeFocused();
+    await expect(problems).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText('Choose files')).toBeInViewport({ ratio: 1 });
+  }
+  // The births of the site are still there, and so is the way to another file.
+  await expect(page.locator('.births tbody tr')).toHaveCount(library.clips.length);
+  await input.setInputFiles([{ name: 'mine.csv', mimeType: 'text/csv', buffer: table }]);
+  const mine = page.getByRole('link', { name: 'mine', exact: true });
+  await expect(mine).toBeFocused();
+  await expect(mine).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.births tbody tr')).toHaveCount(1);
+  await expect(page.locator('.archive .state')).toBeInViewport({ ratio: 1 });
+  await expect(problems).toBeHidden();
+  await expect(page.getByLabel('Order').locator('option').first()).toHaveText('as you opened them');
+});
+
 test('own file without the mother’s sensor: it says so, offers what it is unsure about, and claims no more', async ({
   page,
 }) => {
@@ -2160,6 +2322,13 @@ test('own file without an electrode: the result is what the visitor decided, and
     result = page.locator('.sheet .danger');
   await expect(unchecked).toBeVisible();
   await expect(result).toBeHidden();
+  // What only the electrode can know is not claimed for the AI, and nothing is explained that this record does not hold.
+  await expect(
+    page.getByText(
+      'Only an electrode on the baby’s head could show that a normal number hid a slow heart. This recording has none, and the AI alone can’t know it.',
+    ),
+  ).toBeVisible();
+  await expect(page.locator('.sheet .notes')).not.toContainText('Hidden slow heart');
   await expect(page.getByText(/^Outside the listed moments the AI flagged/)).toBeVisible();
   await page.getByRole('button', { name: /^The mother’s/ }).click();
   await expect(result).toHaveText(

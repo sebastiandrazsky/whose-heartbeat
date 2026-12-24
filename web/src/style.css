@@ -1840,12 +1840,27 @@ td.quiet {
   gap: 8px 18px;
   margin-top: 22px;
 }
-.archive .tools p {
-  flex: 0 0 100%;
+.archive .lede {
   max-width: none;
-  padding-right: max(0px, 100% - 48em); /* a line of its own, but not a long one */
-  margin: 0;
+  text-wrap: pretty;
+}
+.archive .tools .plain {
+  margin: 0 -4px;
+}
+.own-files {
+  max-width: 48em;
+  margin-top: 14px;
   color: var(--soft);
+}
+.own-files .tools {
+  margin-top: 12px;
+  color: var(--ink);
+}
+.own-files details {
+  margin-top: 4px;
+}
+.problems:focus {
+  outline: none;
 }
 #files:focus-visible + label {
   outline: 3px solid var(--ink);
@@ -1860,6 +1875,10 @@ td.quiet {
   margin-top: 34px;
   min-height: 118px;
 }
+.real {
+  max-width: 44em;
+  margin-top: 26px;
+}
 .order {
   display: inline-flex;
   align-items: center;
@@ -1871,6 +1890,10 @@ td.quiet {
   align-items: center;
   gap: 4px 28px;
   margin-top: 26px;
+  scroll-margin-top: 16px;
+}
+.order select {
+  min-width: 0;
 }
 .waiting {
   margin-top: 18px;
@@ -1880,6 +1903,7 @@ td.quiet {
   padding: 0;
   margin-top: 16px;
   max-width: 44em;
+  scroll-margin-top: 16px;
 }
 .births {
   margin-top: 10px;
@@ -1899,10 +1923,11 @@ td.quiet {
   display: inline-flex;
   align-items: center;
   min-height: 30px;
-  text-decoration-color: transparent;
 }
-.births tr:hover th a {
-  text-decoration-color: currentColor;
+@media (hover: hover) and (pointer: fine) {
+  .births tr:hover th a {
+    text-decoration-thickness: 3px;
+  }
 }
 .births th .quiet {
   display: block;
@@ -2123,18 +2148,44 @@ summary {
   padding: 0 var(--edge) 6px var(--inset);
   color: var(--soft);
 }
+/* The chart takes what the question and its answers leave, so that all of them are in the window together. */
 .review .instrument {
-  height: clamp(330px, calc(100svh - 496px), 560px);
+  height: clamp(330px, calc(100svh - 500px), 560px);
 }
-@media (max-height: 799px) {
+@media (max-width: 1179px) and (min-height: 840px) {
+  .review .instrument {
+    height: clamp(300px, calc(100svh - 620px), 560px);
+  }
+}
+@media (max-height: 839px) {
   .intro {
     display: none;
   }
   .review .instrument {
-    height: clamp(270px, calc(100svh - 462px), 560px);
+    height: clamp(270px, calc(100svh - 458px), 560px);
   }
 }
+@media (max-height: 741px) {
+  .review .sky {
+    height: 36px;
+  }
+  .whole :is(.box, .boxes li) {
+    height: 24px;
+    min-height: 24px;
+  }
+  .review .hours {
+    height: 18px;
+  }
+  .review .instrument {
+    height: clamp(250px, calc(100svh - 428px), 560px);
+  }
+}
+/* In a window that is lower still the answers stay at its lower edge. */
 .dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--paper);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 4px 40px;
@@ -2218,6 +2269,12 @@ summary {
 @media (min-width: 1240px) {
   .dock:has(.open) .acts {
     flex-wrap: nowrap;
+  }
+}
+/* Without the letters of the keys all five answers fit into one row. */
+@media (max-width: 1239px) {
+  .dock:has(.open) kbd {
+    display: none;
   }
 }
 .dock .open {
@@ -2648,6 +2705,15 @@ thead .axis span:nth-child(3) {
     display: none;
   }
 }
+@media (min-width: 760px) and (max-width: 1179px) {
+  .head {
+    column-gap: 12px;
+  }
+  .head :is(.tally, .electrode) {
+    column-gap: 12px;
+    font-size: 15px;
+  }
+}
 /* below a small laptop the record becomes a list of cards */
 @media screen and (max-width: 1179px) {
   .sheet thead {
@@ -2911,7 +2977,7 @@ thead .axis span:nth-child(3) {
     right: 0;
   }
 }
-@media (max-width: 759px) and (max-height: 700px), (max-width: 379px) {
+@media (max-width: 759px) and (max-height: 620px), (max-width: 379px) {
   .dock {
     position: static;
   }
@@ -2950,7 +3016,7 @@ thead .axis span:nth-child(3) {
   }
   .paper {
     display: block;
-    margin-top: 24px;
+    margin-top: 12px;
   }
   :focus-visible {
     outline: none;
@@ -3006,7 +3072,36 @@ thead .axis span:nth-child(3) {
   }
   .sheet .notes {
     max-width: none;
+    margin-top: 12px;
     font-size: 14px;
+    line-height: 1.4;
+  }
+  .review .part p {
+    max-width: none;
+    break-inside: avoid;
+  }
+  .sheet .notes p + p {
+    margin-top: 6px;
+  }
+  /* What the marks mean stands on the last page in three columns, and no sentence goes on over the edge of a page. */
+  .sheet ~ .part {
+    margin-top: 20px;
+  }
+  .review .meanings {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0 24px;
+    margin-top: 8px;
+  }
+  .review .meanings li {
+    break-inside: avoid;
+  }
+  .sheet ~ .part p {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .sheet ~ .part h2 {
+    break-after: avoid;
   }
   .sheet .remark {
     order: -1;
