@@ -1,8 +1,10 @@
 [
  {
-  "as": "On {n} births it had never seen, my AI found **{%}% of the wrong seconds**. A simulated monitor alarm with the same share of false flags found {%}%.",
+  "as": "I tested it once, on {n} births it had never seen. When a normal number hid a slow heart, a simulated monitor alarm let **{%}%** of those seconds pass. My AI let **{%}%** pass. To the others it said \"likely not the baby\" or \"can't tell\". Of all wrong seconds it found **{%}%**, the alarm **{%}%**, with equally many false flags.",
   "from": [
    "test/births",
+   "test/all/rates/Simulated monitor alarm/danger_missed",
+   "test/all/rates/This model/danger_missed",
    "test/same_false_flags/0/model_caught",
    "test/same_false_flags/0/alarm_caught"
   ],
@@ -676,7 +678,7 @@
   ]
  },
  {
-  "as": "The list also misses some: {n} wrong stretches in the {n} births of the demo.",
+  "as": "The list also misses some: {n} wrong stretches, or parts of longer ones, in the {n} births of the demo.",
   "from": [
    "demo_list/stretches_left_out",
    "demo_list/births"
@@ -705,13 +707,18 @@
   ]
  },
  {
-  "as": "| All with {.%}% false flags | Wrong seconds found |\n|---|---|\n| Simulated monitor alarm | {%}% |\n| A rule that waits as long as my AI * | {%}% |\n| Boosted trees, a simpler AI * | {%}% |\n| **My AI** | **{%}%** |",
+  "as": "| {n} test births | {n} design births |\n|---|---|---|\n| Simulated monitor alarm | {%}% | {%}% |\n| A rule that waits as long as my AI | {%}% * | {%}% |\n| Boosted trees, a simpler AI | {%}% * | {%}% |\n| **My AI** | **{%}%** | **{%}%** |",
   "from": [
-   "test/same_false_flags/0/false_flag",
+   "test/births",
+   "opponents/births",
    "test/same_false_flags/0/alarm_caught",
+   "dev/same_false_flags/0/alarm_caught",
    "by_hand/caught/Patient rule",
+   "opponents/same_false_flags/0/caught/Patient rule",
    "by_hand/caught/Decision trees",
-   "test/same_false_flags/0/model_caught"
+   "opponents/same_false_flags/0/caught/Decision trees",
+   "test/same_false_flags/0/model_caught",
+   "opponents/same_false_flags/0/caught/This model"
   ],
   "in": [
    "README.md"
@@ -751,23 +758,11 @@
   ]
  },
  {
-  "as": "My AI found more in {n} births, the alarm in {n}, and in {n} they were equal.",
+  "as": "my AI found more in {n} births, the alarm in {n}, and in {n} they were equal",
   "from": [
    "test/same_false_flags_interval_95/births_where_more_was_caught_by/model",
    "test/same_false_flags_interval_95/births_where_more_was_caught_by/alarm",
    "test/same_false_flags_interval_95/births_where_more_was_caught_by/equal"
-  ],
-  "in": [
-   "README.md"
-  ]
- },
- {
-  "as": "For the {n} births I designed with, the same comparison is [stored](results/opponents.json): the rule found {%}%, the trees {%}% and my AI {%}%.",
-  "from": [
-   "opponents/births",
-   "opponents/same_false_flags/0/caught/Patient rule",
-   "opponents/same_false_flags/0/caught/Decision trees",
-   "opponents/same_false_flags/0/caught/This model"
   ],
   "in": [
    "README.md"
@@ -843,6 +838,18 @@
   ],
   "in": [
    "README.md"
+  ]
+ },
+ {
+  "as": "When a normal number hid a slow heart, a simulated alarm let {%}% of those seconds pass, my AI {%}%. Of all wrong seconds it found {%}%, the alarm {%}%, with equally many false flags",
+  "from": [
+   "test/all/rates/Simulated monitor alarm/danger_missed",
+   "test/all/rates/This model/danger_missed",
+   "test/same_false_flags/0/model_caught",
+   "test/same_false_flags/0/alarm_caught"
+  ],
+  "in": [
+   "docs/JUDGING.md"
   ]
  }
 ]

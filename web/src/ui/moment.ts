@@ -15,7 +15,7 @@ import { answered, boxes, spelled, stayed, without, type Guess } from './words';
 const many = (n: number) => n.toLocaleString('en-GB');
 /** What the page is about, in the words of someone who has never heard of it. */
 const FINDS =
-    'A birth monitor can show the mother’s heart as the baby’s. My AI finds those minutes afterwards.',
+    'A birth monitor can show the mother’s heart as the baby’s. My AI looks for those minutes afterwards.',
   /** The one place that explains the word. Everywhere else the page says electrode. */
   BLUE = 'Blue is the sensor on the baby’s head (electrode). My AI never saw it.',
   /** Beside a count like “29 of 31”, or it would be read as the usual result. */

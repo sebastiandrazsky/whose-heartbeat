@@ -13,9 +13,9 @@ const counts = JSON.parse(
   readFileSync(new URL('../public/data/counts.json', import.meta.url), 'utf8'),
 ) as Record<string, { wrong_seconds_near_the_mother: number; false_alarms_with_both_hearts_alike: number }>;
 const ordinary = JSON.parse(readFileSync(new URL('../public/data/ordinary.json', import.meta.url), 'utf8'));
-const { where_the_gain_is: gain } = JSON.parse(
+const { where_the_gain_is: gain, births: designed } = JSON.parse(
   readFileSync(new URL('../public/data/experiments.json', import.meta.url), 'utf8'),
-) as { where_the_gain_is: { false_flag: number } };
+) as { where_the_gain_is: { false_flag: number }; births: number };
 const stats = JSON.parse(readFileSync(new URL('../public/data/test.json', import.meta.url), 'utf8')) as {
   events: Record<string, { events: number; caught: number }>;
   all: { rates: Record<string, { false_flag: number; right_doubted: number }> };
@@ -529,12 +529,12 @@ test('the first screen and a shared link tell a stranger what goes wrong and wha
   for (const name of ['meta[name="description"]', 'meta[property="og:description"]'])
     await expect(page.locator(name)).toHaveAttribute(
       'content',
-      "During a birth, the heart monitor can pick up the mother's heartbeat and show it as the baby's. A baby in trouble then looks fine. This AI goes through the recording afterwards and finds those minutes, so that midwives and doctors can learn from them.",
+      "During a birth, the heart monitor can pick up the mother's heartbeat and show it as the baby's. A baby in trouble then looks fine. This AI goes through the recording afterwards and marks where this may have happened, so that midwives and doctors can learn from it.",
     );
   // Right under the headline, in view without scrolling.
   const says = page.locator('.task p');
   await expect(says).toHaveText(
-    'A birth monitor can show the mother’s heart as the baby’s. My AI finds those minutes afterwards. This birth is real.',
+    'A birth monitor can show the mother’s heart as the baby’s. My AI looks for those minutes afterwards. This birth is real.',
   );
   await expect(says).toHaveCSS('font-size', isMobile ? '16px' : '18px');
   for (const [width, height] of isMobile
@@ -1361,7 +1361,7 @@ test('every case tells the truth about its second, and no words overlap', async 
     await page.goto(`/#moment?case=${i + 1}`);
     // Before the answer there is no blue line, so nothing speaks of one.
     await expect(page.locator('.purpose')).toContainText(
-      'A birth monitor can show the mother’s heart as the baby’s. My AI finds those minutes afterwards. It does not warn during a birth, and that has never been tried.',
+      'A birth monitor can show the mother’s heart as the baby’s. My AI looks for those minutes afterwards. It does not warn during a birth, and that has never been tried.',
     );
     await expect(page.getByText(/Blue is/)).toHaveCount(0);
     await page.getByRole('button', { name: c.wrong ? 'The mother’s' : 'The baby’s', exact: true }).click();
@@ -2749,13 +2749,14 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
   await expect(page.locator('.all-wrong')).toContainText('58%');
   await expect(page.locator('.all-wrong')).toContainText('31%');
   const { events, all } = stats,
-    [alarm, reminded, ai] = Object.keys(events),
+    [alarm, , ai] = Object.keys(events),
     share = (v: number) => `${(v * 100).toFixed(1)}%`,
-    came = ordinary['design births, when the answer to a caught stretch came'];
+    came = ordinary['design births, when the answer to a caught stretch came'],
+    hidden = ordinary['design births, a normal number over a slow heart']['This model'];
   // The same result in three pairs of numbers. Each says at which settings it holds, and the last one is the price.
   const [same] = stats.same_false_flags;
   await expect(page.locator('.figures li')).toHaveText([
-    `${Math.round(all.rates[ai].danger_missed * 100)}% against ${Math.round(all.rates[alarm].danger_missed * 100)}%of the seconds in which a normal number hid a slow heart passed my AI and the simulated alarm without a flag or a “can’t tell”. An alarm that also reports a silent sensor lets ${Math.round(all.rates[reminded].danger_missed * 100)}% pass.`,
+    `${Math.round(all.rates[ai].danger_missed * 100)}% against ${Math.round(all.rates[alarm].danger_missed * 100)}%of the seconds in which a normal number hid a slow heart passed my AI and the simulated alarm without a flag or a “can’t tell”. On the ${designed} births used to design it, my AI flagged ${Math.round(hidden.flagged * 100)}% of such seconds and said “can’t tell” in ${Math.round(hidden.cannot_tell * 100)}%.`,
     `${events[ai].caught} against ${events[alarm].caught}of ${events[ai].events} wrong stretches of 15 seconds or more caught by my AI and the alarm, with the settings of this site.`,
     `${share(all.rates[ai].false_flag)} against ${share(all.rates[alarm].false_flag)}of the correct seconds were flagged by mistake. My AI also answered ${Math.round(all.rates[ai].right_doubted * 100)}% of them with “can’t tell”.`,
   ]);
