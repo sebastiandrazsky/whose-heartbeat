@@ -34,6 +34,10 @@ interface Opponents {
     false_flag: number;
     caught: { 'Patient rule': number; 'Decision trees': number; 'This model': number };
   }[];
+  looking_both_ways: {
+    tried: unknown[];
+    same_false_flags: { caught: { 'Rule that looks both ways': number } }[];
+  };
 }
 
 const ALARM = 'Simulated monitor alarm',
@@ -165,6 +169,9 @@ interface Ordinary {
     'under 110' | '110 or more',
     { share_of_wrong: number; alarm_caught: number; model_caught: number }
   >;
+  'design births, a normal number over a slow heart': {
+    'This model': { flagged: number; cannot_tell: number; passed: number };
+  };
   'design births, when the answer to a caught stretch came': {
     shortest_delay_s: number;
     'after 30 seconds without a wrong number': { caught: number; answered_after_the_end: number };
@@ -198,6 +205,7 @@ export async function resultsView(
     a = r.all.rates[ALARM],
     reminder = r.all.rates[REMINDER],
     events = [r.events[ALARM], r.events[MODEL]],
+    ahead = tried.looking_both_ways,
     dev = tried.same_false_flags[0];
   // How often a quiet answer is wrong: wrong seconds let through, as a share of all seconds let through.
   const quiet = (x: Rates) =>
@@ -217,6 +225,7 @@ export async function resultsView(
     gap = ordinary['design births, close to a line across a gap in her pulse'],
     shown = ordinary['design births, wrong seconds by the number on the screen'],
     came = ordinary['design births, when the answer to a caught stretch came'],
+    hidden = ordinary['design births, a normal number over a slow heart'][MODEL],
     fresh = came['after 30 seconds without a wrong number'],
     /** From a second to the end of the wait for its answer, as in the replay on the first page. */
     first = store.delay + HOLD_SECONDS + 1;
@@ -589,6 +598,13 @@ export async function resultsView(
                   cost: `${one(dev.false_flag)} for both`,
                 },
                 {
+                  name: 'A rule that sees the whole recording',
+                  note: `best of ${ahead.tried.length} settings. My AI sees only 18 seconds ahead`,
+                  alarm: ahead.same_false_flags[0].caught['Rule that looks both ways'],
+                  model: dev.caught[MODEL],
+                  cost: `${one(dev.false_flag)} for both`,
+                },
+                {
                   name: 'Boosted trees',
                   note: 'too close to call on so few births',
                   alarm: dev.caught['Decision trees'],
@@ -644,7 +660,7 @@ export async function resultsView(
             h(
               'p',
               { class: 'under' },
-              `The most misleading seconds look normal: 110 or more on the screen, the baby under 100. There were ${Math.round(m.minutes.danger)} minutes of them. Of these my AI let ${pct(m.danger_missed)} pass as the baby’s, the alarm ${pct(a.danger_missed)}, or ${pct(reminder.danger_missed)} if it also reports a silent sensor. The price is a second look: of the correct seconds my AI flagged ${one(m.false_flag)} by mistake, and in ${pct(m.right_doubted)} it said “can’t tell”. The settings of this site were fixed beforehand on the design births.`,
+              `The most misleading seconds look normal: 110 or more on the screen, the baby under 100. There were ${Math.round(m.minutes.danger)} minutes of them. Of these my AI let ${pct(m.danger_missed)} pass as the baby’s, the alarm ${pct(a.danger_missed)}, or ${pct(reminder.danger_missed)} if it also reports a silent sensor. The price is a second look: of the correct seconds my AI flagged ${one(m.false_flag)} by mistake, and in ${pct(m.right_doubted)} it said “can’t tell”. The settings of this site were fixed beforehand on the design births. On those, my AI flagged ${pct(hidden.flagged)} of such seconds, said “can’t tell” in ${pct(hidden.cannot_tell)} and let ${pct(hidden.passed)} pass.`,
             ),
           ),
 
