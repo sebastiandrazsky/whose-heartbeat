@@ -34,17 +34,17 @@
   ]
  },
  {
-  "as": "nearly all false flags of the alarm are such seconds ([{%}% on the {n} births](results/counts.json))",
+  "as": "nearly all false flags of the alarm are such seconds ([{%}% on the {n} births](../results/counts.json))",
   "from": [
    "counts/locked births/false_alarms_with_both_hearts_alike",
    "test/births"
   ],
   "in": [
-   "README.md"
+   "docs/METHOD.md"
   ]
  },
  {
-  "as": "The test covers {n} births the AI had never seen. The result comes from one scoring run after everything was fixed. Later runs only repeated it, and [the protocol](docs/PROTOCOL.md#log) lists what else was looked at. Each birth was read by one of five networks that had been trained without it, though with the other 40 test births. For {n} minutes belt and electrode were close enough or far enough apart to say who was right. In {n} of these minutes the screen was wrong, spread over {n} births. Wrong means more than 20 beats away from the electrode. The cause can be the mother's pulse, a slow heart counted twice, or noise.",
+  "as": "The test covers {n} births the AI had never seen. The result comes from one scoring run after everything was fixed. Later runs only repeated it, and [the protocol](PROTOCOL.md#log) lists what else was looked at. Each birth was read by one of five networks that had been trained without it, though with the other 40 test births. For {n} minutes belt and electrode were close enough or far enough apart to say who was right. In {n} of these minutes the screen was wrong, spread over {n} births. Wrong means more than 20 beats away from the electrode. The cause can be the mother's pulse, a slow heart counted twice, or noise.",
   "from": [
    "test/births",
    "test/all/rates/This model/minutes/wrong+test/all/rates/This model/minutes/right",
@@ -52,7 +52,7 @@
    "test/births_with_a_mixup"
   ],
   "in": [
-   "README.md"
+   "docs/METHOD.md"
   ]
  },
  {
@@ -64,7 +64,8 @@
    "test/same_false_flags/0/false_flag"
   ],
   "in": [
-   "README.md"
+   "README.md",
+   "docs/METHOD.md"
   ]
  },
  {
@@ -76,7 +77,7 @@
    "test/same_false_flags_interval_95/model_caught/1"
   ],
   "in": [
-   "README.md"
+   "docs/METHOD.md"
   ]
  },
  {
@@ -89,7 +90,8 @@
    "ordinary/locked births/under 5%/model_false"
   ],
   "in": [
-   "README.md"
+   "README.md",
+   "docs/METHOD.md"
   ]
  },
  {
@@ -101,11 +103,11 @@
    "ordinary/locked births, up to 5% false flags/false_flag"
   ],
   "in": [
-   "README.md"
+   "docs/METHOD.md"
   ]
  },
  {
-  "as": "In the {n} design births with under 5% of the checked seconds wrong, the list held {n} moments in {n} hours, the electrode could check {n} of them, and only {n} were real: the screen was wrong for at least half of the checked time. In {n} it was not wrong for a single second. On all {n} design births, [{n} of {n}](results/ordinary.json) were real.",
+  "as": "In the {n} design births with under 5% of the checked seconds wrong, the list held {n} moments in {n} hours, the electrode could check {n} of them, and only {n} were real: the screen was wrong for at least half of the checked time. In {n} it was not wrong for a single second. On all {n} design births, [{n} of {n}](../results/ordinary.json) were real.",
   "from": [
    "ordinary/design births, moments on the list/under 5%/births",
    "ordinary/design births, moments on the list/under 5%/moments",
@@ -118,7 +120,7 @@
    "ordinary/design births, moments on the list/all/checked"
   ],
   "in": [
-   "README.md"
+   "docs/METHOD.md"
   ]
  },
  {
@@ -131,7 +133,7 @@
    "ordinary/design births, without seconds with both hearts alike/model_caught_at_one_percent"
   ],
   "in": [
-   "README.md"
+   "docs/METHOD.md"
   ]
  },
  {
@@ -231,7 +233,7 @@
    "test/same_false_flags_while_her_sensor_gives_a_number/0/false_flag"
   ],
   "in": [
-   "README.md"
+   "docs/METHOD.md"
   ]
  },
  {
@@ -243,7 +245,8 @@
    "test/all/rates/This model/false_flag"
   ],
   "in": [
-   "README.md"
+   "README.md",
+   "docs/METHOD.md"
   ]
  },
  {
@@ -259,7 +262,7 @@
    "test/events/Simulated monitor alarm/caught"
   ],
   "in": [
-   "README.md"
+   "docs/METHOD.md"
   ]
  },
  {
@@ -274,7 +277,7 @@
    "test/all/rates/Simulated alarm plus 'her sensor is off' reminder/danger_missed"
   ],
   "in": [
-   "README.md"
+   "docs/METHOD.md"
   ]
  },
  {
@@ -286,7 +289,7 @@
    "test/all/rates/Simulated alarm plus 'her sensor is off' reminder/right_doubted"
   ],
   "in": [
-   "README.md"
+   "docs/METHOD.md"
   ]
  },
  {
@@ -296,7 +299,7 @@
    "test/all/rates/Simulated monitor alarm/slow_baby_flagged"
   ],
   "in": [
-   "README.md"
+   "docs/METHOD.md"
   ]
  },
  {
@@ -308,7 +311,7 @@
    "test/sensor on/rates/This model/false_flag"
   ],
   "in": [
-   "README.md"
+   "docs/METHOD.md"
   ]
  },
  {
@@ -320,7 +323,7 @@
    "test/same_false_flags/0/false_flag"
   ],
   "in": [
-   "README.md"
+   "docs/METHOD.md"
   ]
  },
  {
@@ -332,7 +335,7 @@
    "test/by_birth/without_largest/model_false"
   ],
   "in": [
-   "README.md"
+   "docs/METHOD.md"
   ]
  },
  {
@@ -349,11 +352,11 @@
    "experiments/five_minute_record/alarm/told apart/blocks"
   ],
   "in": [
-   "README.md"
+   "docs/METHOD.md"
   ]
  },
  {
-  "as": "If it counted until the mother's sensor had been silent for a minute, the {n} of {n} would be [{n} of {n}](results/counts.json).",
+  "as": "If it counted until the mother's sensor had been silent for a minute, the {n} of {n} would be [{n} of {n}](../results/counts.json).",
   "from": [
    "counts/design births, blocks the alarm clears/as scored/with_a_mixup",
    "counts/design births, blocks the alarm clears/as scored/blocks",
@@ -361,7 +364,7 @@
    "counts/design births, blocks the alarm clears/until her sensor was silent for a minute/blocks"
   ],
   "in": [
-   "README.md"
+   "docs/METHOD.md"
   ]
  },
  {
@@ -399,7 +402,7 @@
   ]
  },
  {
-  "as": "**Stronger opponents**, tested on the {n} design births and not on the 50: with the AI's waiting time and the best of 72 settings the alarm reached {%}%, boosted trees on the same inputs {%}% and the network {%}%, so trees and network are too close to call on so few births ([`results/opponents.json`](results/opponents.json)). When the mother's pulse arrives {n} seconds late, the alarm drops from {%}% to {%}% and the network from {%}% to {%}% ([`results/experiments.json`](results/experiments.json)).",
+  "as": "**Stronger opponents**, tested on the {n} design births and not on the 50: with the AI's waiting time and the best of 72 settings the alarm reached {%}%, boosted trees on the same inputs {%}% and the network {%}%, so trees and network are too close to call on so few births ([`results/opponents.json`](../results/opponents.json)). When the mother's pulse arrives {n} seconds late, the alarm drops from {%}% to {%}% and the network from {%}% to {%}% ([`results/experiments.json`](../results/experiments.json)).",
   "from": [
    "opponents/births",
    "opponents/same_false_flags/0/caught/Patient rule",
@@ -412,11 +415,11 @@
    "experiments/late_finger_clip/4/model_caught"
   ],
   "in": [
-   "README.md"
+   "docs/METHOD.md"
   ]
  },
  {
-  "as": "**Where the gain comes from**, on the same {n} births: while the screen was within 10 beats of the mother's pulse, comparing the two numbers was just as good (alarm {%}%, AI {%}%). But that was only {%}% of the wrong seconds here (on the 50 test births it was {%}%, [counted](results/counts.json) from the recorded numbers). In another {%}% her sensor gave a number and the screen was further away: alarm {%}%, AI {%}%. In {%}% her sensor gave no number: alarm {%}%, AI {%}%. That includes the {%}% in which the screen was within 10 beats of a straight line across a gap of up to five minutes in her pulse. The line is only an estimate. There the AI noticed {%}%, but also flagged {%}% of the correct seconds as close to it, against {.%}% of all.",
+  "as": "**Where the gain comes from**, on the same {n} births: while the screen was within 10 beats of the mother's pulse, comparing the two numbers was just as good (alarm {%}%, AI {%}%). But that was only {%}% of the wrong seconds here (on the 50 test births it was {%}%, [counted](../results/counts.json) from the recorded numbers). In another {%}% her sensor gave a number and the screen was further away: alarm {%}%, AI {%}%. In {%}% her sensor gave no number: alarm {%}%, AI {%}%. That includes the {%}% in which the screen was within 10 beats of a straight line across a gap of up to five minutes in her pulse. The line is only an estimate. There the AI noticed {%}%, but also flagged {%}% of the correct seconds as close to it, against {.%}% of all.",
   "from": [
    "experiments/births",
    "experiments/where_the_gain_is/wrong_seconds/the screen is within 10 beats of her/alarm_caught",
@@ -435,18 +438,18 @@
    "experiments/where_the_gain_is/false_flag"
   ],
   "in": [
-   "README.md"
+   "docs/METHOD.md"
   ]
  },
  {
-  "as": "**The network from Lille.** The Lille team published [a network for this problem in 2022](docs/PROTOCOL.md#the-published-network-for-reference). It had learned from these {n} births and it reads a finished recording from both ends, so this is no fair race: here it noticed {%}% of the wrong seconds. On births it had not seen, its authors measured 53% of the false signals at about 1% false flags. At 1% this AI notices {%}% on its design births. The births and the rules differ, so the two can't be ranked, but the figures favour theirs.",
+  "as": "**The network from Lille.** The Lille team published [a network for this problem in 2022](PROTOCOL.md#the-published-network-for-reference). It had learned from these {n} births and it reads a finished recording from both ends, so this is no fair race: here it noticed {%}% of the wrong seconds. On births it had not seen, its authors measured 53% of the false signals at about 1% false flags. At 1% this AI notices {%}% on its design births. The births and the rules differ, so the two can't be ranked, but the figures favour theirs.",
   "from": [
    "experiments/births",
    "published_network/published_caught",
    "experiments/where_the_gain_is/at_one_percent_false_flags"
   ],
   "in": [
-   "README.md"
+   "docs/METHOD.md"
   ]
  },
  {
@@ -468,7 +471,7 @@
    "ordinary/design births, when the answer to a caught stretch came/after 30 seconds without a wrong number/caught"
   ],
   "in": [
-   "README.md"
+   "docs/METHOD.md"
   ]
  },
  {
@@ -483,17 +486,17 @@
    "ordinary/design births, when the answer to a caught stretch came/all/caught"
   ],
   "in": [
-   "README.md"
+   "docs/METHOD.md"
   ]
  },
  {
-  "as": "In the {n} births of the demo the electrode shows [{n} more](results/demo_list.json) wrong stretches of 15 seconds or longer",
+  "as": "In the {n} births of the demo the electrode shows [{n} more](../results/demo_list.json) wrong stretches of 15 seconds or longer",
   "from": [
    "demo_list/births",
    "demo_list/stretches_left_out"
   ],
   "in": [
-   "README.md"
+   "docs/METHOD.md"
   ]
  },
  {

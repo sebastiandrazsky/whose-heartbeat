@@ -195,18 +195,20 @@ const files = {
         need(readFileSync(join(root, f), 'utf8').includes(text), `${f} does not say "${text}"`);
       covered.add(text);
     }
-    // A percentage in the README that no claim covers could be anything. A sentence that links its paper is covered by the paper.
-    const loose = [
-      ...readFileSync(join(root, 'README.md'), 'utf8')
-        .split(/(?<=\.\)?) /)
-        .filter((t) => !t.includes('https://doi.org/'))
-        .join(' ')
-        .replace(/\]\([^)]*\)/g, ']') // the %20 in a web address is no percentage
-        .matchAll(/\d+(?:\.\d+)?%/g),
-    ]
-      .map((m) => m[0])
-      .filter((p) => ![...covered].some((t) => t.includes(p)));
-    need(!loose.length, `README.md has percentages without evidence: ${loose.join(', ')}`);
+    // A percentage in the README or on the method page that no claim covers could be anything. A sentence that links its paper is covered by the paper.
+    for (const page of ['README.md', 'docs/METHOD.md']) {
+      const loose = [
+        ...readFileSync(join(root, page), 'utf8')
+          .split(/(?<=\.\)?) /)
+          .filter((t) => !t.includes('https://doi.org/'))
+          .join(' ')
+          .replace(/\]\([^)]*\)/g, ']') // the %20 in a web address is no percentage
+          .matchAll(/\d+(?:\.\d+)?%/g),
+      ]
+        .map((m) => m[0])
+        .filter((p) => ![...covered].some((t) => t.includes(p)));
+      need(!loose.length, `${page} has percentages without evidence: ${loose.join(', ')}`);
+    }
     // The page fills its figures from the same files. One typed into a sentence would keep its old value when the result changes.
     const typed = readdirSync(join(root, 'web/src/ui')).flatMap((f) =>
       [
@@ -232,10 +234,28 @@ const files = {
       need(readme.toLowerCase().includes(word.toLowerCase()), `README.md does not mention "${word}"`);
     const open = readme.match(/LINK_[A-Z]+|[A-Z]+_BLOCK|\d?XX\b/);
     need(!open, `README.md still has the placeholder ${open?.[0]}`);
-    for (const [, path] of readme.matchAll(/\]\((?!https?:|#)([^)]+)\)/g))
-      need(existsSync(join(root, path.split('#')[0])), `README.md points to ${path}, which does not exist`);
+    const pages = ['README.md', ...readdirSync(join(root, 'docs')).map((f) => `docs/${f}`)].filter((f) =>
+      f.endsWith('.md'),
+    );
+    for (const page of pages)
+      for (const [, link] of readFileSync(join(root, page), 'utf8').matchAll(/\]\((?!https?:)([^)\s]+)\)/g)) {
+        const [path, part] = link.split('#');
+        const file = path ? join(root, page, '..', decodeURI(path)) : join(root, page);
+        need(existsSync(file), `${page} points to ${link}, which does not exist`);
+        if (part) need(headings(file).includes(part), `${page} points to ${link}, which is no heading there`);
+      }
   },
 };
+
+/** The addresses GitHub gives to the headings of a page. */
+function headings(file) {
+  return [...readFileSync(file, 'utf8').matchAll(/^#+ (.+)$/gm)].map(([, h]) =>
+    h
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N} _-]/gu, '')
+      .replaceAll(' ', '-'),
+  );
+}
 
 function video(path) {
   need(path && existsSync(path), 'the demo video is missing');
