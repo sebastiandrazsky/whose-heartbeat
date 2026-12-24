@@ -19,6 +19,7 @@ How each row was checked, on 24 December 2026:
 | 44 minutes | The average delay in these 13, as the experts estimated it (44.2, give or take 21.9) | same, Results | abstract |
 | Three experts, two hours, ten minutes | They went through the last two hours of every birth in steps of ten minutes, each on their own | same, Methods | abstract |
 | No sign that staff had noticed | The medical records showed no recognition of the mix-up | same, Results | abstract |
+| Such harm may be preventable | The authors' conclusion: by teaching staff about the mix-up and by routinely using technologies that detect it | same, Conclusion | abstract |
 
 ## Births and monitors
 

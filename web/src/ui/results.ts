@@ -292,7 +292,7 @@ export async function resultsView(
         figure(
           pct(m.danger_missed),
           `against ${pct(a.danger_missed)}`,
-          `of the seconds in which a normal number hid a slow heart passed without a word from my AI and the simulated alarm. An alarm that also reports a silent sensor lets ${pct(reminder.danger_missed)} pass.`,
+          `of the seconds in which a normal number hid a slow heart passed without a word from my AI and the simulated alarm. An alarm that also reports a silent sensor lets ${pct(reminder.danger_missed)} pass. Many of the rest are only “can’t tell”: on the ${extra.births} births used to design it, my AI flagged ${pct(hidden.flagged)} of them and couldn’t tell in ${pct(hidden.cannot_tell)}.`,
         ),
         figure(
           `${events[1].caught}`,
@@ -327,6 +327,12 @@ export async function resultsView(
           fault(
             'It misses most wrong numbers that look normal',
             `Where the wrong number was 110 or more, my AI found ${pct(shown['110 or more'].model_caught)} and the alarm ${pct(shown['110 or more'].alarm_caught)}. Counted on the ${extra.births} births used to design it.`,
+          ),
+          fault(
+            'Stronger opponents come closer',
+            `Later, outside the plan, two more were run on the same ${r.births} births, with as many false flags. A rule that waits as long as my AI found ${pct(onTest.caught['Patient rule'])} of the wrong seconds, and boosted trees, a simpler AI, ${pct(onTest.caught['Decision trees'])}. My AI found ${pct(r.same_false_flags[0].model_caught)}. Its lead over the trees could be chance. `,
+            toPart('opponents', 'How they were compared'),
+            '.',
           ),
           fault(
             'One hospital, one make of monitor',

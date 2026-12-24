@@ -1029,7 +1029,7 @@ export async function momentView(
       h(
         'p',
         {},
-        'I can’t go back to that birth. The births here are others, from public recordings. My AI goes back through them.',
+        'I can’t go back to that birth, and I don’t claim that this project would have helped. The births here are others, from public recordings. My AI goes back through them.',
       ),
     ),
   );

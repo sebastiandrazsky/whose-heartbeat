@@ -10,6 +10,10 @@
 
 [What these examples show, counted](METHOD.md#the-examples-on-the-page-counted). [A word you don't know?](GLOSSARY.md)
 
+## What is new here
+
+Networks for this mix-up exist, and for a finished recording the one the Lille team published in 2022 is probably the stronger detector. New are 75 births in which belt and electrode belong together, a test that anyone can repeat with the baby's own electrode as the judge, and a review in which a person decides before the AI speaks. [How the two networks compare](METHOD.md#results).
+
 ## The five criteria, and where the proof is
 
 | Criterion | What to look at | Proof |

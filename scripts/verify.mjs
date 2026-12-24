@@ -172,7 +172,9 @@ const files = {
         ].map((n) => [n, json(root, `results/${n}.json`)]),
       ),
       claims = json(root, 'claims.json'),
-      covered = new Set();
+      covered = {};
+    // The one exception: the later run of two other methods on the test births. Its output was not kept, its figures were noted by hand in docs/PROTOCOL.md.
+    results.by_hand = json(root, 'web/src/core/data/opponents_on_test.json');
     need(claims.length >= 8, 'claims.json lists too few numbers');
     for (const c of claims) {
       // The whole sentence is filled again from the results and must stand in the text like that.
@@ -191,22 +193,23 @@ const files = {
             : (v * 100).toFixed(1);
       });
       need(k === values.length, `the claim "${c.as}" has ${values.length} numbers and ${k} places for them`);
-      for (const f of c.in)
+      for (const f of c.in) {
         need(readFileSync(join(root, f), 'utf8').includes(text), `${f} does not say "${text}"`);
-      covered.add(text);
+        (covered[f] ??= []).push(text);
+      }
     }
-    // A percentage in the README or on the method page that no claim covers could be anything. A sentence that links its paper is covered by the paper.
+    // A percentage in the README or on the method page that stands outside every claim could be anything. A sentence that links its paper is covered by the paper.
     for (const page of ['README.md', 'docs/METHOD.md']) {
       const loose = [
-        ...readFileSync(join(root, page), 'utf8')
-          .split(/(?<=\.\)?) /)
+        ...covered[page]
+          .sort((a, b) => b.length - a.length)
+          .reduce((rest, claim) => rest.replaceAll(claim, ''), readFileSync(join(root, page), 'utf8'))
+          .split(/(?<=\.\)?) |\n/)
           .filter((t) => !t.includes('https://doi.org/'))
           .join(' ')
           .replace(/\]\([^)]*\)/g, ']') // the %20 in a web address is no percentage
           .matchAll(/\d+(?:\.\d+)?%/g),
-      ]
-        .map((m) => m[0])
-        .filter((p) => ![...covered].some((t) => t.includes(p)));
+      ].map((m) => m[0]);
       need(!loose.length, `${page} has percentages without evidence: ${loose.join(', ')}`);
     }
     // The page fills its figures from the same files. One typed into a sentence would keep its old value when the result changes.

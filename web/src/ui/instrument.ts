@@ -66,6 +66,9 @@ export interface View {
 
 /** The number on the screen is drawn hollow when the electrode shows that it is not the baby's. Before the electrode is shown, every number is solid. */
 const disproved = (i: Instant) => i.screen > 0 && i.baby > 0 && Math.abs(i.screen - i.baby) > RIGHT;
+/** The mother's sensor gave no number just now. For a minute the AI still counts on the last one, so its age is shown. */
+const silent = (ago: number | null): string =>
+  ago === null ? 'no number from the mother' : `mother’s last number: ${ago} s ago`;
 /** What the AI says about a second, as a sentence. */
 export function said(i: Instant): string {
   return i.headline === 'Reading' ? 'still reading' : i.headline[0].toLowerCase() + i.headline.slice(1);
@@ -847,7 +850,7 @@ export class Instrument {
             }[k]
           : {
               screen: narrow ? 'monitor: none' : 'no number on the monitor',
-              mother: narrow ? 'mother: none' : 'no number from the mother',
+              mother: narrow ? 'mother: none' : silent(this.session.since(i.second)),
               baby: narrow ? 'electrode: none' : 'no number from the electrode',
             }[k],
       );

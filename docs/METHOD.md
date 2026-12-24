@@ -25,7 +25,7 @@ It is made for the people who go back through a birth: midwives and doctors in a
 
 The list is a place to start, not a complete one. As a rule a moment needs 15 flagged seconds in one piece to get on it. If a five-minute block has that many only in shorter pieces, its longest piece is listed. In the 11 births of the demo the electrode shows [34 more](../results/demo_list.json) wrong stretches of 15 seconds or longer, and the page asks about them at the end. That is more than the 24 missed in the whole test below, because the rules differ: in the test, five flagged seconds in a row are enough.
 
-It needs no new hardware. It works with the numbers the monitor already stores: the belt, the mother's pulse and the contractions. The mother's pulse has to be in the recording. Where it is missing, the AI mostly says *can't tell*. In the demo that is the answer for almost a third of the five-minute marks. It opens files in the hospital's research format (`.fhrm`) and tables (`.csv`, four rows a second, columns `belt` and `mother`, and `contractions` and `electrode` if there are any). A column with the time of each row is only used to check the spacing. It is called `seconds`, `sec`, `time`, `t` or `timestamp`, with or without a unit in brackets, and holds seconds, milliseconds or a time of day. Your own files never leave your computer.
+It needs no new hardware. It works with the numbers the monitor already stores: the belt, the mother's pulse and the contractions. The mother's pulse has to be in the recording. Where it is missing, the AI mostly says *can't tell*. In the demo that is the answer for almost a third of the five-minute marks. It opens files in the hospital's research format (`.fhrm`) and tables (`.csv`, four rows a second, columns `belt` and `mother`, and `contractions` and `electrode` if there are any). A unit may follow each name in brackets, as in `belt (bpm)`. A column with the time of each row is only used to check the spacing. It is called `seconds`, `sec`, `time`, `t` or `timestamp`, and holds seconds, milliseconds or a time of day. Your own files never leave your computer.
 
 ### The examples on the page, counted
 
@@ -50,8 +50,8 @@ These births and moments were picked by hand. They show how the tool works and a
 
 | Answer | Meaning |
 |---|---|
-| Likely not the baby | The mother's sensor works, and the number on the screen is probably not the baby's. True for about seven of ten flagged seconds, on the 25 design births and on the 50 test births. In both, one second in eight was wrong. In births with fewer wrong numbers it is true less often. |
-| Possibly not the baby | The same without a number from the mother's sensor. True for about one in three. |
+| Likely not the baby | The mother's sensor gave a number within the last minute, and the number on the screen is probably not the baby's. True for about seven of ten flagged seconds, on the 25 design births and on the 50 test births. In both, one second in eight was wrong. In births with fewer wrong numbers it is true less often. |
+| Possibly not the baby | The same after her sensor had been silent for more than a minute. True for about one in three. |
 | Can't tell | The reading can't be trusted at this second. |
 | No mix-up found | The AI found no mix-up. It says nothing about the baby's health. |
 | Low number. No mix-up found | Under 110, and nothing in the numbers points to the mother. This is not a check of the baby's health. |

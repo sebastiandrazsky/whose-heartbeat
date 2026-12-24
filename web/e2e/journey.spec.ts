@@ -560,7 +560,7 @@ test('the last words of the first page say why it was built, far below the momen
   await expect(line.locator('p')).toHaveText([
     'I was there when someone was being born. The technology failed. They almost didn’t make it.',
     'I won’t say who it was, or what failed.',
-    'I can’t go back to that birth. The births here are others, from public recordings. My AI goes back through them.',
+    'I can’t go back to that birth, and I don’t claim that this project would have helped. The births here are others, from public recordings. My AI goes back through them.',
   ]);
   await expect(page.getByRole('heading', { name: /^Why not just compare the two numbers/ })).toBeVisible();
   // Nothing but the footer comes after it, and it is several screens away from the numbers.
@@ -1705,11 +1705,11 @@ test('review: the birth offered as the next one opens with a normal number that 
   await expect(page.getByText(/^Moment 7 of 9/)).toBeVisible();
   await expect(asks(page)).toBeVisible();
   await expect(because).toContainText(
-    'This moment was picked by hand. The mother’s sensor is silent here, and that is the case the AI was made for. Moments 1 to 6 come at the end. You can’t know this from the numbers alone. Say what you would believe.',
+    'This moment was picked by hand. The mother’s sensor is silent here, so there is no second number to compare. Moments 1 to 6 come at the end. You can’t know this from the numbers alone. Say what you would believe.',
   );
   await expect(page.locator('.column')).toContainText('125');
   await expect(page.locator('.column')).toContainText(
-    isMobile ? 'mother: none' : 'no number from the mother',
+    isMobile ? 'mother: none' : /mother’s last number: \d+ s ago/,
   );
   await expect(page.locator('.column')).not.toContainText('97');
   await page.getByRole('button', { name: /^The baby’s/ }).click();
@@ -2420,10 +2420,7 @@ test('a second visit to the list names the same hours in the same time', async (
 
 test('a connection that is gone for a while leaves nothing hanging', { tag: '@laptop' }, async ({ page }) => {
   // From the first page one birth is already there. Straight to the list, none is.
-  for (const [way, missing, said] of [
-    ['/', library.clips.length - 1, '10 of the 11 recordings could not be read. Check your connection.'],
-    ['/#review', library.clips.length, 'None of the recordings could be read. Check your connection.'],
-  ] as const) {
+  for (const way of ['/', '/#review']) {
     await page.goto('about:blank');
     if (way === '/') {
       await page.goto(way);
@@ -2435,8 +2432,19 @@ test('a connection that is gone for a while leaves nothing hanging', { tag: '@la
       await page.goto(way);
     }
     // The reason stands there once for all of them, with one button, and nothing leads to a birth that is not there.
-    await expect(page.locator('.archive .state')).toContainText(said);
-    await expect(page.getByText('Not read')).toHaveCount(missing);
+    const state = page.locator('.archive .state');
+    await expect(state).toContainText('could');
+    if (way === '/') {
+      // How many had come before the line was cut depends on the browser. The number has to fit the list.
+      const missing = await page.getByText('Not read').count();
+      expect(missing).toBeGreaterThan(library.clips.length / 2);
+      await expect(state).toContainText(
+        `${missing} of the ${library.clips.length} recordings could not be read. Check your connection.`,
+      );
+    } else {
+      await expect(state).toContainText('None of the recordings could be read. Check your connection.');
+      await expect(page.getByText('Not read')).toHaveCount(library.clips.length);
+    }
     await expect(page.getByText('Check your connection', { exact: false })).toHaveCount(1);
     const start = page.locator('.archive .tools .solid').first();
     await expect(start).toHaveAttribute('aria-disabled', 'true');
@@ -2742,7 +2750,7 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
   // The same result in three pairs of numbers. Each says at which settings it holds, and the last one is the price.
   const [same] = stats.same_false_flags;
   await expect(page.locator('.figures li')).toHaveText([
-    `${Math.round(all.rates[ai].danger_missed * 100)}% against ${Math.round(all.rates[alarm].danger_missed * 100)}%of the seconds in which a normal number hid a slow heart passed without a word from my AI and the simulated alarm. An alarm that also reports a silent sensor lets ${Math.round(all.rates[reminded].danger_missed * 100)}% pass.`,
+    `${Math.round(all.rates[ai].danger_missed * 100)}% against ${Math.round(all.rates[alarm].danger_missed * 100)}%of the seconds in which a normal number hid a slow heart passed without a word from my AI and the simulated alarm. An alarm that also reports a silent sensor lets ${Math.round(all.rates[reminded].danger_missed * 100)}% pass. Many of the rest are only “can’t tell”: on the 25 births used to design it, my AI flagged 39% of them and couldn’t tell in 49%.`,
     `${events[ai].caught} against ${events[alarm].caught}of ${events[ai].events} wrong stretches of 15 seconds or more caught by my AI and the alarm, with the settings of this site.`,
     `${share(all.rates[ai].false_flag)} against ${share(all.rates[alarm].false_flag)}of the correct seconds were flagged by mistake. My AI also answered ${Math.round(all.rates[ai].right_doubted * 100)}% of them with “can’t tell”.`,
   ]);

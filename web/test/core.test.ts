@@ -121,6 +121,10 @@ describe('recordings as a table', () => {
     expect(r.mother[1]).toBe(0);
     expect(r.electrode.some((v) => v > 0)).toBe(false);
   });
+  test('takes a unit in brackets after every name', () => {
+    const r = parseTable(rows('Seconds (s),Belt (bpm),Mother [bpm]', (i) => `${i / 4},${140 + (i % 3)},80`));
+    expect([r.belt[1], r.mother[1], r.doubt]).toEqual([141, 80, undefined]);
+  });
   test('silent seconds in a table with tabs keep their time', () => {
     const r = parseTable(
       rows('belt\tmother', (i) => (i >= 400 && i < 480 ? '\t' : `${140 + (i % 3)}\t80`), 600),

@@ -131,6 +131,11 @@ export class Session {
     const m = this.recording.mother;
     return [0, 1, 2, 3].some((k) => m[s * 4 + k] > 0);
   }
+  /** How many seconds ago her sensor sent its last number, as long as the AI still counts on it. Null after that. */
+  since(s: number): number | null {
+    for (let k = 0; k <= Math.min(s, this.policy.motherSilent); k++) if (this.fresh(s - k)) return k;
+    return null;
+  }
   /** The three numbers of one second. */
   readonly numbers = (s: number) => ({
     screen: this.screenAt(s),

@@ -32,7 +32,21 @@ const body = (x: number) =>
         Math.exp(round(x, 50, 56, 40, 0.72) / 2) +
         Math.exp(hill(x, 158, 50, 16) / 2),
     ),
-  NAVEL = 59;
+  NAVEL = 59,
+  /** The middle of her head and its size, on the scale of the belly. */
+  HEAD = { x: -58, r: 9.5 };
+/** Her head from the side, with the nose up. */
+const head = (zero: number, ground: number, unit: number): string => {
+  let d = '';
+  for (let a = 0; a < 360; a += 3) {
+    const nose = 0.2 * Math.exp(-(((a - 82) / 9) ** 2)),
+      far = HEAD.r * (1 + nose),
+      x = HEAD.x + far * Math.cos((a * Math.PI) / 180),
+      y = body(HEAD.x) + HEAD.r + far * Math.sin((a * Math.PI) / 180);
+    d += `${d ? 'L' : 'M'}${(zero + x * unit).toFixed(1)} ${(ground - y * unit).toFixed(1)}`;
+  }
+  return `${d}Z`;
+};
 
 /**
  * Two hearts and one sensor. It starts where the belt was in this birth, on the mother's heart. At the other place it hears what the electrode recorded in the same seconds.
@@ -71,6 +85,7 @@ export function find(
     art = document.createElementNS(NS, 'svg');
   art.setAttribute('aria-hidden', 'true');
   const skin = draw('path', 'skin'),
+    face = draw('path', 'skin'),
     ring = draw('circle', 'ring'),
     hers = draw('circle', 'hers'),
     his = draw('circle', 'his'),
@@ -164,6 +179,8 @@ export function find(
       d += `${p ? 'L' : 'M'}${p} ${(tall - 4 - (body(x) + hill(x, NAVEL, 1.6, 1.8)) * unit).toFixed(1)}`;
     }
     skin.setAttribute('d', d);
+    // Her head, resting on the same line, so that the hills read as a mother lying on her back. A phone has no room for it.
+    face.setAttribute('d', HEAD.x - HEAD.r > -zero / unit ? head(zero, tall - 4, unit) : '');
     for (const [e, k] of [
       [hers, 'mother'],
       [his, 'baby'],

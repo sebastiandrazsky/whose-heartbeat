@@ -387,6 +387,13 @@ export async function reviewView(
     now = m;
     again = false;
     if (m !== returned) returned = null;
+    // The address keeps the second, so that a reload comes back to this moment. A file of the visitor's own has no address.
+    if (move && asked.has('birth'))
+      history.replaceState(
+        null,
+        '',
+        `#review?birth=${encodeURIComponent(id)}${example ? '&example=1' : ''}&at=${at}`,
+      );
     show(
       at,
       !!m.missed || decided.has(m.from),

@@ -3,10 +3,10 @@ import { dropHolds, HZ, type Recording } from './recording';
 /**
  * A recording as a plain table, for monitors other than the one in the public data set.
  * One row for every quarter of a second. Columns: belt, mother, and if known contractions and electrode.
- * An optional column with the time of each row is only used to check the spacing. Empty cells mean the monitor showed nothing.
+ * An optional column with the time of each row is only used to check the spacing. Empty cells mean the monitor showed nothing. After every name a unit may follow in brackets.
  */
 const NAMES = ['belt', 'mother', 'contractions', 'electrode'] as const;
-/** What the column with the time may be called, the clearest name first. A unit may follow in brackets. */
+/** What the column with the time may be called, the clearest name first. */
 const TIMES = ['seconds', 'sec', 'time', 't', 'timestamp'];
 const bare = (name: string) => name.replace(/\s*[([].*[)\]]$/, '');
 
@@ -52,7 +52,7 @@ export function parseTable(text: string): Recording {
   const sep = [';', '\t', ','].find((c) => head.includes(c)) ?? ',',
     cells = (l: string) => l.split(sep).map((c) => c.trim().replace(/^"(.*)"$/, '$1'));
   const names = cells(head).map((c) => c.toLowerCase()),
-    column = (name: string) => names.indexOf(name);
+    column = (name: string) => names.findIndex((c) => bare(c) === name);
   if (column('belt') < 0 || column('mother') < 0)
     throw new Error('This table needs a first line with the column names belt and mother.');
   // With a semicolon or a tab between the cells, a comma may be the decimal sign.
@@ -105,7 +105,7 @@ export function parseTable(text: string): Recording {
   } else {
     // A time under another name, or only a counter: that is for the person to say.
     for (const [c, name] of names.entries()) {
-      if (NAMES.some((known) => known === name)) continue;
+      if (NAMES.some((known) => known === bare(name))) continue;
       const step = rise(times(c));
       if (!step || Math.abs(step * HZ - 1) <= 0.02) continue;
       const minutes = Math.round(n / HZ / 60);
