@@ -667,6 +667,19 @@ select {
 .purpose .source {
   display: none;
 }
+.purpose p + p {
+  margin-top: 10px;
+}
+/* the chart above says the same in the same words, but only to the eye */
+@media (min-width: 760px) {
+  .purpose .charted {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
 /* three lines at most: here the text under the chart says what the blue line is */
 @media (max-width: 1179px) {
   .caption .source {
@@ -791,6 +804,12 @@ select {
 .rest > :first-child .part,
 .rest > .part:first-child {
   margin-top: 44px;
+}
+
+/* one quiet line at the very end, above the footer */
+.why {
+  color: var(--soft);
+  font-size: 15px;
 }
 
 /* the main result: every wrong second of the test, a column for each birth */
@@ -1281,7 +1300,7 @@ h2.large {
 .settled ~ .made-up .picked {
   opacity: 1;
 }
-/* On a phone there is room for three words of it: a second line would push the buttons off the screen. The rest stands below them. */
+/* On a phone there is room for three words of it: a second line would push the belly further off the screen. The rest stands below it. */
 .picked .brief,
 .purpose .by-hand {
   display: none;
@@ -1298,9 +1317,11 @@ h2.large {
   left: var(--inset);
   margin-left: -4px;
 }
+/* wide enough for two lines on a laptop: a fourth would push the buttons beside it over the edge */
 .about {
+  flex: 1 1 27em;
+  max-width: 43em;
   margin-left: auto;
-  max-width: 25em;
   font-size: 17px;
   line-height: 1.35;
 }
@@ -1581,6 +1602,29 @@ h2.large {
   }
   .sought:not(.seeking) .caption {
     min-height: 0;
+  }
+  /* The answer has a way on, and it has to be in view. So the buttons stand right under the chart, and the belly below them. */
+  .sought:not(.seeking) {
+    display: flex;
+    flex-direction: column;
+  }
+  .sought:not(.seeking) .stage:not(.away, .running) {
+    display: contents;
+  }
+  .sought:not(.seeking) > .bar {
+    order: 1;
+    min-height: 120px;
+    align-content: flex-start;
+  }
+  .sought:not(.seeking) .made-up {
+    order: 2;
+  }
+  .sought:not(.seeking) .belly {
+    order: 3;
+    flex: none;
+  }
+  .sought:not(.seeking) > :is(.purpose, .problems, .rest) {
+    order: 4;
   }
   .belly {
     transition: margin-top 500ms var(--out);
@@ -2045,7 +2089,7 @@ summary {
   color: var(--soft);
 }
 .review .instrument {
-  height: clamp(330px, calc(100svh - 470px), 560px);
+  height: clamp(330px, calc(100svh - 496px), 560px);
 }
 @media (max-height: 799px) {
   .intro {
@@ -2108,6 +2152,30 @@ summary {
 .dock:has(.open) .acts {
   justify-content: flex-start;
   gap: 8px;
+}
+/* Three buttons beside the text would leave it too little room, so they stand under it, like the answers. */
+@media (min-width: 1180px) {
+  .dock:has(.offer) {
+    grid-template-columns: auto 1fr;
+    column-gap: 20px;
+  }
+  .dock:has(.offer) .talk {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    min-height: 0;
+  }
+  .dock:has(.offer) .because {
+    max-width: none;
+  }
+}
+/* On a smaller screen that would push them over the edge. There the third one gets a line of its own. */
+@media (max-width: 1179px) {
+  .dock .acts:has(.offer) {
+    max-width: 350px;
+  }
+  .dock .acts > .offer {
+    order: 1;
+  }
 }
 .dock:has(.open) .acts .outlined {
   padding: 0 13px 2px;

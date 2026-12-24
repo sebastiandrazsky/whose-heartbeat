@@ -432,12 +432,50 @@ test(
   },
 );
 
+test('the first screen and a shared link tell a stranger what goes wrong, that it looks normal, and what the AI does', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle('Whose Heartbeat? When a birth monitor shows the wrong heart');
+  for (const name of ['meta[name="description"]', 'meta[property="og:description"]'])
+    await expect(page.locator(name)).toHaveAttribute(
+      'content',
+      "During a birth, the heart monitor can pick up the mother's heartbeat and show it as the baby's. A baby in trouble then looks fine. This AI goes through the recording afterwards and finds those minutes, so that midwives and doctors can learn from them.",
+    );
+  await expect(page.locator('.about')).toHaveText(
+    'A birth monitor can show the mother’s heartbeat as the baby’s. A baby in trouble then looks fine. Afterwards this AI finds those minutes in the recording, for midwives and doctors.',
+  );
+  await page.goto('/#evidence');
+  await expect(page).toHaveTitle('Evidence – Whose Heartbeat?');
+});
+
+test('the last line of the first page says why it was built, far below the moment', async ({ page }) => {
+  await page.goto('/');
+  const line = page.getByText(
+    'I was at a birth where the technology failed. That is why I built this. Who it was stays private.',
+    {
+      exact: true,
+    },
+  );
+  await expect(page.locator('.hands')).toBeVisible();
+  await expect(line).toBeHidden();
+  await took(page).click();
+  await expect(line).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Why not just compare the two numbers/ })).toBeVisible();
+  // Nothing but the footer comes after it, and it is several screens away from the numbers.
+  expect(await line.evaluate((e) => e.nextElementSibling)).toBeNull();
+  expect(await line.evaluate((e) => (e.getBoundingClientRect().top + scrollY) / innerHeight)).toBeGreaterThan(
+    2,
+  );
+});
+
 test('two hearts: nothing overlaps, and everything is on the first screen', async ({ page, isMobile }) => {
   test.slow();
   for (const [width, height] of isMobile
     ? [
         [390, 844],
         [390, 664],
+        [375, 667],
         [360, 740],
         [320, 640],
       ]
@@ -490,6 +528,8 @@ test('two hearts: nothing overlaps, and everything is on the first screen', asyn
     expect.soft(await clash(words), `start ${at}`).toEqual([]);
     for (const b of await page.locator('.hands button').all())
       await expect.soft(b, at).toBeInViewport({ ratio: 0.95 });
+    // Beside the buttons the sentence about the AI is in view as well. On a phone it stands below them.
+    if (!isMobile) await expect.soft(page.locator('.about'), at).toBeInViewport({ ratio: 0.95 });
     for (const heart of ['baby', 'mother'] as const) {
       await slideTo(page, heart, isMobile ? 'touch' : 'mouse');
       expect.soft(await clash(words), `${heart} ${at}`).toEqual([]);
@@ -575,7 +615,7 @@ test(
   },
 );
 
-test('the moment, by button: question, electrode, what happened next', async ({ page }) => {
+test('the moment, by button: question, electrode, what happened next', async ({ page, isMobile }) => {
   await page.goto('/#moment?case=1');
   await expect(page.getByRole('heading', { name: 'Whose heartbeat is on that screen?' })).toBeVisible();
   // Before the answer, no value from the electrode is anywhere on the page.
@@ -646,11 +686,20 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
     'It happened again a minute later. The simulated alarm rang first. Now my AI flags it too.',
   );
   await expect(page.locator('.caption')).toHaveText(STAYED);
-  await expect(page.locator('.tail')).toContainText('ran on for 7 min 28 s');
+  await expect(page.locator('.tail')).toContainText(
+    isMobile ? 'recording ran on 7 min 28 s' : 'After this flag the recording ran on for 7 min 28 s',
+  );
+  // The replay has shown a second one, so the heading below no longer speaks of “the” mix-up.
   await expect(
-    page.getByText(
-      'This is a replay. The AI has read recordings only, it has never listened during a birth. After its first flag the recording ran on for 7 minutes and 28 seconds. That is how long it lasted, not time won. From 2:00:58 on, the screen was within 10 beats of the mother’s pulse in 94% of the seconds in which both gave a number, before that in 6%.',
-    ),
+    page.getByRole('heading', { name: 'The first mix-up lasted about 31 seconds.' }),
+  ).toBeVisible();
+  await expect(page.locator('.purpose p')).toHaveCount(2);
+  await expect(
+    page
+      .locator('.purpose')
+      .getByText(
+        'This is a replay. The AI has read recordings only, it has never listened during a birth. After its first flag in the shaded part the recording ran on for 7 minutes and 28 seconds. That is how long it lasted, not time won. From 2:00:58 on, the screen was within 10 beats of the mother’s pulse in 94% of the seconds in which both gave a number, before that in 6%.',
+      ),
   ).toBeVisible();
   await expect(
     page.getByText('Whether the baby was already born by then, the recording does not say.').first(),
@@ -658,11 +707,11 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   await expect(page.locator('.tail')).toContainText('rang in 203 of');
   await expect(page.locator('.tail')).toContainText('flagged 448 of');
   // The flags are no confirmed hits. What the electrode could check stands in the chart and below the buttons, not in a fold.
-  await expect(
-    page.getByText(
-      'The shaded part is where the AI doubted the number. The electrode could check 110 of its 467 seconds: the screen was wrong in 59 and right in 25. The AI doubted 21 of these 25 too. In the other 26 the two numbers were 8 to 20 beats apart.',
-    ),
-  ).toBeVisible();
+  // Nobody can hear the chart, so what a wide screen shows only there is still in the text for everyone who listens.
+  await expect(page.locator('.purpose p').first()).toHaveText(
+    'The shaded part is where the AI doubted the number. The electrode could check 110 of its 467 seconds: the screen was wrong in 59 and right in 25. The AI also doubted 21 of the 25 seconds in which the screen was right. In 26 of the 110 checked seconds the two numbers were 8 to 20 beats apart.',
+  );
+  await expect(page.locator('.purpose .charted')).toHaveCSS('position', isMobile ? 'static' : 'absolute');
   await page.getByRole('button', { name: 'See all 129 minutes' }).click();
   await expect(
     page.getByText('All 129 minutes. In the 7 black parts the AI doubts whose heart was on the screen.'),
@@ -932,7 +981,13 @@ test('two hearts: what the AI did stands on the first screen, and the chart stay
     await expect(caption, at).toHaveText(/My AI never saw this electrode/, { useInnerText: true });
     // Three lines on a laptop, four on a phone, five on a small one, where the question is as high.
     expect(await lines(page), at).toBeLessThanOrEqual(isMobile ? (width < 375 ? 5 : 4) : 3);
-    if (!isMobile) await expect(next, at).toBeInViewport({ ratio: 1 });
+    // The way on is in view without scrolling, also on a phone, where the belly makes room for it.
+    await expect(next, at).toBeInViewport({ ratio: 1 });
+    if (isMobile) {
+      const top = (what: string) => page.locator(what).evaluate((e) => e.getBoundingClientRect().top);
+      expect(await top('.belly'), at).toBeGreaterThan(await top('.bar'));
+      await expect(page.locator('.belly'), at).toBeVisible();
+    }
     // The chart may give way by a hair, from the question to the end of the answer.
     const tops = (await frames(page)).map((f) => f.chart);
     expect(Math.max(...tops) - Math.min(...tops), at).toBeLessThan(5);
@@ -1095,7 +1150,7 @@ test('every case tells the truth about its second, and no words overlap', async 
     await page.goto(`/#moment?case=${i + 1}`);
     // Before the answer there is no blue line, so nothing speaks of one.
     await expect(page.locator('.purpose')).toContainText(
-      'finds the minutes in which a birth monitor was not showing the baby',
+      'A birth monitor can show the mother’s heartbeat as the baby’s. A baby in trouble then looks fine. Afterwards this AI finds those minutes in the recording, for midwives and doctors. It does not warn during a birth, and that has never been tried.',
     );
     await expect(page.getByText(/blue line/)).toHaveCount(0);
     await page.getByRole('button', { name: c.wrong ? 'The mother’s' : 'The baby’s', exact: true }).click();
@@ -1222,7 +1277,7 @@ test('review: decide on a moment, then the electrode answers, then save', async 
   await page.goto('/#review?birth=DopMHRTrain0157&at=7160');
   await expect(page.getByText(/Whose heartbeat was on the screen\?/)).toBeVisible();
   await expect(page.locator('.intro')).toContainText(
-    `${all.real} of ${all.checked} doubts were real, where few numbers were wrong only ${calm.real} of ${calm.checked}.`,
+    `${all.real} of ${all.checked} doubts were real. In births with few wrong numbers it was only ${calm.real} of ${calm.checked}.`,
   );
   // Neither the chart, the table nor the spoken text gives the answer away before the decision.
   const row = page.locator('.sheet tr[aria-current]');
@@ -1329,11 +1384,38 @@ test('review after the replay: it says what was seen before, marks it in the rec
     sum = page.locator('.sheet .sum').last(),
     first = page.getByText('Decide first.', { exact: false }),
     other = page.getByRole('link', { name: 'Review a birth you have not seen' });
-  // The first answer came before the electrode's. The moments after it were in the replay.
-  await expect(because).toContainText(
-    'This was your answer on the first page. You have already seen the answers to moments 8 to 11. Moments 1 to 6 are new, but no electrode can check them. Review a birth you have not seen.',
+  // The first answer came before the electrode's. The moments after it were in the replay. The first page has just told the counts.
+  await expect(because).toHaveText(
+    'This was your answer on the first page. You have seen the answers to moments 8 to 11. Moments 1 to 6 are new, but no electrode can check them. ',
   );
-  await expect(other).toBeInViewport({ ratio: 1 });
+  // The better way on is a button beside the first one, and nothing of the answer is cut off.
+  await expect(page.locator('.dock .acts > *')).toHaveText([
+    /^Next, 10 to decide/,
+    'Review a birth you have not seen',
+    'Change',
+  ]);
+  await expect(other).toHaveClass(/outlined/);
+  for (const [width, height] of isMobile
+    ? [[390, 844]]
+    : [
+        [1280, 720],
+        [1440, 900],
+      ]) {
+    await page.setViewportSize({ width, height });
+    for (const e of [
+      page.locator('.what'),
+      because,
+      other,
+      ...(await page.locator('.dock button:visible').all()),
+    ])
+      await expect(e, `at ${width} by ${height}`).toBeInViewport({ ratio: 1 });
+  }
+  if (!isMobile) {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    for (const e of await page.locator('.dock .acts > *').all())
+      await expect(e, 'at 1024 by 768').toBeInViewport({ ratio: 1 });
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
   await expect(row('1:59:01')).toContainText('the baby’s');
   await expect(page.locator('.sheet').getByText('answer seen before')).toHaveCount(0);
   await page.getByRole('button', { name: /^Next/ }).click();
@@ -1347,7 +1429,7 @@ test('review after the replay: it says what was seen before, marks it in the rec
   await page.getByRole('button', { name: /^The mother’s/ }).click();
   await expect(row('2:00:58')).toContainText('the mother’sanswer seen before');
   await expect(sum).toContainText(
-    'You had seen the answer to one of these moments before you decided, so one answer is not compared with the electrode.',
+    'You had seen the answer to one of the 11 moments before you decided, so one answer is not compared with the electrode.',
   );
   await expect(page.locator('.sheet .notes')).toContainText('“Answer seen before” means');
   // A new moment is still asked about first, and its answer carries no mark.
@@ -1371,9 +1453,193 @@ test('review after the replay: it says what was seen before, marks it in the rec
   await page.goto('/#review?birth=DopMHRTrain0158');
   await expect(asks(page)).toBeVisible();
   await expect(because).toContainText('We start with moment 5, because the electrode can check it.');
-  await expect(because).not.toContainText('already seen');
+  await expect(because).not.toContainText('You have seen');
   if (!isMobile) await expect(first).toBeVisible();
 });
+
+test('review: the birth offered as the next one opens with a normal number that hides a slow heart, and says that it was picked', async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#moment?case=1');
+  await page.getByRole('button', { name: 'The baby’s', exact: true }).click();
+  await whole(page);
+  await page.locator('.bar').getByRole('link', { name: 'Go through this birth' }).click();
+  await page.getByRole('link', { name: 'Review a birth you have not seen' }).click();
+  const because = page.locator('.because'),
+    next = () => page.getByRole('button', { name: /^Next/ }).click();
+  await expect(page.getByText(/^Moment 6 of 9/)).toBeVisible();
+  await expect(asks(page)).toBeVisible();
+  await expect(because).toContainText(
+    'We start with moment 6, picked by hand: its number is mostly normal, and the electrode can check it. Moments 1 to 5 come at the end.',
+  );
+  await expect(page.locator('.column')).toContainText('119');
+  await expect(page.locator('.column')).not.toContainText('83');
+  for (const [width, height] of isMobile
+    ? [[390, 844]]
+    : [
+        [1280, 720],
+        [1440, 900],
+      ]) {
+    await page.setViewportSize({ width, height });
+    for (const b of await page.locator('.dock .acts button').all())
+      await expect(b, `at ${width} by ${height}`).toBeInViewport({ ratio: 1 });
+  }
+  await page.getByRole('button', { name: /^The baby’s/ }).click();
+  await expect(page.locator('.what')).toHaveText(
+    /^You decided: the baby’s\. The electrode disagrees: this was not the baby\. In 65 of the 73 wrong seconds the baby’s heart was slow: mostly around 83, lowest 76\.$/,
+  );
+  await expect(page.locator('.column')).toContainText('83');
+  await expect(because).toContainText('The AI: likely not the baby.');
+  await expect(because).not.toContainText('only asks');
+  // The three after it can be checked as well. Then the first five come, as announced.
+  for (const k of [7, 8, 9, 1]) {
+    await next();
+    await expect(page.getByText(new RegExp(`^Moment ${k} of 9`))).toBeVisible();
+    await expect(because).not.toContainText('picked by hand');
+    await page.getByRole('button', { name: /^I can’t tell/ }).click();
+  }
+  // Whoever has begun there is not sent back to the start by the same address.
+  await page.reload();
+  await expect(page.getByText(/^You decided: the baby’s\./)).toBeVisible();
+  // Reached from the overview, the birth opens like every other.
+  await page.evaluate(() => sessionStorage.clear());
+  await page.goto('about:blank');
+  await page.goto('/#review?birth=DopMHRTrain0198');
+  await expect(page.getByText(/^Moment 1 of 9/)).toBeVisible();
+  await expect(because).not.toContainText('picked by hand');
+});
+
+test('review: where the number is low, the page says why the AI only asks', async ({ page }) => {
+  await page.goto('/#review?birth=DopMHRTrain0158&at=3496');
+  await expect(page.getByText(/^Moment 7 of 12/)).toBeVisible();
+  const because = page.locator('.because'),
+    asks =
+      'The AI: low number. Whose is it? Under 110 the AI only asks, because a low number can also be a baby in trouble.';
+  // Before the decision it would tell what the AI said.
+  await expect(because).not.toContainText('only asks');
+  await page.getByRole('button', { name: /^The mother’s/ }).click();
+  await expect(because).toContainText(asks);
+  await expect(because.getByText(asks)).toBeVisible();
+  await expect(page.locator('.track').first()).toHaveText(/ringing/);
+});
+
+test(
+  'review on a phone: the name of the usual range never covers the line to be judged',
+  { tag: '@phone' },
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    /** Points of the drawn lines that lie under the label, and whether there is a label. */
+    const under = () =>
+      page.evaluate(() => {
+        const label = document.querySelector<HTMLElement>('.instrument .usual')!,
+          r = label.getBoundingClientRect();
+        if (getComputedStyle(label).visibility === 'hidden') return { shown: false, met: 0 };
+        let met = 0;
+        for (const line of document.querySelectorAll<SVGPathElement>('.art :is(.screen, .baby)')) {
+          const at = line.getScreenCTM()!;
+          for (const [, x, y] of (line.getAttribute('d') ?? '').matchAll(
+            /[ML]?\s*(-?[\d.]+)[ ,](-?[\d.]+)/g,
+          )) {
+            const p = new DOMPoint(Number(x), Number(y)).matrixTransform(at);
+            if (p.x > r.left && p.x < r.right && p.y > r.top + 4 && p.y < r.bottom - 4) met++;
+          }
+        }
+        return { shown: true, met };
+      });
+    await page.goto('/#review?birth=DopMHRTrain0158');
+    await expect(page.getByText(/^Moment 5 of 12/)).toBeVisible();
+    await expect(page.locator('.column')).toContainText('161');
+    // The line stands where the label usually is. So the label stands under the band.
+    expect(await under()).toEqual({ shown: true, met: 0 });
+    await page.getByRole('button', { name: /^The baby’s/ }).click();
+    await expect(page.locator('.what')).toContainText('You decided');
+    // Now the electrode's line is there as well, and nothing is free. The scale still says 160 and 110.
+    expect(await under()).toEqual({ shown: false, met: 0 });
+    await expect(page.locator('.instrument .rate').first()).toHaveText('160');
+    // In the next moment there is room again.
+    await page.getByRole('button', { name: /^Next/ }).click();
+    await expect(page.getByText(/^Moment 6 of 12/)).toBeVisible();
+    expect(await under()).toEqual({ shown: true, met: 0 });
+  },
+);
+
+test('review: whoever opens the account on the first page has read the answers to the moments after it', async ({
+  page,
+}) => {
+  await page.goto('/#moment?case=1');
+  await page.getByRole('button', { name: 'The baby’s', exact: true }).click();
+  await page.getByText('What happened here, step by step').click();
+  await expect(page.getByText(/The AI flagged 448 of these 467 seconds/)).toBeVisible();
+  await page.locator('.rest').getByRole('link', { name: 'Go through this birth' }).click();
+  await expect(page.locator('.because')).toContainText('You have seen the answers to moments 8 to 11.');
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await expect(page.getByText(/^Moment 8 of 11/)).toBeVisible();
+  await expect(page.locator('.because')).toContainText(
+    'You have seen the answer before. The record will say so.',
+  );
+});
+
+test('review: an answer from the first page about a stretch the AI left out is kept, and nobody is asked again', async ({
+  page,
+}) => {
+  await page.goto('/#moment?case=4');
+  await page.getByRole('button', { name: 'The mother’s', exact: true }).click();
+  await page.locator('.rest').getByRole('link', { name: 'Go through this birth' }).click();
+  // The stretch comes at the end, so the review opens like any other.
+  await expect(asks(page)).toBeVisible();
+  await expect(page.locator('.because')).toContainText(
+    'You have seen the answer to moment 4, so we start with moment 2. Moment 1 comes at the end.',
+  );
+  const row = page.locator('.sheet tbody tr').filter({ hasText: '29:42' });
+  await expect(row).toContainText('the mother’s');
+  await expect(row).not.toContainText('answer seen before');
+});
+
+test(
+  'review: only what was really on the screen counts as seen, and the first answer on the first page stays',
+  { tag: '@laptop' },
+  async ({ page }) => {
+    const because = page.locator('.because'),
+      row = (at: string) => page.locator('.sheet tbody tr').filter({ hasText: at }),
+      say = (name: string) => page.getByRole('button', { name, exact: true }).click();
+    // A second answer to the same question does not replace the first one.
+    await page.goto('/#moment?case=1');
+    await say('The mother’s');
+    await expect(page.getByRole('button', { name: 'See what came after' })).toBeVisible();
+    await page.goto('/#moment?case=2');
+    await expect(page.getByRole('button', { name: 'Neither' })).toBeVisible();
+    await page.goto('/#moment?case=1');
+    await say('The baby’s');
+    // The replay is left just after the AI's first flag, 19 seconds into moment 8.
+    await say('See what came after');
+    await expect(page.locator('.caption')).toHaveText(/^It happened again a minute later/);
+    await page.goto('/#review?birth=DopMHRTrain0157');
+    await expect(because).toContainText(
+      'This was your answer on the first page. You have seen the answer to moment 8. Moments 1 to 6 come at the end',
+    );
+    await expect(row('1:59:01')).toContainText('the mother’s');
+    await expect(row('1:59:01')).not.toContainText('answer seen before');
+    // Whoever lets time run on the first page sees more than the minute.
+    await page.goto('/#moment?case=5');
+    await say('The baby’s');
+    await say('Play it second by second');
+    await page.getByRole('slider', { name: 'Time in the recording' }).press('End');
+    await page.goto('/#review?birth=DopMHRTrain0154');
+    await expect(because).toContainText('You have seen the answers to moments 30 and 32.');
+    // An answer after the electrode's is marked.
+    await page.goto('/#moment?case=2');
+    await say('Just show me');
+    await expect(page.locator('.caption')).toContainText('The blue line is from an electrode');
+    await page.goto('/#moment?case=3');
+    await expect(page.getByRole('button', { name: 'Neither' })).toBeVisible();
+    await page.goto('/#moment?case=2');
+    await say('The mother’s');
+    await page.goto('/#review?birth=DopMHRTrain0147');
+    await expect(row('2:28:09')).toContainText('the mother’sanswer seen before');
+  },
+);
 
 test('review after the finished record: nothing there is new any more, and the page says so', async ({
   page,
@@ -1382,12 +1648,12 @@ test('review after the finished record: nothing there is new any more, and the p
   await page.getByRole('button', { name: 'Clear the example' }).click();
   await expect(asks(page)).toBeVisible();
   await expect(page.locator('.because')).toHaveText(
-    'You have already seen the answers to moments 1 to 11. Review a birth you have not seen. ',
+    'You have seen the answers to moments 1 to 11. Review a birth you have not seen. ',
   );
   await page.getByRole('button', { name: /^The mother’s/ }).click();
   await expect(page.locator('.sheet tr[aria-current]')).toContainText('answer seen before');
   await expect(page.locator('.sheet .sum').last()).toContainText(
-    'You had seen the answer before you decided, so it is not compared with the electrode.',
+    'You had seen the answer to one of the 11 moments before you decided, so one answer is not compared with the electrode.',
   );
   await page.getByRole('link', { name: 'All births' }).click();
   await page.goto('/#review?birth=DopMHRTrain0157');
@@ -1563,6 +1829,14 @@ test('review: a finished record can be seen, and leaves nothing behind', async (
   await expect(note).toBeInViewport({ ratio: 1 });
   await expect(rows).toHaveCount(12);
   await expect(rows.filter({ hasText: 'example' })).toHaveCount(12);
+  // The page has put the focus there, so the keys printed on the buttons still work. The first one only leads back to the chart.
+  if (!isMobile) {
+    await page.keyboard.press('n');
+    await expect(page.locator('.dock')).toBeInViewport();
+    await expect(page.getByText(/^Moment 7 of 11/)).toBeVisible();
+    await page.keyboard.press('n');
+    await expect(page.getByText(/^Moment 8 of 11/)).toBeVisible();
+  }
   await expect(rows.filter({ hasText: 'after you decide' })).toHaveCount(0);
   await expect(
     page.getByText(
@@ -1975,7 +2249,7 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
   await expect(
     page.locator('section', { hasText: 'Could it warn during a birth?' }).locator('p').first(),
   ).toContainText(
-    `The AI caught ${events[ai].fresh_caught} of them, half of those ${events[ai].fresh_caught} after ${came.shortest_delay_s} seconds, the shortest delay possible. When a mix-up is over sooner, the answer comes after its end. On the design births this was so in ${fresh.answered_after_the_end} of the ${fresh.caught} it caught.`,
+    `The AI caught ${events[ai].fresh_caught} of them, half of those ${events[ai].fresh_caught} after ${came.shortest_delay_s} seconds. That is the shortest delay possible here: a first flag takes 19 seconds, and a catch needs 5 flagged seconds in a row. When a mix-up is over sooner, the answer comes after its end. On the design births this was so in ${fresh.answered_after_the_end} of the ${fresh.caught} it caught.`,
   );
   await expect(page.locator('footer').getByRole('link', { name: 'Source code on GitHub' })).toHaveAttribute(
     'href',

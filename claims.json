@@ -450,7 +450,7 @@
   ]
  },
  {
-  "as": "{n} of the wrong stretches began after 30 seconds without a wrong number, at least 5 of them shown to be right. The AI caught {n} of them, half of those {n} after {n} seconds, the shortest delay possible. The simulated alarm caught {n}, but it is quicker: half of its {n} within {n} seconds. On the {n} design births the AI caught {n} of {n} and the alarm {n} of {n}, and in {n} of these {n} the mix-up was over before the AI's answer came.",
+  "as": "{n} of the wrong stretches began after 30 seconds without a wrong number, at least 5 of them shown to be right. The AI caught {n} of them, half of those {n} after {n} seconds. That is the shortest delay possible here: a first flag takes 19 seconds, and a catch needs five flagged seconds in a row. The simulated alarm caught {n}, but it is quicker: half of its {n} within {n} seconds. On the {n} design births the AI caught {n} of {n} and the alarm {n} of {n}, and in {n} of these {n} the mix-up was over before the AI's answer came.",
   "from": [
    "test/events/Simulated monitor alarm/fresh",
    "test/events/This model/fresh_caught",

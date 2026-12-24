@@ -15,7 +15,7 @@ import { Session } from '../core/session';
 import type { Store } from '../core/store';
 import { list as births, opened } from './archive';
 import { calm, h, run } from './dom';
-import { filled, UNSEEN } from './example';
+import { filled, OFFERED, UNSEEN } from './example';
 import { Instrument, said } from './instrument';
 import { answer, carried, keep, review, showed, wasShown, whatStays } from './kept';
 import { Player } from './player';
@@ -32,6 +32,7 @@ import {
   long,
   many,
   moments,
+  ONLY_ASKS,
   opens,
   reply,
   seenBefore,
@@ -219,12 +220,17 @@ export async function reviewView(
 
   // An answer from the first page counts here too, and nobody is asked the same question twice.
   const from1 = carried.get(id),
-    seen = from1 && list.find((m) => from1.at >= m.from && from1.at < m.to);
-  let handed = false;
-  if (from1 && seen && from1.decision && !decided.has(seen.from)) {
-    decided.set(seen.from, answer(from1.decision, from1.at, undefined, from1.seen));
+    within = (m: Item) => !!from1 && from1.at >= m.from && from1.at < m.to,
+    seen = list.find(within),
+    target = seen ?? gaps.find(within);
+  let handed = false,
+    /** It was about a stretch the AI left out. That one comes at the end, so the review still opens like any other. */
+    aside = false;
+  if (from1?.decision && target && !decided.has(target.from)) {
+    decided.set(target.from, answer(from1.decision, from1.at, undefined, from1.seen));
     keep(key, kept);
-    handed = true;
+    handed = target === seen;
+    aside = !handed;
   }
   carried.delete(id);
   const canCheck = (m: Item) => check(m).read >= LEAST,
@@ -233,11 +239,25 @@ export async function reviewView(
   /** The first open moment, if possible one the electrode can answer, and one whose answers nobody has seen. */
   const opening = () =>
     left().find((m) => !knew(m) && canCheck(m)) ?? left().find(canCheck) ?? left()[0] ?? list[0];
+  const at = Number(asked.get('at')),
+    /** The moment to which the page itself leads whoever wants a birth they have not seen. */
+    picked =
+      id === UNSEEN.birth && at === UNSEEN.at && !decided.size
+        ? list.find((m) => at >= m.from && at < m.to)
+        : undefined;
   // It opens with that answer, and the way on leads to the next open moment.
-  const first = handed && seen ? seen : opening();
+  const first = handed && seen ? seen : (picked ?? opening());
   /** The review starts where the electrode can answer, and comes back to the moments before that at the end. Whoever sees "Moment 7 of 11" first has to know why. */
   const about = (m: Item) => ({ n: list.indexOf(m) + 1, known: knew(m), can: canCheck(m) });
   let returned: Item | null = null;
+  /** Whoever has seen all the answers here that an electrode could check can still decide first in another birth. */
+  const offers = () =>
+    id !== UNSEEN.birth &&
+    !wasShown(UNSEEN.birth) &&
+    !review(UNSEEN.birth).decided.size &&
+    stale(left().map(about));
+  const another = (cls?: string) =>
+    h('a', { class: cls ?? null, href: OFFERED }, 'Review a birth you have not seen');
   function order(m: Item): (Node | string)[] {
     if (m === returned) {
       const some = [m];
@@ -248,14 +268,11 @@ export async function reviewView(
         `Now ${moments(some.map((x) => about(x).n))}. No electrode can check ${some.length === 1 ? 'it' : 'them'}. `,
       ];
     }
-    if (m !== first || (decided.size && !handed) || decided.size > 1) return [];
-    const open = left().map(about),
-      said = opens(about(m), handed, open);
+    if (m !== first || (decided.size && !handed && !aside) || decided.size > 1) return [];
+    const said = opens(about(m), handed, left().map(about), m === picked);
     if (!said) return [];
-    // Whoever has seen all the answers here can still decide first in another birth.
-    return stale(open) && id !== UNSEEN && !wasShown(UNSEEN) && !review(UNSEEN).decided.size
-      ? [`${said} `, h('a', { href: `#review?birth=${UNSEEN}` }, 'Review a birth you have not seen'), '. ']
-      : [`${said} `];
+    // While the question is open, the buttons are its answers. After it the way to the other birth is a button too.
+    return offers() && !decided.has(m.from) ? [`${said} `, another(), '. '] : [`${said} `];
   }
   const example = asked.has('example');
   if (example) {
@@ -602,19 +619,21 @@ export async function reviewView(
       `${d.example ? 'The example says' : 'You decided'}: ${WORDS[d.decision]}. ${reply(d.decision, c, now.to - now.from)} `,
       ...(slow ? [h('span', { class: 'slow' }, slow)] : []),
     );
+    const ai = words(now, v.at >= now.from && v.at < now.to ? v.at : d.at);
     const rest =
       counted(c) +
       (now.missed
         ? `${weak ? 'The AI flagged part of it, but without a number from the mother’s sensor. Such moments are in the box below.' : flags ? `The AI flagged ${flags} of these ${now.to - now.from} seconds, too few for its list${doubts ? `, and was unsure in ${doubts}` : ''}.` : doubts ? `The AI flagged nothing here and was unsure for ${long(doubts)}.` : 'The AI noticed nothing here.'}${near(c)}`
-        : `The AI${player.playing ? `, about ${clock(v.at)}` : ''}: ${words(now, v.at >= now.from && v.at < now.to ? v.at : d.at).replace(/[^?]$/, '$&.')}${reason}`);
-    // On a phone this first text would cover the chart, so there the counts wait. The first page has just told them.
+        : `The AI${player.playing ? `, about ${clock(v.at)}` : ''}: ${ai.replace(/[^?]$/, '$&.')}${ai.endsWith('?') ? ` ${ONLY_ASKS}` : ''}${reason}`);
+    // Where the review opens with an answer from the first page, that page has just told the counts. So here stands only what comes next.
     const begins = handed && now === seen ? order(now) : [];
     because.replaceChildren(
       ...(handed && now === seen ? ['This was your answer on the first page. ', ...begins] : []),
-      h('span', { class: begins.length ? 'routine' : null }, rest),
+      ...(begins.length ? [] : [rest]),
     );
     swap([
       forward(),
+      ...(begins.length && offers() ? [another('outlined offer')] : []),
       button('Change', 'plain', () => {
         again = true;
         refresh();
@@ -836,7 +855,7 @@ export async function reviewView(
     note.firstChild!.textContent = yours
       ? `${filledIn} of these ${decided.size} are example decisions. `
       : 'Example decisions. ';
-    sum.textContent = `${!filledIn ? 'You decided' : yours ? 'You and the example decided' : 'The example decides'} ${done.length} of ${many(list.length, 'moment')} the AI listed${!gaps.length ? '' : left().length ? `. ${many(gaps.length, 'stretch')} it left out ${gaps.length === 1 ? 'follows' : 'follow'} at the end` : gaps.length === 1 ? `, ${over.length ? 'and' : 'but not'} the one stretch it left out` : `, and ${over.length} of ${many(gaps.length, 'stretch')} it left out`}.${!electrode ? ' The recording has no electrode signal, so nothing here was checked against the baby’s own heart.' : !done.length ? '' : can ? ` The electrode could check ${can === done.length ? (can === 1 ? 'it' : can === 2 ? 'both' : `all ${can}`) : can} of the listed ones: ${says}.`.replace('could check it of the listed ones', 'could check it') + ` ${agreed(fit, !own ? 'example' : own === blind.length ? 'yours' : 'both', changed)}` : ' The electrode could check none of the listed ones.'}${known ? ` ${seenBefore(known, done.length, judgedOnes.length - blind.length)}` : ''}`;
+    sum.textContent = `${!filledIn ? 'You decided' : yours ? 'You and the example decided' : 'The example decides'} ${done.length} of ${many(list.length, 'moment')} the AI listed${!gaps.length ? '' : left().length ? `. ${many(gaps.length, 'stretch')} it left out ${gaps.length === 1 ? 'follows' : 'follow'} at the end` : gaps.length === 1 ? `, ${over.length ? 'and' : 'but not'} the one stretch it left out` : `, and ${over.length} of ${many(gaps.length, 'stretch')} it left out`}.${!electrode ? ' The recording has no electrode signal, so nothing here was checked against the baby’s own heart.' : !done.length ? '' : can ? ` The electrode could check ${can === done.length ? (can === 1 ? 'it' : can === 2 ? 'both' : `all ${can}`) : can} of the listed ones: ${says}.`.replace('could check it of the listed ones', 'could check it') + ` ${agreed(fit, !own ? 'example' : own === blind.length ? 'yours' : 'both', changed)}` : ' The electrode could check none of the listed ones.'}${known ? ` ${seenBefore(known, list.length, judgedOnes.length - blind.length)}` : ''}`;
     const short = stray - kin.reduce((n, g) => n + check(g).wrong, 0),
       lacks = (['mother', 'monitor', 'numbers'] as const)
         .map((w) => [w, dark.filter((b) => missing(b) === w).length] as const)
@@ -1050,7 +1069,7 @@ export async function reviewView(
       h(
         'p',
         { class: 'intro' },
-        `${proven && list.length ? `On the ${proven.every.births} design births, ${proven.every.real} of ${proven.every.checked} doubts were real, where few numbers were wrong only ${proven.few.real} of ${proven.few.checked}. ` : 'The AI lists the moments it doubts. '}${electrode ? `The electrode can check ${Math.round(on / 60)} of ${minutes} minutes.` : 'Without an electrode nothing can check it here.'}`,
+        `${proven && list.length ? `On the ${proven.every.births} design births, ${proven.every.real} of ${proven.every.checked} doubts were real. In births with few wrong numbers it was only ${proven.few.real} of ${proven.few.checked}. ` : 'The AI lists the moments it doubts. '}${electrode ? `The electrode can check ${Math.round(on / 60)} of ${minutes} minutes.` : 'Without an electrode nothing can check it here.'}`,
       ),
       h('div', { class: 'strip' }, whole.root),
       plot.root,
@@ -1091,8 +1110,9 @@ export async function reviewView(
         (e.target as HTMLElement).matches('select,textarea,input:not([type=range])')
       )
         return;
-      // Whoever has gone on to a link or to the record is not answering the question any more, and the first answer stays.
-      const elsewhere = (e.target as HTMLElement).closest('.sheet, a:not(.acts a)');
+      // Whoever has gone on to a link or to a button of the record is not answering the question any more, and the first answer stays.
+      // The heading of the record does not count: the page itself puts the focus there.
+      const elsewhere = (e.target as HTMLElement).closest('.sheet :is(a, button, label), a:not(.acts a)');
       const does = {
         m: () => {
           void decide('mother');
@@ -1128,14 +1148,13 @@ export async function reviewView(
   );
   // Start where the electrode can answer, so that the first decision gets a reply.
   sheet();
-  const at = Number(asked.get('at'));
   if (example && first && !(at > 0)) {
     go(first, undefined, false);
     record.scrollIntoView({ behavior: 'instant' });
     title.focus({ preventScroll: true });
     return;
   }
-  if (at > 0) look(at);
+  if (at > 0 && !picked) look(at);
   else if (first) go(first, undefined, false);
   else show(75, true);
 }

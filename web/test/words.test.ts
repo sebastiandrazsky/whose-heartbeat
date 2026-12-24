@@ -9,6 +9,7 @@ import {
   hers,
   hid,
   moments,
+  ONLY_ASKS,
   opens,
   reply,
   seenBefore,
@@ -209,7 +210,7 @@ test('a slow heart is said of all the wrong seconds only if it holds for all of 
   expect(plain(slowThen({ ...half, slow: 27, slowMost: true }))).toMatch(/^In 27 of the 31 wrong seconds/);
 });
 
-test('the electrode speaks for a moment only if it checked half of it, else for the seconds it had', () => {
+test('the electrode speaks for a moment only if it checked half of it, and calls most of it wrong only if it showed that', () => {
   const said = (d: Decision, c: Partial<Check> = {}, length = 117) =>
     plain(reply(d, { ...half, ...c }, length));
   expect(said('mother')).toBe('The electrode agrees where it could check: not the baby in 31 of 57 seconds.');
@@ -228,9 +229,12 @@ test('the electrode speaks for a moment only if it checked half of it, else for 
   expect(said('mother', right)).toMatch(
     /^The electrode disagrees where it could check: the baby in 50 of 57/,
   );
-  // Half of the moment is enough to speak of the moment.
-  expect(said('mother', {}, 114)).toBe('The electrode agrees that most of this was not the baby.');
-  expect(said('baby', {}, 114)).toBe('The electrode disagrees: most of this was not the baby.');
+  // Half of the moment is enough to speak of the moment. “Most of this was not the baby” also needs half of it shown wrong.
+  expect(said('mother', {}, 62)).toBe('The electrode agrees that most of this was not the baby.');
+  expect(said('baby', {}, 62)).toBe('The electrode disagrees: most of this was not the baby.');
+  expect(said('mother', { read: 59, wrong: 33 }, 111)).toBe(
+    'The electrode agrees where it could check: not the baby in 33 of 59 seconds.',
+  );
   expect(said('neither', { wrong: 50 }, 60)).toBe('The electrode agrees that this was not the baby.');
   expect(said('unclear', { wrong: 50 }, 60)).toBe('The electrode says: not the baby.');
   expect(said('changed', {}, 60)).toBe('The electrode agrees: partly the baby, partly not.');
@@ -270,14 +274,14 @@ test('where a review opens, it says which answers were seen before and which mom
   const seven = list(11, [7, 8, 9, 10, 11], [7, 8, 9]);
   expect(stale(seven)).toBe(true);
   expect(said(seven, 7, true)).toBe(
-    'You have already seen the answers to moments 8 to 11. Moments 1 to 6 are new, but no electrode can check them.',
+    'You have seen the answers to moments 8 to 11. Moments 1 to 6 are new, but no electrode can check them.',
   );
   expect(said(seven, 7)).toBe(
-    'You have already seen the answers to moments 7 to 11. Moments 1 to 6 are new, but no electrode can check them.',
+    'You have seen the answers to moments 7 to 11. Moments 1 to 6 are new, but no electrode can check them.',
   );
   // Only the minute of the first page was seen.
   expect(said(list(11, [7], [7, 8, 9]), 8)).toBe(
-    'You have already seen the answer to moment 7, so we start with moment 8. Moments 1 to 6 come at the end.',
+    'You have seen the answer to moment 7, so we start with moment 8. Moments 1 to 6 come at the end.',
   );
   expect(said(list(11, [7], [7, 8, 9]), 7, true)).toBe(
     'Moments 1 to 6 come at the end, because no electrode can check them.',
@@ -290,33 +294,48 @@ test('where a review opens, it says which answers were seen before and which mom
   );
   expect(stale(five)).toBe(false);
   expect(said(five, 2)).toBe(
-    'You have already seen the answer to moment 19, so we start with moment 2. Moment 1 comes at the end.',
+    'You have seen the answer to moment 19, so we start with moment 2. Moment 1 comes at the end.',
   );
   // After the finished record nothing is new. In an own file nothing was seen, with an electrode or without one.
-  expect(said(list(3, [1, 2, 3], [2]), 2)).toBe('You have already seen the answers to moments 1 to 3.');
+  expect(said(list(3, [1, 2, 3], [2]), 2)).toBe('You have seen the answers to moments 1 to 3.');
   expect(said(list(4, [3, 4], [3]), 3)).toBe(
-    'You have already seen the answers to moments 3 and 4. Moments 1 and 2 are new, but no electrode can check them.',
+    'You have seen the answers to moments 3 and 4. Moments 1 and 2 are new, but no electrode can check them.',
   );
   expect(said(list(3, [], [2, 3]), 2)).toBe(
     'We start with moment 2, because the electrode can check it. Moment 1 comes at the end.',
   );
   expect(said(list(3, [], [1, 3]), 1)).toBe('');
   expect(said(list(3, [], []), 1)).toBe('');
+  // A moment to which the page itself leads was picked, and says so. What stands before it comes at the end, although it can be checked.
+  const nine = list(9, [], [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  expect(opens(nine[5]!, false, nine, true)).toBe(
+    'We start with moment 6, picked by hand: its number is mostly normal, and the electrode can check it. Moments 1 to 5 come at the end.',
+  );
+  expect(opens(nine[0]!, false, nine, true)).toBe(
+    'We start with moment 1, picked by hand: its number is mostly normal, and the electrode can check it.',
+  );
+  // The record names how many moments the list has. “4 of these moments” after “your 3 answers” read like 4 of 3.
   expect([
     seenBefore(0, 3, 0),
     seenBefore(1, 1, 0),
     seenBefore(1, 1, 1),
-    seenBefore(1, 3, 1),
-    seenBefore(2, 3, 2),
+    seenBefore(1, 11, 1),
+    seenBefore(4, 11, 2),
+    seenBefore(2, 2, 2),
     seenBefore(3, 3, 0),
   ]).toEqual([
     '',
     'You had seen the answer before you decided.',
     'You had seen the answer before you decided, so it is not compared with the electrode.',
-    'You had seen the answer to one of these moments before you decided, so one answer is not compared with the electrode.',
-    'You had seen the answers to 2 of these moments before you decided, so 2 answers are not compared with the electrode.',
-    'You had seen the answers to all of these moments before you decided.',
+    'You had seen the answer to one of the 11 moments before you decided, so one answer is not compared with the electrode.',
+    'You had seen the answers to 4 of the 11 moments before you decided, so 2 answers are not compared with the electrode.',
+    'You had seen the answers to both moments before you decided, so 2 answers are not compared with the electrode.',
+    'You had seen the answers to all 3 moments before you decided.',
   ]);
+});
+
+test('beside the question about a low number stands why the AI only asks', () => {
+  expect(ONLY_ASKS).toBe('Under 110 the AI only asks, because a low number can also be a baby in trouble.');
 });
 
 test('how the answers fit the electrode: whoever is always wrong reads it, and what stays open is not counted as wrong', () => {

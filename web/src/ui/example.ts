@@ -19,8 +19,10 @@ const BIRTH = 'DopMHRTrain0157',
   ];
 /** The address of the finished record. */
 export const FINISHED = `#review?birth=${BIRTH}&example=1`;
-/** A birth of which the first page shows nothing. The electrode can check most of its moments. */
-export const UNSEEN = 'DopMHRTrain0158';
+/** The birth offered to whoever has seen the answers of the first one: the first page shows nothing of it. Both the birth and the moment it opens with were picked by hand from the lists of the eleven. From there on, four moments in a row show mostly normal numbers, and the electrode can check them. */
+export const UNSEEN = { birth: 'DopMHRTrain0198', at: 974 };
+/** The address of that moment. */
+export const OFFERED = `#review?birth=${UNSEEN.birth}&at=${UNSEEN.at}`;
 
 /** The visitor's decisions, and an example for each stretch they have not decided. What they decided stays as it is. */
 export function filled(

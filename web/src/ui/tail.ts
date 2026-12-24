@@ -322,7 +322,7 @@ export class Tail {
     const at = x(f, this.word),
       left = this.session.recording.seconds - this.word,
       y = row - (narrow ? 33 : 32),
-      words = `${narrow ? '' : 'After the AI’s first flag the recording '}ran on for ${Math.floor(left / 60)} min ${left % 60} s`,
+      words = `${narrow ? '' : 'After this flag the '}recording ran on ${narrow ? '' : 'for '}${Math.floor(left / 60)} min ${left % 60} s`,
       middle = (at + end) / 2,
       room = words.length * 3.6 + 8;
     g.push(
