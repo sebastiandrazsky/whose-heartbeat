@@ -865,11 +865,10 @@
   ]
  },
  {
-  "as": "On my {n} design births, which it knew, it found {%}% where mine found {%}%",
+  "as": "In its authors' own test it found 53% of the false signals at about 1% false flags, mine {%}% on my design births. Theirs had learned from those births, and there it found {%}%.",
   "from": [
-   "published_network/births",
-   "published_network/published_caught",
-   "opponents/same_false_flags/0/caught/This model"
+   "experiments/where_the_gain_is/at_one_percent_false_flags",
+   "published_network/published_caught"
   ],
   "in": [
    "README.md"
@@ -894,6 +893,25 @@
    "opponents/same_false_flags/0/caught/This model",
    "by_hand/caught/Decision trees",
    "test/same_false_flags/0/model_caught"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "With the limit I had fixed beforehand it found {%}% and flagged {.%}% of the correct seconds by mistake.",
+  "from": [
+   "test/all/rates/This model/caught",
+   "test/all/rates/This model/false_flag"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "and in {n} of the moments the electrode can answer too.",
+  "from": [
+   "demo_list/the_electrode_can_judge"
   ],
   "in": [
    "README.md"

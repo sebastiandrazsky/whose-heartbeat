@@ -2,6 +2,7 @@
  "what": "Counted by web/test/births.test.ts from the answers the demo ships, for the lists as they are first shown. `npx vitest run births -u` in web/ writes this file again. A stretch is left out if the electrode shows the screen wrong for at least 15 seconds outside every listed moment.",
  "births": 11,
  "moments": 153,
+ "the_electrode_can_judge": 77,
  "stretches_left_out": 34,
  "minutes": 1329.1666666666667,
  "minutes_on_the_list": 145.86666666666667,

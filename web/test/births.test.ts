@@ -63,6 +63,7 @@ test('what the lists of the eleven births hold is stored in results/demo_list.js
     what: 'Counted by web/test/births.test.ts from the answers the demo ships, for the lists as they are first shown. `npx vitest run births -u` in web/ writes this file again. A stretch is left out if the electrode shows the screen wrong for at least 15 seconds outside every listed moment.',
     births: library.clips.length,
     moments: 0,
+    the_electrode_can_judge: 0,
     stretches_left_out: 0,
     minutes: 0,
     minutes_on_the_list: 0,
@@ -77,6 +78,7 @@ test('what the lists of the eleven births hold is stored in results/demo_list.js
       deaf = s.deaf(),
       list = s.moments().filter((m) => m.sure || deaf);
     n.moments += list.length;
+    n.the_electrode_can_judge += list.filter((m) => s.check(m).read >= LEAST).length;
     held += list.reduce((t, m) => t + m.to - m.from, 0);
     n.stretches_left_out += s.outside(list).stretches.length;
     seconds += s.recording.seconds;

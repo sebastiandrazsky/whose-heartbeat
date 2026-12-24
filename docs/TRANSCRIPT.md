@@ -8,7 +8,7 @@ This is everything that can be heard and seen in the film (2:53 minutes). The wo
 | 0:03 | His face, closer. He still says nothing. The tone goes on. | On screen, not spoken: **A major complication. The technology failed.** |
 | 0:06 | His face and the tone are gone. White words on black. Silence. | On screen, not spoken: **They almost didn't make it.** |
 | 0:08 | His face again, silent. One soft note. | On screen, not spoken: **I won't say who, or what failed. It's personal.** |
-| 0:12 | White words on black. A chord. At the end a light, quick heartbeat comes in. | On screen, not spoken: **This film is about other births. After a birth, my AI checks whose heartbeat was recorded.** |
+| 0:12 | White words on black. A chord. At the end a light, quick heartbeat comes in. | On screen, not spoken: **This film is about other births. After a birth, my AI checks if the heartbeat was the baby's.** |
 | 0:17 | Sebastian speaks to the camera. Beside him a large white number changes with every second and ends at 137: "is the baby's heart, says the birth monitor." Below it: "A public recording, not the birth I was at." A light, quick heartbeat follows the number. | "The number next to me is from a real birth in France. It looks perfectly normal." |
 | 0:23 | The number and the light heartbeat go on for four seconds. Then the 137 turns grey, and below it a blue 61 appears: "is the baby's heart, says the sensor on its head." The sound changes to a slow, low heartbeat. | "But at the same time, a small sensor on the baby's head measured this." |
 | 0:28 | He says nothing and looks at us. Beside the 61 appears: "far below the usual 110". | A slow, low heartbeat, 61 beats a minute. |
