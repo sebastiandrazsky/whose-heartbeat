@@ -61,7 +61,7 @@ export function slowThen(c: Check): string {
 }
 /** Beside the question the AI asks about a low number. Without it, the AI would seem to know less than an alarm that rings. */
 export const ONLY_ASKS = `Under ${SLOW} the AI only asks, because a low number can also be a baby in trouble.`;
-/** What the electrode says to a decision, in plain words. It can show that the number was wrong, not whose it was. If it gave a number in less than half of the moment's `length` seconds, it speaks only of those. */
+/** What the electrode says to a decision, in plain words. It can show that the number was wrong, not whose it was. If it gave a number in less than half of the moment's `length` seconds, or showed fewer than half of them wrong, it speaks only of the seconds it had. */
 export function reply(d: Decision, c: Check, length: number): string {
   const says = truthOf(c);
   if (says === 'none')
@@ -71,7 +71,7 @@ export function reply(d: Decision, c: Check, length: number): string {
   if (says === 'mixed') return 'The electrode does not settle it.';
   const fit = fits(d, c),
     partly = (d === 'changed' && fit === 'agrees') || (says === 'part' && c.wrong * 2 < c.read);
-  if (c.read * 2 < length) {
+  if (c.read * 2 < length || (says === 'part' && !partly && c.wrong * 2 < length)) {
     const share = (n: number) => `in\u00a0${n}\u00a0of\u00a0${c.read}\u00a0seconds`,
       it =
         fit === 'open'

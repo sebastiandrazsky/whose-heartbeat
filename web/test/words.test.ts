@@ -210,7 +210,7 @@ test('a slow heart is said of all the wrong seconds only if it holds for all of 
   expect(plain(slowThen({ ...half, slow: 27, slowMost: true }))).toMatch(/^In 27 of the 31 wrong seconds/);
 });
 
-test('the electrode speaks for a moment only if it checked half of it, else for the seconds it had', () => {
+test('the electrode speaks for a moment only if it checked half of it, and calls most of it wrong only if it showed that', () => {
   const said = (d: Decision, c: Partial<Check> = {}, length = 117) =>
     plain(reply(d, { ...half, ...c }, length));
   expect(said('mother')).toBe('The electrode agrees where it could check: not the baby in 31 of 57 seconds.');
@@ -229,9 +229,12 @@ test('the electrode speaks for a moment only if it checked half of it, else for 
   expect(said('mother', right)).toMatch(
     /^The electrode disagrees where it could check: the baby in 50 of 57/,
   );
-  // Half of the moment is enough to speak of the moment.
-  expect(said('mother', {}, 114)).toBe('The electrode agrees that most of this was not the baby.');
-  expect(said('baby', {}, 114)).toBe('The electrode disagrees: most of this was not the baby.');
+  // Half of the moment is enough to speak of the moment. “Most of this was not the baby” also needs half of it shown wrong.
+  expect(said('mother', {}, 62)).toBe('The electrode agrees that most of this was not the baby.');
+  expect(said('baby', {}, 62)).toBe('The electrode disagrees: most of this was not the baby.');
+  expect(said('mother', { read: 59, wrong: 33 }, 111)).toBe(
+    'The electrode agrees where it could check: not the baby in 33 of 59 seconds.',
+  );
   expect(said('neither', { wrong: 50 }, 60)).toBe('The electrode agrees that this was not the baby.');
   expect(said('unclear', { wrong: 50 }, 60)).toBe('The electrode says: not the baby.');
   expect(said('changed', {}, 60)).toBe('The electrode agrees: partly the baby, partly not.');
