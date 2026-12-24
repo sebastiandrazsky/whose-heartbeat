@@ -320,7 +320,7 @@ export async function resultsView(
           { class: 'facts' },
           fault(
             `Most of the result comes from ${groups[most].births} births`,
-            `In these ${groups[most].births} of the ${r.births} births the screen was wrong in ${most} of the checked seconds. They hold ${pct(groups[most].share_of_all_the_model_caught)} of all the seconds my AI found. In the ${rare.births} births with the fewest wrong numbers it found only ${pct(rare.model_caught)}, and the alarm ${pct(rare.alarm_caught)}. `,
+            `In these births the screen was wrong in ${most} of the checked seconds. They hold ${pct(groups[most].share_of_all_the_model_caught)} of all the seconds my AI found. In the ${rare.births} births with the fewest wrong numbers it found only ${pct(rare.model_caught)}, and the alarm ${pct(rare.alarm_caught)}. `,
             toPart('few', 'What that means for its list'),
             '.',
           ),
@@ -330,7 +330,7 @@ export async function resultsView(
           ),
           fault(
             'Stronger opponents come closer',
-            `Later, outside the plan, two more were run on the same ${r.births} births, with as many false flags. A rule that waits as long as my AI found ${pct(onTest.caught['Patient rule'])} of the wrong seconds, and boosted trees, a simpler AI, ${pct(onTest.caught['Decision trees'])}. My AI found ${pct(r.same_false_flags[0].model_caught)}. Its lead over the trees could be chance. `,
+            `Later, outside the plan, two more were run on the same births, with as many false flags. A rule that waits found ${pct(onTest.caught['Patient rule'])}, and boosted trees, a simpler AI, ${pct(onTest.caught['Decision trees'])}. My lead over the trees could be chance. `,
             toPart('opponents', 'How they were compared'),
             '.',
           ),
@@ -344,7 +344,7 @@ export async function resultsView(
           ),
           fault(
             'An earlier network has the better figures',
-            'A team in Lille published it in 2022, for finished recordings. Its authors report 93% on 30 routine recordings judged by experts, and 53% where the electrode was the judge. A race on these test births would not be fair, because that network learned from them. ',
+            'A team in Lille published it in 2022, for finished recordings. Its authors report 93% on 30 routine recordings judged by experts, and 53% where the electrode was the judge. ',
             toPart('lille', 'How the two compare'),
             '.',
           ),
