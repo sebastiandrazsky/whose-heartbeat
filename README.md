@@ -39,6 +39,8 @@ A birth monitor listens through a belt on the mother's belly, and the belt can f
 3. **Leave with a record.** One row per moment with your decision, to print or save as a table. Where the baby had an electrode, it also says how long a normal number hid a slow heart.
 4. **Open your own file.** The hospital's research format (`.fhrm`) or [a table](docs/METHOD.md#what-it-does) (`.csv`). It never leaves your computer.
 
+![The review of Birth 7, 129 minutes in 26 boxes: 7 black for look again, 1 striped for can't tell, 18 white for no mix-up found. Below, one listed moment after the decision. The monitor's line stays near 130 and runs along the mother's dotted pulse, while the blue line of the electrode drops to around 65. The page says: You decided: the mother's. The electrode agrees that this was not the baby. The baby's heart was slow in these seconds: mostly around 69, lowest 60.](docs/images/review.png)
+
 The 11 births are not typical. They are all the test births in which the electrode shows the monitor wrong for at least 20 seconds in a row, and at another time right for as long. Stretches in the first two minutes or the last 20 seconds of a recording don't count, which leaves out one more birth ([the rule](pipeline/heartbeat/library.py)).
 
 ## Results
