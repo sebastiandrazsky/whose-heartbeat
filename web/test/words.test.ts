@@ -9,6 +9,7 @@ import {
   hers,
   hid,
   moments,
+  ONLY_ASKS,
   opens,
   reply,
   seenBefore,
@@ -317,6 +318,10 @@ test('where a review opens, it says which answers were seen before and which mom
     'You had seen the answers to 2 of these moments before you decided, so 2 answers are not compared with the electrode.',
     'You had seen the answers to all of these moments before you decided.',
   ]);
+});
+
+test('beside the question about a low number stands why the AI only asks', () => {
+  expect(ONLY_ASKS).toBe('Under 110 the AI only asks, because a low number can also be a baby in trouble.');
 });
 
 test('how the answers fit the electrode: whoever is always wrong reads it, and what stays open is not counted as wrong', () => {

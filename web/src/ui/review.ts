@@ -32,6 +32,7 @@ import {
   long,
   many,
   moments,
+  ONLY_ASKS,
   opens,
   reply,
   seenBefore,
@@ -602,12 +603,13 @@ export async function reviewView(
       `${d.example ? 'The example says' : 'You decided'}: ${WORDS[d.decision]}. ${reply(d.decision, c, now.to - now.from)} `,
       ...(slow ? [h('span', { class: 'slow' }, slow)] : []),
     );
+    const ai = words(now, v.at >= now.from && v.at < now.to ? v.at : d.at);
     const rest =
       counted(c) +
       (now.missed
         ? `${weak ? 'The AI flagged part of it, but without a number from the mother’s sensor. Such moments are in the box below.' : flags ? `The AI flagged ${flags} of these ${now.to - now.from} seconds, too few for its list${doubts ? `, and was unsure in ${doubts}` : ''}.` : doubts ? `The AI flagged nothing here and was unsure for ${long(doubts)}.` : 'The AI noticed nothing here.'}${near(c)}`
-        : `The AI${player.playing ? `, about ${clock(v.at)}` : ''}: ${words(now, v.at >= now.from && v.at < now.to ? v.at : d.at).replace(/[^?]$/, '$&.')}${reason}`);
-    // On a phone this first text would cover the chart, so there the counts wait. The first page has just told them.
+        : `The AI${player.playing ? `, about ${clock(v.at)}` : ''}: ${ai.replace(/[^?]$/, '$&.')}${ai.endsWith('?') ? ` ${ONLY_ASKS}` : ''}${reason}`);
+    // Where the review opens with an answer from the first page, that page has just told the counts. So here stands only what comes next.
     const begins = handed && now === seen ? order(now) : [];
     because.replaceChildren(
       ...(handed && now === seen ? ['This was your answer on the first page. ', ...begins] : []),

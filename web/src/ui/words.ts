@@ -1,4 +1,5 @@
 import { fits, LEAST, truthOf, type Check, type Decision, type Fit, type SlowHeart } from '../core/moments';
+import { SLOW } from '../core/verdict';
 import { clock } from './plot';
 import type { Count } from './tail';
 
@@ -58,6 +59,8 @@ export function slowThen(c: Check): string {
     `${!all ? `In ${c.slow} of the ${c.wrong} wrong seconds the baby’s heart was slow` : c.wrong < c.read * 0.8 ? 'Where the number was wrong, the baby’s heart was slow' : 'The baby’s heart was slow in these seconds'}: ${rate}.`,
   );
 }
+/** Beside the question the AI asks about a low number. Without it, the AI would seem to know less than an alarm that rings. */
+export const ONLY_ASKS = `Under ${SLOW} the AI only asks, because a low number can also be a baby in trouble.`;
 /** What the electrode says to a decision, in plain words. It can show that the number was wrong, not whose it was. If it gave a number in less than half of the moment's `length` seconds, it speaks only of those. */
 export function reply(d: Decision, c: Check, length: number): string {
   const says = truthOf(c);
