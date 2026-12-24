@@ -71,6 +71,7 @@ function whole(r: Recording): Recording {
 interface Entry {
   id: string;
   name: string;
+  /** Under which the store keeps the time of its reading. */ timed: string | Recording;
   seconds: number;
   recording: () => Promise<Recording>;
   load: () => Promise<Session>;
@@ -235,7 +236,6 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
     order.value = 'as';
     order.options[0].text = list.own ? 'as you opened them' : 'by number';
     hourMarks(scale, longest);
-    const started = performance.now();
     let done = 0;
     total = 0;
     busy = true;
@@ -253,7 +253,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
     );
     if (over()) return;
     busy = false;
-    tell(Math.max(1, Math.round((performance.now() - started) / 1000)));
+    tell(Math.max(1, Math.round(store.spent(entries.map((e) => e.timed)))));
   }
 
   const mine = (o: Opened): Entry => ({
@@ -262,6 +262,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
       void show(true);
     },
     id: o.id,
+    timed: o.recording,
     recording: () => Promise.resolve(o.recording),
     name: o.name,
     seconds: o.recording.seconds,
@@ -352,6 +353,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
       await readAll(
         clips.map((c, i) => ({
           id: c.id,
+          timed: c.id,
           name: `Birth ${i + 1}`,
           note:
             c.id === known

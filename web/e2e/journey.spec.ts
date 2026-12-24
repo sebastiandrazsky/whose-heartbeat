@@ -2273,6 +2273,27 @@ test('a recording that does not load can be tried again, and is not counted', as
   await expect(page.getByText('22 hours of recording read, on this computer.')).toBeVisible();
 });
 
+test('a second visit to the list names the same hours in the same time', async ({ page }) => {
+  // One birth is read alone. The others arrive late, so that their time can't be taken for the wait of the second visit.
+  await page.goto('/#review?birth=DopMHRTrain0157');
+  await expect(asks(page)).toBeVisible();
+  await page.route('**/clips/*', async (r) => {
+    await new Promise((done) => setTimeout(done, 3000));
+    await r.continue();
+  });
+  await page.getByRole('link', { name: 'Review a birth' }).click();
+  const state = page.locator('.archive .state'),
+    read = /^22 hours of recording read in (\d+) seconds, on this computer\.$/;
+  await expect(state).toHaveText(read);
+  const first = (await state.textContent())!;
+  expect(Number(read.exec(first)![1])).toBeGreaterThanOrEqual(3);
+  await page.getByRole('link', { name: 'Evidence' }).click();
+  await expect(page.locator('.all-wrong')).toBeVisible();
+  await page.getByRole('link', { name: 'Review a birth' }).click();
+  await expect(page.locator('.births .inked')).toHaveCount(library.clips.length);
+  await expect(state).toHaveText(first);
+});
+
 test('a connection that is gone for a while leaves nothing hanging', { tag: '@laptop' }, async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Just show me' })).toBeVisible();
