@@ -822,8 +822,8 @@ select {
 }
 .lane {
   display: grid;
-  grid-template-columns: minmax(250px, 3fr) minmax(0, 9fr);
-  gap: 0 40px;
+  grid-template-columns: minmax(304px, 3fr) minmax(0, 9fr);
+  gap: 0 32px;
   align-items: end;
 }
 .lane + .lane {
@@ -856,7 +856,7 @@ select {
   padding: 18px 0;
   border-top: 1px solid var(--rule);
 }
-.fate-row h3 {
+.fate-row h4 {
   font: 500 19px/1.3 var(--voice);
   grid-row: span 2;
   max-width: 14em;
@@ -882,25 +882,60 @@ select {
   min-width: 5px;
   height: 24px;
 }
+/* everything else on the evidence page: closed, it is a list of results */
+.folds {
+  margin-top: 22px;
+  border-bottom: 1px solid var(--rule);
+}
 .fold {
-  margin-top: 44px;
+  margin: 0;
   border-top: 1px solid var(--rule);
-  padding-top: 18px;
+  scroll-margin-top: 20px;
 }
 .fold summary {
-  cursor: pointer;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: center;
+  min-height: 56px;
+  padding: 11px 0;
+  text-decoration: none;
 }
-.fold summary h2 {
-  display: inline;
+.fold summary::-webkit-details-marker {
+  display: none;
 }
-.fold > * + * {
-  margin-top: 18px;
+.fold summary::after {
+  content: '+';
+  content: '+' / '';
+  width: 24px;
+  font: 400 27px/1 var(--plain);
+  text-align: center;
+}
+.fold[open] > summary::after {
+  content: '\2212';
+  content: '\2212' / '';
+}
+@media (hover: hover) and (pointer: fine) {
+  .fold summary:hover h3 {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 5px;
+  }
+}
+.fold h3 {
+  max-width: 44em;
+  font: 500 clamp(18px, 1.45vw, 21px)/1.32 var(--voice);
+  text-wrap: balance;
 }
 .fold > p {
   max-width: 46em;
+  margin-top: 14px;
 }
-.fold + .fold {
-  margin-top: 26px;
+.fold > summary + * {
+  margin-top: 8px;
+}
+.fold > :last-child:not(summary) {
+  margin-bottom: 38px;
 }
 .kept {
   width: auto;
@@ -937,7 +972,7 @@ select {
 .all-wrong figcaption {
   margin: 0 0 20px;
   color: var(--soft);
-  max-width: 46em;
+  max-width: 54em;
 }
 .part .all-wrong + p {
   margin-top: 22px;
@@ -1521,7 +1556,7 @@ h2.large {
   .fate-row {
     grid-template-columns: 1fr;
   }
-  .fate-row h3 {
+  .fate-row h4 {
     max-width: none;
   }
   .fate {
@@ -1537,6 +1572,8 @@ h2.large {
     padding-right: 10px;
   }
   .kept th[scope='row'] {
+    padding-left: 32px;
+    text-indent: -32px;
     white-space: normal;
   }
   .kept thead th {
@@ -2426,6 +2463,9 @@ kbd {
 .evidence h1 {
   max-width: 24em;
 }
+.evidence .lede {
+  max-width: 48em;
+}
 .evidence section {
   margin-top: 60px;
 }
@@ -2440,12 +2480,56 @@ kbd {
 .evidence h2 {
   max-width: 28em;
 }
-/* the result in whole stretches: read as text, not as a note */
-.evidence .under.counted {
-  max-width: 41em;
-  margin-top: 34px;
-  color: var(--ink);
-  font-size: 18px;
+/* the same result in three pairs of numbers */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 40px;
+  margin-top: 40px;
+}
+.evidence .figures li {
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.pair {
+  font: 450 clamp(19px, 1.7vw, 24px)/1.1 var(--voice);
+}
+.pair b {
+  font-weight: 500;
+  font-size: clamp(36px, 3.4vw, 48px);
+  letter-spacing: -0.02em;
+}
+.pair + p {
+  max-width: 24em;
+  margin-top: 8px;
+}
+.figures + .under {
+  max-width: 52em;
+  margin-top: 26px;
+}
+.onward {
+  margin-top: 44px;
+}
+/* where it goes wrong: the fault on the left, its numbers on the right */
+.faults .facts {
+  margin-top: 22px;
+}
+.faults .facts > div {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 4px 64px;
+  padding: 15px 0;
+}
+.faults .facts > div:first-child {
+  border-top: 1px solid var(--rule);
+  padding-top: 15px;
+}
+.faults dt {
+  font-size: 20px;
+  line-height: 1.32;
+}
+.faults dd {
+  max-width: 40em;
 }
 .under {
   max-width: 46em;
@@ -2699,8 +2783,17 @@ thead .axis span:nth-child(3) {
     content: attr(data-name) ': ';
   }
   .facts > div,
+  .faults .facts > div,
+  .figures,
   .split .meanings li {
     grid-template-columns: 1fr;
+  }
+  .figures {
+    gap: 18px;
+    margin-top: 32px;
+  }
+  .fold summary {
+    gap: 14px;
   }
   .key {
     min-height: 0;
