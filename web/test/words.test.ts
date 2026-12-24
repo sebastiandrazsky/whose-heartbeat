@@ -5,6 +5,7 @@ import { Session } from '../src/core/session';
 import { count } from '../src/ui/tail';
 import {
   agreed,
+  answered,
   beyond,
   boxes,
   hers,
@@ -85,7 +86,7 @@ test('a slow heart: parts without a second are left out, and what is left still 
 test('the bold sentence: with an electrode what it shows, without one what the visitor decided', () => {
   expect(hid([])).toBe('');
   expect(plain(hid([{ from: 7141, long: 27 }]))).toBe(
-    'In one stretch a normal number hid a slow heart: 27 seconds at 1:59:01 into the recording.',
+    'In one moment a normal number hid a slow heart: 27 seconds at 1:59:01 into the recording.',
   );
   expect(
     plain(
@@ -96,7 +97,7 @@ test('the bold sentence: with an electrode what it shows, without one what the v
       ]),
     ),
   ).toBe(
-    'In 3 stretches a normal number hid a slow heart: 1 min 16 s together, the longest 27 seconds at 1:59:01 into the recording.',
+    'In 3 moments a normal number hid a slow heart: 1 min 16 s together, the longest 27 seconds at 1:59:01 into the recording.',
   );
   // Two rows can share seconds: a stretch the AI left out, and an unsure moment inside it that was listed later. Each second counts once.
   const slow = new Session(
@@ -125,7 +126,7 @@ test('the bold sentence: with an electrode what it shows, without one what the v
       ),
     ),
   ).toBe(
-    'In 2 stretches a normal number hid a slow heart: 1 min 40 s together, the longest 1 min 40 s at 15:00 into the recording.',
+    'In 2 moments a normal number hid a slow heart: 1 min 40 s together, the longest 1 min 40 s at 15:00 into the recording.',
   );
   expect(plain(slowInAll(all))).toBe(
     'In all, the electrode measured a slow heart for 1 min 40 s. The monitor showed a normal number all that time, as named above.',
@@ -311,7 +312,7 @@ test('where a review opens, it says which answers were seen before and which mom
   // A moment to which the page itself leads was picked, and says so. What stands before it comes at the end, although it can be checked.
   const nine = list(9, [], [1, 2, 3, 4, 5, 6, 7, 8, 9]);
   const picked =
-    'This moment was picked by hand. The mother’s sensor is silent here, so there is nothing to compare. That is the case the AI was made for.';
+    'This moment was picked by hand. The mother’s sensor is silent here, and that is the case the AI was made for.';
   expect(opens(nine[6]!, false, nine, true)).toBe(`${picked} Moments 1 to 6 come at the end.`);
   expect(opens(nine[0]!, false, nine, true)).toBe(picked);
   // The record names how many moments the list has. “4 of these moments” after “your 3 answers” read like 4 of 3.
@@ -366,25 +367,48 @@ test('how the answers fit the electrode: whoever is always wrong reads it, and w
   );
 });
 
-test('the headline: what the AI did without the electrode, as plainly when it missed as when it noticed', () => {
+test('the headline answers the question of the page, for whoever was right and for whoever was not', () => {
+  const said = (wrong: boolean, hers: boolean) =>
+    (['baby', 'mother', 'neither', null] as const).map((guess) => answered(guess, 137, wrong, hers));
+  expect(said(true, true)).toEqual([
+    'You took 137 for the baby’s heart. It was most likely the mother’s.',
+    'You were right. 137 was most likely the mother’s heart.',
+    '137 was not the baby’s heart. It was most likely the mother’s.',
+    'The monitor took 137 for the baby’s heart. It was most likely the mother’s.',
+  ]);
+  // The electrode shows that the number was wrong. Where her pulse was not close to it, it stays open whose it was.
+  expect(said(true, false)).toEqual([
+    'You took 137 for the baby’s heart. The belt had lost the baby.',
+    '137 was not the baby’s heart, but not clearly the mother’s either.',
+    'You were right. 137 was not the baby’s heart, and not clearly the mother’s.',
+    'The monitor took 137 for the baby’s heart. The belt had lost the baby.',
+  ]);
+  for (const hers of [true, false])
+    expect(said(false, hers)).toEqual([
+      'You were right. 137 was the baby’s heart.',
+      'You took 137 for the mother’s heart. It was the baby’s.',
+      'This time the monitor was right. 137 was the baby’s heart.',
+      'This time the monitor was right. 137 was the baby’s heart.',
+    ]);
+});
+
+test('below the headline: what the AI did without the electrode, as plainly when it missed as when it caught it', () => {
   const n = {
     ...{ seconds: 40, met: 0, near: 0, read: 0, off: 0, right: 0, doubted: 0 },
     ...{ alarm: 0, falsely: 0, flagged: 20, unsure: 15 },
   };
-  expect(without(true, { ...n, alarm: 5 })).toBe(
-    'My AI caught 20 of these 40 seconds. A simulated alarm caught 5.',
-  );
-  expect(without(true, n)).toBe('My AI caught 20 of these 40 seconds. A simulated alarm caught none.');
+  expect(without(true, { ...n, alarm: 5 })).toBe('My AI caught 20 of these 40 seconds, a simulated alarm 5.');
+  expect(without(true, n)).toBe('My AI caught 20 of these 40 seconds, a simulated alarm none.');
   // Less than half is a miss, also with many unsure seconds. Then both are counted by what they missed.
   expect(without(true, { ...n, flagged: 19 })).toBe(
-    'My AI missed 21 of these 40 seconds. A simulated alarm missed 40.',
+    'My AI missed 21 of these 40 seconds, a simulated alarm 40.',
   );
   expect(without(true, { ...n, flagged: 0, alarm: 30, falsely: 2 })).toBe(
-    'My AI missed 40 of these 40 seconds. A simulated alarm missed 10.',
+    'My AI missed 40 of these 40 seconds, a simulated alarm 10.',
   );
   // The monitor was right. Then every doubt speaks against the AI, and an alarm was a mistake if the electrode agreed in all its seconds.
   expect(without(false, { ...n, flagged: 1, alarm: 3, falsely: 3 })).toBe(
-    'My AI still doubted the monitor in 16 of the last 40 seconds. A simulated alarm rang in 3, by mistake.',
+    'My AI doubted the number in 16 of the last 40 seconds. A simulated alarm rang in 3, by mistake.',
   );
   expect(without(false, { ...n, flagged: 0, unsure: 0, alarm: 3, falsely: 2 })).toBe(
     'My AI found no mix-up in the last 40 seconds. A simulated alarm rang in 3.',
@@ -400,10 +424,10 @@ test('the headline: what the AI did without the electrode, as plainly when it mi
 });
 
 test('the whole birth: the headline says what a black box means, and names only the boxes that are there', () => {
-  const next = 'Go through them moment by moment: you decide first, then the AI answers.';
+  const next = 'Go through them moment by moment: you decide first, then my AI answers.';
   expect(boxes({ look: 7, open: 1, clear: 18 }, 'That was one minute of 129.')).toEqual([
     'In the 7 black boxes my AI doubts whose heart was on the screen.',
-    'That was one minute of 129. Every box is five minutes. White: no mix-up found. Striped: the AI can’t tell.',
+    'That was one minute of 129. Every box is five minutes. White: no mix-up found. Striped: my AI can’t tell.',
     next,
   ]);
   expect(boxes({ look: 1, open: 0, clear: 2 }, 'One.').slice(0, 2)).toEqual([
@@ -413,7 +437,7 @@ test('the whole birth: the headline says what a black box means, and names only 
   // It never says that a birth without a black box was fine, and it names nothing to go through.
   expect(boxes({ look: 0, open: 3, clear: 0 }, 'One.')).toEqual([
     'My AI marks no part of this birth to look at again.',
-    'One. Every box is five minutes. Striped: the AI can’t tell.',
+    'One. Every box is five minutes. Striped: my AI can’t tell.',
   ]);
   expect([1, 9, 10, 11].map(spelled)).toEqual(['one', 'nine', 'ten', '11']);
 });

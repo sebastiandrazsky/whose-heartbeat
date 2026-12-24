@@ -162,12 +162,13 @@ h2[tabindex='-1']:focus {
 .outlined:active {
   transform: scale(0.98);
 }
-.solid:disabled {
+.solid:is(:disabled, [aria-disabled='true']) {
   opacity: 0.45;
   cursor: default;
 }
 @media (hover: hover) and (pointer: fine) {
-  .solid:hover {
+  .acts:not(.calm) .solid:hover,
+  :not(.acts) > .solid:hover {
     background: #3b332d;
   }
   .acts:not(.calm) .outlined:hover,
@@ -388,7 +389,7 @@ select {
   fill: var(--ink);
 }
 .art .half {
-  fill: #a39791;
+  fill: var(--pale);
 }
 .marks span,
 .usual,
@@ -658,8 +659,8 @@ select {
 .caption[style] {
   align-items: flex-start; /* the room is kept, and the first words stay where they are */
 }
-/* two levels at every size: the result, and small below it what it means */
-.caption :is(.big, .small) {
+/* the answer, below it what the AI did, and small below that what else belongs to it */
+.caption :is(.big, .did, .small) {
   display: block;
 }
 .caption .big > span {
@@ -670,6 +671,11 @@ select {
   font: 500 clamp(24px, 2.6vw, 38px)/1.14 var(--voice);
   letter-spacing: -0.015em;
   margin-bottom: 5px;
+}
+.caption .did {
+  font: 500 22px/1.3 var(--voice);
+  letter-spacing: -0.008em;
+  margin-bottom: 3px;
 }
 .caption .small {
   font: 450 clamp(16px, 1.25vw, 18px)/1.35 var(--voice);
@@ -956,9 +962,26 @@ select {
   min-width: 1px;
   display: flex;
   align-items: flex-end;
+  position: relative;
+  container-type: inline-size;
   background: var(--lit);
 }
+/* What was missed has to be seen as well. A column too narrow for an outline keeps its ends, or it would look dark. */
+.columns i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px var(--soft);
+}
+@container (max-width: 2.9px) {
+  .columns i::before {
+    box-shadow:
+      inset 0 1px var(--soft),
+      inset 0 -1px var(--soft);
+  }
+}
 .columns b {
+  position: relative;
   flex: 1;
   background: var(--ink);
 }
@@ -1008,6 +1031,7 @@ h2.large {
 .ticks i {
   flex: 1 1 0;
   background: var(--lit);
+  box-shadow: inset 0 0 0 1px var(--soft);
 }
 .ticks .look {
   background: var(--ink);
@@ -1154,7 +1178,7 @@ h2.large {
   opacity: 0.05;
 }
 .tail .half {
-  fill: #a39791;
+  fill: var(--pale);
 }
 .tail .rule {
   stroke: var(--rule);
@@ -1344,14 +1368,6 @@ h2.large {
   left: var(--inset);
   margin-left: -4px;
 }
-/* wide enough for two lines on a laptop: a fourth would push the buttons beside it over the edge */
-.about {
-  flex: 1 1 27em;
-  max-width: 43em;
-  margin-left: auto;
-  font-size: 17px;
-  line-height: 1.35;
-}
 .sought .purpose {
   color: var(--ink);
 }
@@ -1360,8 +1376,7 @@ h2.large {
 }
 /* first what the electrode shows, then what the AI and the alarm made of it, in the headline and in the chart */
 .told.settled .track,
-.told.settled .rows,
-.caption .then {
+.told.settled .rows {
   animation: later 420ms ease 250ms backwards;
 }
 @keyframes later {
@@ -1499,9 +1514,16 @@ h2.large {
     padding-bottom: 2px;
   }
   .caption .big {
-    font-size: clamp(15.6px, 4.95vw, 24px); /* the two sentences of the result take a line each */
+    font-size: 24px;
     line-height: 1.2;
-    margin-bottom: 4px;
+    margin-bottom: 5px;
+  }
+  .caption .big > span {
+    display: inline; /* no sentence fits on one line, so none begins its own */
+  }
+  .caption .did {
+    font-size: 18px;
+    line-height: 1.25;
   }
   .caption > span {
     font-size: 15px;
@@ -1618,7 +1640,7 @@ h2.large {
   }
   .sought {
     --belly: clamp(124px, min(41vw, 20svh), 168px);
-    --chart: clamp(322px, calc(100svh - 277px - var(--told)), 480px);
+    --chart: clamp(322px, calc(100svh - 259px - var(--told)), 480px);
   }
   .task {
     padding-top: 6px;
@@ -1649,6 +1671,13 @@ h2.large {
     order: 1;
     min-height: 164px;
     align-content: flex-start;
+  }
+  /* the last of the three has to stay in view */
+  .sought:not(.seeking, .returning) > .bar {
+    row-gap: 8px;
+  }
+  .sought:not(.seeking, .returning) > .bar:not(:has(.outlined)) {
+    row-gap: 4px;
   }
   .sought:not(.seeking, .returning) > .away ~ .bar {
     min-height: 0;
@@ -1689,10 +1718,6 @@ h2.large {
   .sought .running .instrument {
     height: var(--chart);
   }
-  .about {
-    margin: 4px 0 0;
-    font-size: 16px;
-  }
   .away :is(.belly, .made-up) {
     display: none;
   }
@@ -1711,9 +1736,12 @@ h2.large {
   }
 }
 /* On a low phone the question keeps no room free, or its buttons would be out of sight. The page scrolls by the difference, and the chart stands still. */
-@media (max-width: 759px) and (max-height: 720px) {
+@media (max-width: 759px) and (max-height: 760px) {
   .task {
     min-height: 0;
+  }
+  :is(.seeking, .returning) .belly {
+    margin-top: -110px;
   }
 }
 @media (max-width: 759px) {
@@ -1735,9 +1763,12 @@ h2.large {
   .belly > button {
     display: none;
   }
+  .instrument {
+    height: clamp(322px, calc(100svh - 412px), 500px);
+  }
   .sought {
-    --chart: 330px;
-    --belly: 124px;
+    --chart: 322px;
+    --belly: 112px;
   }
   .tag {
     font-size: 16px;
@@ -1751,7 +1782,7 @@ h2.large {
   }
   .hands {
     gap: 6px;
-    padding-top: 6px;
+    padding-top: 2px;
   }
   .top nav {
     gap: 14px;
@@ -1771,8 +1802,7 @@ h2.large {
     transition: none !important;
   }
   .told.settled .track,
-  .told.settled .rows,
-  .caption .then {
+  .told.settled .rows {
     animation: none;
   }
 }
@@ -1864,6 +1894,12 @@ td.quiet {
   min-height: 26px;
   margin: 0;
   font-weight: 600;
+}
+.archive .state:focus {
+  outline: none;
+}
+.archive .state .plain {
+  margin-left: -4px;
 }
 .key {
   margin-top: 34px;
@@ -2142,13 +2178,27 @@ summary {
   padding: 0 var(--edge) 6px var(--inset);
   color: var(--soft);
 }
+/* Room for the text over the buttons, before the decision and after it. So the way on appears where the answers were. */
+.review {
+  --talk: 102px;
+}
+@media (max-width: 1359px) {
+  .review {
+    --talk: 126px;
+  }
+}
+@media (max-width: 979px) {
+  .review {
+    --talk: 180px;
+  }
+}
 /* The chart takes what the question and its answers leave, so that all of them are in the window together. */
 .review .instrument {
-  height: clamp(330px, calc(100svh - 500px), 560px);
+  height: clamp(330px, calc(100svh - 398px - var(--talk)), 560px);
 }
 @media (max-width: 1179px) and (min-height: 840px) {
   .review .instrument {
-    height: clamp(300px, calc(100svh - 620px), 560px);
+    height: clamp(300px, calc(100svh - 494px - var(--talk)), 560px);
   }
 }
 @media (max-height: 839px) {
@@ -2156,7 +2206,7 @@ summary {
     display: none;
   }
   .review .instrument {
-    height: clamp(270px, calc(100svh - 458px), 560px);
+    height: clamp(270px, calc(100svh - 356px - var(--talk)), 560px);
   }
 }
 @media (max-height: 741px) {
@@ -2171,7 +2221,7 @@ summary {
     height: 18px;
   }
   .review .instrument {
-    height: clamp(250px, calc(100svh - 428px), 560px);
+    height: clamp(250px, calc(100svh - 326px - var(--talk)), 560px);
   }
 }
 /* In a window that is lower still the answers stay at its lower edge. */
@@ -2181,17 +2231,16 @@ summary {
   z-index: 2;
   background: var(--paper);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px 40px;
+  grid-template-columns: auto 1fr;
+  gap: 4px 20px;
   padding: 10px var(--edge) 8px var(--inset);
 }
 .talk {
-  grid-row: span 2;
-  min-height: 104px;
+  grid-column: 1 / -1;
+  min-height: var(--talk);
 }
 .dock .acts,
 .walk {
-  justify-content: flex-end;
   min-height: 48px;
 }
 .where {
@@ -2200,9 +2249,8 @@ summary {
 .talk .where {
   font-size: 16px;
 }
-/* Two even lines rather than one long line and a last word alone. */
-.talk:not(.open) .because {
-  max-width: 56em;
+/* No last word alone on a line. */
+.because {
   text-wrap: pretty;
 }
 .what {
@@ -2216,46 +2264,15 @@ summary {
 .walk {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px 14px;
 }
 .walk .outlined {
   min-width: 84px;
   justify-content: center;
 }
-.dock {
-  min-height: 150px;
-}
-.dock:has(.open) {
-  grid-template-columns: auto 1fr;
-  column-gap: 20px;
-}
 .dock:has(.open) .acts {
-  justify-content: flex-start;
   gap: 8px;
-}
-/* Three buttons beside the text would leave it too little room, so they stand under it, like the answers. */
-@media (min-width: 1180px) {
-  .dock:has(.offer) {
-    grid-template-columns: auto 1fr;
-    column-gap: 20px;
-  }
-  .dock:has(.offer) .talk {
-    grid-column: 1 / -1;
-    grid-row: auto;
-    min-height: 0;
-  }
-  .dock:has(.offer) .because {
-    max-width: none;
-  }
-}
-/* On a smaller screen that would push them over the edge. There the third one gets a line of its own. */
-@media (max-width: 1179px) {
-  .dock .acts:has(.offer) {
-    max-width: 350px;
-  }
-  .dock .acts > .offer {
-    order: 1;
-  }
 }
 .dock:has(.open) .acts .outlined {
   padding: 0 13px 2px;
@@ -2270,11 +2287,6 @@ summary {
   .dock:has(.open) kbd {
     display: none;
   }
-}
-.dock .open {
-  grid-column: 1 / -1;
-  grid-row: auto;
-  min-height: 0;
 }
 button:disabled {
   opacity: 0.4;
@@ -2323,15 +2335,24 @@ kbd {
   }
 }
 @media screen and (min-width: 1380px) {
-  .sheet thead th {
+  .sheet thead th:not(.number) {
     white-space: nowrap;
   }
+}
+/* The three columns with one number each stay narrow: their name takes two lines. */
+.sheet thead .number {
+  width: 1px;
+  white-space: normal;
+}
+.sheet thead .number,
+.sheet .number::before {
+  font-variant-numeric: normal;
 }
 @media screen and (min-width: 1180px) and (max-width: 1379px) {
   .sheet .trace {
     width: 112px;
   }
-  .sheet :is(td, thead th) {
+  .sheet table :is(td, thead th) {
     padding-right: 14px;
   }
 }
