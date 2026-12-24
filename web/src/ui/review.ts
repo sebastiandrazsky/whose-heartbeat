@@ -621,7 +621,7 @@ export async function reviewView(
                   h(
                     'span',
                     { class: 'routine' },
-                    `${c.met < LEAST ? '' : 'Decide first. '}Then the alarm${c.read >= LEAST ? ', the AI and the electrode' : ' and the AI'} answer.`,
+                    `${c.met < LEAST ? '' : 'Decide first. '}Then the simulated alarm${c.read >= LEAST ? ', the AI and the electrode' : ' and the AI'} answer.`,
                   ),
                 ]),
       );

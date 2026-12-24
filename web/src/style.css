@@ -1726,7 +1726,7 @@ h2.large {
     font-size: 14px;
   }
   /* the button for the sound stands beside it */
-  .made-up .long {
+  .made-up :is(.long, .wide) {
     display: none;
   }
   .sought .running .instrument {

@@ -211,7 +211,9 @@ for (const way of ['mouse', 'touch', 'keys'] as const)
         await expect(page.locator('.bar button').first()).toBeFocused();
         await expect(page.locator('main h1')).toHaveCount(1);
         await expect(page.locator('.made-up')).toHaveText(
-          isMobile ? 'Real heart rates, made-up places.' : 'Real recorded heart rates, made-up places.',
+          isMobile
+            ? 'Real heart rates, made-up places.'
+            : 'Real recorded heart rates, made-up places and sounds.',
           { useInnerText: true },
         );
         await expect(page.locator('.purpose')).toHaveText(

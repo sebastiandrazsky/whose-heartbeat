@@ -37,6 +37,7 @@ Networks for this mix-up exist. For a finished recording the one the Lille team 
 | The electrode readings that decide who was right | Recorded in the same births, matched by the contraction curve. `uv run python -m heartbeat.pair` finds the matches again |
 | My AI's answers | Computed in your browser while you watch. Each birth is read by a network that was not trained on it |
 | The alarm it is compared with | Simulated from the recorded numbers |
+| The heartbeats you hear | Made by computer, at the speed of the recorded heart rate |
 | Playback | Recorded data, with each answer of my AI shown as late as it would have come. Nothing is connected to a monitor, and my AI has never been tried during a birth |
 
 ## Where to look in the code
