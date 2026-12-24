@@ -1374,7 +1374,7 @@ test('review after the replay: it says what was seen before, marks it in the rec
   await page.getByRole('button', { name: /^The mother’s/ }).click();
   await expect(row('2:00:58')).toContainText('the mother’sanswer seen before');
   await expect(sum).toContainText(
-    'You had seen the answer to one of these moments before you decided, so one answer is not compared with the electrode.',
+    'You had seen the answer to one of the 11 moments before you decided, so one answer is not compared with the electrode.',
   );
   await expect(page.locator('.sheet .notes')).toContainText('“Answer seen before” means');
   // A new moment is still asked about first, and its answer carries no mark.
@@ -1522,7 +1522,7 @@ test('review after the finished record: nothing there is new any more, and the p
   await page.getByRole('button', { name: /^The mother’s/ }).click();
   await expect(page.locator('.sheet tr[aria-current]')).toContainText('answer seen before');
   await expect(page.locator('.sheet .sum').last()).toContainText(
-    'You had seen the answer before you decided, so it is not compared with the electrode.',
+    'You had seen the answer to one of the 11 moments before you decided, so one answer is not compared with the electrode.',
   );
   await page.getByRole('link', { name: 'All births' }).click();
   await page.goto('/#review?birth=DopMHRTrain0157');
