@@ -1400,8 +1400,7 @@ test('the numbers beside the chart never cover each other', async ({ page, isMob
   ).toEqual([]);
 });
 
-test('a double click on a button marks no text', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'a finger does not double click');
+test('a double click on a button marks no text', { tag: '@laptop' }, async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Just show me' }).dblclick();
   await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeVisible();

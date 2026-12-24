@@ -16,7 +16,8 @@ export default defineConfig({
   webServer: running
     ? undefined
     : {
-        command: 'npx vite preview --host 127.0.0.1 --port 4317 --strictPort',
+        // A port of its own, and no lock: a preview that is already open for this folder does not stand in the way.
+        command: 'npx vite preview --host 127.0.0.1 --port 4317 --strictPort --bypass-lock',
         url: 'http://127.0.0.1:4317',
         reuseExistingServer: !process.env.CI,
         timeout: 60_000,
