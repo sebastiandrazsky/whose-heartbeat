@@ -7,7 +7,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -424,25 +424,15 @@ async function selfTest() {
       (r) => rmSync(join(r, 'docs/images'), { recursive: true }),
     ],
   ];
+  const BUILT = /(^|\/)(\.git|node_modules|dist|\.venv|__pycache__|test-results)$|^pipeline\/data$/;
   let missed = 0;
   for (const [name, breakIt] of [...Object.entries(broken), ...more]) {
     const copy = mkdtempSync(join(tmpdir(), 'verify-'));
-    for (const f of [
-      'results',
-      'docs',
-      'claims.json',
-      'LICENSE',
-      'README.md',
-      'pipeline/heartbeat',
-      'pipeline/policy.json',
-      'pipeline/splits.json',
-      'pipeline/pyproject.toml',
-      'web/e2e',
-      'web/public/data',
-      'web/src/ui',
-      'web/test',
-    ])
-      cpSync(join(ROOT, f), join(copy, f), { recursive: true });
+    // Everything a fresh clone holds, for the texts link to files all over the project. Left out is what is built or downloaded.
+    cpSync(ROOT, copy, {
+      recursive: true,
+      filter: (path) => !BUILT.test(relative(ROOT, path)),
+    });
     files[name](copy);
     breakIt(copy);
     try {

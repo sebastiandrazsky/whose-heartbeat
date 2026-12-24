@@ -15,7 +15,7 @@ This is everything that can be heard and seen in the film (2:52 minutes). The wo
 | 0:33 | "137 is most likely the mother's heart." | "It was most likely the mother's heart." |
 | 0:36 | "Sebastian Drazsky, 17 years old." Then the title: "Whose Heartbeat? An AI that looks back at a birth and finds when the monitor was most likely not showing the baby." | "I'm Sebastian, I'm 17, and I built software that finds those moments." |
 | 0:42 | The same minute as a chart. The blue line of the baby's own sensor disappears. A black bar marks the end of the minute: "Likely not the baby, says my AI." | "It found the moment you just saw, without the sensor on the baby's head." |
-| 0:47 | 31 boxes fill, one for each second: "seconds with the wrong number". | "In that one minute, the number was wrong about 31 seconds." |
+| 0:47 | 31 boxes fill, one for each second: "seconds of the mix-up". | "In that one minute, the number was wrong about 31 seconds." |
 | 0:51 | 29 of them turn black: "flagged by my AI". | "My software caught 29 of them." |
 | 0:54 | 3 of them turn black: "by the simulated alarm. One minute, picked by hand. It is not the average. Makers of real alarms use different rules." | "A standard alarm, simulated on the same recording, caught 3." |
 | 0:59 | Sebastian. "128 was the baby's heart, one minute earlier. The sensor on the baby's head agreed." | "When a baby is being born, a monitor listens to its heart." |
