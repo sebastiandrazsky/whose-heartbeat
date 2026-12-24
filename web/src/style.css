@@ -806,6 +806,12 @@ select {
   margin-top: 44px;
 }
 
+/* one quiet line at the very end, above the footer */
+.why {
+  color: var(--soft);
+  font-size: 15px;
+}
+
 /* the main result: every wrong second of the test, a column for each birth */
 .all-wrong {
   margin-top: 30px;

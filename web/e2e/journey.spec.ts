@@ -449,6 +449,26 @@ test('the first screen and a shared link tell a stranger what goes wrong, that i
   await expect(page).toHaveTitle('Evidence – Whose Heartbeat?');
 });
 
+test('the last line of the first page says why it was built, far below the moment', async ({ page }) => {
+  await page.goto('/');
+  const line = page.getByText(
+    'I was at a birth where the technology failed. That is why I built this. Who it was stays private.',
+    {
+      exact: true,
+    },
+  );
+  await expect(page.locator('.hands')).toBeVisible();
+  await expect(line).toBeHidden();
+  await took(page).click();
+  await expect(line).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Why not just compare the two numbers/ })).toBeVisible();
+  // Nothing but the footer comes after it, and it is several screens away from the numbers.
+  expect(await line.evaluate((e) => e.nextElementSibling)).toBeNull();
+  expect(await line.evaluate((e) => (e.getBoundingClientRect().top + scrollY) / innerHeight)).toBeGreaterThan(
+    2,
+  );
+});
+
 test('two hearts: nothing overlaps, and everything is on the first screen', async ({ page, isMobile }) => {
   test.slow();
   for (const [width, height] of isMobile
