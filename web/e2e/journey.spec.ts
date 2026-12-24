@@ -1705,7 +1705,7 @@ test('review: the birth offered as the next one opens with a normal number that 
   await expect(page.getByText(/^Moment 7 of 9/)).toBeVisible();
   await expect(asks(page)).toBeVisible();
   await expect(because).toContainText(
-    'This moment was picked by hand. The mother’s sensor is silent here, so there is no second number to compare. Moments 1 to 6 come at the end. You can’t know this from the numbers alone. Say what you would believe.',
+    'This moment was picked by hand. Moments 1 to 6 come at the end. The mother’s sensor gives no number here, so you can’t know this from the numbers alone. Say what you would believe.',
   );
   await expect(page.locator('.column')).toContainText('125');
   await expect(page.locator('.column')).toContainText(
@@ -2750,7 +2750,7 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
   // The same result in three pairs of numbers. Each says at which settings it holds, and the last one is the price.
   const [same] = stats.same_false_flags;
   await expect(page.locator('.figures li')).toHaveText([
-    `${Math.round(all.rates[ai].danger_missed * 100)}% against ${Math.round(all.rates[alarm].danger_missed * 100)}%of the seconds in which a normal number hid a slow heart passed without a word from my AI and the simulated alarm. An alarm that also reports a silent sensor lets ${Math.round(all.rates[reminded].danger_missed * 100)}% pass. Many of the rest are only “can’t tell”: on the 25 births used to design it, my AI flagged 39% of them and couldn’t tell in 49%.`,
+    `${Math.round(all.rates[ai].danger_missed * 100)}% against ${Math.round(all.rates[alarm].danger_missed * 100)}%of the seconds in which a normal number hid a slow heart passed my AI and the simulated alarm without a flag or a “can’t tell”. An alarm that also reports a silent sensor lets ${Math.round(all.rates[reminded].danger_missed * 100)}% pass.`,
     `${events[ai].caught} against ${events[alarm].caught}of ${events[ai].events} wrong stretches of 15 seconds or more caught by my AI and the alarm, with the settings of this site.`,
     `${share(all.rates[ai].false_flag)} against ${share(all.rates[alarm].false_flag)}of the correct seconds were flagged by mistake. My AI also answered ${Math.round(all.rates[ai].right_doubted * 100)}% of them with “can’t tell”.`,
   ]);

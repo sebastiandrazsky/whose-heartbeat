@@ -136,7 +136,8 @@ export interface Open {
   can: boolean;
 }
 /** Beside the question where the mother's sensor gave no number. Someone who has just learned to compare the two numbers would look for the second one. */
-export const ONLY_BELIEF = 'You can’t know this from the numbers alone. Say what you would believe. ';
+export const ONLY_BELIEF =
+  'The mother’s sensor gives no number here, so you can’t know this from the numbers alone. Say what you would believe. ';
 /** Nothing is left that the visitor could decide without knowing it and that the electrode could check. */
 export const stale = (open: Open[]): boolean =>
   open.some((m) => m.known) && !open.some((m) => !m.known && m.can);
@@ -156,8 +157,7 @@ export function opens(now: Open, mine: boolean, open: Open[], picked = false): s
     return [seen && `${seen}.`, end && `${end}, because no electrode can check ${them(early)}.`]
       .filter(Boolean)
       .join(' ');
-  if (picked)
-    return `This moment was picked by hand. The mother’s sensor is silent here, so there is no second number to compare.${end ? ` ${end}.` : ''}`;
+  if (picked) return `This moment was picked by hand.${end ? ` ${end}.` : ''}`;
   if (seen) return `${seen}${end ? `, so we start with moment ${now.n}. ${end}` : ''}.`;
   return end ? `We start with moment ${now.n}, because the electrode can check it. ${end}.` : '';
 }

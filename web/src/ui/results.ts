@@ -292,7 +292,7 @@ export async function resultsView(
         figure(
           pct(m.danger_missed),
           `against ${pct(a.danger_missed)}`,
-          `of the seconds in which a normal number hid a slow heart passed without a word from my AI and the simulated alarm. An alarm that also reports a silent sensor lets ${pct(reminder.danger_missed)} pass. Many of the rest are only “can’t tell”: on the ${extra.births} births used to design it, my AI flagged ${pct(hidden.flagged)} of them and couldn’t tell in ${pct(hidden.cannot_tell)}.`,
+          `of the seconds in which a normal number hid a slow heart passed my AI and the simulated alarm without a flag or a “can’t tell”. An alarm that also reports a silent sensor lets ${pct(reminder.danger_missed)} pass.`,
         ),
         figure(
           `${events[1].caught}`,
@@ -326,7 +326,7 @@ export async function resultsView(
           ),
           fault(
             'It misses most wrong numbers that look normal',
-            `Where the wrong number was 110 or more, my AI found ${pct(shown['110 or more'].model_caught)} and the alarm ${pct(shown['110 or more'].alarm_caught)}. Counted on the ${extra.births} births used to design it.`,
+            `Where the wrong number was 110 or more, my AI found ${pct(shown['110 or more'].model_caught)} and the alarm ${pct(shown['110 or more'].alarm_caught)}. Where it also hid a slow heart, my AI flagged ${pct(hidden.flagged)} of the seconds and said “can’t tell” in ${pct(hidden.cannot_tell)}. Counted on the ${extra.births} births used to design it.`,
           ),
           fault(
             'Stronger opponents come closer',
