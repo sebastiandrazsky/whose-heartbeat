@@ -1541,6 +1541,22 @@ test('review: whoever opens the account on the first page has read the answers t
   );
 });
 
+test('review: an answer from the first page about a stretch the AI left out is kept, and nobody is asked again', async ({
+  page,
+}) => {
+  await page.goto('/#moment?case=4');
+  await page.getByRole('button', { name: 'The mother’s', exact: true }).click();
+  await page.locator('.rest').getByRole('link', { name: 'Go through this birth' }).click();
+  // The stretch comes at the end, so the review opens like any other.
+  await expect(asks(page)).toBeVisible();
+  await expect(page.locator('.because')).toContainText(
+    'You have seen the answer to moment 4, so we start with moment 2. Moment 1 comes at the end.',
+  );
+  const row = page.locator('.sheet tbody tr').filter({ hasText: '29:42' });
+  await expect(row).toContainText('the mother’s');
+  await expect(row).not.toContainText('answer seen before');
+});
+
 test('review after the finished record: nothing there is new any more, and the page says so', async ({
   page,
 }) => {

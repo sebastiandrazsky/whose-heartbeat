@@ -220,12 +220,17 @@ export async function reviewView(
 
   // An answer from the first page counts here too, and nobody is asked the same question twice.
   const from1 = carried.get(id),
-    seen = from1 && list.find((m) => from1.at >= m.from && from1.at < m.to);
-  let handed = false;
-  if (from1 && seen && from1.decision && !decided.has(seen.from)) {
-    decided.set(seen.from, answer(from1.decision, from1.at, undefined, from1.seen));
+    within = (m: Item) => !!from1 && from1.at >= m.from && from1.at < m.to,
+    seen = list.find(within),
+    target = seen ?? gaps.find(within);
+  let handed = false,
+    /** It was about a stretch the AI left out. That one comes at the end, so the review still opens like any other. */
+    aside = false;
+  if (from1?.decision && target && !decided.has(target.from)) {
+    decided.set(target.from, answer(from1.decision, from1.at, undefined, from1.seen));
     keep(key, kept);
-    handed = true;
+    handed = target === seen;
+    aside = !handed;
   }
   carried.delete(id);
   const canCheck = (m: Item) => check(m).read >= LEAST,
@@ -263,7 +268,7 @@ export async function reviewView(
         `Now ${moments(some.map((x) => about(x).n))}. No electrode can check ${some.length === 1 ? 'it' : 'them'}. `,
       ];
     }
-    if (m !== first || (decided.size && !handed) || decided.size > 1) return [];
+    if (m !== first || (decided.size && !handed && !aside) || decided.size > 1) return [];
     const said = opens(about(m), handed, left().map(about), m === picked);
     if (!said) return [];
     // While the question is open, the buttons are its answers. After it the way to the other birth is a button too.
