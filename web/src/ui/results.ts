@@ -1,3 +1,4 @@
+import { HOLD_SECONDS } from '../core/recording';
 import type { Store } from '../core/store';
 import { calm, h } from './dom';
 import { allWrong, fates, pct, type Group, type Pair, type Rates, type Results } from './sum';
@@ -210,7 +211,9 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
     gap = ordinary['design births, close to a line across a gap in her pulse'],
     shown = ordinary['design births, wrong seconds by the number on the screen'],
     came = ordinary['design births, when the answer to a caught stretch came'],
-    fresh = came['after 30 seconds without a wrong number'];
+    fresh = came['after 30 seconds without a wrong number'],
+    /** From a second to the end of the wait for its answer, as in the replay on the first page. */
+    first = store.delay + HOLD_SECONDS + 1;
   const gain = extra.where_the_gain_is,
     day = new Date(r.scored_at).toLocaleDateString('en-GB', {
       day: 'numeric',
@@ -361,7 +364,7 @@ export async function resultsView(root: HTMLElement, store: Store, signal: Abort
       split(
         'Could it warn during a birth?',
         p(
-          `It has never been tried. But it answers 18 seconds after each moment, and the test counted how that works out. ${events[0].fresh} of the longer mix-ups began after 30 seconds without a wrong number, at least 5 of them shown to be right. The AI caught ${events[1].fresh_caught} of them, half of those ${events[1].fresh_caught} after ${Math.round(events[1].median_delay_s)} seconds, the shortest delay possible. When a mix-up is over sooner, the answer comes after its end. On the design births this was so in ${fresh.answered_after_the_end} of the ${fresh.caught} it caught. The simulated alarm caught ${events[0].fresh_caught}, but it is quicker: half of its ${events[0].fresh_caught} within ${Math.round(events[0].median_delay_s)} seconds. These are few cases, so other births could give other figures.`,
+          `It has never been tried. But it answers 18 seconds after each moment, and the test counted how that works out. ${events[0].fresh} of the longer mix-ups began after 30 seconds without a wrong number, at least 5 of them shown to be right. The AI caught ${events[1].fresh_caught} of them, half of those ${events[1].fresh_caught} after ${Math.round(events[1].median_delay_s)} seconds. That is the shortest delay possible here: a first flag takes ${first} seconds, and a catch needs ${came.shortest_delay_s - first} flagged seconds in a row. When a mix-up is over sooner, the answer comes after its end. On the design births this was so in ${fresh.answered_after_the_end} of the ${fresh.caught} it caught. The simulated alarm caught ${events[0].fresh_caught}, but it is quicker: half of its ${events[0].fresh_caught} within ${Math.round(events[0].median_delay_s)} seconds. These are few cases, so other births could give other figures.`,
         ),
         p(
           `The price: at this setting the AI flags ${one(m.false_flag)} of the correct seconds by mistake, the alarm ${one(a.false_flag)}. And all of this was read from recordings. Beside a monitor the mother’s number may arrive late. When it came ${late.late_by_s} seconds late on the design births, the AI noticed ${pct(late.model_caught)} of the wrong seconds and not ${pct(now.model_caught)}. `,
