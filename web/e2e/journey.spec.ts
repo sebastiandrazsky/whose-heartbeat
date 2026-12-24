@@ -2756,10 +2756,10 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
   await expect(page.locator('#part-opponents p').first()).toContainText(
     'Later, outside the plan, both were also run on the 50 test births: there that alarm found 39% of the wrong seconds, the trees 50% and my AI 58%, so the lead over the trees could be chance.',
   );
-  // Two results that speak against my AI's margin and its silence: a rule that sees the whole recording, and what happened to the dangerous seconds.
+  // Two results that speak against my AI's margin and its silence: a rule that may look far ahead, and what happened to the dangerous seconds.
   const ahead = opponents.looking_both_ways.same_false_flags[0].caught;
   await expect(
-    page.locator('#part-opponents tr').filter({ hasText: 'A rule that sees the whole recording' }),
+    page.locator('#part-opponents tr').filter({ hasText: 'A rule that looks 5 minutes ahead and back' }),
   ).toContainText(`${Math.round(ahead['Rule that looks both ways'] * 100)}%`);
   await expect(page.locator('#part-passed')).toContainText(
     'On those, my AI flagged 39% of such seconds, said “can’t tell” in 49% and let 12% pass.',

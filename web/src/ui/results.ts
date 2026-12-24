@@ -35,6 +35,7 @@ interface Opponents {
     caught: { 'Patient rule': number; 'Decision trees': number; 'This model': number };
   }[];
   looking_both_ways: {
+    settings: { half_window: number };
     tried: unknown[];
     same_false_flags: { caught: { 'Rule that looks both ways': number } }[];
   };
@@ -598,8 +599,8 @@ export async function resultsView(
                   cost: `${one(dev.false_flag)} for both`,
                 },
                 {
-                  name: 'A rule that sees the whole recording',
-                  note: `best of ${ahead.tried.length} settings. My AI sees only 18 seconds ahead`,
+                  name: `A rule that looks ${ahead.settings.half_window / 60} minutes ahead and back`,
+                  note: `best of ${ahead.tried.length} settings. my AI looks only 18 seconds ahead`,
                   alarm: ahead.same_false_flags[0].caught['Rule that looks both ways'],
                   model: dev.caught[MODEL],
                   cost: `${one(dev.false_flag)} for both`,
