@@ -2,7 +2,7 @@
 
 Everything was built from 22 December 2026 on. Decisions are in `docs/decisions`, the test plan is in `docs/PROTOCOL.md`. The first two columns are history. What holds today stands in the last column and in [SPEC.md](../SPEC.md).
 
-| What we saw | What it was | What changed |
+| What I saw | What it was | What changed |
 |---|---|---|
 | The first network found 90% of what the hospital's experts had marked, then said "the mother" in 80% of the time in which the baby's heart really was slow | A good score on experts' labels did not show what happens when a baby's heart is slow | The electrode is the judge. Training uses it too |
 | The second network caught four times more than the simulated alarm but still dismissed 23% of slow baby minutes | It had seen too few slowing babies | Correct slow readings weigh more in training, and smooth slow-downs are added to correct stretches. 14% on the same births ([stored figures](../results/early_networks.json)) |

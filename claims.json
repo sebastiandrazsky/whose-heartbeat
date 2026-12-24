@@ -874,5 +874,29 @@
   "in": [
    "README.md"
   ]
+ },
+ {
+  "as": "| With equally many false flags, {.%}% of the correct seconds | Wrong seconds found |\n|---|---|\n| Simulated monitor alarm | {%}% |\n| **My AI** | **{%}%** |",
+  "from": [
+   "test/all/rates/Simulated monitor alarm/false_flag",
+   "test/same_false_flags/0/alarm_caught",
+   "test/same_false_flags/0/model_caught"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "On the {n} design births, boosted trees on the same inputs found {%}% and my AI {%}%. In [a later run on the test births](docs/PROTOCOL.md#after-the-locked-test), outside the plan and noted by hand, it was {%}% against {%}%.",
+  "from": [
+   "opponents/births",
+   "opponents/same_false_flags/0/caught/Decision trees",
+   "opponents/same_false_flags/0/caught/This model",
+   "by_hand/caught/Decision trees",
+   "test/same_false_flags/0/model_caught"
+  ],
+  "in": [
+   "README.md"
+  ]
  }
 ]
