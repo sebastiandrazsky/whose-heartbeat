@@ -1,6 +1,6 @@
 [
  {
-  "as": "I tested it once, on {n} births it had never seen. It found **{%}%** of the seconds in which the monitor was wrong. A simulated monitor alarm found **{%}%**, with equally many false flags.",
+  "as": "I tested it once, on {n} birth recordings it had never seen. It found **{%}%** of the seconds in which the monitor was wrong. A simulated monitor alarm found **{%}%**, with equally many false flags.",
   "from": [
    "test/births",
    "test/same_false_flags/0/model_caught",
@@ -119,6 +119,16 @@
   ]
  },
  {
+  "as": "While it did, my AI found {%}% of the wrong seconds and the alarm {%}%, with equally many false flags.",
+  "from": [
+   "test/same_false_flags_while_her_sensor_gives_a_number/0/model_caught",
+   "test/same_false_flags_while_her_sensor_gives_a_number/0/alarm_caught"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
   "as": "After more than a minute without one, the alarm found {%}% and my AI {%}%. In this silent time it also flagged {%}% of the correct seconds",
   "from": [
    "test/sensor off/rates/Simulated monitor alarm/caught",
@@ -150,7 +160,7 @@
   ]
  },
  {
-  "as": "The test covers {n} births the AI had never seen. The result comes from one scoring run after everything was fixed. Later runs only repeated it, and [the protocol](PROTOCOL.md#log) lists what else was looked at. Each birth was read by one of five networks that had been trained without it, though with the other 40 test births. For {n} minutes belt and electrode were close enough or far enough apart to say who was right. In {n} of these minutes the screen was wrong, spread over {n} births. Wrong means more than 20 beats away from the electrode. The cause can be the mother's pulse, a slow heart counted twice, or noise.",
+  "as": "The test covers {n} birth recordings the AI had never seen. The result comes from one scoring run after everything was fixed. Later runs only repeated it, and [the protocol](PROTOCOL.md#log) lists what else was looked at. Each birth was read by one of five networks that had been trained without it, though with the other 40 test births. For {n} minutes belt and electrode were close enough or far enough apart to say who was right. In {n} of these minutes the screen was wrong, spread over {n} births. Wrong means more than 20 beats away from the electrode. The cause can be the mother's pulse, a slow heart counted twice, or noise.",
   "from": [
    "test/births",
    "test/all/rates/This model/minutes/wrong+test/all/rates/This model/minutes/right",
@@ -686,7 +696,7 @@
   ]
  },
  {
-  "as": "The list also misses some: {n} wrong stretches, or parts of longer ones, in the {n} births of the demo.",
+  "as": "The list is stricter than the test and leaves out {n} wrong stretches, or parts of longer ones, in the {n} births of the demo.",
   "from": [
    "demo_list/stretches_left_out",
    "demo_list/births"

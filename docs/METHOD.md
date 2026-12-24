@@ -81,7 +81,7 @@ flowchart LR
 ## Results
 
 <!-- numbers from results/test.json -->
-The test covers 50 births the AI had never seen. The result comes from one scoring run after everything was fixed. Later runs only repeated it, and [the protocol](PROTOCOL.md#log) lists what else was looked at. Each birth was read by one of five networks that had been trained without it, though with the other 40 test births. For 654 minutes belt and electrode were close enough or far enough apart to say who was right. In 83 of these minutes the screen was wrong, spread over 45 births. Wrong means more than 20 beats away from the electrode. The cause can be the mother's pulse, a slow heart counted twice, or noise.
+The test covers 50 birth recordings the AI had never seen. The result comes from one scoring run after everything was fixed. Later runs only repeated it, and [the protocol](PROTOCOL.md#log) lists what else was looked at. Each birth was read by one of five networks that had been trained without it, though with the other 40 test births. For 654 minutes belt and electrode were close enough or far enough apart to say who was right. In 83 of these minutes the screen was wrong, spread over 45 births. Wrong means more than 20 beats away from the electrode. The cause can be the mother's pulse, a slow heart counted twice, or noise.
 
 | Share of wrong seconds found | Simulated monitor alarm | Whose Heartbeat? | Correct seconds flagged by mistake |
 |---|---|---|---|

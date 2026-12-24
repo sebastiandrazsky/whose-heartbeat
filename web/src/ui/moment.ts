@@ -1060,7 +1060,7 @@ export async function momentView(
       );
       tested.append(
         ...part(
-          `In ${r.births} births it had never seen, my AI found ${pct(same.model_caught)} of the wrong seconds. A simulated alarm found ${pct(same.alarm_caught)}.`,
+          `In ${r.births} birth recordings it had never seen, my AI found ${pct(same.model_caught)} of the wrong seconds. A simulated alarm found ${pct(same.alarm_caught)}.`,
           p(
             `The electrode decided what was wrong. For a fair comparison, both raise a false flag in ${(same.false_flag * 100).toFixed(1)}% of the time in which the screen was right. This site is set to flag more readily: it found ${pct(m.caught)}, with false flags in ${(m.false_flag * 100).toFixed(1)}%.`,
           ),

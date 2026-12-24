@@ -757,7 +757,7 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   await expect(page.locator('.rest h2:visible')).toHaveText([
     'The mix-up lasted about 31 seconds.',
     'A normal number can hide a baby in trouble.',
-    /^In 50 births it had never seen, my AI found/,
+    /^In 50 birth recordings it had never seen, my AI found/,
     'That was one minute. The birth was recorded for 129.',
     'Four more moments',
     /^Why not just compare the two numbers\?/,
@@ -2871,7 +2871,7 @@ test('evidence: what stays open is short and names every weakness, the rest says
   const all = (await page.locator('.evidence').innerText()).replace(/\s+/g, ' ');
   expect(
     all.indexOf(
-      'Tested once, on 50 births my AI had never seen. The judge was a sensor on the baby’s head, the electrode.',
+      'Tested once, on 50 birth recordings my AI had never seen. The judge was a sensor on the baby’s head, the electrode.',
     ),
   ).toBeLessThan(all.indexOf('%'));
   expect(all.split(' ').filter((t) => /[\p{L}\p{N}]/u.test(t)).length).toBeLessThan(750);
