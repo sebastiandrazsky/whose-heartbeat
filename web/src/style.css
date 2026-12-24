@@ -2888,7 +2888,7 @@ thead .axis span:nth-child(3) {
   }
   .paper {
     display: block;
-    margin-top: 24px;
+    margin-top: 12px;
   }
   :focus-visible {
     outline: none;
@@ -2944,7 +2944,36 @@ thead .axis span:nth-child(3) {
   }
   .sheet .notes {
     max-width: none;
+    margin-top: 12px;
     font-size: 14px;
+    line-height: 1.4;
+  }
+  .review .part p {
+    max-width: none;
+    break-inside: avoid;
+  }
+  .sheet .notes p + p {
+    margin-top: 6px;
+  }
+  /* What the marks mean stands on the last page in three columns, and no sentence goes on over the edge of a page. */
+  .sheet ~ .part {
+    margin-top: 20px;
+  }
+  .review .meanings {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0 24px;
+    margin-top: 8px;
+  }
+  .review .meanings li {
+    break-inside: avoid;
+  }
+  .sheet ~ .part p {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .sheet ~ .part h2 {
+    break-after: avoid;
   }
   .sheet .remark {
     order: -1;

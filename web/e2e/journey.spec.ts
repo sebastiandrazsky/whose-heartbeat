@@ -1891,6 +1891,25 @@ test('review: a finished record can be seen, and leaves nothing behind', async (
   await expect(note).toBeHidden();
 });
 
+test(
+  'review: a finished record has two printed pages, on A4 and on US Letter',
+  { tag: '@laptop' },
+  async ({ page }) => {
+    await page.goto(FINISHED);
+    await expect(page.locator('.sheet tbody tr')).toHaveCount(12);
+    for (const format of ['A4', 'Letter']) {
+      const pages = (await page.pdf({ format })).toString('latin1').match(/\/Type\s*\/Page\b/g);
+      expect(pages, format).toHaveLength(2);
+    }
+    // Where a longer record needs more pages, no paragraph is cut in two.
+    await page.emulateMedia({ media: 'print' });
+    const cut = await page
+      .locator('.sheet p, .sheet ~ .part p, .sheet tr')
+      .evaluateAll((all) => all.filter((e) => getComputedStyle(e).breakInside !== 'avoid').length);
+    expect(cut).toBe(0);
+  },
+);
+
 test('review: the example never replaces what someone decided, and says so once they change something', async ({
   page,
 }) => {
