@@ -19,7 +19,7 @@ The one in the picture is such a birth. Its recording is public, and I picked th
 - **The problem.** A birth monitor listens through a belt on the mother's belly. The belt can find her heart instead of the baby's. The screen still calls it the baby's, and the number looks normal, even while the baby's heart is slow.
 - **What this does.** The AI reads the stored recording in your browser and lists the moments it doubts. You decide first. Then the AI, a simulated alarm and the baby's own sensor answer. You leave with a record.
 - **Does it work?** On 50 births it had never seen, the AI noticed **58% of the wrong seconds**. A simulated monitor alarm with the same share of false flags noticed 31%.
-- **What is new.** The recordings from the belt and from the baby's head were public, but the files don't say which ones belong together. I matched 75 births by their contractions, like fingerprints. So the baby's own sensor could teach the AI, and anyone can repeat the test with it as the judge.
+- **What is new.** The recordings from the belt and from the baby's head were public, but as separate files without a list of what belongs together. Both hold the same contraction curve, number for number. That is how I found the pairs of 75 births. So the baby's own sensor could teach the AI, and anyone can repeat the test with it as the judge.
 - **What it is not.** A medical device. It has never been used during a birth, and no midwife or doctor has tried it yet.
 
 ## How it meets the criteria
