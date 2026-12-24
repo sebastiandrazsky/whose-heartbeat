@@ -157,6 +157,79 @@ describe('recordings as a table', () => {
     const r = parseTable(rows('"belt","mother",', (i) => `"${140 + (i % 3)}.75","95.25",`));
     expect([r.belt[0], r.mother[0]]).toEqual([140.75, 95.25]);
   });
+  const timed = (head: string, time: (i: number) => number | string, n = 300 * HZ) =>
+    parseTable(rows(`${head};belt;mother`, (i) => `${time(i)};${140 + (i % 3)};80`, n));
+  /** Ten to midnight and on, with or without the decimals. */
+  const day = (s: number, digits = 0) => {
+    const t = (86_390 + s) % 86_400,
+      two = (v: number) => String(Math.floor(v)).padStart(2, '0');
+    return `${two(t / 3600)}:${two((t / 60) % 60)}:${(t % 60).toFixed(digits).padStart(digits ? 3 + digits : 2, '0')}`;
+  };
+  test('one row a second is refused, whatever the column with the time is called', () => {
+    for (const head of [
+      'time',
+      'Time',
+      't',
+      'TIMESTAMP',
+      'sec',
+      'Seconds',
+      'time (s)',
+      'T [sec]',
+      '"Time(s)"',
+    ])
+      expect(() => timed(head, (i) => i), head).toThrow(
+        'This table has 1.0 rows for every second. It needs four, as the monitor sends them.',
+      );
+    for (const [head, time] of [
+      ['time', (i: number) => day(i)],
+      ['timestamp', (i: number) => `2026-01-0${i < 10 ? 1 : 2}T${day(i)}Z`],
+      ['timestamp', (i: number) => 1_760_000_000 + i],
+      ['time (ms)', (i: number) => i * 1000],
+    ] as const)
+      expect(() => timed(head, time), `${head} ${time(0)}`).toThrow('This table has 1.0 rows');
+    expect(() => timed('time', (i) => (i < 600 ? i / HZ : i / HZ + 5))).toThrow('the time jumps');
+    expect(() => timed('time', (i) => (i === 9 ? 'noon' : i / HZ))).toThrow(
+      'Line 11 of this table has “noon” where a time in seconds should be.',
+    );
+  });
+  test('four rows a second are read, however the time is written', () => {
+    for (const [head, time] of [
+      ['time', (i: number) => i / HZ],
+      ['Time (s)', (i: number) => String(i / HZ).replace('.', ',')],
+      ['t', (i: number) => i * 250],
+      ['time [ms]', (i: number) => i * 250],
+      ['timestamp', (i: number) => 1_760_000_000_000 + i * 250],
+      ['timestamp', (i: number) => 1_760_000_000 + i / HZ],
+      ['time', (i: number) => day(Math.floor(i / HZ))],
+      ['time', (i: number) => day(i / HZ, 2)],
+      ['time', (i: number) => (i % HZ ? '' : i / HZ)],
+      ['time', () => ''],
+    ] as const) {
+      const r = timed(head, time);
+      expect([r.seconds, r.doubt], `${head} ${time(1)}`).toEqual([300, undefined]);
+    }
+  });
+  test('another column that rises evenly makes the page ask for the length', () => {
+    expect(timed('Nr', (i) => i + 1).doubt).toBe(
+      'Check that this recording is 5 minutes long, because the column “nr” rises by 1 in every row, and four rows were read as one second.',
+    );
+    expect(timed('', (i) => i).doubt).toContain('because a column without a name rises by 1 in every row');
+    expect(timed('clock', (i) => day(i)).doubt).toContain('“clock” rises by 1 in every row');
+    // Also when ten minutes are missing in between.
+    expect(timed('clock', (i) => (i < 600 ? i : i + 600)).doubt).toContain('rises by 1 in every row');
+    // A quarter of a second, numbers that do not rise evenly, and words say nothing against it.
+    for (const other of [
+      (i: number) => i / HZ,
+      (i: number) => i * 250,
+      () => 97,
+      (i: number) => 97 + (i % 2),
+      (i: number) => Math.floor(i / HZ),
+      () => 'ok',
+    ])
+      expect(timed('other', other).doubt, String(other)).toBeUndefined();
+    // With a time that fits, a counter beside it raises no question.
+    expect(timed('nr;time', (i) => `${i};${i / HZ}`).doubt).toBeUndefined();
+  });
   test('a table whose time jumps is refused: a silent sensor would look like a short pause', () => {
     const table = (time: (i: number) => number | string, n = 7200 * HZ) =>
       parseTable(rows('seconds,belt,mother', (i) => `${time(i)},${140 + (i % 3)},80`, n));

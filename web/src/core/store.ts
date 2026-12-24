@@ -42,9 +42,24 @@ async function get(path: string, how: RequestInit = {}): Promise<Response> {
   return r;
 }
 
+/** When a reading was asked for and when it was there, in milliseconds. */
+type Span = readonly [from: number, to: number];
+/** The time in which at least one of these readings was going on. Several run at once, and that time counts once. */
+export function together(spans: Span[]): number {
+  let sum = 0,
+    end = -Infinity;
+  for (const [from, to] of [...spans].sort((a, b) => a[0] - b[0])) {
+    sum += Math.max(0, to - Math.max(from, end));
+    end = Math.max(end, to);
+  }
+  return sum;
+}
+
 export class Store {
   private readonly recordings = new Map<string, Promise<Recording>>();
   private readonly answers = new Map<string, Promise<Reading[]>>();
+  /** How long each recording took. A list that is shown again names the same time, and not the wait for answers that are already there. */
+  private readonly spans = new Map<string | Recording, Span>();
   private readonly archive: Archive;
   private weights?: Promise<ArrayBuffer>;
   private constructor(
@@ -99,13 +114,29 @@ export class Store {
       const model = this.clip(id).model;
       a = this.archive.read(async () => ({ recording: await this.recording(id), model }), first);
       this.answers.set(id, a);
+      this.time(id, a);
       a.catch(() => this.answers.delete(id));
     }
     return a;
   }
   /** The same for an opened file, by the network that learned from all public births. */
   read(recording: Recording): Promise<Reading[]> {
-    return this.archive.read(async () => ({ recording, model: this.models - 1 }), true);
+    const a = this.archive.read(async () => ({ recording, model: this.models - 1 }), true);
+    this.time(recording, a);
+    return a;
+  }
+  private time(what: string | Recording, answer: Promise<Reading[]>): void {
+    const from = performance.now();
+    answer.then(
+      () => {
+        if (!this.spans.has(what)) this.spans.set(what, [from, performance.now()]);
+      },
+      () => {},
+    );
+  }
+  /** The seconds it took to read these recordings, each by its id or, if it is an opened file, by itself. */
+  spent(what: (string | Recording)[]): number {
+    return together(what.flatMap((w) => (this.spans.has(w) ? [this.spans.get(w)!] : []))) / 1000;
   }
   json<T>(
     name:

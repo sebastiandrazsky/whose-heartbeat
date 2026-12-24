@@ -102,7 +102,16 @@ uv run python -m heartbeat.fetch
 uv run python -m heartbeat.evaluate --role test --check
 ```
 
-`uv run python -m heartbeat.pair` finds the matches between belt and electrode recordings again. `node scripts/verify.mjs` runs every check of this repository (once, before it: `npx playwright install chromium webkit` in `web`).
+`uv run python -m heartbeat.pair` finds the matches between belt and electrode recordings again.
+
+The last command runs every check of this repository. It takes ten minutes or more. The preview may stay open in its own window.
+
+```bash
+cd ../web
+npx playwright install chromium webkit
+cd ..
+node scripts/verify.mjs
+```
 
 ## What is where
 

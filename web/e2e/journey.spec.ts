@@ -1400,8 +1400,7 @@ test('the numbers beside the chart never cover each other', async ({ page, isMob
   ).toEqual([]);
 });
 
-test('a double click on a button marks no text', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'a finger does not double click');
+test('a double click on a button marks no text', { tag: '@laptop' }, async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Just show me' }).dblclick();
   await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeVisible();
@@ -2274,6 +2273,27 @@ test('a recording that does not load can be tried again, and is not counted', as
   await expect(page.getByText('22 hours of recording read, on this computer.')).toBeVisible();
 });
 
+test('a second visit to the list names the same hours in the same time', async ({ page }) => {
+  // One birth is read alone. The others arrive late, so that their time can't be taken for the wait of the second visit.
+  await page.goto('/#review?birth=DopMHRTrain0157');
+  await expect(asks(page)).toBeVisible();
+  await page.route('**/clips/*', async (r) => {
+    await new Promise((done) => setTimeout(done, 3000));
+    await r.continue();
+  });
+  await page.getByRole('link', { name: 'Review a birth' }).click();
+  const state = page.locator('.archive .state'),
+    read = /^22 hours of recording read in (\d+) seconds, on this computer\.$/;
+  await expect(state).toHaveText(read);
+  const first = (await state.textContent())!;
+  expect(Number(read.exec(first)![1])).toBeGreaterThanOrEqual(3);
+  await page.getByRole('link', { name: 'Evidence' }).click();
+  await expect(page.locator('.all-wrong')).toBeVisible();
+  await page.getByRole('link', { name: 'Review a birth' }).click();
+  await expect(page.locator('.births .inked')).toHaveCount(library.clips.length);
+  await expect(state).toHaveText(first);
+});
+
 test('a connection that is gone for a while leaves nothing hanging', { tag: '@laptop' }, async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Just show me' })).toBeVisible();
@@ -2432,6 +2452,14 @@ test('own file: what came of it is on the screen and has the keyboard, on a phon
   await expect(page.locator('.archive .state')).toBeInViewport({ ratio: 1 });
   await expect(problems).toBeHidden();
   await expect(page.getByLabel('Order').locator('option').first()).toHaveText('as you opened them');
+  // A table that may have one row a second is read, and the page asks about its length.
+  const counted = 'nr,belt,mother\n' + Array.from({ length: 1200 }, (_, i) => `${i},140,80\n`).join('');
+  await input.setInputFiles([{ name: 'counted.csv', mimeType: 'text/csv', buffer: Buffer.from(counted) }]);
+  await expect(problems).toHaveText(
+    'counted.csv: Check that this recording is 5 minutes long, because the column “nr” rises by 1 in every row, and four rows were read as one second.',
+  );
+  await expect(problems).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.births tbody tr')).toHaveCount(2);
 });
 
 test('own file without the mother’s sensor: it says so, offers what it is unsure about, and claims no more', async ({
