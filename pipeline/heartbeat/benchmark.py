@@ -92,6 +92,8 @@ def report(m: dict, kept: dict, role: str) -> str:
         f"With as many false flags as the alarm, your lead over it is {low:.0f} to {high:.0f} points when the births are drawn again (95%).",
         f"Your method found more in {ahead['model']} births, the alarm in {ahead['alarm']}, and in {ahead['equal']} they were equal.",
     ]
+    if role == "test":
+        lines += ["", "Beside a result on the test births belong two facts: what your method had learned from, and how often you ran it on these 50."]
     return "\n".join(lines)
 
 

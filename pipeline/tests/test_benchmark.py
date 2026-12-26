@@ -45,6 +45,7 @@ def test_my_own_answers_give_my_own_result(role, tmp_path):
         assert a["alarm_caught"] == pytest.approx(b["alarm_caught"], abs=0.001)
     ahead = "births_where_more_was_caught_by"
     assert got["same_false_flags_interval_95"][ahead] == kept["same_false_flags_interval_95"][ahead]
+    assert ("how often you ran it on these 50" in report(got, kept, role)) == (role == "test")
 
 
 @needs_data
