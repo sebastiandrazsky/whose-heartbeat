@@ -19,7 +19,13 @@ const FINDS =
   /** The one place that explains the word. Everywhere else the page says electrode. */
   BLUE = 'Blue is the sensor on the baby’s head (electrode). My AI never saw it.',
   /** Beside a count like “29 of 31”, or it would be read as the usual result. */
-  PICKED = 'One chosen moment.';
+  PICKED = 'I chose this moment.',
+  HEAD = 'Now the sensor on the baby’s head answers.';
+/** What my AI says about the second, before the electrode does. */
+const first = (i: Instant): [string, string] => [
+  `My AI says: ${hedged(i).replace(/[^?]$/, '$&.')}`,
+  'It knows the monitor’s number, the mother’s pulse and the contractions.',
+];
 /** Time to read what stands there, also for someone who wants no motion. */
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 const long = (s: number) => {
@@ -205,6 +211,7 @@ export async function momentView(
     .then((r) => {
       if (!signal.aborted) {
         session.learn(r);
+        stage.dataset.read = '';
         if (!index) late = lastStretch(session);
         plot.redraw();
         after();
@@ -349,11 +356,8 @@ export async function momentView(
         h(
           'p',
           { class: 'made-up' },
-          'Real ',
-          h('span', { class: 'long' }, 'recorded '),
-          'heart rates, made-up places',
-          h('span', { class: 'wide' }, ' and sounds'),
-          '.',
+          h('span', { class: 'long' }, 'The heart rates were recorded. The places and sounds are added.'),
+          h('span', { class: 'short' }, 'Real heart rates, added places.'),
         ),
     ),
     controls = h('div', { class: 'bar', hidden: true }),
@@ -365,6 +369,13 @@ export async function momentView(
     serves = () =>
       below([
         'Whose Heartbeat? is made for midwives and doctors who go back through a birth to learn what happened. It works on finished recordings.',
+        ...(index
+          ? []
+          : [
+              ` How do I know it was ${session.at(c.at).baby}? The two sensors came in separate files. `,
+              h('a', { href: '#match' }, 'Put them together yourself'),
+              '.',
+            ]),
       ]),
     rest = h('div', { class: 'rest', hidden: true });
   controls.addEventListener(
@@ -695,7 +706,9 @@ export async function momentView(
     const job = ++shown;
     reply = found ? ending(found.took) : replyTo(guess);
     hold();
-    say('The sensor on the baby’s head answers.');
+    // My AI goes first, from what it could know without the sensor on the baby's head. If it is not ready yet, that sensor doesn't wait for it.
+    const early = session.readings.length > 0;
+    say(...(early ? first(session.at(c.at)) : [HEAD]));
     plot.set({
       from: plot.around(c.at),
       at: c.at,
@@ -705,6 +718,7 @@ export async function momentView(
       live: false,
       line: 0,
       fall: 0,
+      early,
       moment: null,
     });
     controls.replaceChildren();
@@ -712,6 +726,11 @@ export async function momentView(
     else if (innerWidth < 720)
       plot.root.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
     else upper();
+    if (early) {
+      if (!calm()) await wait(1600);
+      if (signal.aborted || job !== shown) return;
+      say(HEAD);
+    }
     // The electrode's line runs along the screen's line first. The words let go when the lines have come apart.
     await run(
       1500,
@@ -733,7 +752,7 @@ export async function momentView(
     if (signal.aborted || job !== shown) return;
     result();
     search?.tell();
-    plot.set({ line: 1, fall: 1, moment: mixup });
+    plot.set({ line: 1, fall: 1, early: false, moment: mixup });
     rest.hidden = false;
     bar();
     rests();
@@ -1021,7 +1040,11 @@ export async function momentView(
     ),
     tested,
     birth,
-    part('Four more moments', others),
+    part(
+      'Four more moments',
+      p('I chose them to show different things, also a mix-up my AI misses and a correct number it doubts.'),
+      others,
+    ),
     compare,
     h(
       'div',

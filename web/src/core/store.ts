@@ -19,9 +19,19 @@ export interface Case {
   /** The second the case is about. */ at: number;
   /** What the electrode says about it. */ wrong: boolean;
 }
+/** The electrode file of the first birth as it was published, on its own, and where it belongs. */
+export interface Lost {
+  clip: string;
+  file: string;
+  /** Its place in the belt file, in samples. The page finds it again and does not read it from here. */ position: number;
+  /** How many files of each kind there were to compare. */ belts: number;
+  electrodes: number;
+  /** How many births have both sensors since then. */ births: number;
+}
 export interface Library {
   clips: Clip[];
   cases: Case[];
+  match: Lost;
   /** How many births the network for own files learned from. */ births: number;
   policy: Policy;
 }
@@ -107,6 +117,12 @@ export class Store {
     }
     return r;
   }
+  /** The electrode file that is not joined with anything yet. */
+  lost(): Promise<Recording> {
+    return get(`data/match/${this.library.match.file}`)
+      .then((x) => x.arrayBuffer())
+      .then(parseFhrm);
+  }
   /** All answers for a recording of the archive, worked out here and only once. */
   readings(id: string, first = false): Promise<Reading[]> {
     let a = this.answers.get(id);
@@ -146,7 +162,15 @@ export class Store {
   }
   json<T>(
     name:
-      'test' | 'opponents' | 'experiments' | 'published_network' | 'counts' | 'ordinary' | 'dev_short_memory',
+      | 'test'
+      | 'opponents'
+      | 'experiments'
+      | 'published_network'
+      | 'counts'
+      | 'ordinary'
+      | 'dev_short_memory'
+      | 'ordinary_test'
+      | 'opponents_test',
   ): Promise<T> {
     return get(`data/${name}.json`).then((r) => r.json() as Promise<T>);
   }

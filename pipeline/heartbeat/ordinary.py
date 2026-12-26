@@ -8,19 +8,24 @@
 6. What "caught" holds: the wrong stretches of the design births that the AI caught, and how many of them had already ended when its answer came.
 7. The dangerous seconds of the design births, a normal number over a slow heart: how many of them the AI flagged, answered with "can't tell" and let pass.
 
-    python -m heartbeat.ordinary        writes results/ordinary.json
+    python -m heartbeat.ordinary             writes results/ordinary.json
+    python -m heartbeat.ordinary --locked    counts 2 to 7 once more on the locked births and writes results/ordinary_test.json
+
+The second command runs the frozen networks over the locked births again, with nothing set or changed. Its counts have to add up to results/test.json.
 """
 
 from __future__ import annotations
 
 import json
+import sys
+from datetime import datetime, timezone
 from types import SimpleNamespace
 
 import numpy as np
 
 from .counts import alike
 from .dataset import Second, load
-from .evaluate import ANSWER, CLEAN, RESULTS, ROOT, SENSOR_SILENT, SLOW, coincidence, mixups, mother_age, plain, rate, verdicts
+from .evaluate import ANSWER, CLEAN, RESULTS, ROOT, SENSOR_SILENT, SLOW, coincidence, mixups, mother_age, plain, rate, revision, score_rows, verdicts
 from .experiments import BLOCK, ENOUGH, FOLDS, GAP, LONG, moments
 from .model import DELAY
 from .reader import runs
@@ -154,22 +159,61 @@ def by_second(rows: list[Second], p: dict[str, np.ndarray]) -> tuple[dict, dict,
     }, {"under 110": shown(wrong & low), "110 or more": shown(wrong & ~low)}  # fmt: skip
 
 
-def design() -> dict:
-    rows, policy = load(("dev",)), json.loads((ROOT / "policy.json").read_text())
-    nets = {f: saved(f"dev{f}s0")[0] for f in range(FOLDS)}
+def counted(role: str) -> dict:
+    """The counts 2 to 7 on the births of one role, each read by the network that was trained without it."""
+    rows, policy = load((role,)), json.loads((ROOT / "policy.json").read_text())
+    nets = {f: saved(f"{role}{f}s0")[0] for f in sorted({o.fold for o in rows})}
     p = {o.name: predict(nets[o.fold], o) for o in rows}
     clear, gap, shown = by_second(rows, p)
+    births = {"dev": "design births", "test": "locked births"}[role]
     return {
-        "design births, moments on the list": on_the_list(rows, p, policy),
-        "design births, without seconds with both hearts alike": clear,
-        "design births, close to a line across a gap in her pulse": gap,
-        "design births, wrong seconds by the number on the screen": shown,
-        "design births, when the answer to a caught stretch came": in_time(rows, p, policy),
-        "design births, a normal number over a slow heart": dangerous(rows, p, policy),
+        f"{births}, moments on the list": on_the_list(rows, p, policy),
+        f"{births}, without seconds with both hearts alike": clear,
+        f"{births}, close to a line across a gap in her pulse": gap,
+        f"{births}, wrong seconds by the number on the screen": shown,
+        f"{births}, when the answer to a caught stretch came": in_time(rows, p, policy),
+        f"{births}, a normal number over a slow heart": dangerous(rows, p, policy),
     }
 
 
+def design() -> dict:
+    return counted("dev")
+
+
+def at_one_percent(rounds: int = 1000) -> dict:
+    """What the network finds when it may flag one correct second in a hundred, the share at which the network from Lille was published."""
+    parts = {}
+    for r in score_rows("test", [0]):
+        parts.setdefault(r.birth, []).append((r.p[r.keep], r.wrong[r.keep]))
+    births = [tuple(np.concatenate(v) for v in zip(*parts[b], strict=True)) for b in sorted(parts)]
+
+    def caught(some: list) -> float:
+        p, wrong = (np.concatenate(v) for v in zip(*some, strict=True))
+        return float((p[wrong] > np.quantile(p[~wrong], 0.99)).mean())
+
+    rng = np.random.default_rng(1)
+    draws = [caught([births[i] for i in rng.integers(0, len(births), len(births))]) for _ in range(rounds)]
+    return {"model_caught": caught(births), "interval_95": [float(x) for x in np.percentile(draws, [2.5, 97.5])]}
+
+
+def again_on_the_locked_births() -> None:
+    now, made = datetime.now(timezone.utc).isoformat(timespec="seconds"), revision()
+    out = {
+        "what": "Counted after the locked test, outside the plan: what the one scoring of the 50 locked births consists of. The same frozen networks and thresholds, nothing set or changed. Defined as in ordinary.json.",
+        "counted_at": now,
+        "revision": made,
+        **counted("test"),
+        "locked births, at 1% false flags": at_one_percent(),
+    }
+    (RESULTS / "ordinary_test.json").write_text(json.dumps(plain(out), indent=1) + "\n")
+    with (RESULTS / "scoring_log.txt").open("a") as f:
+        f.write(f"{now} test parts of the one result (outside the plan, same networks and thresholds, model unchanged) revision {made}\n")
+    print(json.dumps(plain(out), indent=1))
+
+
 def main() -> None:
+    if "--locked" in sys.argv[1:]:
+        return again_on_the_locked_births()
     test = json.loads((RESULTS / "test.json").read_text())
     out = {
         "what": "Counted on 23 and 24 December 2026, after the locked test. Locked births: only what results/test.json holds, added up in groups. Design births: the frozen networks and thresholds. The groups go by the share of the checked seconds of a birth in which the screen was wrong. A moment is checked if the electrode could judge at least 5 of its seconds, and real if the screen was wrong in at least half of these.",

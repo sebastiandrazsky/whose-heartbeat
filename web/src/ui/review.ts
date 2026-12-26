@@ -21,6 +21,7 @@ import { answer, carried, keep, review, showed, wasShown, whatStays } from './ke
 import { Player } from './player';
 import { clock } from './plot';
 import { meanings, STATES, tally, Whole, trace } from './record';
+import { count } from './tail';
 import {
   agreed,
   beyond,
@@ -78,7 +79,7 @@ function counted(c: Check): string {
       : c.times === 2
         ? ' Where it was wrong, the number was mostly about twice the baby’s: the belt may have counted one heart twice.'
         : ' Where it was wrong, the number was mostly about half the baby’s: the belt may have missed every second beat.';
-  return `Of the ${c.read} seconds it could check: ${part.join(', ')}.${twice} `;
+  return `Of the ${c.read} seconds the electrode could check: ${part.join(', ')}.${twice} `;
 }
 const near = (c: Check) =>
   c.met >= 5 ? ` The screen was within 10 beats of the mother’s pulse in ${c.near} of ${c.met} seconds.` : '';
@@ -595,11 +596,14 @@ export async function reviewView(
     const c = check(now),
       weak = now.missed && all.some((m) => !list.includes(m) && m.from < now!.to && m.to > now!.from),
       [flags, doubts] = now.missed ? noted(now) : [0, 0];
-    where.textContent = now.missed
+    const place = now.missed
       ? `Not on the AI’s list: ${long(now.to - now.from)} from ${clock(now.from)}`
       : `Moment ${k + 1} of ${list.length}: ${long(now.to - now.from)} from ${clock(now.from)}`;
+    where.textContent = place;
     if (!d || again) {
       const begins = order(now);
+      // What is said about the order of the moments stands with their number. Beside the question stands only what helps to answer it.
+      if (begins.length && !again && !now.missed && !knew(now)) where.append('. ', ...begins);
       talk.classList.add('open');
       what.textContent = now.missed
         ? `In ${c.wrong} of ${c.read} seconds the electrode does not match. Whose heartbeat was on the screen?`
@@ -616,12 +620,13 @@ export async function reviewView(
                 ? begins
                 : ['You have seen the answer before. The record will say so.']
               : [
-                  ...begins,
-                  c.met < LEAST ? ONLY_BELIEF : '',
+                  c.met < LEAST
+                    ? ONLY_BELIEF
+                    : 'Black is the monitor, dotted the mother’s pulse. Decide first. ',
                   h(
                     'span',
                     { class: 'routine' },
-                    `${c.met < LEAST ? '' : 'Decide first. '}Then the simulated alarm${c.read >= LEAST ? ', the AI and the electrode' : ' and the AI'} answer.`,
+                    `Then the simulated alarm${c.read >= LEAST ? ', my AI and the electrode' : ' and my AI'} answer.`,
                   ),
                 ]),
       );
@@ -633,16 +638,18 @@ export async function reviewView(
       ` ${session.reason(now.at) ?? (c.met < 5 ? 'The mother’s sensor gave almost no number here.' : 'Nothing simple in the numbers explains it.')}`;
     const kind = truthOf(c),
       slow = kind === 'wrong' || kind === 'part' ? slowThen(c) : '';
+    const ai = words(now, v.at >= now.from && v.at < now.to ? v.at : c.at),
+      n = count(session, now.from, now.to);
+    // Three answers side by side: the person's, the electrode's and the AI's.
     what.replaceChildren(
-      `${d.example ? 'The example says' : 'You decided'}: ${WORDS[d.decision]}. ${reply(d.decision, c, now.to - now.from)} `,
+      `${d.example ? 'The example says' : 'You decided'}: ${WORDS[d.decision]}. ${reply(d.decision, c, now.to - now.from)} ${now.missed ? '' : `My AI: ${ai.replace(/[^?]$/, '$&.')} `}`,
       ...(slow ? [h('span', { class: 'slow' }, slow)] : []),
     );
-    const ai = words(now, v.at >= now.from && v.at < now.to ? v.at : c.at);
     const rest =
       counted(c) +
       (now.missed
         ? `${weak ? 'The AI flagged part of it, but without a number from the mother’s sensor. Such moments can be listed below.' : flags ? `The AI flagged ${flags} of these ${now.to - now.from} seconds, too few for its list${doubts ? `, and was unsure in ${doubts}` : ''}.` : doubts ? `The AI flagged nothing here and was unsure for ${long(doubts)}.` : 'The AI flagged nothing here.'}${near(c)}`
-        : `The AI${player.playing ? `, about ${clock(v.at)}` : ''}: ${ai.replace(/[^?]$/, '$&.')}${ai.endsWith('?') ? ` ${ONLY_ASKS}` : ''}${reason}`);
+        : `${ai.endsWith('?') ? ONLY_ASKS : `My AI flagged ${n.flagged === n.seconds ? `all ${n.seconds}` : `${n.flagged || 'none'} of these ${n.seconds}`} seconds, the simulated alarm ${n.alarm || 'none'}.`}${reason}`);
     // Where the review opens with an answer from the first page, that page has just told the counts. So here stands only what comes next.
     const begins = handed && now === seen ? order(now) : [];
     because.replaceChildren(
@@ -652,6 +659,23 @@ export async function reviewView(
     swap([
       forward(),
       ...(begins.length && offers() ? [another('outlined offer')] : []),
+      ...(left().length
+        ? [
+            h(
+              'a',
+              {
+                class: 'plain so-far',
+                href: '#sheet',
+                onclick: (e: Event) => {
+                  e.preventDefault();
+                  record.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' });
+                  title.focus({ preventScroll: true });
+                },
+              },
+              'The record so far',
+            ),
+          ]
+        : []),
       button('Change', 'plain', () => {
         again = true;
         refresh();

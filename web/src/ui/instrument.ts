@@ -54,6 +54,7 @@ export interface View {
     level: number;
     full: boolean;
   } | null;
+  /** The AI has answered and the electrode has not: the two rows are drawn before the blue line. */ early?: boolean;
   /** Draw the contractions at the foot of the plot. */ toco?: boolean;
   /** The stretch a decision is about, and whether that decision is still open. Until it is made, the AI keeps its answer to itself. */ moment?:
     [number, number] | null;
@@ -448,6 +449,7 @@ export class Instrument {
 
     // cursor, dots and the distance between the two hearts
     const settled = v.truth && v.fall >= 1,
+      marked = settled || !!v.early,
       checked = settled && v.electrode && v.line >= 1 && !this.hides(v.at),
       apart = checked && i.screen > 0 && i.baby > 0 ? Math.abs(Math.round(i.screen) - Math.round(i.baby)) : 0;
     put(this.cursor, {
@@ -489,8 +491,8 @@ export class Instrument {
 
     // the alarm and the AI, each on the second it is about
     this.tracks.replaceChildren();
-    this.root.classList.toggle('settled', settled);
-    if (settled) {
+    this.root.classList.toggle('settled', marked);
+    if (marked) {
       const drawn = this.session.drawn(),
         y0 = this.rowY(0),
         y1 = this.rowY(1);
@@ -588,7 +590,7 @@ export class Instrument {
       if (!v.truth) this.onlayout?.(cx, Math.max(this.Y(104), foot + 30));
       for (const l of Object.values(this.leads)) put(l, { d: '' });
     } else this.stand(i, cx, settled, checked);
-    if (settled) this.trackWords(i, cx, judged);
+    if (marked) this.trackWords(i, cx, judged);
     this.slider.value = String(v.at);
     this.slider.disabled = !v.truth;
     if (!v.live) this.say();

@@ -11,7 +11,7 @@ export interface Found {
 }
 
 /** What stands above the sensor until someone has moved it. */
-const SLIDE = 'Belt sensor: slide it';
+const SLIDE = 'The monitor’s sensor: slide it';
 
 /** Where the two hearts lie, from 0 under the breast to 1 above the thigh, and how far from there the sensor hears them. This is made up. What the sensor hears there is recorded. */
 const PLACE: Record<Heart, number> = { baby: 0.8, mother: 0.32 },
@@ -134,7 +134,7 @@ export function find(
       h('button', { type: 'button', class: 'solid', onclick: () => end(goal) }, 'That’s the baby'),
       h('button', { type: 'button', class: 'plain', onclick: () => end(null) }, 'Just show me'),
     ),
-    // On a phone her head and her legs lie outside the picture. A word says what is left.
+    // A word says what the line shows. On a phone her head and her legs lie outside the picture.
     whose = h('span', { class: 'whose', 'aria-hidden': 'true' }, 'the mother’s belly'),
     belly = h('div', { class: 'belly' }, art, range, slide, names, whose, sound, hear);
 
