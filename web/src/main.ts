@@ -2,6 +2,7 @@ import './style.css';
 import { Store } from './core/store';
 import { archiveView } from './ui/archive';
 import { h } from './ui/dom';
+import { matchView } from './ui/match';
 import { momentView } from './ui/moment';
 import { openPart, resultsView } from './ui/results';
 import { reviewView } from './ui/review';
@@ -20,6 +21,7 @@ const pages: Record<string, { title: string; show: View }> = {
     show: (root, data, signal, asked) =>
       (asked.has('birth') ? reviewView : archiveView)(root, data, signal, asked),
   },
+  match: { title: 'Two files, one birth', show: matchView },
   evidence: { title: 'Evidence', show: resultsView },
 };
 let leave = new AbortController(),

@@ -1,6 +1,5 @@
 import { HOLD_SECONDS } from '../core/recording';
 import type { Store } from '../core/store';
-import onTest from '../core/data/opponents_on_test.json';
 import { h } from './dom';
 import { allWrong, fates, howMuch, pct, type Group, type Pair, type Rates, type Results } from './sum';
 
@@ -139,21 +138,32 @@ interface Counts {
   >;
 }
 
-/** Counted after the test as well: births with few wrong numbers, the moments on the list, and what is left without the seconds nobody can judge. The first group has the fewest wrong numbers, and its name says how few. */
-interface Ordinary {
-  'locked births': Record<string, Group & { share_of_all_the_model_caught: number }>;
-  'design births, moments on the list': Record<
-    string,
-    {
-      births: number;
-      hours: number;
-      moments: number;
-      checked: number;
-      real: number;
-      never_wrong: number;
-    }
-  >;
-  'design births, without seconds with both hearts alike': {
+interface Listed {
+  births: number;
+  hours: number;
+  moments: number;
+  checked: number;
+  real: number;
+  never_wrong: number;
+}
+interface Fate {
+  flagged: number;
+  cannot_tell: number;
+  passed: number;
+}
+type ByNumber = Record<
+  'under 110' | '110 or more',
+  {
+    share_of_wrong: number;
+    alarm_caught: number;
+    model_caught: number;
+    share_of_all_the_model_caught: number;
+  }
+>;
+/** What the one result on the test births consists of. Counted after the test from the same networks with the same settings. */
+interface OnTest {
+  'locked births, moments on the list': Record<string, Listed>;
+  'locked births, without seconds with both hearts alike': {
     right_seconds: number;
     alarm_false_seconds: number;
     alarm_caught: number;
@@ -161,22 +171,31 @@ interface Ordinary {
     model_false_seconds_for_as_much: number;
     model_caught_at_one_percent: number;
   };
+  'locked births, wrong seconds by the number on the screen': ByNumber;
+  'locked births, a normal number over a slow heart': Record<string, Fate>;
+  'locked births, when the answer to a caught stretch came': {
+    shortest_delay_s: number;
+    'after 30 seconds without a wrong number': { caught: number; answered_after_the_end: number };
+  };
+  'locked births, at 1% false flags': { model_caught: number };
+}
+/** The other methods on the test births, run later and outside the plan with the settings from the design births. */
+interface OpponentsOnTest {
+  same_false_flags: { caught: { 'Patient rule': number; 'Decision trees': number; 'This model': number } }[];
+  model_minus: { 'Patient rule': Pair; 'Decision trees': Pair };
+}
+
+/** Counted after the test as well: births with few wrong numbers, the moments on the list, and what is left without the seconds nobody can judge. The first group has the fewest wrong numbers, and its name says how few. */
+interface Ordinary {
+  'locked births': Record<string, Group & { share_of_all_the_model_caught: number }>;
+  'design births, moments on the list': Record<string, Listed>;
   'design births, close to a line across a gap in her pulse': {
     share_of_wrong: number;
     model_caught: number;
     model_false: number;
   };
-  'design births, wrong seconds by the number on the screen': Record<
-    'under 110' | '110 or more',
-    { share_of_wrong: number; alarm_caught: number; model_caught: number }
-  >;
-  'design births, a normal number over a slow heart': {
-    'This model': { flagged: number; cannot_tell: number; passed: number };
-  };
-  'design births, when the answer to a caught stretch came': {
-    shortest_delay_s: number;
-    'after 30 seconds without a wrong number': { caught: number; answered_after_the_end: number };
-  };
+  'design births, wrong seconds by the number on the screen': ByNumber;
+  'design births, a normal number over a slow heart': Record<string, Fate>;
 }
 
 export async function resultsView(
@@ -185,7 +204,7 @@ export async function resultsView(
   signal: AbortSignal,
   asked: URLSearchParams,
 ): Promise<void> {
-  const [r, tried, extra, lille, recorded, ordinary, short] = await Promise.all([
+  const [r, tried, extra, lille, recorded, ordinary, short, onTest, others] = await Promise.all([
     store.json<Results>('test'),
     store.json<Opponents>('opponents'),
     store.json<Experiments>('experiments'),
@@ -193,6 +212,8 @@ export async function resultsView(
     store.json<Counts>('counts'),
     store.json<Ordinary>('ordinary'),
     store.json<Pick<Results, 'same_false_flags'>>('dev_short_memory'),
+    store.json<OnTest>('ordinary_test'),
+    store.json<OpponentsOnTest>('opponents_test'),
   ]);
   if (signal.aborted) return;
   const [same, five] = r.same_false_flags,
@@ -207,7 +228,8 @@ export async function resultsView(
     reminder = r.all.rates[REMINDER],
     events = [r.events[ALARM], r.events[MODEL]],
     ahead = tried.looking_both_ways,
-    dev = tried.same_false_flags[0];
+    dev = tried.same_false_flags[0],
+    there = others.same_false_flags[0].caught;
   // How often a quiet answer is wrong: wrong seconds let through, as a share of all seconds let through.
   const quiet = (x: Rates) =>
     (x.false_reassurance * x.minutes.wrong) /
@@ -221,12 +243,19 @@ export async function resultsView(
   const lists = ordinary['design births, moments on the list'],
     [least] = Object.keys(lists),
     [few, every] = [lists[least], lists.all],
+    listed = onTest['locked births, moments on the list'],
+    calm = listed[least],
     rare = ordinary['locked births'][least],
-    clear = ordinary['design births, without seconds with both hearts alike'],
+    clear = onTest['locked births, without seconds with both hearts alike'],
     gap = ordinary['design births, close to a line across a gap in her pulse'],
-    shown = ordinary['design births, wrong seconds by the number on the screen'],
-    came = ordinary['design births, when the answer to a caught stretch came'],
-    hidden = ordinary['design births, a normal number over a slow heart'][MODEL],
+    shown = onTest['locked births, wrong seconds by the number on the screen'],
+    shownThere = ordinary['design births, wrong seconds by the number on the screen'],
+    came = onTest['locked births, when the answer to a caught stretch came'],
+    hidden = onTest['locked births, a normal number over a slow heart'],
+    hiddenThere = ordinary['design births, a normal number over a slow heart'][MODEL],
+    spoke = (x: Fate) => pct(1 - x.passed),
+    than = others.model_minus,
+    points = ([low, high]: Pair) => `between ${Math.round(low * 100)} and ${Math.round(high * 100)} points`,
     fresh = came['after 30 seconds without a wrong number'],
     /** From a second to the end of the wait for its answer, as in the replay on the first page. */
     first = store.delay + HOLD_SECONDS + 1;
@@ -282,7 +311,8 @@ export async function resultsView(
         h(
           'p',
           { class: 'lede' },
-          `Tested once, on ${r.births} recordings my AI had never seen. The judge was a sensor on the baby’s head (electrode).`,
+          `Tested once, on ${r.births} recordings my AI had never seen. The judge was a sensor on the baby’s head (electrode). `,
+          link('#match', 'How I matched its files to the births'),
         ),
       ),
       allWrong(r),
@@ -290,25 +320,25 @@ export async function resultsView(
         'ul',
         { class: 'figures' },
         figure(
-          pct(m.danger_missed),
-          `against ${pct(a.danger_missed)}`,
-          `of the seconds in which a normal number hid a slow heart passed my AI and the simulated alarm without a flag or a “can’t tell”, with the settings of this site. An alarm that also reports a silent sensor lets ${pct(reminder.danger_missed)} pass. On the ${extra.births} births used to design it, my AI flagged ${pct(hidden.flagged)} and said “can’t tell” in ${pct(hidden.cannot_tell)}.`,
-        ),
-        figure(
           `${events[1].caught}`,
           `against ${events[0].caught}`,
-          `of ${events[1].events} wrong stretches of 15 seconds or more caught by my AI and the alarm, with the settings of this site. At these settings ${one(m.false_flag)} of the correct seconds were flagged by mistake, against ${one(a.false_flag)}, and ${pct(m.right_doubted)} got a “can’t tell”.`,
+          `of ${events[1].events} wrong stretches of 15 seconds or more caught by my AI and the simulated alarm, with the settings of this site. The price: ${one(m.false_flag)} of the correct seconds were flagged by mistake, against ${one(a.false_flag)}, and ${pct(m.right_doubted)} got a “can’t tell”.`,
+        ),
+        figure(
+          spoke(hidden[MODEL]),
+          `against ${spoke(hidden[ALARM])}`,
+          `of the most dangerous seconds, in which the screen hid a slow heart, were questioned by my AI and the alarm, with the same settings. My AI flagged ${pct(hidden[MODEL].flagged)} and said “can’t tell” in ${pct(hidden[MODEL].cannot_tell)}. An alarm that also reports a silent sensor questions ${spoke(hidden[REMINDER])}.`,
         ),
         figure(
           pct(shown['110 or more'].model_caught),
           `against ${pct(shown['110 or more'].alarm_caught)}`,
-          `of the wrong numbers that look normal, 110 or more, found by my AI and the alarm, with equally many false flags. They are the hardest to see. Counted on the ${extra.births} births used to design it.`,
+          `of the wrong numbers that are not low, 110 or more, found by my AI and the alarm, with equally many false flags. They are the hardest to see, and they make up ${pct(shown['110 or more'].share_of_all_the_model_caught)} of everything my AI found.`,
         ),
       ),
       h(
         'p',
         { class: 'under' },
-        `${howMuch(r)} Wrong means more than 20 beats away from the electrode, whatever the cause. The simulated alarm rings at once when both sensors give new numbers within 5 beats of each other.`,
+        `${howMuch(r)} Wrong means more than 20 beats away from the electrode, whatever the cause. The simulated alarm rings at once when both sensors give new numbers within 5 beats of each other. What the one result consists of was counted after the test, with the same networks and settings.`,
       ),
 
       h(
@@ -369,7 +399,7 @@ export async function resultsView(
                   ],
                   [
                     'What counts as wrong',
-                    `Screen and electrode more than 20 beats a minute apart. Less than 8 apart counts as right. Seconds in between are not scored. Right means that the number was right. When both hearts beat almost equally fast, nobody can say whose it was. Nearly all false flags of the alarm (${pct(recorded['locked births'].false_alarms_with_both_hearts_alike)} on the ${r.births} test births) are such seconds: the mother’s pulse was within 8 beats of the electrode too. Without such seconds the alarm is wrong in ${clear.alarm_false_seconds} of ${clear.right_seconds.toLocaleString('en-GB')} correct seconds on the ${extra.births} design births and finds ${pct(clear.alarm_caught)} of the wrong ones. With as few false flags my AI finds ${pct(clear.model_caught_at_the_alarms_share)}, with ${clear.model_false_seconds_for_as_much} as many as the alarm, and at 1% false flags ${pct(clear.model_caught_at_one_percent)}.`,
+                    `Screen and electrode more than 20 beats a minute apart. Less than 8 apart counts as right. Seconds in between are not scored. Right means that the number was right. When both hearts beat almost equally fast, nobody can say whose it was. Nearly all false flags of the alarm (${pct(recorded['locked births'].false_alarms_with_both_hearts_alike)} on the ${r.births} test births) are such seconds: the mother’s pulse was within 8 beats of the electrode too. Without such seconds the alarm is wrong in ${clear.alarm_false_seconds} of ${clear.right_seconds.toLocaleString('en-GB')} correct seconds and finds ${pct(clear.alarm_caught)} of the wrong ones. With as few false flags my AI finds ${pct(clear.model_caught_at_the_alarms_share)}, with ${clear.model_false_seconds_for_as_much} as many as the alarm, and at 1% false flags ${pct(clear.model_caught_at_one_percent)}.`,
                   ],
                   [
                     'What counts as found',
@@ -565,12 +595,12 @@ export async function resultsView(
 
           fold(
             'few',
-            `On the design births ${every.real} of ${every.checked} checked moments on its list were real`,
+            `Of the listed moments the electrode could check, most were real: ${listed.all.real} of ${listed.all.checked} in the test births`,
             p(
-              `Real means that the screen was wrong for at least half of the checked time. My AI’s settings had been chosen on these ${every.births} design births. In ${few.births} of them the screen was wrong in ${least} of the checked seconds: there the list held ${few.moments} moments in ${Math.round(few.hours)} hours, the electrode could check ${few.checked}, ${few.real} were real, and in ${few.never_wrong} the screen was not wrong for a single second.`,
+              `Real means that the screen was wrong for at least half of the checked time. In ${calm.births} of the ${listed.all.births} test births the screen was wrong in ${least} of the checked seconds: there the list held ${calm.moments} moments in ${Math.round(calm.hours)} hours, the electrode could check ${calm.checked}, ${calm.real} were real, and in ${calm.never_wrong} the screen was not wrong for a single second. On the ${every.births} design births it was ${every.real} of ${every.checked}, and ${few.real} of ${few.checked} where so few numbers were wrong.`,
             ),
             p(
-              `Of the ${r.births} test births, ${rare.births} had so few wrong numbers: with equal false flags over all ${r.births}, as in the picture at the top, my AI found ${pct(rare.model_caught)} of the wrong seconds there and the simulated alarm ${pct(rare.alarm_caught)}, and they flagged ${one(rare.model_false)} and ${one(rare.alarm_false)} of the correct ones by mistake. In the ${groups[middle].births} births with ${middle} it was ${pct(groups[middle].model_caught)} against ${pct(groups[middle].alarm_caught)}, and in the ${groups[most].births} births with ${most} ${pct(groups[most].model_caught)} against ${pct(groups[most].alarm_caught)}, with ${one(groups[most].model_false)} and ${one(groups[most].alarm_false)} of the correct ones flagged. These hold ${pct(groups[most].share_of_all_the_model_caught)} of all the seconds my AI found.`,
+              `In these ${rare.births} births, with equal false flags over all ${r.births} as in the picture at the top, my AI found ${pct(rare.model_caught)} of the wrong seconds and the simulated alarm ${pct(rare.alarm_caught)}, and they flagged ${one(rare.model_false)} and ${one(rare.alarm_false)} of the correct ones by mistake. In the ${groups[middle].births} births with ${middle} it was ${pct(groups[middle].model_caught)} against ${pct(groups[middle].alarm_caught)}, and in the ${groups[most].births} births with ${most} ${pct(groups[most].model_caught)} against ${pct(groups[most].alarm_caught)}, with ${one(groups[most].model_false)} and ${one(groups[most].alarm_false)} of the correct ones flagged. These hold ${pct(groups[most].share_of_all_the_model_caught)} of all the seconds my AI found.`,
             ),
           ),
 
@@ -608,7 +638,7 @@ export async function resultsView(
             h(
               'p',
               { class: 'under' },
-              `That is why this takes a network and not a rule: it also learns from how the number moves and from what came minutes before. The same network, with layers that look back only 22 seconds, found ${pct(short.same_false_flags[0].model_caught)} on the design births, with eleven minutes ${pct(extra.late_finger_clip[0].model_caught)}.`,
+              `That is why comparing the two numbers is not enough. My AI also learned how a number moves and what came minutes before. The same network, with layers that look back only 22 seconds, found ${pct(short.same_false_flags[0].model_caught)} on the design births, with eleven minutes ${pct(extra.late_finger_clip[0].model_caught)}.`,
             ),
             h(
               'p',
@@ -619,9 +649,9 @@ export async function resultsView(
 
           fold(
             'opponents',
-            `Of the methods I built, my AI found the most: ${pct(dev.caught[MODEL])}, boosted trees ${pct(dev.caught['Decision trees'])}, on the design births`,
+            `Of the methods I built, my AI found the most on the test births: ${pct(there[MODEL])}, boosted trees ${pct(there['Decision trees'])}, the best alarm rule ${pct(there['Patient rule'])}`,
             p(
-              `Boosted trees learned from the same inputs. The alarm also got my AI’s waiting time and the best of ${tried.rules_tried.length} settings. The table shows the ${extra.births} design births, the ones used to choose my AI and its settings. Later, outside the plan, both were also run on the ${r.births} test births, noted by hand: there that alarm found ${pct(onTest.caught['Patient rule'])} of the wrong seconds, the trees ${pct(onTest.caught['Decision trees'])} and my AI ${pct(same.model_caught)}. If the births are drawn again at random, the lead over the trees lies between ${Math.round(onTest.model_minus_trees_95[0] * 100)} and ${Math.round(onTest.model_minus_trees_95[1] * 100)} points.`,
+              `Boosted trees learned from the same inputs. The alarm also got my AI’s waiting time and the best of ${tried.rules_tried.length} settings. Both ran on the ${r.births} test births after my AI had been scored, outside the plan, with settings picked on the design births. If the births are drawn again at random, my AI’s lead over the trees lies ${points(than['Decision trees'])}, over that alarm ${points(than['Patient rule'])}. The table shows the ${extra.births} design births, the ones used to choose my AI and its settings.`,
             ),
             comparison(
               `Share of the wrong seconds found on ${extra.births} design births, at the alarm’s ${one(dev.false_flag)} false flags`,
@@ -640,7 +670,7 @@ export async function resultsView(
                 },
                 {
                   name: `A rule that looks ${ahead.settings.half_window / 60} minutes ahead and back`,
-                  note: `best of ${ahead.tried.length} settings. my AI looks only 18 seconds ahead`,
+                  note: `best of ${ahead.tried.length} settings. My AI looks only 18 seconds ahead`,
                   alarm: ahead.same_false_flags[0].caught['Rule that looks both ways'],
                   model: dev.caught[MODEL],
                   cost: `${one(dev.false_flag)} for both`,
@@ -678,10 +708,10 @@ export async function resultsView(
             'lille',
             'Prior work: the network from Lille, 2022, its figures and mine',
             p(
-              `The Lille team published a network for this problem in 2022. On births it had not seen, where experts could look at the electrode, its authors measured 53% of the false signals found, at about 1% false flags. At 1%, my AI finds ${pct(gain.at_one_percent_false_flags)} on its design births. The births and the rules differ, so these figures don’t rank the two. It reads a finished recording from both ends, and the answers of its test were not published.`,
+              `The Lille team published a network for this problem in 2022. On births it had not seen, where experts could look at the electrode, its authors measured 53% of the false signals found, at about 1% false flags. At 1%, my AI finds ${pct(onTest['locked births, at 1% false flags'].model_caught)} on its test births. The births and the rules differ, so these figures don’t rank the two. It reads a finished recording from both ends, and the answers of its test are not public: the team offers to score what others send in.`,
             ),
             p(
-              `My AI needs 18 seconds instead of the end of the recording, runs in the browser, and every answer of its test is open. On the ${extra.births} design births the Lille network found ${pct(lille.published_caught)}, but it had learned from them. A fair race needs it trained again without my test births. Two experts who could not see the electrode found 16% and 61% in the Lille test. On 30 routine recordings, judged by experts without an electrode, the Lille network found 93%. `,
+              `My AI needs 18 seconds instead of the end of the recording, runs in the browser, and every answer of its test is open, second by second. On the ${extra.births} design births the Lille network found ${pct(lille.published_caught)}, but it had learned from them. A fair race needs it trained again without my test births. Two experts who could not see the electrode found 16% and 61% in the Lille test. On 30 routine recordings, judged by experts without an electrode, the Lille network found 93%. `,
               link('https://doi.org/10.3390/bios12090691', 'Read the paper'),
               '.',
             ),
@@ -701,7 +731,7 @@ export async function resultsView(
             h(
               'p',
               { class: 'under' },
-              `The most misleading seconds look normal: 110 or more on the screen, the baby under 100. There were ${Math.round(m.minutes.danger)} minutes of them. Of these my AI let ${pct(m.danger_missed)} pass as the baby’s, the alarm ${pct(a.danger_missed)}, or ${pct(reminder.danger_missed)} if it also reports a silent sensor. Of the correct seconds my AI flagged ${one(m.false_flag)} by mistake, and in ${pct(m.right_doubted)} it said “can’t tell”. The settings of this site were fixed beforehand on the design births. On those, my AI flagged ${pct(hidden.flagged)} of such seconds, said “can’t tell” in ${pct(hidden.cannot_tell)} and let ${pct(hidden.passed)} pass.`,
+              `In the most misleading seconds the screen hides a slow heart: it says 110 or more, and the baby is under 100. There were ${Math.round(m.minutes.danger)} minutes of them. Of these my AI flagged ${pct(hidden[MODEL].flagged)}, said “can’t tell” in ${pct(hidden[MODEL].cannot_tell)} and let ${pct(m.danger_missed)} pass as the baby’s. The alarm let ${pct(a.danger_missed)} pass, or ${pct(reminder.danger_missed)} if it also reports a silent sensor. Of the correct seconds my AI flagged ${one(m.false_flag)} by mistake, and in ${pct(m.right_doubted)} it said “can’t tell”. The settings of this site were fixed beforehand on the design births. On those, my AI flagged ${pct(hiddenThere.flagged)} of such seconds, said “can’t tell” in ${pct(hiddenThere.cannot_tell)} and let ${pct(hiddenThere.passed)} pass.`,
             ),
           ),
 
@@ -712,7 +742,7 @@ export async function resultsView(
               `For ${Math.round(m.minutes.slow_baby)} minutes the baby’s heart really was under 110 and the screen said so. With the settings of this site my AI suspected the mother in ${pct(m.slow_baby_flagged)} of those seconds, the alarm in ${pct(a.slow_baby_flagged)}. A low number can be a baby in trouble, so under 110 my AI never says “not the baby”. When it doubts such a number, it asks whose it is.`,
             ),
             p(
-              `These seconds count as found too. On the design births, ${pct(shown['under 110'].share_of_wrong)} of the wrong seconds showed such a low number. My AI found ${pct(shown['under 110'].model_caught)} of them and the alarm ${pct(shown['under 110'].alarm_caught)}. Of the others, my AI found ${pct(shown['110 or more'].model_caught)} and the alarm ${pct(shown['110 or more'].alarm_caught)}, with equally many false flags overall.`,
+              `These seconds count as found too. On the test births, ${pct(shown['under 110'].share_of_wrong)} of the wrong seconds showed such a low number. My AI found ${pct(shown['under 110'].model_caught)} of them and the alarm ${pct(shown['under 110'].alarm_caught)}. Of the others, my AI found ${pct(shown['110 or more'].model_caught)} and the alarm ${pct(shown['110 or more'].alarm_caught)}, with equally many false flags overall. On the design births ${pct(shownThere['under 110'].share_of_wrong)} showed a low number, and of the others my AI found ${pct(shownThere['110 or more'].model_caught)}, the alarm ${pct(shownThere['110 or more'].alarm_caught)}.`,
             ),
           ),
 
@@ -769,7 +799,7 @@ export async function resultsView(
             'live',
             `Of ${events[1].fresh} wrong stretches that began after a quiet half minute, my AI caught ${events[1].fresh_caught}, the simulated alarm ${events[0].fresh_caught}`,
             p(
-              `It answers 18 seconds after each moment, and the test counted how that works out. ${events[0].fresh} of the longer mix-ups began after 30 seconds without a wrong number, at least 5 of them shown to be right. My AI caught ${events[1].fresh_caught} of them, half of those ${events[1].fresh_caught} after ${Math.round(events[1].median_delay_s)} seconds. That is the shortest delay possible here: a first flag takes ${first} seconds, and a catch needs ${came.shortest_delay_s - first} flagged seconds in a row. When a mix-up is over sooner, the answer comes after its end. On the design births this was so in ${fresh.answered_after_the_end} of the ${fresh.caught} it caught. The simulated alarm caught ${events[0].fresh_caught}, half of them within ${Math.round(events[0].median_delay_s)} seconds.`,
+              `It answers 18 seconds after each moment, and the test counted how that works out. ${events[0].fresh} of the longer mix-ups began after 30 seconds without a wrong number, at least 5 of them shown to be right. My AI caught ${events[1].fresh_caught} of them, half of those ${events[1].fresh_caught} after ${Math.round(events[1].median_delay_s)} seconds. That is the shortest delay possible here: a first flag takes ${first} seconds, and a catch needs ${came.shortest_delay_s - first} flagged seconds in a row. When a mix-up is over sooner, the answer comes after its end. This was so in ${fresh.answered_after_the_end} of the ${fresh.caught} it caught. The simulated alarm caught ${events[0].fresh_caught}, half of them within ${Math.round(events[0].median_delay_s)} seconds.`,
             ),
             p(
               `At this setting my AI flags ${one(m.false_flag)} of the correct seconds by mistake, the alarm ${one(a.false_flag)}. All of it was read from recordings, never beside a running monitor. `,

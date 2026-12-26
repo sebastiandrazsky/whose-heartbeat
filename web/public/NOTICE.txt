@@ -3,7 +3,7 @@ Whose Heartbeat? Sources and licences
 This program and the trained networks: GNU General Public License, version 3. The full text is in LICENSE.txt.
 Source code: https://github.com/sebastiandrazsky/whose-heartbeat
 
-Recordings in data/clips
+Recordings in data/clips and data/match
   From the FHRMA data set, https://github.com/utsb-fmm/FHRMA, GNU General Public License, version 3.
   Published by Samuel Boudet and colleagues, Lille Catholic Hospitals.
   Paper: Boudet S. et al. Use of Deep Learning to Detect the Maternal Heart Rate and False Signals on
@@ -12,6 +12,7 @@ Recordings in data/clips
   files. Here the electrode curve was written into the empty electrode field of the belt file, shifted in
   time so that the contraction curves of both files agree. data/library.json names the original files.
   Nothing else in the recordings was changed.
+  data/match holds one electrode file as it was published. The page "The match" lays it over its birth.
 
 Typefaces: Besley, copyright 2020 The Besley Project Authors, and Schibsted Grotesk, copyright 2023 The
   Schibsted-Grotesk Project Authors, both cut down to the characters used here. SIL Open Font License 1.1, fonts-OFL.txt.

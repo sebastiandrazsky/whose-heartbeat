@@ -1,0 +1,143 @@
+{
+ "what": "Counted after the locked test, outside the plan: what the one scoring of the 50 locked births consists of. The same frozen networks and thresholds, nothing set or changed. Defined as in ordinary.json.",
+ "counted_at": "2026-12-26T18:33:17+00:00",
+ "revision": "d511d9fd1b65ba19f320123afc2c96b05acf7f2a",
+ "locked births, moments on the list": {
+  "under 5%": {
+   "births": 27,
+   "hours": 34.68972222222223,
+   "moments": 130,
+   "checked": 32,
+   "real": 7,
+   "never_wrong": 19,
+   "with_her_sensor": {
+    "moments": 47,
+    "checked": 13,
+    "real": 4,
+    "never_wrong": 6
+   }
+  },
+  "5 to 30%": {
+   "births": 12,
+   "hours": 16.500833333333336,
+   "moments": 120,
+   "checked": 34,
+   "real": 26,
+   "never_wrong": 7,
+   "with_her_sensor": {
+    "moments": 106,
+    "checked": 25,
+    "real": 19,
+    "never_wrong": 5
+   }
+  },
+  "30% or more": {
+   "births": 11,
+   "hours": 13.125555555555552,
+   "moments": 175,
+   "checked": 104,
+   "real": 84,
+   "never_wrong": 2,
+   "with_her_sensor": {
+    "moments": 158,
+    "checked": 94,
+    "real": 77,
+    "never_wrong": 1
+   }
+  },
+  "all": {
+   "births": 50,
+   "hours": 64.3161111111111,
+   "moments": 425,
+   "checked": 170,
+   "real": 117,
+   "never_wrong": 28,
+   "with_her_sensor": {
+    "moments": 311,
+    "checked": 132,
+    "real": 100,
+    "never_wrong": 12
+   }
+  }
+ },
+ "locked births, without seconds with both hearts alike": {
+  "right_seconds": 32470,
+  "alarm_false_seconds": 33,
+  "alarm_false": 0.0010163227594702803,
+  "alarm_caught": 0.3062700964630225,
+  "model_caught_at_the_alarms_share": 0.09163987138263666,
+  "model_false_seconds_for_as_much": 170,
+  "model_caught_at_one_percent": 0.48814308681672025
+ },
+ "locked births, close to a line across a gap in her pulse": {
+  "wrong_seconds": 718,
+  "share_of_wrong": 0.14429260450160772,
+  "alarm_caught": 0.0,
+  "model_caught": 0.6824512534818942,
+  "right_seconds": 474,
+  "model_false": 0.1962025316455696
+ },
+ "locked births, wrong seconds by the number on the screen": {
+  "under 110": {
+   "wrong_seconds": 1483,
+   "share_of_wrong": 0.2980305466237942,
+   "alarm_caught": 0.5144976399190829,
+   "model_caught": 0.6709372892784895,
+   "share_of_all_the_model_caught": 0.34405255878284924
+  },
+  "110 or more": {
+   "wrong_seconds": 3493,
+   "share_of_wrong": 0.7019694533762058,
+   "alarm_caught": 0.2178643000286287,
+   "model_caught": 0.5430861723446894,
+   "share_of_all_the_model_caught": 0.6559474412171508
+  }
+ },
+ "locked births, when the answer to a caught stretch came": {
+  "shortest_delay_s": 24,
+  "all": {
+   "stretches": 132,
+   "caught": 108,
+   "answered_after_the_end": 47
+  },
+  "after 30 seconds without a wrong number": {
+   "stretches": 37,
+   "caught": 29,
+   "answered_after_the_end": 11
+  }
+ },
+ "locked births, a normal number over a slow heart": {
+  "seconds": 1511,
+  "Simulated monitor alarm": {
+   "flagged_seconds": 267,
+   "cannot_tell_seconds": 0,
+   "passed_seconds": 1244,
+   "flagged": 0.17670416942422237,
+   "cannot_tell": 0.0,
+   "passed": 0.8232958305757776
+  },
+  "Simulated alarm plus 'her sensor is off' reminder": {
+   "flagged_seconds": 267,
+   "cannot_tell_seconds": 372,
+   "passed_seconds": 872,
+   "flagged": 0.17670416942422237,
+   "cannot_tell": 0.24619457313037724,
+   "passed": 0.5771012574454004
+  },
+  "This model": {
+   "flagged_seconds": 879,
+   "cannot_tell_seconds": 510,
+   "passed_seconds": 122,
+   "flagged": 0.5817339510258107,
+   "cannot_tell": 0.3375248180013236,
+   "passed": 0.08074123097286565
+  }
+ },
+ "locked births, at 1% false flags": {
+  "model_caught": 0.29762861736334406,
+  "interval_95": [
+   0.1642131724906429,
+   0.48933866142607013
+  ]
+ }
+}

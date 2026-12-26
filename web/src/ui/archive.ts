@@ -392,7 +392,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
     table.classList.toggle('own', list.own);
     about.textContent = list.own
       ? `These are your recordings. They are read by a sixth network, which learned from all ${store.library.births} public recordings.`
-      : `These are ${clips.length} recordings from the 50 births of the test: every one in which the electrode shows the monitor wrong for 20 seconds in a row, and right for 20 seconds in a row, not counting stretches that begin in the first two minutes or reach into the last 20 seconds of a recording. Each is read by a network that never met that birth.`;
+      : `These are ${clips.length} of the 50 test births, chosen by a fixed rule and not by hand: in each, the electrode shows the monitor wrong for 20 seconds in a row and right for 20 seconds in a row. Each is read by a network that never met that birth.`;
     other.hidden = !opened.length;
     other.textContent = list.own
       ? `Show the ${clips.length} public births`
@@ -448,12 +448,15 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
     void take([...(input.files ?? [])]);
     input.value = '';
   });
-  const sample = async () => {
+  /** The example as a file to keep, or opened here like a file of the visitor's own. */
+  const sample = async (keep: boolean) => {
     try {
-      const url = URL.createObjectURL(
-        new Blob([toTable(await store.recording(SAMPLE), 300)], { type: 'text/csv' }),
-      );
-      h('a', { href: url, download: 'example-recording.csv' }).click();
+      const file = new File([toTable(await store.recording(SAMPLE), 300)], 'example-recording.csv', {
+        type: 'text/csv',
+      });
+      if (!keep) return void (await take([file]));
+      const url = URL.createObjectURL(file);
+      h('a', { href: url, download: file.name }).click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch (e) {
       problems.replaceChildren(
@@ -478,7 +481,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
   void howManyReal(store).then((n) => {
     if (n)
       real.append(
-        ` You decide each moment. On the ${n.every.births} births used for design, the electrode confirmed ${n.every.real} of the ${n.every.checked} listed moments it could check. In the births where ${n.share} of the numbers were wrong, it was ${n.few.real} of ${n.few.checked}.`,
+        ` You decide each moment. On the ${n.every.births} test births, the electrode confirmed ${n.every.real} of the ${n.every.checked} listed moments it could check. In the births where ${n.share} of the numbers were wrong, it was ${n.few.real} of ${n.few.checked}.`,
       );
   });
   /** The rules for own files stand where files are chosen. Nobody else has to read past them. */
@@ -501,10 +504,21 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
             type: 'button',
             class: 'plain',
             onclick: () => {
-              void sample();
+              void sample(false);
             },
           },
-          'Save an example table',
+          'Try it with an example',
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'plain',
+            onclick: () => {
+              void sample(true);
+            },
+          },
+          'Save the example as a table',
         ),
       ),
       h(

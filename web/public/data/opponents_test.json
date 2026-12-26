@@ -1,0 +1,62 @@
+{
+ "role": "test",
+ "revision": "d511d9fd1b65ba19f320123afc2c96b05acf7f2a",
+ "scored_at": "2026-12-26T18:29:29+00:00",
+ "what": "Outside the plan. Repeats the run of 24 December 2026 with the settings picked on the design births.",
+ "settings": {
+  "rule": {
+   "half_window": 15,
+   "memory": 1,
+   "double": true
+  },
+  "trees": {
+   "max_iter": 500,
+   "max_leaf_nodes": 15
+  }
+ },
+ "births": 50,
+ "same_false_flags": [
+  {
+   "budget": "the alarm's own share",
+   "false_flag": 0.032773477435373156,
+   "caught": {
+    "Patient rule": 0.38886655948553056,
+    "Decision trees": 0.4971864951768489,
+    "This model": 0.5811897106109325
+   }
+  },
+  {
+   "budget": "5%",
+   "false_flag": 0.05,
+   "caught": {
+    "Patient rule": 0.43609324758842444,
+    "Decision trees": 0.5988745980707395,
+    "This model": 0.6607717041800643
+   }
+  }
+ ],
+ "interval_95": {
+  "Patient rule": [
+   0.24413427173180857,
+   0.5310810777186169
+  ],
+  "Decision trees": [
+   0.3699486628386017,
+   0.6416893274085492
+  ],
+  "This model": [
+   0.42352103347058195,
+   0.7281188056573454
+  ]
+ },
+ "model_minus": {
+  "Patient rule": [
+   0.11955353106433125,
+   0.28610142455713433
+  ],
+  "Decision trees": [
+   -0.021560021375935195,
+   0.17859917170892137
+  ]
+ }
+}

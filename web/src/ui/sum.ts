@@ -20,9 +20,9 @@ interface Listed {
 /** How many moments on the list were real, in births an electrode could check. Everybody should know that before the first decision. The total alone would promise too much for a recording with few wrong numbers, so the group with the fewest stands beside it. */
 export const howManyReal = (store: Store) =>
   store
-    .json<{ 'design births, moments on the list': Record<string, Listed> }>('ordinary')
+    .json<{ 'locked births, moments on the list': Record<string, Listed> }>('ordinary_test')
     .then((t) => {
-      const groups = t['design births, moments on the list'];
+      const groups = t['locked births, moments on the list'];
       const [share, few] = Object.entries(groups)[0];
       return { every: groups.all, few, share };
     })

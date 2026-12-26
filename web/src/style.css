@@ -1354,10 +1354,9 @@ h2.large {
   transform: translate(0, -100%);
 }
 .whose {
-  display: none;
   position: absolute;
   bottom: 8px;
-  left: 54%;
+  left: 46%;
   transform: translateX(-50%);
   color: var(--soft);
   font-size: 15px;
@@ -1366,6 +1365,9 @@ h2.large {
 }
 .names .left {
   transform: translate(-100%, -100%);
+}
+.made-up .short {
+  display: none;
 }
 .made-up {
   height: 24px;
@@ -1712,8 +1714,11 @@ h2.large {
   .tag {
     font-size: 17px;
   }
-  .belly:not(.told) .whose {
-    display: block;
+  .whose {
+    left: 54%;
+  }
+  .belly.told .whose {
+    display: none;
   }
   .names .tag span {
     display: block;
@@ -1726,8 +1731,11 @@ h2.large {
     font-size: 14px;
   }
   /* the button for the sound stands beside it */
-  .made-up :is(.long, .wide) {
+  .made-up .long {
     display: none;
+  }
+  .made-up .short {
+    display: inline;
   }
   .sought .running .instrument {
     height: var(--chart);
@@ -1791,18 +1799,15 @@ h2.large {
     max-width: none;
     line-height: 1.3;
   }
-  .made-up .long {
-    display: inline;
-  }
   .hands {
     gap: 6px;
     padding-top: 2px;
   }
   .top nav {
-    gap: 14px;
+    gap: 11px;
   }
   .top nav a {
-    font-size: 15px;
+    font-size: 14px;
   }
   .bar .outlined {
     padding-block: 8px;
@@ -2269,8 +2274,14 @@ summary {
 }
 .what {
   font: 450 20px/1.35 var(--voice);
-  max-width: 44em;
+  max-width: 56em;
   text-wrap: pretty;
+}
+/* three answers side by side keep to one line on a small laptop too */
+@media (min-width: 760px) and (max-width: 1100px) {
+  .what {
+    font-size: 18px;
+  }
 }
 .dock .acts {
   margin: 0;
@@ -3187,5 +3198,230 @@ thead .axis span:nth-child(3) {
   }
   .task p {
     margin-top: 2px;
+  }
+}
+
+/* the match: the electrode file finds its place in the birth */
+.match h1 {
+  max-width: none;
+}
+.match.part {
+  margin-top: 0;
+}
+.match .lede {
+  max-width: 50em;
+  min-height: 4.5em;
+  text-wrap: pretty;
+}
+.match figure {
+  margin-top: 14px;
+}
+.match figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 28px;
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+.file-name::before {
+  content: '';
+  display: inline-block;
+  width: 22px;
+  height: 3px;
+  margin-right: 9px;
+  vertical-align: middle;
+  border-radius: 2px;
+  background: var(--ink);
+}
+.file-name.of-baby::before {
+  height: 6px;
+  background: var(--baby);
+}
+.whole-file,
+.lens {
+  position: relative;
+}
+.whole-file {
+  height: 152px;
+}
+.lens {
+  height: clamp(250px, calc(100svh - 590px), 400px);
+}
+.match .two-hearts {
+  margin: 14px 0 0;
+  color: var(--soft);
+  font-size: 15px;
+}
+.match svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.match svg path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.match svg .band {
+  fill: var(--lit);
+}
+.match svg .moment {
+  fill: var(--ink);
+  opacity: 0.09;
+}
+.match svg path.screen {
+  stroke: var(--ink);
+  stroke-width: 1.8;
+}
+.match svg path.baby {
+  stroke: var(--baby);
+  stroke-width: 6;
+}
+.whole-file svg path.screen {
+  stroke-width: 1.2;
+}
+.whole-file svg path.baby {
+  stroke-width: 3.5;
+}
+.whole-file svg path.fits {
+  stroke: var(--ink);
+  stroke-width: 2.4;
+}
+.match svg .rule {
+  stroke: var(--rule);
+}
+.match svg .clear {
+  fill: var(--paper);
+  opacity: 0.93;
+}
+.match svg .clear.lit {
+  fill: var(--lit);
+}
+.match svg .cursor {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.match svg text {
+  fill: var(--soft);
+  font: 400 15px var(--plain);
+}
+.match svg text.n {
+  fill: var(--ink);
+  font: 500 38px var(--voice);
+  letter-spacing: -0.02em;
+}
+.match svg text.words {
+  fill: var(--ink);
+  font: 500 17px var(--voice);
+}
+.match svg text.n.baby {
+  fill: var(--baby);
+}
+.match svg text.n .who {
+  font-size: 19px;
+  letter-spacing: 0;
+}
+.match svg circle {
+  fill: var(--ink);
+}
+.match svg circle.baby {
+  fill: var(--baby);
+}
+/* The thumb of the slider is the frame around the blue piece, so it can be taken anywhere. */
+.whole-file input {
+  position: absolute;
+  inset: 0 0 66px;
+  width: 100%;
+  height: calc(100% - 66px);
+  margin: 0;
+  background: none;
+  cursor: grab;
+  appearance: none;
+  -webkit-appearance: none;
+  touch-action: pan-y;
+}
+.whole-file input:active {
+  cursor: grabbing;
+}
+.whole-file input::-webkit-slider-runnable-track {
+  height: 100%;
+  background: none;
+}
+.whole-file input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: var(--piece);
+  height: 100%;
+  border: 2px solid var(--baby);
+  border-radius: 3px;
+  background: rgb(36 83 240 / 9%);
+}
+.whole-file input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--piece);
+  height: 100%;
+  border: 2px solid var(--baby);
+  border-radius: 3px;
+  background: rgb(36 83 240 / 9%);
+}
+.whole-file input:disabled {
+  cursor: default;
+}
+.match > .acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 16px;
+}
+.match .fit {
+  flex: 1 1 20em;
+  margin: 0;
+}
+.match .split {
+  margin-top: 72px;
+}
+.match .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+}
+@media (max-width: 759px) {
+  .match .lede {
+    font-size: 16px;
+    line-height: 1.4;
+    margin-top: 8px;
+  }
+  .whole-file {
+    height: 132px;
+  }
+  .whole-file input {
+    bottom: 60px;
+    height: calc(100% - 60px);
+  }
+  .lens {
+    height: clamp(230px, calc(100svh - 560px), 330px);
+  }
+  .match svg text.n {
+    font-size: 30px;
+  }
+  .match svg text {
+    font-size: 14px;
+  }
+  /* four pages in one row */
+  .top nav .longer {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* the way to the record while moments are open: a phone has no room for it beside the answers */
+@media (max-width: 759px) {
+  .so-far {
+    display: none;
   }
 }
