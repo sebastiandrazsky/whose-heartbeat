@@ -548,7 +548,7 @@ export async function resultsView(
 
           fold(
             'marks',
-            `${of(ours.look)} boxes my AI marked “look again” held 15 or more wrong seconds in total, of the alarm’s ${of(theirs.look)}`,
+            `${of(ours.look)} boxes my AI marked “look again” held 15 or more wrong seconds. For the alarm it was ${of(theirs.look)}`,
             p(
               `On the ${extra.births} design births the electrode could check ${ours.look.blocks + ours.open.blocks + ours.clear.blocks} boxes of five minutes. This many of them held 15 or more wrong seconds in total:`,
             ),

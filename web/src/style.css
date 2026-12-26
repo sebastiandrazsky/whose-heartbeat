@@ -1993,6 +1993,8 @@ td.quiet {
   font-weight: 400;
 }
 .own th[scope='row'] a {
+  display: inline-block; /* three dots need a plain box */
+  line-height: 30px;
   max-width: 170px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3294,9 +3296,6 @@ thead .axis span:nth-child(3) {
 .match svg .clear {
   fill: var(--paper);
   opacity: 0.93;
-}
-.match svg .clear.lit {
-  fill: var(--lit);
 }
 .match svg .cursor {
   stroke: var(--ink);

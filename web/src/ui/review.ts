@@ -1102,7 +1102,7 @@ export async function reviewView(
       h(
         'p',
         { class: 'intro' },
-        `${list.length ? `My AI lists ${many(list.length, 'moment')} to check, and you decide. ` : 'The AI lists the moments it doubts. '}${electrode ? `The electrode can check ${Math.round(on / 60)} of ${minutes} minutes.` : 'This recording has no electrode.'}`,
+        `${list.length ? `My AI lists ${many(list.length, 'moment')} to check, and you decide. ${deaf && blocks.filter((b) => b.state === 'open').length * 2 > blocks.length ? 'The mother’s sensor was mostly silent, so most boxes say “can’t tell”. ' : ''}` : 'The AI lists the moments it doubts. '}${electrode ? `The electrode can check ${Math.round(on / 60)} of ${minutes} minutes.` : 'This recording has no electrode.'}`,
       ),
       h('div', { class: 'strip' }, whole.root),
       plot.root,

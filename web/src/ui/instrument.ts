@@ -363,9 +363,9 @@ export class Instrument {
     this.usual = narrow
       ? `Usual${width < 350 ? '' : ' for a baby'}: 110 to 160${words ? ' a minute' : ''}`
       : 'Usual for a baby: 110 to 160 beats a minute';
-    // The label stands directly on the band. Where a line crosses its place, it gets shorter. Beside a sentence and on a phone it may
-    // also stand right under the band. If no place is free, it gets the colour of the page behind it. In a review on a phone it would
-    // then cover the line to be judged, so there it goes. The scale has its two numbers.
+    // The label stands directly on the band. Where a line crosses its place, it gets shorter, or stands right under the band.
+    // If no place is free, it gets the colour of the page behind it. In a review it would then cover the line to be judged,
+    // so there it goes. The scale has its two numbers.
     const r = this.session.recording,
       last = words ? this.view.at + 1 : this.end,
       a = Math.floor(this.frame.from) * 4,
@@ -386,10 +386,11 @@ export class Instrument {
         [this.usual, over],
         [this.brief(), over],
       ];
-    if (words || narrow) places.push([narrow ? this.brief() : this.usual, y110 + 2]);
+    if (!narrow) places.push([this.usual, y110 + 2]);
+    if (narrow || !words) places.push([this.brief(), y110 + 2]);
     const free = places.find(([label, top]) => !crosses(label, top));
     this.crossed = !free;
-    this.band.style.visibility = !free && narrow && !words ? 'hidden' : '';
+    this.band.style.visibility = !free && !words ? 'hidden' : '';
     [this.usual, this.bandTop] = free ?? places[0];
     text(this.band, this.usual);
     move(this.band, left, this.bandTop);
@@ -550,12 +551,12 @@ export class Instrument {
         );
         // In a low chart the label of the usual range takes that place. Then the words stand above the marks.
         const low = !narrow && this.bandTop < top + 16 && this.X(p) < end;
-        if (w > 104)
+        if (w > 78)
           svg(
             'text',
             { class: 'later', x: this.X(p) + 8, y: low ? y0 - 12 : top + 12 },
             this.tracks,
-          ).textContent = 'Still to decide';
+          ).textContent = w > 104 ? 'Still to decide' : 'To decide';
       }
       for (const [a, z] of v.asking
         ? []

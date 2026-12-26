@@ -1500,7 +1500,7 @@ test('the browser’s way back leads from the whole birth to the answer, and not
 
 test('review: decide on a moment, then the electrode answers, then save', async ({ page, isMobile }) => {
   await page.goto('/#review');
-  await expect(page.getByText(/^22 hours of recording read in \d+ seconds?, on this computer/)).toBeVisible({
+  await expect(page.getByText(/^22 hours of recording read in \d+ seconds?, on this device/)).toBeVisible({
     timeout: 40_000,
   });
   // Before the first decision the visitor learns that not every moment on the list is real, where a birth is chosen and, if there is room, above the record.
@@ -2359,7 +2359,7 @@ test('the sheet of births: it says what to do first, and every name is a link on
   );
   expect(new Set(lines)).toEqual(new Set(['underline true']));
   // The rules for own files wait where files are chosen.
-  const rules = page.getByText('They stay on this computer.', { exact: false }),
+  const rules = page.getByText('They stay on this device.', { exact: false }),
     opener = page.getByRole('button', { name: 'Open your own file' });
   await expect(rules).toBeHidden();
   await expect(opener).toHaveAttribute('aria-expanded', 'false');
@@ -2419,7 +2419,7 @@ test('a recording that does not load can be tried again, and is not counted', as
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByText('Not read')).toBeHidden();
   await expect(page.locator('.births .inked')).toHaveCount(library.clips.length);
-  await expect(page.getByText('22 hours of recording read, on this computer.')).toBeVisible();
+  await expect(page.getByText('22 hours of recording read, on this device.')).toBeVisible();
 });
 
 test('a second visit to the list names the same hours in the same time', async ({ page }) => {
@@ -2432,7 +2432,7 @@ test('a second visit to the list names the same hours in the same time', async (
   });
   await page.getByRole('link', { name: 'Review a birth' }).click();
   const state = page.locator('.archive .state'),
-    read = /^22 hours of recording read in (\d+) seconds?, on this computer\.$/;
+    read = /^22 hours of recording read in (\d+) seconds?, on this device\.$/;
   await expect(state).toHaveText(read);
   const first = (await state.textContent())!;
   // Only the time in which the network reads is counted, not the three seconds on the way. A fast computer needs two.
@@ -2583,7 +2583,7 @@ test('own file: a real recording, a table, and files that do not work', async ({
   ]);
   await expect(page.getByRole('alert').getByText('broken.csv')).toBeVisible();
   await expect(page.getByRole('alert').getByText('empty.fhrm')).toBeVisible();
-  await expect(page.getByText(/recording read in \d+ seconds?, on this computer/)).toBeVisible();
+  await expect(page.getByText(/recording read in \d+ seconds?, on this device/)).toBeVisible();
   await expect(page.locator('.births tbody tr')).toHaveCount(2);
   // The files are still there after a look at another page.
   await page.getByRole('link', { name: 'Evidence' }).click();
@@ -2664,7 +2664,7 @@ test('own file without the mother’s sensor: it says so, offers what it is unsu
   await page
     .locator('#files')
     .setInputFiles([{ name: 'alone.fhrm', mimeType: 'application/octet-stream', buffer: alone }]);
-  await expect(page.getByText(/recording read in \d+ seconds?, on this computer/)).toBeVisible();
+  await expect(page.getByText(/recording read in \d+ seconds?, on this device/)).toBeVisible();
   await page.getByRole('link', { name: 'alone', exact: true }).click();
   await expect(page.getByText('The mother’s sensor was silent for most of this recording.')).toBeVisible();
   await expect(page.getByRole('status').filter({ hasText: 'Mother’s pulse no number.' })).toHaveCount(1);
@@ -3063,6 +3063,7 @@ test('the match: whoever slides the piece to its place, or lets the page try eve
   // By hand, close to the right place: letting go there is enough.
   await page.getByRole('button', { name: 'Start again' }).click();
   await expect(title).toHaveText('Two files, one birth. Where do they fit?');
+  await expect(page.locator('.match .lede')).toContainText('Slide the blue piece until its curve fits.');
   await piece.fill(String(position - (position % 4) + 40));
   await piece.dispatchEvent('change');
   await expect(title).toHaveText('Same contractions, same birth.');
