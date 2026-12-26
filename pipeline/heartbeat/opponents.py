@@ -5,12 +5,14 @@ and remembers. The patient rule and the trees get the same waiting time and a me
 rule that looks both ways: the recording is finished, so a rule may use the numbers long after a second as well. All
 settings are picked on the very births they are compared on, which favours the opponents.
 
-This file computes the 25 design births only. The patient rule and the trees were later, on 24 December, also run once on
-the 50 locked births, outside the plan. The end of docs/PROTOCOL.md tells what came out. The rule that looks both ways was
-never run on them. The model itself was scored once on the locked births, as planned.
+The settings are picked on the 25 design births. With them the patient rule and the trees were later, on 24 December, also
+run on the 50 locked births, outside the plan. --locked repeats that run and stores it. It picks nothing: the settings come
+from results/opponents.json, and the model's answers are the frozen ones. The rule that looks both ways was never run on
+these births. The end of docs/PROTOCOL.md tells the story.
 
-    python -m heartbeat.opponents               everything
+    python -m heartbeat.opponents               everything on the design births
     python -m heartbeat.opponents --both-ways   only the rule that looks both ways, added to the stored results
+    python -m heartbeat.opponents --locked      the patient rule and the trees on the locked births
 
 Growing the trees takes the longest. With --grow FOLD each fold can be grown in its own process first.
 """
@@ -80,13 +82,13 @@ def patient_rule(o: Second, half_window: int, memory: int, double: bool) -> np.n
 
 
 def forest(o: Second, role: str, which: int, everything: dict) -> np.ndarray:
-    """Trees trained without the ten or so births of this fold, with the same labels and weights as the network."""
+    """Trees trained without the ten or so births of this fold, on the same births as the network and with the same labels and weights."""
     from .trees import fit, predict  # scikit-learn is only needed here
 
     path = CACHE / f"{role}{o.fold}_{which}.pkl"
     if path not in everything:
         if not path.exists():
-            rows = [x for x in everything.setdefault("rows", load(("train", "dev"))) if not (x.role == role and x.fold == o.fold)]
+            rows = [x for x in everything.setdefault("rows", load(("train", "dev") if role == "dev" else ("train", "dev", role))) if not (x.role == role and x.fold == o.fold)]
             CACHE.mkdir(parents=True, exist_ok=True)
             path.write_bytes(pickle.dumps(fit(rows, **TREES[which])))
             print("grown", path.name, flush=True)
@@ -151,13 +153,37 @@ def looking_both_ways(rows: list, seconds: dict[str, Second]) -> dict:
     }  # fmt: skip
 
 
+def on_the_locked_births() -> dict:
+    """The patient rule and the trees with the settings of the design births. Nothing is picked here."""
+    settings = json.loads((RESULTS / "opponents.json").read_text())["settings"]
+    rows, seconds, everything = score_rows("test", [0]), {o.name: o for o in load(("test",))}, {}
+    cat = lambda f: np.concatenate([np.asarray(f(r))[r.keep] for r in rows])
+    wrong, alarm, birth = cat(lambda r: r.wrong), cat(lambda r: r.alarm), cat(lambda r: np.full(len(r.p), r.birth))
+    methods = {
+        "Patient rule": cat(lambda r: patient_rule(seconds[r.name], **settings["rule"])),
+        "Decision trees": cat(lambda r: forest(seconds[r.name], "test", settings["trees"], everything)),
+        "This model": cat(lambda r: r.p),
+    }
+    d = redrawn(birth, wrong, alarm, list(methods.values()))
+    return {
+        "role": "test",
+        **stamp(),
+        "what": "Outside the plan. Repeats the run of 24 December 2026 with the settings picked on the design births.",
+        "settings": {"rule": settings["rule"], "trees": TREES[settings["trees"]]},
+        "births": len({r.birth for r in rows}),
+        "same_false_flags": [{"budget": n, "false_flag": b, "caught": {m: share(s, wrong, b) for m, s in methods.items()}} for n, b in (("the alarm's own share", float(alarm[~wrong].mean())), ("5%", 0.05))],
+        "interval_95": {m: limits(d[:, i]) for i, m in enumerate(methods)},
+        "model_minus": {m: limits(d[:, 2] - d[:, i]) for i, m in enumerate(methods) if i < 2},
+    }  # fmt: skip
+
+
 def stamp() -> dict:
     return {"revision": revision(), "scored_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
 
 
-def save(out: dict, when: dict, role: str, what: str) -> None:
+def save(out: dict, when: dict, role: str, what: str, name: str = "opponents.json") -> None:
     RESULTS.mkdir(exist_ok=True)
-    (RESULTS / "opponents.json").write_text(json.dumps(plain(out), indent=1) + "\n")
+    (RESULTS / name).write_text(json.dumps(plain(out), indent=1) + "\n")
     with (RESULTS / "scoring_log.txt").open("a") as f:
         f.write(f"{when['scored_at']} {role} opponents ({what}, model unchanged) revision {when['revision']}\n")
 
@@ -166,12 +192,18 @@ def main() -> None:
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--grow", type=int, metavar="FOLD", help="only grow the trees of this fold, so that several folds can be grown at once")
     a.add_argument("--both-ways", action="store_true", help="compute only the rule that looks both ways and add it to the stored results")
+    a.add_argument("--locked", action="store_true", help="the 50 locked births, with the settings picked on the design births")
     args = a.parse_args()
-    role = "dev"
+    role = "test" if args.locked else "dev"
     if args.grow is not None:
         one = next(o for o in load((role,)) if o.fold == args.grow)
-        for i in range(len(TREES)):
+        picked = [json.loads((RESULTS / "opponents.json").read_text())["settings"]["trees"]] if args.locked else range(len(TREES))
+        for i in picked:
             forest(one, role, i, {})
+        return
+    if args.locked:
+        save(out := on_the_locked_births(), out, role, "rule and trees, settings from the design births, repeats the unplanned run of 2026-12-24", "opponents_test.json")
+        print(json.dumps(plain(out), indent=1))
         return
     scored = score_rows(role, [0])
     seconds = {o.name: o for o in load((role,))}

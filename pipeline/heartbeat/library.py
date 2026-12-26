@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .dataset import SPLITS, Second, aligned_electrode, belt_path, load
+from .dataset import SPLITS, Second, aligned_electrode, belt_path, electrode_path, load
 from .export import SHIPPED, WEB, pack
 from .reader import HZ, runs
 from .train import saved
@@ -21,6 +21,7 @@ from .train import saved
 ROOT = Path(__file__).resolve().parents[1]
 OUT = WEB / "public" / "data"
 SHORTEST = 20
+MATCH = "DopMHRTrain0157.fhrm"  # the birth of the first page. Its electrode file ships as it was published, so that a visitor can find its place
 
 
 def has_both(o: Second) -> tuple[bool, bool]:
@@ -47,6 +48,16 @@ def merged_file(o: Second, links: list) -> bytes:
     electrode = (aligned_electrode(n, links) * 4).round().astype("<u2")
     body[:, 2:4] = electrode.view(np.uint8).reshape(n, 2)
     return bytes(raw[:4]) + body.tobytes()
+
+
+def lost_file(out: Path, births: dict) -> dict:
+    """The public electrode file of the first birth, not merged with anything, and how many files there were to compare."""
+    [(name, position)] = next(b["electrode"][MATCH] for b in births.values() if MATCH in b["electrode"])
+    raw = electrode_path(name).read_bytes()
+    (out / "match").mkdir(exist_ok=True)
+    (out / "match" / name).write_bytes(bytes(4) + raw[4:])  # without the time field, like the others
+    count = lambda kind: sum(len(list((ROOT / "data").rglob(f"{kind}{part}*.fhrm"))) for part in ("Train", "Val"))
+    return {"clip": MATCH.removesuffix(".fhrm"), "file": name, "position": position, "belts": count("DopMHR"), "electrodes": count("Scalp"), "births": sum(b["role"] in ("dev", "test") for b in births.values())}
 
 
 def excerpt(seconds: int = 1500) -> str:
@@ -86,11 +97,11 @@ def build(out: Path) -> str:
         (clips / o.name).write_bytes(merged_file(o, links))
         entries.append({"id": clip, "file": o.name, "model": o.fold, "birth": o.birth, "source": {"belt": o.name, "electrode": ", ".join(e[0] for e in links)}, "seconds": len(o.belt.ravel()) // HZ})
     policy = json.loads((ROOT / "policy.json").read_text())
-    (out / "library.json").write_text(json.dumps({"policy": policy, "births": len(births), "chosen": picks["chosen"], "cases": picks["cases"], "clips": entries}, indent=1, ensure_ascii=False))
+    (out / "library.json").write_text(json.dumps({"policy": policy, "births": len(births), "chosen": picks["chosen"], "cases": picks["cases"], "match": lost_file(out, births), "clips": entries}, indent=1, ensure_ascii=False))
     manifest, weights = pack([saved(name)[0] for name in SHIPPED])
     (out / "model.json").write_text(json.dumps(manifest))
     (out / "model.bin").write_bytes(weights)
-    for name in ("test", "opponents", "experiments", "published_network", "counts", "ordinary", "dev_short_memory"):
+    for name in ("test", "opponents", "experiments", "published_network", "counts", "ordinary", "dev_short_memory", "ordinary_test", "opponents_test"):
         (out / f"{name}.json").write_bytes((ROOT.parent / "results" / f"{name}.json").read_bytes())
     hours = sum(e["seconds"] for e in entries) / 3600
     return f"{len(entries)} recordings, {hours:.1f} hours, {len(picks['cases'])} cases, {len(weights) // 1024} KB of weights"

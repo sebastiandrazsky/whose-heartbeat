@@ -383,6 +383,8 @@ def main() -> None:
     result = plain(result)
     if args.check:
         compare(json.loads((RESULTS / f"{args.role}.json").read_text()), json.loads(json.dumps(result)))
+        same = result["same_false_flags"][0]
+        print(f"Wrong seconds found: my AI {100 * same['model_caught']:.0f}%, the simulated alarm {100 * same['alarm_caught']:.0f}%, both with {100 * same['false_flag']:.1f}% false flags")
         return
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / f"{args.role}{'_short_memory' if args.short_memory else ''}.json").write_text(json.dumps(result, indent=1) + "\n")
