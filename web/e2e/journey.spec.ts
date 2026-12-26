@@ -380,10 +380,11 @@ test(
   'a second click never skips the answer, and holding Enter does not run through it',
   { tag: '@laptop' },
   async ({ page }) => {
+    test.slow();
     const still = async () => {
       await page.waitForTimeout(700);
       await expect(page.locator('.caption')).toContainText(/took 137 for the baby’s heart\./);
-      await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeVisible({ timeout: 8000 });
+      await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeVisible();
       await expect(slider(page)).toHaveValue('7160');
     };
     for (const motion of ['no-preference', 'reduce'] as const) {
@@ -405,9 +406,7 @@ test(
         await page.mouse.click(x, y);
         await page.waitForTimeout(200);
         await page.mouse.click(x, y);
-        await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeVisible({
-          timeout: 8000,
-        });
+        await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeVisible();
         await expect(slider(page)).toHaveValue('7160');
       }
       await page.goto('about:blank');
@@ -2791,7 +2790,7 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
   const [same] = stats.same_false_flags;
   await expect(page.locator('.figures li')).toHaveText([
     `${events[ai].caught} against ${events[alarm].caught}of ${events[ai].events} wrong stretches of 15 seconds or more caught by my AI and the simulated alarm, with the settings of this site. The price: ${share(all.rates[ai].false_flag)} of the correct seconds were flagged by mistake, against ${share(all.rates[alarm].false_flag)}, and ${whole(all.rates[ai].right_doubted)} got a “can’t tell”.`,
-    `${whole(1 - hidden[ai].passed)} against ${whole(1 - hidden[alarm].passed)}of the most dangerous seconds, in which the screen hid a slow heart, were questioned by my AI and the alarm, with the same settings. My AI flagged ${whole(hidden[ai].flagged)} and said “can’t tell” in ${whole(hidden[ai].cannot_tell)}. An alarm that also reports a silent sensor questions ${whole(1 - hidden[reminded].passed)}.`,
+    `${whole(1 - hidden[ai].passed)} against ${whole(1 - hidden[reminded].passed)}of the most dangerous seconds, in which the screen hid a slow heart, were questioned by my AI and by an alarm that also reports a silent sensor, with the same settings. My AI flagged ${whole(hidden[ai].flagged)} and said “can’t tell” in ${whole(hidden[ai].cannot_tell)}. The alarm alone rang in ${whole(1 - hidden[alarm].passed)}.`,
     `${whole(normal.model_caught)} against ${whole(normal.alarm_caught)}of the wrong numbers that are not low, 110 or more, found by my AI and the alarm, with equally many false flags. They are the hardest to see, and they make up ${whole(normal.share_of_all_the_model_caught)} of everything my AI found.`,
   ]);
   expect(await page.locator('.figures b').allTextContents()).toEqual(['108', '92%', '54%']);

@@ -63,6 +63,9 @@ export function slowThen(c: Check): string {
 }
 /** Beside the question the AI asks about a low number. Without it, the AI would seem to know less than an alarm that rings. */
 export const ONLY_ASKS = `Under ${SLOW} the AI asks instead of deciding, because a low number can also be a baby in trouble.`;
+/** Below "possibly not the baby": the marks are drawn grey there, and "flagged none" would contradict the answer above it. */
+export const onlyUnsure = (n: { seconds: number; unsure: number; alarm: number }): string =>
+  `My AI was unsure in ${n.unsure === n.seconds ? `all ${n.seconds}` : `${n.unsure} of these ${n.seconds}`} seconds. In the births used for design, such marks were right one time in three. The simulated alarm ${n.alarm ? `rang in ${n.alarm}` : 'did not ring'}.`;
 /** What the electrode says to a decision, in plain words. It can show that the number was wrong, not whose it was. If it gave a number in less than half of the moment's `length` seconds, or showed fewer than half of them wrong, it speaks only of the seconds it had. */
 export function reply(d: Decision, c: Check, length: number): string {
   const says = truthOf(c);

@@ -61,7 +61,7 @@
   ]
  },
  {
-  "as": "In the test, with the settings of the demo, it asked in {%}% of the seconds in which a baby's heart really was slow, as often as the alarm rang ({%}%).",
+  "as": "In the test, with the settings of the demo, it asked in {%}% of the seconds in which a baby's heart was slow and the screen showed it, as often as the alarm rang ({%}%).",
   "from": [
    "test/all/rates/This model/slow_baby_flagged",
    "test/all/rates/Simulated monitor alarm/slow_baby_flagged"
@@ -140,7 +140,7 @@
   ]
  },
  {
-  "as": "Of the correct seconds, {%}% get a \"can't tell\" there.",
+  "as": "The price: my AI says \"can't tell\" in {%}% of the correct seconds too.",
   "from": [
    "test/all/rates/This model/right_doubted"
   ],
