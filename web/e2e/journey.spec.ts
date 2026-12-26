@@ -3059,7 +3059,8 @@ test('the match: whoever slides the piece to its place, or lets the page try eve
   await expect(page.locator('.match .lede')).toContainText(/^Here 100% of the [\d,]+ contraction values/);
   // It is the second of the first page: 137 on the monitor, 61 at the baby's head.
   await expect(page.locator('.match .lens text.n')).toHaveText(['137monitor', '61baby']);
-  await expect(piece).toHaveValue(String(position - (position % 4)));
+  // The slider moves in whole seconds, so it stands within one second of the place.
+  expect(Math.abs(Number(await piece.inputValue()) - position)).toBeLessThanOrEqual(4);
   // By hand, close to the right place: letting go there is enough.
   await page.getByRole('button', { name: 'Start again' }).click();
   await expect(title).toHaveText('Two files, one birth. Where do they fit?');

@@ -54,7 +54,7 @@ uv run python -m heartbeat.benchmark answers
 
 It prints your method next to the alarm and next to my AI, with the range for your lead and the number of births in which you found more. The method above finds 14%.
 
-When you are done, add `--test` to both commands for the 50 test births. The answers to these are open too, so please say what your method was trained on. Mine never saw the birth it was tested on: the column `group` in [`births.csv`](births.csv) says which births were left out together.
+When you are done, add `--test` to both commands for the 50 test births. The answers to these are open too, so a result on them needs two facts beside it: what your method had learned from, and how often you ran it on these 50. Settings belong to the design births. Mine never saw the birth it was tested on: the column `group` in [`births.csv`](births.csv) says which births were left out together.
 
 To see that the measure is the one behind my own result, let it measure my frozen networks:
 

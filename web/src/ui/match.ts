@@ -52,7 +52,7 @@ export async function matchView(root: HTMLElement, store: Store, signal: AbortSi
     lede = h(
       'p',
       { class: 'lede' },
-      'The baby’s own sensor was published as a separate file, and nothing says which birth it belongs to. But both files recorded the same contractions. Slide the blue piece until its curve fits.',
+      'The baby’s own sensor was published as a separate file, and I found no list that says which birth it belongs to. But both files recorded the same contractions. Slide the blue piece until its curve fits. It is the birth from the first page, and the match shows its electrode.',
     );
   const strip = piece('svg', { 'aria-hidden': 'true' }),
     lens = piece('svg', { 'aria-hidden': 'true' }),
@@ -175,7 +175,7 @@ export async function matchView(root: HTMLElement, store: Store, signal: AbortSi
           baby = Math.round(lastNumber(shifted, at + 1, HOLD_SECONDS)),
           side = px > w * 0.6;
         g.push(piece('line', { class: 'cursor', x1: px, x2: px, y1: 0, y2: top - 24 }));
-        const room = narrow ? 136 : 168,
+        const room = narrow ? 152 : 168,
           half = narrow ? 17 : 22;
         for (const [v, cls, words] of [
           [screen, 'n screen', 'monitor'],
@@ -360,7 +360,7 @@ export async function matchView(root: HTMLElement, store: Store, signal: AbortSi
           h(
             'p',
             {},
-            `The hospital in Lille published ${many(belts)} files from monitors and ${many(electrodes)} from electrodes, without a list of pairs. I compared all of them the way you just did with one. In every pair I use, all contraction values are identical.`,
+            `I took ${many(belts)} files from monitors and ${many(electrodes)} from electrodes, published by the hospital in Lille, and compared them all the way you just did with one. In every pair I use, all contraction values are identical.`,
           ),
           h(
             'p',
