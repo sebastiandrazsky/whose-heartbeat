@@ -81,12 +81,20 @@ const files = {
     const runs = readFileSync(join(root, 'results/scoring_log.txt'), 'utf8')
       .split('\n')
       .filter((l) => / test |locked births/.test(l));
-    // Two opponents ran once more outside the plan. PROTOCOL.md tells it, and there may be no other.
-    const outside = runs.findIndex((l) => l.includes('two opponents') && l.includes('outside the plan'));
-    need(outside >= 0, 'the later run of two opponents is not in the log');
-    runs.splice(outside, 1);
-    need(runs.length === 1, `the locked births were scored ${runs.length} times instead of once`);
-    need(runs[0].startsWith(test.scored_at), 'the saved result is not from the logged scoring run');
+    // Later runs outside the plan: two opponents, their stored repeat, and the parts of the one result. PROTOCOL.md tells them, and there may be no other kind.
+    const later = [
+        /two opponents.*outside the plan/,
+        /opponents \(.*repeats the unplanned run.*model unchanged\)/,
+        /parts of the one result \(outside the plan.*model unchanged\)/,
+      ],
+      scored = runs.filter((l) => !later.some((r) => r.test(l)));
+    for (const r of later)
+      need(
+        runs.some((l) => r.test(l)),
+        `a later run is not in the log: ${r.source}`,
+      );
+    need(scored.length === 1, `the locked births were scored ${scored.length} times instead of once`);
+    need(scored[0].startsWith(test.scored_at), 'the saved result is not from the logged scoring run');
   },
   'the demo ships the thresholds and results that were tested': (root) => {
     const policy = json(root, 'pipeline/policy.json'),
@@ -107,6 +115,8 @@ const files = {
       'counts',
       'ordinary',
       'dev_short_memory',
+      'ordinary_test',
+      'opponents_test',
     ])
       need(
         readFileSync(join(root, `web/public/data/${f}.json`), 'utf8') ===
@@ -173,14 +183,14 @@ const files = {
           'published_network',
           'counts',
           'ordinary',
+          'ordinary_test',
+          'opponents_test',
           'demo_list',
           'early_networks',
         ].map((n) => [n, json(root, `results/${n}.json`)]),
       ),
       claims = json(root, 'claims.json'),
       covered = {};
-    // The one exception: the later run of two other methods on the test births. Its output was not kept, its figures were noted by hand in docs/PROTOCOL.md.
-    results.by_hand = json(root, 'web/src/core/data/opponents_on_test.json');
     need(claims.length >= 8, 'claims.json lists too few numbers');
     for (const c of claims) {
       // The whole sentence is filled again from the results and must stand in the text like that.
@@ -324,7 +334,8 @@ const commands = [
       )
         .trim()
         .split('\n')
-        .at(-1),
+        .slice(-2)
+        .join(' '),
   ],
   [
     'the demo is identical to a fresh build from the tested networks',
