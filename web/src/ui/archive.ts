@@ -107,7 +107,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
           : `${Math.round(length / 60)} hours`;
     key.replaceChildren(...(sums.length ? [meanings(sums)] : []));
     state.textContent = total
-      ? `${much} of recording read${spent ? ` in ${spent} ${spent === 1 ? 'second' : 'seconds'}` : ''}, on this computer.`
+      ? `${much} of recording read${spent ? ` in ${spent} ${spent === 1 ? 'second' : 'seconds'}` : ''}, on this device.`
       : 'No recording has been read yet.';
   }
   let rows: {
@@ -211,7 +211,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
             sheet.trace(s.recording);
             sheet.ink(blocks);
             said.replaceChildren(
-              `${found} ${found === 1 ? 'moment' : 'moments'}${can === found || !s.recording.electrode.some((v) => v > 0) ? ' to decide' : `, ${can || 'none'} can be checked`}`,
+              `${found} ${found === 1 ? 'moment' : 'moments'}${!s.recording.electrode.some((v) => v > 0) ? ' to decide' : can === found && found > 1 ? ', all can be checked' : `, ${can || 'none'} can be checked`}`,
               h(
                 'span',
                 { class: 'unseen' },
@@ -392,7 +392,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
     table.classList.toggle('own', list.own);
     about.textContent = list.own
       ? `These are your recordings. They are read by a sixth network, which learned from all ${store.library.births} public recordings.`
-      : `These are ${clips.length} of the 50 test births, chosen by a fixed rule and not by hand: in each, the electrode shows the monitor wrong for 20 seconds in a row and right for 20 seconds in a row. Each is read by a network that never met that birth.`;
+      : `These are ${clips.length} of the 50 test births, chosen by a fixed rule and not by hand: in each, the electrode shows the monitor wrong for 20 seconds in a row and right for 20 seconds in a row. Each is read by a network that had not learned from that recording.`;
     other.hidden = !opened.length;
     other.textContent = list.own
       ? `Show the ${clips.length} public births`
@@ -491,7 +491,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
       h(
         'p',
         {},
-        'Choose one or several files, .fhrm or .csv. They stay on this computer. They have to hold the mother’s pulse as a continuous signal, from a finger clip or the belt. If you have no pulse, leave the column “mother” empty. The AI then mostly says “can’t tell”. The example table holds 20 minutes of Birth 10, with the electrode. The AI for your own files has learned from that birth, so it is no test.',
+        'Choose one or several files, .fhrm or .csv. They stay on this device. They have to hold the mother’s pulse as a continuous signal, from a finger clip or the belt. If you have no pulse, leave the column “mother” empty. The AI then mostly says “can’t tell”. The example table holds 20 minutes of Birth 10, with the electrode. The AI for your own files has learned from that birth, so it is no test.',
       ),
       h(
         'div',

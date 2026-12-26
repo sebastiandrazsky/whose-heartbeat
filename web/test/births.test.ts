@@ -58,6 +58,28 @@ test('in every listed moment the second that is shown fits the sentence above it
   expect(slow).toBeGreaterThan(20);
 }, 400_000);
 
+test('the answer to a listed moment and the count below it never contradict each other', () => {
+  let unsure = 0;
+  for (const c of library.clips) {
+    const s = birth(c.id),
+      deaf = s.deaf();
+    for (const m of s.moments().filter((x) => x.sure || deaf)) {
+      const where = `${c.id} at ${m.from}`,
+        n = count(s, m.from, m.to),
+        says = s.about(m.at, s.check(m).at).headline;
+      if (says.endsWith('?')) continue;
+      if (says.startsWith('Likely')) expect(n.flagged, where).toBeGreaterThan(0);
+      // Here the review counts the unsure seconds instead of saying that none was flagged.
+      if (!n.flagged) {
+        expect(m.sure, where).toBe(false);
+        expect(n.unsure, where).toBeGreaterThan(0);
+        unsure++;
+      }
+    }
+  }
+  expect(unsure).toBeGreaterThan(0);
+}, 400_000);
+
 test('what the lists of the eleven births hold is stored in results/demo_list.json', async () => {
   const n = {
     what: 'Counted by web/test/births.test.ts from the answers the demo ships, for the lists as they are first shown. `npx vitest run births -u` in web/ writes this file again. A stretch is left out if the electrode shows the screen wrong for at least 15 seconds outside every listed moment.',

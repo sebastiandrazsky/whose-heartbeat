@@ -12,6 +12,7 @@ import {
   hid,
   moments,
   ONLY_ASKS,
+  onlyUnsure,
   opens,
   reply,
   seenBefore,
@@ -26,6 +27,15 @@ import {
 
 /** The sentences keep a number and its unit on one line. Here the spaces do not matter. */
 const plain = (t: string) => t.replaceAll('\u00a0', ' ');
+
+test('below "possibly not the baby" stands that my AI was unsure, not that it flagged nothing', () => {
+  expect(onlyUnsure({ seconds: 17, unsure: 17, alarm: 0 })).toBe(
+    'My AI was unsure in all 17 seconds. In the births used for design, such marks were right one time in three. The simulated alarm did not ring.',
+  );
+  expect(onlyUnsure({ seconds: 20, unsure: 18, alarm: 2 })).toContain(
+    'unsure in 18 of these 20 seconds. In the births used for design, such marks were right one time in three. The simulated alarm rang in 2.',
+  );
+});
 
 test('a slow heart is counted over the whole recording, and every second has one place', () => {
   const line = (f: (s: number) => number) => Float32Array.from({ length: 200 * HZ }, (_, i) => f(i / HZ));

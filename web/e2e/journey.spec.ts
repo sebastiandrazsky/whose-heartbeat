@@ -380,10 +380,11 @@ test(
   'a second click never skips the answer, and holding Enter does not run through it',
   { tag: '@laptop' },
   async ({ page }) => {
+    test.slow();
     const still = async () => {
       await page.waitForTimeout(700);
       await expect(page.locator('.caption')).toContainText(/took 137 for the baby’s heart\./);
-      await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeVisible({ timeout: 8000 });
+      await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeVisible();
       await expect(slider(page)).toHaveValue('7160');
     };
     for (const motion of ['no-preference', 'reduce'] as const) {
@@ -405,9 +406,7 @@ test(
         await page.mouse.click(x, y);
         await page.waitForTimeout(200);
         await page.mouse.click(x, y);
-        await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeVisible({
-          timeout: 8000,
-        });
+        await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeVisible();
         await expect(slider(page)).toHaveValue('7160');
       }
       await page.goto('about:blank');
@@ -1501,7 +1500,7 @@ test('the browser’s way back leads from the whole birth to the answer, and not
 
 test('review: decide on a moment, then the electrode answers, then save', async ({ page, isMobile }) => {
   await page.goto('/#review');
-  await expect(page.getByText(/^22 hours of recording read in \d+ seconds?, on this computer/)).toBeVisible({
+  await expect(page.getByText(/^22 hours of recording read in \d+ seconds?, on this device/)).toBeVisible({
     timeout: 40_000,
   });
   // Before the first decision the visitor learns that not every moment on the list is real, where a birth is chosen and, if there is room, above the record.
@@ -2360,7 +2359,7 @@ test('the sheet of births: it says what to do first, and every name is a link on
   );
   expect(new Set(lines)).toEqual(new Set(['underline true']));
   // The rules for own files wait where files are chosen.
-  const rules = page.getByText('They stay on this computer.', { exact: false }),
+  const rules = page.getByText('They stay on this device.', { exact: false }),
     opener = page.getByRole('button', { name: 'Open your own file' });
   await expect(rules).toBeHidden();
   await expect(opener).toHaveAttribute('aria-expanded', 'false');
@@ -2420,7 +2419,7 @@ test('a recording that does not load can be tried again, and is not counted', as
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByText('Not read')).toBeHidden();
   await expect(page.locator('.births .inked')).toHaveCount(library.clips.length);
-  await expect(page.getByText('22 hours of recording read, on this computer.')).toBeVisible();
+  await expect(page.getByText('22 hours of recording read, on this device.')).toBeVisible();
 });
 
 test('a second visit to the list names the same hours in the same time', async ({ page }) => {
@@ -2433,7 +2432,7 @@ test('a second visit to the list names the same hours in the same time', async (
   });
   await page.getByRole('link', { name: 'Review a birth' }).click();
   const state = page.locator('.archive .state'),
-    read = /^22 hours of recording read in (\d+) seconds?, on this computer\.$/;
+    read = /^22 hours of recording read in (\d+) seconds?, on this device\.$/;
   await expect(state).toHaveText(read);
   const first = (await state.textContent())!;
   // Only the time in which the network reads is counted, not the three seconds on the way. A fast computer needs two.
@@ -2584,7 +2583,7 @@ test('own file: a real recording, a table, and files that do not work', async ({
   ]);
   await expect(page.getByRole('alert').getByText('broken.csv')).toBeVisible();
   await expect(page.getByRole('alert').getByText('empty.fhrm')).toBeVisible();
-  await expect(page.getByText(/recording read in \d+ seconds?, on this computer/)).toBeVisible();
+  await expect(page.getByText(/recording read in \d+ seconds?, on this device/)).toBeVisible();
   await expect(page.locator('.births tbody tr')).toHaveCount(2);
   // The files are still there after a look at another page.
   await page.getByRole('link', { name: 'Evidence' }).click();
@@ -2665,7 +2664,7 @@ test('own file without the mother’s sensor: it says so, offers what it is unsu
   await page
     .locator('#files')
     .setInputFiles([{ name: 'alone.fhrm', mimeType: 'application/octet-stream', buffer: alone }]);
-  await expect(page.getByText(/recording read in \d+ seconds?, on this computer/)).toBeVisible();
+  await expect(page.getByText(/recording read in \d+ seconds?, on this device/)).toBeVisible();
   await page.getByRole('link', { name: 'alone', exact: true }).click();
   await expect(page.getByText('The mother’s sensor was silent for most of this recording.')).toBeVisible();
   await expect(page.getByRole('status').filter({ hasText: 'Mother’s pulse no number.' })).toHaveCount(1);
@@ -2791,7 +2790,7 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
   const [same] = stats.same_false_flags;
   await expect(page.locator('.figures li')).toHaveText([
     `${events[ai].caught} against ${events[alarm].caught}of ${events[ai].events} wrong stretches of 15 seconds or more caught by my AI and the simulated alarm, with the settings of this site. The price: ${share(all.rates[ai].false_flag)} of the correct seconds were flagged by mistake, against ${share(all.rates[alarm].false_flag)}, and ${whole(all.rates[ai].right_doubted)} got a “can’t tell”.`,
-    `${whole(1 - hidden[ai].passed)} against ${whole(1 - hidden[alarm].passed)}of the most dangerous seconds, in which the screen hid a slow heart, were questioned by my AI and the alarm, with the same settings. My AI flagged ${whole(hidden[ai].flagged)} and said “can’t tell” in ${whole(hidden[ai].cannot_tell)}. An alarm that also reports a silent sensor questions ${whole(1 - hidden[reminded].passed)}.`,
+    `${whole(1 - hidden[ai].passed)} against ${whole(1 - hidden[reminded].passed)}of the most dangerous seconds, in which the screen hid a slow heart, were questioned by my AI and by an alarm that also reports a silent sensor, with the same settings. My AI flagged ${whole(hidden[ai].flagged)} and said “can’t tell” in ${whole(hidden[ai].cannot_tell)}. The alarm alone rang in ${whole(1 - hidden[alarm].passed)}.`,
     `${whole(normal.model_caught)} against ${whole(normal.alarm_caught)}of the wrong numbers that are not low, 110 or more, found by my AI and the alarm, with equally many false flags. They are the hardest to see, and they make up ${whole(normal.share_of_all_the_model_caught)} of everything my AI found.`,
   ]);
   expect(await page.locator('.figures b').allTextContents()).toEqual(['108', '92%', '54%']);
@@ -3064,6 +3063,7 @@ test('the match: whoever slides the piece to its place, or lets the page try eve
   // By hand, close to the right place: letting go there is enough.
   await page.getByRole('button', { name: 'Start again' }).click();
   await expect(title).toHaveText('Two files, one birth. Where do they fit?');
+  await expect(page.locator('.match .lede')).toContainText('Slide the blue piece until its curve fits.');
   await piece.fill(String(position - (position % 4) + 40));
   await piece.dispatchEvent('change');
   await expect(title).toHaveText('Same contractions, same birth.');

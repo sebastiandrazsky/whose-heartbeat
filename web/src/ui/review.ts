@@ -33,6 +33,7 @@ import {
   many,
   moments,
   ONLY_ASKS,
+  onlyUnsure,
   ONLY_BELIEF,
   opens,
   reply,
@@ -649,7 +650,7 @@ export async function reviewView(
       counted(c) +
       (now.missed
         ? `${weak ? 'The AI flagged part of it, but without a number from the mother’s sensor. Such moments can be listed below.' : flags ? `The AI flagged ${flags} of these ${now.to - now.from} seconds, too few for its list${doubts ? `, and was unsure in ${doubts}` : ''}.` : doubts ? `The AI flagged nothing here and was unsure for ${long(doubts)}.` : 'The AI flagged nothing here.'}${near(c)}`
-        : `${ai.endsWith('?') ? ONLY_ASKS : `My AI flagged ${n.flagged === n.seconds ? `all ${n.seconds}` : `${n.flagged || 'none'} of these ${n.seconds}`} seconds, the simulated alarm ${n.alarm || 'none'}.`}${reason}`);
+        : `${ai.endsWith('?') ? ONLY_ASKS : !now.sure && !n.flagged ? onlyUnsure(n) : `My AI flagged ${n.flagged === n.seconds ? `all ${n.seconds}` : `${n.flagged || 'none'} of these ${n.seconds}`} seconds, the simulated alarm ${n.alarm || 'none'}.`}${reason}`);
     // Where the review opens with an answer from the first page, that page has just told the counts. So here stands only what comes next.
     const begins = handed && now === seen ? order(now) : [];
     because.replaceChildren(
@@ -1101,7 +1102,7 @@ export async function reviewView(
       h(
         'p',
         { class: 'intro' },
-        `${list.length ? `My AI lists ${many(list.length, 'moment')} to check, and you decide. ` : 'The AI lists the moments it doubts. '}${electrode ? `The electrode can check ${Math.round(on / 60)} of ${minutes} minutes.` : 'This recording has no electrode.'}`,
+        `${list.length ? `My AI lists ${many(list.length, 'moment')} to check, and you decide. ${deaf && blocks.filter((b) => b.state === 'open').length * 2 > blocks.length ? 'The mother’s sensor was mostly silent, so most boxes say “can’t tell”. ' : ''}` : 'The AI lists the moments it doubts. '}${electrode ? `The electrode can check ${Math.round(on / 60)} of ${minutes} minutes.` : 'This recording has no electrode.'}`,
       ),
       h('div', { class: 'strip' }, whole.root),
       plot.root,

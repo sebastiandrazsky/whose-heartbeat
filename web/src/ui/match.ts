@@ -48,12 +48,11 @@ export async function matchView(root: HTMLElement, store: Store, signal: AbortSi
     /** 0: only the curves. 1: both hearts are on the screen. */ hearts = 0,
     busy = false;
 
-  const title = h('h1', {}, 'Two files, one birth. Where do they fit?'),
-    lede = h(
-      'p',
-      { class: 'lede' },
+  const ask = 'Two files, one birth. Where do they fit?',
+    how =
       'The baby’s own sensor was published as a separate file, and I found no list that says which birth it belongs to. But both files recorded the same contractions. Slide the blue piece until its curve fits. It is the birth from the first page, and the match shows its electrode.',
-    );
+    title = h('h1', {}, ask),
+    lede = h('p', { class: 'lede' }, how);
   const strip = piece('svg', { 'aria-hidden': 'true' }),
     lens = piece('svg', { 'aria-hidden': 'true' }),
     slider = h('input', {
@@ -177,14 +176,15 @@ export async function matchView(root: HTMLElement, store: Store, signal: AbortSi
         g.push(piece('line', { class: 'cursor', x1: px, x2: px, y1: 0, y2: top - 24 }));
         const room = narrow ? 152 : 168,
           half = narrow ? 17 : 22;
-        for (const [v, cls, words] of [
-          [screen, 'n screen', 'monitor'],
-          [baby, 'n baby', 'baby'],
+        // The monitor's number stands above the usual range, where no line runs: here the two lines part, and that must be seen.
+        for (const [v, cls, words, mid] of [
+          [screen, 'n screen', 'monitor', yy(160) - half],
+          [baby, 'n baby', 'baby', yy(baby)],
         ] as const) {
           const t = piece('text', {
             class: cls,
             x: px + (side ? -12 : 12),
-            y: yy(v) + (narrow ? 8 : 11),
+            y: mid + (narrow ? 8 : 11),
             'text-anchor': side ? 'end' : 'start',
           });
           t.append(document.createTextNode(String(v)));
@@ -195,9 +195,9 @@ export async function matchView(root: HTMLElement, store: Store, signal: AbortSi
           t.append(name);
           g.push(
             piece('rect', {
-              class: v >= 110 ? 'clear lit' : 'clear',
+              class: 'clear',
               x: side ? px - room : px + 2,
-              y: yy(v) - half,
+              y: mid - half,
               width: room - 2,
               height: 2 * half,
             }),
@@ -312,7 +312,8 @@ export async function matchView(root: HTMLElement, store: Store, signal: AbortSi
     again.hidden = true;
     test.hidden = true;
     delete root.dataset.found;
-    title.textContent = 'Two files, one birth. Where do they fit?';
+    title.textContent = ask;
+    lede.textContent = how;
     tell();
     draw();
     slider.focus({ preventScroll: true });

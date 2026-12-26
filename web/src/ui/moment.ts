@@ -1021,7 +1021,7 @@ export async function momentView(
           { href: 'https://doi.org/10.1016/j.ijgo.2015.06.020', rel: 'noreferrer' },
           'international guidance',
         ),
-        ' starts with the belt.',
+        ' starts with the belt. My AI is made for the births without an electrode. Here you see births with one, so that you can check it.',
       ),
       p(
         'It is common. In one hospital in Ottawa, the mother’s pulse was shown as the baby’s at least once in 721 of 1,313 monitored labours. In 35 of them this might have led to harm. ',

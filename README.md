@@ -26,7 +26,7 @@ I'm 17, and I built this alone during ForgeHacks December 2026.
 | **The test** | Plan and thresholds [committed first](https://github.com/sebastiandrazsky/whose-heartbeat/blob/0936074/docs/PROTOCOL.md), then scored once. `git diff 0936074 17208ae -- pipeline/heartbeat pipeline/splits.json pipeline/policy.json` is empty: nothing changed in between. GitHub repeats the scoring on every change |
 | **Never an input** | The electrode, and anything more than 18 seconds ahead. [A test](web/test/blind.test.ts) overwrites both, and every answer stays the same |
 | **Your turn** | [Test your own method](benchmark/README.md) on the same births, with one command |
-| **The figures** | Every percentage here is filled from [`results`](results). [`verify.mjs`](scripts/verify.mjs) fails if one differs |
+| **The figures** | Every percentage about my AI and the alarm is filled from [`results`](results). [`verify.mjs`](scripts/verify.mjs) fails if one differs |
 
 ## Why this matters to me
 
@@ -70,7 +70,7 @@ For every second, my network looks back over about eleven minutes of three curve
 
 **The hard part was the truth.** Only the electrode measured the baby directly. The hospital had published belt files and electrode files, and I found no list of which belong together. Both hold the same contraction curve. In all 89 matches every contraction value is identical, 507,299 of 507,299. That gave me 75 births in which the electrode can teach my AI and check it.
 
-**My first network was dangerous.** It had learned from the experts' labels alone. It found 90% of what they had marked, but in 80% of the time in which a baby's heart really was slow, it said "the mother" ([an early check](results/early_networks.json) on 16 recordings). It would have explained away the heartbeats that matter most. So I started again, with the electrode as the teacher wherever a birth had one. Today a number under 110 is never called the mother's. My AI asks whose it is. In the test, with the settings of the demo, it asked in 11% of the seconds in which a baby's heart really was slow, as often as the alarm rang (11%).
+**My first network was dangerous.** It had learned from the experts' labels alone. It found 90% of what they had marked, but in 80% of the time in which a baby's heart really was slow, it said "the mother" ([an early check](results/early_networks.json) on 16 recordings). It would have explained away the heartbeats that matter most. So I started again, with the electrode as the teacher wherever a birth had one. Today a number under 110 is never called the mother's. My AI asks whose it is. In the test, with the settings of the demo, it asked in 11% of the seconds in which a baby's heart was slow and the screen showed it, as often as the alarm rang (11%).
 
 **How it practised.** Real mix-ups are rare, so about a third of the practice pieces hold an artificial one: a stretch of the belt is overwritten, mostly with the mother's own recorded pulse. In others, a correctly shown baby slows down smoothly, and the label stays "the baby". Correct low numbers count four times, and in many pieces the mother's sensor drops out ([`train.py`](pipeline/heartbeat/train.py)). None of this happens in the test.
 
@@ -95,7 +95,7 @@ The network, its training and the test were [written down first](docs/PROTOCOL.m
 
 In 45 of the births something was wrong: my AI found more in 29 births, the alarm in 4, and in 12 they were equal. If the births are drawn again at random, my lead over the simulated alarm lies between 18 and 38 points in 95 of 100 draws.
 
-**The dangerous seconds.** My AI flagged 58% of them and said "can't tell" in 34%, so 8% passed. An alarm that also reports a silent sensor lets 58% pass. Of the correct seconds, 28% get a "can't tell" there.
+**The dangerous seconds.** My AI flagged 58% of them and said "can't tell" in 34%, so 8% passed. An alarm that also reports a silent sensor lets 58% pass. The price: my AI says "can't tell" in 28% of the correct seconds too.
 
 **Of the listed moments the electrode could check, most were real:** 117 of 170 on the test births. In the 27 births with few wrong numbers it was 7 of 32, so a person decides each one.
 

@@ -326,8 +326,8 @@ export async function resultsView(
         ),
         figure(
           spoke(hidden[MODEL]),
-          `against ${spoke(hidden[ALARM])}`,
-          `of the most dangerous seconds, in which the screen hid a slow heart, were questioned by my AI and the alarm, with the same settings. My AI flagged ${pct(hidden[MODEL].flagged)} and said “can’t tell” in ${pct(hidden[MODEL].cannot_tell)}. An alarm that also reports a silent sensor questions ${spoke(hidden[REMINDER])}.`,
+          `against ${spoke(hidden[REMINDER])}`,
+          `of the most dangerous seconds, in which the screen hid a slow heart, were questioned by my AI and by an alarm that also reports a silent sensor, with the same settings. My AI flagged ${pct(hidden[MODEL].flagged)} and said “can’t tell” in ${pct(hidden[MODEL].cannot_tell)}. The alarm alone rang in ${spoke(hidden[ALARM])}.`,
         ),
         figure(
           pct(shown['110 or more'].model_caught),
@@ -461,7 +461,7 @@ export async function resultsView(
                   ],
                   [
                     'What it learned from',
-                    `The electrode where a birth has one, the labels of the hospital’s experts elsewhere, in about 700 recordings. Some of these come from pregnancy. Five networks share the ${r.births} test births, and each birth is read by the one that never met it. The files have no patient numbers, so another hour of a test birth may be among the recordings it learned from.`,
+                    `The electrode where a birth has one, the labels of the hospital’s experts elsewhere, in about 700 recordings. Some of these come from pregnancy. Five networks share the ${r.births} test births, and each recording is read by the one that had not learned from it. The files have no patient numbers, so another hour of a test birth may be among the recordings it learned from.`,
                   ],
                   [
                     'What is new here',
@@ -548,7 +548,7 @@ export async function resultsView(
 
           fold(
             'marks',
-            `${of(ours.look)} boxes my AI marked “look again” held 15 or more wrong seconds in total, of the alarm’s ${of(theirs.look)}`,
+            `${of(ours.look)} boxes my AI marked “look again” held 15 or more wrong seconds. For the alarm it was ${of(theirs.look)}`,
             p(
               `On the ${extra.births} design births the electrode could check ${ours.look.blocks + ours.open.blocks + ours.clear.blocks} boxes of five minutes. This many of them held 15 or more wrong seconds in total:`,
             ),
