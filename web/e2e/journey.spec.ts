@@ -2932,7 +2932,7 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
     `Five flagged seconds in a row, in the finished recording. If the wrong stretch is shorter than ${came.shortest_delay_s} seconds, my AI’s answer comes after its end.`,
   );
   await expect(page.locator('#part-low')).toContainText(
-    'With the settings of this site my AI suspected the mother in 11% of those seconds, the alarm in 11%. In another 51% it said “can’t tell”.',
+    'With the settings of this site my AI suspected the mother in 11% of those seconds, the alarm in 11%. In another 51% it said “can’t tell”, and 38% passed without a question.',
   );
   await expect(page.locator('#part-low')).toContainText(
     `Both raised equally many false flags. These numbers are the hardest to see, and they make up ${pct(high.share_of_all_the_model_caught)} of everything my AI found. ${pct(low.share_of_wrong)} of the wrong seconds showed a low number instead, under 110. Of those my AI found ${pct(low.model_caught)}, the alarm ${pct(low.alarm_caught)}.`,

@@ -226,7 +226,7 @@ export async function resultsView(
     store.json<Pick<Results, 'same_false_flags'>>('dev_short_memory'),
     store.json<OnTest>('ordinary_test'),
     store.json<OpponentsOnTest>('opponents_test'),
-    store.json<{ 'locked births': { 'This model': { cannot_tell: number } } }>('slow_hearts'),
+    store.json<{ 'locked births': { 'This model': { cannot_tell: number; passed: number } } }>('slow_hearts'),
   ]);
   if (signal.aborted) return;
   const [same, five] = r.same_false_flags,
@@ -564,7 +564,7 @@ export async function resultsView(
               `Both raised equally many false flags. These numbers are the hardest to see, and they make up ${pct(shown['110 or more'].share_of_all_the_model_caught)} of everything my AI found. ${pct(shown['under 110'].share_of_wrong)} of the wrong seconds showed a low number instead, under 110. Of those my AI found ${pct(shown['under 110'].model_caught)}, the alarm ${pct(shown['under 110'].alarm_caught)}. On the design births ${pct(shownThere['under 110'].share_of_wrong)} showed a low number, and of the others my AI found ${pct(shownThere['110 or more'].model_caught)}, the alarm ${pct(shownThere['110 or more'].alarm_caught)}.`,
             ),
             p(
-              `A low number can be a baby in trouble. So under 110 my AI never says “not the baby”, it asks whose number it is. For ${Math.round(m.minutes.slow_baby)} minutes the baby’s heart really was under 110 and the screen said so. With the settings of this site my AI suspected the mother in ${pct(m.slow_baby_flagged)} of those seconds, the alarm in ${pct(a.slow_baby_flagged)}. In another ${pct(slow['locked births']['This model'].cannot_tell)} it said “can’t tell”.`,
+              `A low number can be a baby in trouble. So under 110 my AI never says “not the baby”, it asks whose number it is. For ${Math.round(m.minutes.slow_baby)} minutes the baby’s heart really was under 110 and the screen said so. With the settings of this site my AI suspected the mother in ${pct(m.slow_baby_flagged)} of those seconds, the alarm in ${pct(a.slow_baby_flagged)}. In another ${pct(slow['locked births']['This model'].cannot_tell)} it said “can’t tell”, and ${pct(slow['locked births']['This model'].passed)} passed without a question.`,
             ),
           ),
 
