@@ -988,7 +988,7 @@ test(
         flags = n(c.wrong ? /AI: likely not/ : /AI: (likely not|unsure|low number, unsure)/, said),
         rings = n(/alarm ringing/, said);
       // The label of the shade counts the seconds up to this one, out of all of them.
-      expect(numbers(part), c.clip).toEqual(
+      expect(numbers(part!), c.clip).toEqual(
         c.wrong ? [inside.filter(({ t }) => t <= c.at).length, inside.length] : [],
       );
       expect(numbers(WITHOUT[i]), c.clip).toEqual(
@@ -3288,7 +3288,9 @@ test('the review says how a moment could be noticed and what staff do, after the
   await page.goto('/#review?birth=DopMHRTrain0157');
   await expect(asks(page)).toBeVisible();
   await expect(page.locator('.hints')).toBeHidden();
-  await expect(page.locator('.intro')).toContainText('Second stage of labour (cervix fully open) from 1:47:');
+  await expect(page.locator('.intro')).toContainText(
+    'The second stage of labour, the last part, began at 1:47:',
+  );
   await page.getByRole('button', { name: /^The mother’s/ }).click();
   await expect(page.locator('.hints')).toContainText('came back 28 beats higher');
   await expect(page.locator('.hints')).toContainText(

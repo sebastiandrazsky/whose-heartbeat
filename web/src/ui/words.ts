@@ -218,7 +218,7 @@ export function beyond(flagged: number, unsure: number, any: boolean): string {
 /** What the AI did with a moment on its own, and the simulated alarm beside it. Counted over the mix-up, or over the last minute where the monitor was right. */
 export function without(wrong: boolean, n: Count): string {
   if (wrong)
-    return `My AI caught ${n.flagged || 'none'} of these ${n.seconds} seconds. A simulated monitor alarm caught ${n.alarm || 'none'}.`;
+    return `The mix-up lasted ${n.seconds} ${n.seconds === 1 ? 'second' : 'seconds'}. My AI caught ${n.flagged}, a simulated monitor alarm ${n.alarm}.`;
   const rang = n.alarm ? `rang in ${n.alarm}${n.falsely === n.alarm ? ', by mistake' : ''}` : 'stayed quiet',
     doubts = n.flagged + n.unsure;
   return `${

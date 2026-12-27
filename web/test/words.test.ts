@@ -407,16 +407,16 @@ test('below the headline: what the AI did without the electrode, in one form whe
     ...{ alarm: 0, falsely: 0, flagged: 20, unsure: 15 },
   };
   expect(without(true, { ...n, alarm: 5 })).toBe(
-    'My AI caught 20 of these 40 seconds. A simulated monitor alarm caught 5.',
+    'The mix-up lasted 40 seconds. My AI caught 20, a simulated monitor alarm 5.',
   );
   expect(without(true, n)).toBe(
-    'My AI caught 20 of these 40 seconds. A simulated monitor alarm caught none.',
+    'The mix-up lasted 40 seconds. My AI caught 20, a simulated monitor alarm 0.',
   );
   expect(without(true, { ...n, flagged: 3, alarm: 3 })).toBe(
-    'My AI caught 3 of these 40 seconds. A simulated monitor alarm caught 3.',
+    'The mix-up lasted 40 seconds. My AI caught 3, a simulated monitor alarm 3.',
   );
   expect(without(true, { ...n, flagged: 0, alarm: 30, falsely: 2 })).toBe(
-    'My AI caught none of these 40 seconds. A simulated monitor alarm caught 30.',
+    'The mix-up lasted 40 seconds. My AI caught 0, a simulated monitor alarm 30.',
   );
   // The monitor was right. Then every doubt speaks against the AI, and an alarm was a mistake if the electrode agreed in all its seconds.
   expect(without(false, { ...n, flagged: 1, alarm: 3, falsely: 3 })).toBe(

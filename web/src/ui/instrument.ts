@@ -86,11 +86,7 @@ export function hedged(i: Instant): string {
 }
 
 /** What the row of the AI says while a moment of its list is still to be decided, the longest form first. */
-const LISTED = [
-  'listed this moment, details after you decide',
-  'listed this, details after you decide',
-  'listed it, details later',
-];
+const LISTED = ['listed this, details after you decide', 'listed it, details later'];
 
 /** The name of a curve and where it stands. */
 export interface Label {

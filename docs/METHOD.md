@@ -74,7 +74,7 @@ In this half minute, which I chose, the contractions matter most: without them t
 
 ### The stage of labour
 
-The Lille data set notes for some recordings where the second stage of labour begins (`Stage2_Start` in the experts' annotations, counted in quarter seconds). For 8 of the 11 births of the demo it does, and the site shows it there ([`library.py`](../pipeline/heartbeat/library.py)). The second stage runs from the full opening of the cervix up to the baby's birth. The data set does not say whether its mark means the full opening or the first push, so the site only says when the stage began. The AI is not told the stage. About the mother's health, her medicines and how the baby did, the public files say nothing, and neither does the site.
+The Lille data set notes for some recordings where the second stage of labour begins (`Stage2_Start` in the experts' annotations, counted in quarter seconds). For 8 of the 11 births of the demo it does, and the site shows it there ([`library.py`](../pipeline/heartbeat/library.py)). The second stage runs from the full opening of the cervix up to the baby's birth. The data set does not say whether its mark means the full opening or the first push, so the site only says when the stage began, and calls it the last part before the birth. The AI is not told the stage. About the mother's health, her medicines and how the baby did, the public files say nothing, and neither does the site.
 
 ## What is new here
 

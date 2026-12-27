@@ -29,8 +29,8 @@ export function stageOf(s: Stretch): string {
   const min = Math.round(Math.abs(s.judge[0] - s.secondStage) / 60),
     long = min < 1 ? 'less than a minute' : `${min} ${min === 1 ? 'minute' : 'minutes'}`;
   return s.judge[0] < s.secondStage
-    ? `First stage of labour. The second (cervix fully open, until the birth) began ${long} later.`
-    : `Second stage of labour (cervix fully open, until the birth). It began ${long} earlier.`;
+    ? `First stage of labour. The second, the last part before the birth, began ${long} later.`
+    : `Second stage of labour, the last part before the birth. It began ${long} earlier.`;
 }
 
 /**

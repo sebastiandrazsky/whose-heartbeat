@@ -9,7 +9,7 @@ import { carried, showed, wasShown } from './kept';
 import { Player } from './player';
 import { clock, linePath, type Frame } from './plot';
 import { pct, type Results } from './sum';
-import { count, lastStretch, silence, Tail, type Count } from './tail';
+import { count, lastStretch, silence, Tail } from './tail';
 import { Whole } from './whole';
 import { answered, boxes, spelled, stayed, without, type Guess } from './words';
 
@@ -27,9 +27,6 @@ const first = (i: Instant): [string, string] => [
   `My AI says: ${hedged(i).replace(/[^?]$/, '$&.')}`,
   'It knows the monitor’s number, the mother’s pulse and the contractions.',
 ];
-/** Below the headline: first how long the mix-up was, then how many of its seconds my AI and the simulated alarm caught. */
-const lasted = (n: Count): string =>
-  `The mix-up lasted ${n.seconds} ${n.seconds === 1 ? 'second' : 'seconds'}. My AI caught ${n.flagged}, a simulated monitor alarm ${n.alarm}.`;
 /** Time to read what stands there, also for someone who wants no motion. */
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 const long = (s: number) => {
@@ -650,7 +647,7 @@ export async function momentView(
   /** The answer, and below it what the AI made of the moment on its own. That line waits for the AI's readings. */
   const told = (r = reply, n = session.readings.length ? count(session, ...counted) : null): string[] => [
     r,
-    n ? (wrong ? lasted(n) : without(wrong, n)) : unread,
+    n ? without(wrong, n) : unread,
     `${BLUE} ${PICKED}`,
   ];
   /** The replay's last words. */
