@@ -128,7 +128,7 @@ export const pct = (v: number) => `${Math.round(v * 100)}%`;
 /** The births in which the screen was wrong at all, the longest first. */
 const wrongOnes = (r: Results) =>
   r.by_birth.births.filter((b) => b.wrong_s > 0).sort((a, b) => b.wrong_s - a.wrong_s);
-/** How much the picture below holds. It stands under it, so that both rows fit on a phone. */
+/** How much the picture holds. */
 export function howMuch(r: Results): string {
   const births = wrongOnes(r),
     none = r.births - births.length;
@@ -137,7 +137,8 @@ export function howMuch(r: Results): string {
 /** The main result as one picture: all wrong seconds of the test laid side by side, one column for each birth, and black for what was found. */
 export function allWrong(r: Results): HTMLElement {
   const births = wrongOnes(r),
-    same = r.same_false_flags[0];
+    same = r.same_false_flags[0],
+    minutes = (share = 1) => Math.round(same.wrong_minutes * share);
   const lane = (share: number, who: string, caught: (b: Birth) => number) =>
     h(
       'div',
@@ -158,12 +159,20 @@ export function allWrong(r: Results): HTMLElement {
   return h(
     'figure',
     { class: 'all-wrong' },
+    lane(
+      same.model_caught,
+      `My AI found ${minutes(same.model_caught)} of the ${minutes()} wrong minutes.`,
+      (b) => b.model_caught_s,
+    ),
+    lane(
+      same.alarm_caught,
+      `A simulated monitor alarm found ${minutes(same.alarm_caught)}.`,
+      (b) => b.alarm_caught_s,
+    ),
     h(
       'figcaption',
       {},
-      'Each column is one birth, as wide as the time its screen was wrong. Black was found, white missed.',
+      'Each column is one birth. The wider it is, the longer the monitor was wrong. Black was found, white was missed.',
     ),
-    lane(same.model_caught, 'found by my AI', (b) => b.model_caught_s),
-    lane(same.alarm_caught, 'found by the simulated alarm', (b) => b.alarm_caught_s),
   );
 }

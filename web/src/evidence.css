@@ -1,0 +1,94 @@
+/* The evidence page: one large result, two plain statements beside each other, and everything else quieter below. */
+.evidence .lede {
+  text-wrap: pretty;
+}
+.evidence .all-wrong {
+  margin-top: 24px;
+}
+.evidence .lane .n {
+  font-size: clamp(64px, 6.8vw, 100px);
+}
+.evidence .lane + .lane {
+  margin-top: 28px;
+}
+.evidence .lane span {
+  max-width: 15em;
+  margin-top: 12px;
+  text-wrap: balance;
+}
+.evidence .columns {
+  height: clamp(96px, 9.6vw, 138px);
+}
+.evidence .all-wrong figcaption {
+  margin: 12px 0 0;
+}
+.claims {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 64px;
+  margin-top: 34px;
+}
+.evidence .claims section {
+  margin: 0;
+}
+.claims h2 {
+  max-width: 22em;
+}
+.evidence .claims p {
+  margin-top: 8px;
+  text-wrap: pretty;
+}
+.claims + .under {
+  max-width: 54em;
+  margin-top: 40px;
+}
+.evidence .fate-row h4 {
+  margin: 0;
+}
+.evidence .onward {
+  margin-top: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+}
+
+@media (max-width: 759px) {
+  .claims {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    margin-top: 30px;
+  }
+  .evidence .lane p {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .evidence .lane .n {
+    font-size: 58px;
+  }
+  .evidence .lane span {
+    margin: 0;
+    font-size: 17px;
+  }
+  .evidence .lane {
+    gap: 12px;
+  }
+  .evidence .lane + .lane {
+    margin-top: 20px;
+  }
+  .evidence .columns {
+    height: 52px;
+  }
+}
+@media (max-width: 379px) {
+  .evidence h1 {
+    font-size: 25px;
+  }
+  .evidence .lane .n {
+    font-size: 52px;
+  }
+  .evidence .lane span {
+    font-size: 16px;
+  }
+}
