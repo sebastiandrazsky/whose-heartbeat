@@ -117,6 +117,7 @@ const files = {
       'dev_short_memory',
       'ordinary_test',
       'opponents_test',
+      'sensors',
     ])
       need(
         readFileSync(join(root, `web/public/data/${f}.json`), 'utf8') ===
@@ -185,6 +186,7 @@ const files = {
           'ordinary',
           'ordinary_test',
           'opponents_test',
+          'sensors',
           'demo_list',
           'early_networks',
         ].map((n) => [n, json(root, `results/${n}.json`)]),

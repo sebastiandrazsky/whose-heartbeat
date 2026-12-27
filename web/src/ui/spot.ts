@@ -51,6 +51,7 @@ export interface Round {
   /** Open: the number was wrong, and nobody can say whose heart it was. */ truth: 'baby' | 'mother' | 'open';
   /** What the page answers to each guess. */ says: Record<Guess, string>;
   /** What the electrode showed, in one sentence. */ shows: (screen: number, baby: number) => string;
+  /** The heading above it, where the birth teaches a doubt and no sure sign. */ tell?: string;
   why: string[];
   /** What stands beside it: what staff do, or why it matters. */ aside:
     'staff' | { title: string; text: () => Text };
@@ -114,16 +115,17 @@ export const ROUNDS: Round[] = [
       unsure: 'You were right to doubt it. The number was wrong.',
     },
     shows: (screen, baby) => `The monitor said ${screen}. The baby’s heart was at ${baby}.`,
+    tell: 'Why you should doubt it',
     why: [
-      'The line stops and comes back much higher, while the baby’s heart has slowed down. It may be the mother’s pulse, last seen at 116. Or the monitor counted each slow beat twice: 149 is about double 75.',
-      'Nobody can say which. Her sensor gave an impossible 240 here, or nothing at all, so the alarm had nothing to compare.',
+      'The line stops several times and comes back much higher. The mother’s sensor gave an impossible 240 here, or nothing at all, so nobody could compare the two.',
+      'Only the electrode shows that the baby’s heart had slowed down. The number may be the mother’s pulse, last seen at 116. Or the monitor counted each slow beat twice: 149 is about double 75. Nobody can say which.',
     ],
     aside: {
       title: 'Either way, check',
       text: () => [
         'A slow heart was hidden behind a normal number. In the second stage of labour, the ',
         link(NICE, 'British guideline NG229'),
-        ' takes a number that speeds up for most likely the mother’s, until someone has checked (1.4.36). My AI is not told the stage. It marks where to look, and a person decides.',
+        ' warns that a heart rate that speeds up is most likely the mother’s pulse (1.4.36). Here it could also be a double count. Both need the same check. My AI is not told the stage. It marks where to look, and a person decides.',
       ],
     },
   },
@@ -150,31 +152,29 @@ const bedside = () =>
   h(
     'div',
     {},
-    h('h2', {}, 'What staff do when in doubt'),
+    h('h2', {}, 'What the British guideline asks staff to do'),
     h(
       'ul',
       { class: 'todo' },
-      h('li', {}, 'Feel the mother’s pulse while listening to the baby’s heart.'),
+      h(
+        'li',
+        {},
+        'Listen to the baby with a Pinard stethoscope, a simple ear trumpet, or feel the mother’s pulse while listening.',
+      ),
       h('li', {}, 'Keep her pulse on the monitor the whole time.'),
       h(
         'li',
         {},
         'Look at the baby’s heart with ultrasound, or attach an electrode. Always with her pulse beside it: if the baby’s heart has stopped, the electrode can pick up hers.',
       ),
+      h('li', {}, 'Still unsure, or no heartbeat found? Call an obstetrician or a senior midwife at once.'),
       h(
         'li',
         {},
-        'In the second stage of labour, tell the two hearts apart at least every five minutes. If that isn’t possible, speed up the birth.',
+        'In the second stage of labour, tell the two hearts apart at least every five minutes. If they may be confused, consider an electrode. If that can’t be done, the birth is sped up.',
       ),
-      h('li', {}, 'Still unsure, or no heartbeat found? Call an obstetrician or a senior midwife at once.'),
     ),
-    h(
-      'p',
-      { class: 'source' },
-      'From the ',
-      link(NICE, 'British guideline NG229'),
-      ', 1.4.6, 1.4.8 and 1.4.35.',
-    ),
+    h('p', { class: 'source' }, link(NICE, 'Guideline NG229'), ', 1.4.6, 1.4.8 and 1.4.35.'),
   );
 
 /** Learn three clues on one birth, use them on three others, and end where nobody can look up the answer. */
@@ -303,7 +303,7 @@ export async function spotView(
           h(
             'div',
             {},
-            h('h2', {}, 'How you can tell'),
+            h('h2', {}, round.tell ?? 'How you can tell'),
             ...round.why.map((t) => h('p', {}, t)),
             line,
             h(
@@ -420,11 +420,37 @@ const SENSORS: { key: Sensor; name: string }[] = [
   { key: 'toco', name: 'The contractions' },
 ];
 
+interface Found {
+  found: number;
+}
+/** The same question for all the design births: results/sensors.json. */
+interface Sensors {
+  'design births': Record<'everything' | 'without mother' | 'without toco' | 'without both', Found> & {
+    births: number;
+  };
+}
+/** One sentence about all the design births, so that nobody takes one half minute for the rule. */
+function inAll(d: Sensors['design births'], gone: Sensor[]): string {
+  const share = (x: Found) => `${Math.round(x.found * 100)}%`,
+    full = share(d.everything),
+    mother = gone.includes('mother'),
+    toco = gone.includes('toco'),
+    where = `Over the ${d.births} births I built it with`;
+  if (mother && toco)
+    return `${where}, the network finds ${share(d['without both'])} of the wrong seconds without both, instead of ${full}.`;
+  if (mother)
+    return `${where}, her pulse matters most: without it the network finds ${share(d['without mother'])} of the wrong seconds instead of ${full}.`;
+  if (toco)
+    return `${where}, the contractions hardly matter: without them the network finds ${share(d['without toco'])} of the wrong seconds, with them ${full}.`;
+  return `${where}, the network finds ${full} of the wrong seconds.`;
+}
+
 /** Nobody can read a reason out of a neural network. But one can take a sensor away and see whether its answer changes. */
 async function apartView(root: HTMLElement, store: Store, signal: AbortSignal): Promise<void> {
   const clip = store.clip(LESSON.clip),
     [a, z] = LESSON.judge,
-    session = new Session(await store.recording(LESSON.clip), store.delay, store.library.policy);
+    [all, recording] = await Promise.all([store.json<Sensors>('sensors'), store.recording(LESSON.clip)]),
+    session = new Session(recording, store.delay, store.library.policy);
   if (signal.aborted) return;
   const trace = new Trace(
       session,
@@ -434,8 +460,11 @@ async function apartView(root: HTMLElement, store: Store, signal: AbortSignal): 
     ),
     gone = trace.gone,
     count = h('b', { class: 'n' }, '…'),
+    what = h('span', {}, ' flagged by my AI'),
     ticks = h('div', { class: 'ticks', 'aria-hidden': 'true' }),
-    says = h('p', { class: 'finding', role: 'status' });
+    says = h('p', { class: 'finding', role: 'status' }),
+    /** What holds for all the births the AI was built with. The half minute above was chosen. */
+    overall = h('p', { class: 'overall' });
   showed(LESSON.clip, ...LESSON.judge);
   let first = 0,
     asked = 0;
@@ -450,7 +479,10 @@ async function apartView(root: HTMLElement, store: Store, signal: AbortSignal): 
       unsure = drawn.filter((d) => d === 'unclear').length,
       suspects = readings.slice(a, z).filter((r) => r.p > store.library.policy.flag).length;
     if (!out.length) first = flagged;
-    count.textContent = String(flagged);
+    // Where nothing is flagged and everything is open, the number says what the boxes show.
+    const open = !flagged && unsure > 0;
+    count.textContent = String(open ? unsure : flagged);
+    what.textContent = open ? ' where my AI is unsure' : ' flagged by my AI';
     ticks.replaceChildren(
       ...drawn.map((d) => h('i', { class: d === 'likely' ? 'look' : d === 'unclear' ? 'open' : '' })),
     );
@@ -459,13 +491,14 @@ async function apartView(root: HTMLElement, store: Store, signal: AbortSignal): 
       ? 'With everything the monitor recorded. Take something away.'
       : only === 'electrode'
         ? flagged === first
-          ? 'Nothing changes. My AI never uses the electrode, so it can also read births without one.'
+          ? 'Nothing changes. My AI never uses the electrode, so it needs none to read a birth.'
           : ''
         : only === 'toco'
           ? `Without the contractions it flags ${flagged} instead of ${first}${unsure ? ` and is unsure in ${unsure}` : ''}.`
           : only === 'mother'
             ? `Without her pulse the network still suspects ${suspects} of the ${z - a} seconds. But I set a rule: without her number it may only say “unsure”. The alarm falls silent.`
             : `It flags ${flagged} instead of ${first}${unsure ? ` and is unsure in ${unsure}` : ''}.`;
+    overall.textContent = inAll(all['design births'], out);
     void trace.reveal(signal, 0);
   };
   root.replaceChildren(
@@ -498,15 +531,16 @@ async function apartView(root: HTMLElement, store: Store, signal: AbortSignal): 
       h(
         'div',
         { class: 'answer' },
-        h('p', { class: 'score' }, count, ` of the ${z - a} shaded seconds flagged by my AI`),
+        h('p', { class: 'score' }, count, ` of the ${z - a} shaded seconds`, what),
         ticks,
         says,
+        overall,
       ),
       trace.root,
       h(
         'p',
         { class: 'source' },
-        'This holds for this half minute, which I chose. Over the 25 births I built it with, the contractions brought no measurable gain. My AI reads about eleven minutes of the monitor’s number, the mother’s pulse and the contractions, and nothing else.',
+        'A black box is a second my AI flagged, a striped one is “unsure”. I chose this half minute. For the 25 births, my AI’s limit was set so that it raised as many false flags as the simulated alarm. It reads about eleven minutes of the monitor’s number, the mother’s pulse and the contractions, and nothing else.',
       ),
       h(
         'div',

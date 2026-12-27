@@ -159,6 +159,9 @@ test('a number speeds up when it is 15 beats higher for 15 seconds', () => {
   expect(spedUp(made([...row(120, 30), ...row(135, 14)]), 30, 44)).toBe(false);
   expect(spedUp(made([...row(120, 30), ...row(134, 40)]), 30, 70)).toBe(false);
   expect(spedUp(made([...row(150, 30), ...row(120, 40)]), 30, 70)).toBe(false);
+  // A baby’s heart that recovers from a dip rises too. That is no acceleration.
+  expect(spedUp(made([...row(85, 30), ...row(128, 40)]), 30, 70)).toBe(false);
+  expect(spedUp(made([...row(85, 10), ...row(112, 30), ...row(130, 40)]), 40, 80)).toBe(false);
 });
 
 test('the stage of labour is said only where the data set notes it', () => {

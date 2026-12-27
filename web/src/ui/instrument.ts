@@ -85,6 +85,9 @@ export function hedged(i: Instant): string {
       : said(i);
 }
 
+/** What the row of the AI says while a moment of its list is still to be decided, the longest form first. */
+const LISTED = ['listed this, details after you decide', 'listed it, details later'];
+
 /** The name of a curve and where it stands. */
 export interface Label {
   who: 'screen' | 'baby' | 'mother';
@@ -542,10 +545,10 @@ export class Instrument {
             },
             this.tracks,
           );
-        // On a phone the upper edge belongs to the label of the band, so the name stands at the foot. There it also stands beside a sentence, right above the marks it explains, and says “so far” where that fits.
+        // On a phone the upper edge belongs to the label of the band, so the name stands at the foot. There it also stands beside a sentence, right above the marks it explains.
         const wide = this.X(z) - this.X(a);
-        if (this.named && (told ? z > a : wide > (narrow ? 60 : 76)))
-          svg(
+        if (this.named && (told ? z > a : wide > (narrow ? 60 : 76))) {
+          const e = svg(
             'text',
             told
               ? { class: 'later', x: cx - 7, y: y0 - (narrow ? 44 : 20), 'text-anchor': 'end' }
@@ -553,7 +556,14 @@ export class Instrument {
                 ? { class: 'later mid', x: this.X(a) + wide / 2, y: y0 - 44 }
                 : { class: 'later', x: this.X(a) + 6, y: top + 10 },
             this.tracks,
-          ).textContent = `${this.named}${told && z < v.moment[1] && cx > 140 ? ' so far' : ''}`;
+          );
+          // Where only a part of the stretch is on view, the label says how many of its seconds. The longest form that fits is taken.
+          const room = told ? cx - 7 - (narrow ? 14 : left) : narrow ? wide : wide - 12;
+          for (const t of this.part(a, z, v.moment)) {
+            e.textContent = t;
+            if (e.getComputedTextLength() <= room) break;
+          }
+        }
       }
       if (settled && v.words === 'sentence')
         for (const l of this.labels)
@@ -611,6 +621,7 @@ export class Instrument {
     this.column.hidden = v.words !== 'column';
     if (v.words === 'sentence') {
       const foot = this.place(i, cx);
+      if (narrow && settled && this.s.mother.style.opacity === '0') this.nameHers(cx);
       if (!v.truth) this.onlayout?.(cx, Math.max(this.Y(104), foot + 30));
       for (const l of Object.values(this.leads)) put(l, { d: '' });
     } else this.stand(i, cx, settled, checked);
@@ -618,6 +629,45 @@ export class Instrument {
     this.slider.value = String(v.at);
     this.slider.disabled = !v.truth;
     if (!v.live) this.say();
+  }
+  /** The label of a shaded stretch, the longest form first. */
+  private part(a: number, z: number, [from, to]: [number, number]): string[] {
+    if (a <= from && z >= to) return [this.named];
+    const n = `${Math.round(z - a)} of ${to - from}`;
+    return a > from
+      ? [`${n} seconds`, `${n} s`]
+      : [`the first ${n} seconds`, `first ${n} seconds`, `first ${n} s`, `${n} s`];
+  }
+  /** On a small phone the line with the mother's numbers finds no place beside the chart. Then her curve carries its name itself, at the first place below it where nothing else is drawn: under its end, or further left. */
+  private nameHers(cx: number): void {
+    const { left } = this.box,
+      { mother, belt, electrode } = this.session.recording,
+      first = this.view.from * 4,
+      /** Each number as a box as thick as its line. */
+      drawn = (line: Float32Array, half: number) =>
+        [...line.subarray(first, (this.view.at + 1) * 4)].flatMap((v, k) =>
+          v > 0 ? [{ x: this.X((first + k) / 4), y: this.Y(v), half }] : [],
+        ),
+      hers = drawn(mother, 1.5),
+      taken = [...hers, ...drawn(belt, 1.5), ...drawn(electrode, 4)],
+      e = svg('text', { class: 'curve mother', 'text-anchor': 'end' }, this.tracks);
+    e.textContent = 'Mother';
+    for (let end = cx - 7; hers.length && end > left + 40; end -= 4) {
+      // The type that gets closest to her line wins, or the name would seem to belong to the baby's line below it.
+      let best = { size: 0, foot: this.Y(60) };
+      for (const size of [14.5, 13.5, 12.5]) {
+        e.style.fontSize = `${size}px`;
+        const start = end - e.getComputedTextLength(),
+          near = taken.filter((t) => t.x + t.half > start && t.x - t.half < end);
+        for (let foot = this.Y(110) + size; start >= left && foot < best.foot - 2; foot += 0.5)
+          if (!near.some((t) => t.y + t.half > foot - size * 0.72 - 1 && t.y - t.half < foot + 1.5))
+            best = { size, foot };
+      }
+      if (!best.size) continue;
+      e.style.fontSize = `${best.size}px`;
+      return put(e, { x: end, y: best.foot });
+    }
+    e.remove();
   }
   /** Puts the second under the cursor into words, once it stays. */
   say(): void {
@@ -914,9 +964,14 @@ export class Instrument {
     text(ring, mute ? wait : i.alarm ? 'ringing' : told ? this.rang(v.from, v.at, v.moment) : 'not ringing');
     text(before, !mute && !told && !i.alarm && this.box.column >= 280 ? ` at ${clock(v.at)}` : '');
     const quiet = v.asking || this.hides(about.second);
+    const x0 = beside ? cx + 24 : narrow ? 16 : left + plot + 22;
     if (quiet) {
-      text(answer, wait);
       text(note, '');
+      // Only a moment of the AI's list is ever asked about, and the strip above already marks its box. So that much is said, in the longest form that fits.
+      for (const t of v.asking ? [...LISTED, wait] : [wait]) {
+        text(answer, t);
+        if (x0 + this.rows.ai.offsetWidth <= this.box.width - 8) break;
+      }
     } else {
       text(answer, v.live && judged <= v.from ? 'listening' : this.says(about));
       text(
@@ -935,7 +990,6 @@ export class Instrument {
     this.root.classList.toggle('told', told);
     this.rows.alarm.classList.toggle('on', i.alarm && !mute);
     this.rows.ai.classList.toggle('on', !quiet && about.headline.includes('not the baby'));
-    const x0 = beside ? cx + 24 : narrow ? 16 : left + plot + 22;
     move(this.rows.alarm, x0, this.rowY(0) - (narrow ? 34 : 10));
     move(this.rows.ai, x0, this.rowY(1) - (narrow ? 34 : 10));
     // A long answer keeps its words and gives up the second it belongs to. Only “no mix-up found” may not: without its second it would speak of the low number on the screen, which has no answer yet.
@@ -970,6 +1024,6 @@ export class Instrument {
   /** The same second in words, for a screen reader. */
   spoken(i = this.now()): string {
     const n = (v: number, none: string) => (v > 0 ? String(Math.round(v)) : none);
-    return `${clock(i.second)}. Monitor ${n(i.screen, 'blank')}.${this.view.truth ? `${this.view.electrode && !this.hides(i.second) ? ` Electrode ${n(i.baby, 'no reading')}.` : ''} Mother’s pulse ${n(i.mother, 'no number')}. Simulated alarm ${this.view.asking || this.hides(i.second) ? 'hidden until you decide' : i.alarm ? 'ringing' : 'not ringing'}. AI: ${this.view.asking || this.hides(i.second) ? 'hidden until you decide' : `${this.says(i)}, answered ${this.session.late} seconds later`}.` : ''}`;
+    return `${clock(i.second)}. Monitor ${n(i.screen, 'blank')}.${this.view.truth ? `${this.view.electrode && !this.hides(i.second) ? ` Electrode ${n(i.baby, 'no reading')}.` : ''} Mother’s pulse ${n(i.mother, 'no number')}. Simulated alarm ${this.view.asking || this.hides(i.second) ? 'hidden until you decide' : i.alarm ? 'ringing' : 'not ringing'}. AI: ${this.view.asking ? LISTED[0] : this.hides(i.second) ? 'hidden until you decide' : `${this.says(i)}, answered ${this.session.late} seconds later`}.` : ''}`;
   }
 }

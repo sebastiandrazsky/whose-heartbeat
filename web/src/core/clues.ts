@@ -1,4 +1,5 @@
 import type { Session } from './session';
+import { SLOW } from './verdict';
 
 /** What the belt did shortly before or inside a stretch: it fell silent, and came back at another number. */
 export interface Break {
@@ -8,7 +9,8 @@ export interface Break {
 const SILENT = 2,
   JUMP = 15,
   BEFORE = 20,
-  RISE = 15;
+  RISE = 15,
+  /** How far back a slow number still makes a rise a recovery, in seconds. */ DIP = 60;
 
 /** The last break before a stretch, or else the first one inside it. Only the belt counts here, never the electrode or the AI. */
 export function brokeOff(s: Session, from: number, to: number): Break | null {
@@ -32,14 +34,17 @@ export function brokeOff(s: Session, from: number, to: number): Break | null {
   return found.filter((b) => b.at <= from + 5).at(-1) ?? found[0] ?? null;
 }
 
-/** The belt’s number rose by 15 beats or more and stayed there for 15 seconds or more, which is how the guideline defines an acceleration. */
+/** The belt’s number rose by 15 beats or more and stayed there for 15 seconds or more, which is how the guideline defines an acceleration. A climb back from under 110 is none: a baby’s heart that recovers from a dip rises too. */
 export function spedUp(s: Session, from: number, to: number): boolean {
-  const { belt } = s.recording;
+  const { belt } = s.recording,
+    start = (from - BEFORE) * 4;
   let least = Infinity,
     high = 0;
-  for (let i = Math.max(0, (from - BEFORE) * 4); i < Math.min(belt.length, to * 4); i++) {
+  for (let i = Math.max(0, (from - DIP) * 4); i < Math.min(belt.length, to * 4); i++) {
     const v = belt[i];
     if (!(v > 0)) continue;
+    if (v < SLOW) return false;
+    if (i < start) continue;
     if (v < least) least = v;
     if (v < least + JUMP) high = 0;
     else if (++high >= RISE * 4) return true;

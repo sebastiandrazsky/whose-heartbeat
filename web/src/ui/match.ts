@@ -133,8 +133,10 @@ export async function matchView(root: HTMLElement, store: Store, signal: AbortSi
       to = (position + values) / HZ,
       // The hearts lie above, the contractions below.
       deep = narrow ? 84 : 104,
-      top = tall - deep - 24,
-      rate: Frame = { from, to, low: 40, high: 212, width: w, height: top - 24 },
+      // A row above the curves for the two numbers: among the curves they always hide something.
+      head = 40,
+      top = tall - head - deep - 4,
+      rate: Frame = { from, to, low: 40, high: 190, width: w, height: top - 24 },
       force: Frame = { from, to, low: 0, high, width: w, height: deep },
       yy = (v: number) => ((rate.high - v) / (rate.high - rate.low)) * rate.height,
       pen = from + (to - from) * hearts;
@@ -171,44 +173,24 @@ export async function matchView(root: HTMLElement, store: Store, signal: AbortSi
       if (pen > at) {
         const px = x(rate, at + 1),
           screen = Math.round(lastNumber(birth.belt, at + 1, HOLD_SECONDS)),
-          baby = Math.round(lastNumber(shifted, at + 1, HOLD_SECONDS)),
-          side = px > w * 0.6;
-        g.push(piece('line', { class: 'cursor', x1: px, x2: px, y1: 0, y2: top - 24 }));
-        const room = 168,
-          half = narrow ? 17 : 22;
-        // The monitor's number stands above the usual range, where no line runs: here the two lines part, and that must be seen.
-        for (const [v, cls, words, mid] of [
-          [screen, 'n screen', 'monitor', yy(160) - half],
-          [baby, 'n baby', 'baby', yy(baby)],
+          baby = Math.round(lastNumber(shifted, at + 1, HOLD_SECONDS));
+        g.push(piece('line', { class: 'cursor', x1: px, x2: px, y1: -head, y2: top - 24 }));
+        for (const [v, cls, words, dx, anchor] of [
+          [screen, 'n screen', 'monitor', -12, 'end'],
+          [baby, 'n baby', 'baby', 12, 'start'],
         ] as const) {
-          const t = piece('text', {
-            // On a narrow screen the letters only push the lines aside where they stand. A whole patch would hide the baby's low numbers.
-            class: narrow ? `${cls} halo` : cls,
-            x: px + (side ? -12 : 12),
-            y: mid + (narrow ? 8 : 11),
-            'text-anchor': side ? 'end' : 'start',
-          });
+          const t = piece('text', { class: cls, x: px + dx, y: -7, 'text-anchor': anchor });
           t.append(document.createTextNode(String(v)));
           const name = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
           name.setAttribute('class', 'who');
           name.setAttribute('dx', '8');
           name.textContent = words;
           t.append(name);
-          if (!narrow)
-            g.push(
-              piece('rect', {
-                class: 'clear',
-                x: side ? px - room : px + 2,
-                y: mid - half,
-                width: room - 2,
-                height: 2 * half,
-              }),
-            );
           g.push(piece('circle', { class: cls, cx: px, cy: yy(v), r: 5 }), t);
         }
       }
     }
-    lens.setAttribute('viewBox', `0 0 ${w} ${tall}`);
+    lens.setAttribute('viewBox', `0 ${-head} ${w} ${tall}`);
     lens.replaceChildren(...g);
   }
   const draw = () => {

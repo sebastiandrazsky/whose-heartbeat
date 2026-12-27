@@ -21,8 +21,8 @@ It is made for the people who go back through a birth: midwives and doctors in a
 - **It keeps the five-minute record.** The recording is cut into blocks of five minutes. The app calls such a block a box. Each gets one of three marks: *look again*, *can't tell*, or *no mix-up found*, with the reason. No block says *no mix-up found* where a moment on the list reaches into it.
 - **It brings you to the moments it doubts.** You see the screen and the mother's pulse, and you decide.
 - **Only then do the alarm, the AI and the electrode answer.** Where an electrode was attached, it shows whether the screen was right. At the end you also decide on the stretches the AI left off its list.
-- **It says how to notice such a moment.** Where the line broke off and how far it jumped, how often the number ran within 10 beats of the mother's pulse, and whether it was the second stage of labour. The page [takes this](../web/src/core/clues.ts) from the recording, not from the AI. Beside it stands what staff do when in doubt, from the [British guideline](https://www.nice.org.uk/guidance/ng229/chapter/Recommendations#use-of-cardiotocography-for-monitoring-during-labour).
-- **It hands you a record.** One row per moment with the numbers behind it, your decision and the time of day, plus your remarks, to print or save as a table. Its first sentence says for how long you decided that the number was the mother's. Where an electrode was attached, it says how long a normal number hid a slow heart.
+- **It says how to notice such a moment.** Where the line broke off and how far it jumped, how often the number ran within 10 beats of the mother's pulse, and whether it was the second stage of labour. The page [takes this](../web/src/core/clues.ts) from the recording, not from the AI. Beside it stands what the [British guideline](https://www.nice.org.uk/guidance/ng229/chapter/Recommendations#use-of-cardiotocography-for-monitoring-during-labour) asks staff to do when in doubt.
+- **It hands you a record.** One row per moment with the numbers behind it, your decision and the time of day, plus your remarks, to print or save as a table. Its first sentence says for how long you decided that the number was the mother's. Where an electrode was attached, it says how long the screen hid a slow heart.
 
 The list says where to start. As a rule a moment needs 15 flagged seconds in one piece to get on it. If a five-minute block has that many only in shorter pieces, its longest piece is listed. In the 11 births of the demo the electrode shows [34 more](../results/demo_list.json) wrong stretches of 15 seconds or longer, and the page asks about them at the end. That is more than the 24 missed in the whole test below, because the rules differ: in the test, five flagged seconds in a row are enough.
 
@@ -66,15 +66,15 @@ A neural network can't name its reasons. But one can take an input away and see 
 | The contractions | 10 | 21 | 3 |
 | The mother's pulse | 0 | 31 | 0 |
 
-The electrode changes nothing, because it is never an input. So my AI can also read births without one.
+The electrode changes nothing, because it is never an input. My AI needs none to read a birth.
 
 Without her pulse the network itself still suspects 30 of the 31 seconds. Then a rule of mine takes over: once her sensor has been silent for 60 seconds, a flag counts only as *unsure* ([*possibly not the baby*](#what-it-says)).
 
-Without the contractions the AI flags a third as much. That holds for this half minute, which I chose. Over the 25 births I built it with, the contractions [brought no measurable gain](PROTOCOL.md#after-the-locked-test).
+In this half minute, which I chose, the contractions matter most: without them the AI flags a third as much. Over all 25 births I built it with, it is the mother's pulse. With everything the network finds [48%](../results/sensors.json) of the wrong seconds, without her pulse 26%, without the contractions 45%, at equally many false flags. This was [counted on 27 December](PROTOCOL.md#after-the-locked-test), after the test, with the same networks. The contractions bring no gain that 25 births can show.
 
 ### The stage of labour
 
-The Lille data set notes for some recordings where the second stage of labour begins (`Stage2_Start` in the experts' annotations, counted in quarter seconds). For 8 of the 11 births of the demo it does, and the site shows it there ([`library.py`](../pipeline/heartbeat/library.py)). The second stage runs from the full opening of the cervix up to the baby's birth. The data set does not say whether its mark means the full opening or the first push, so the site only says when the stage began. The AI is not told the stage. About the mother's health, her medicines and how the baby did, the public files say nothing, and neither does the site.
+The Lille data set notes for some recordings where the second stage of labour begins (`Stage2_Start` in the experts' annotations, counted in quarter seconds). For 8 of the 11 births of the demo it does, and the site shows it there ([`library.py`](../pipeline/heartbeat/library.py)). The second stage runs from the full opening of the cervix up to the baby's birth. The data set does not say whether its mark means the full opening or the first push, so the site only says when the stage began, and calls it the last part before the birth. The AI is not told the stage. About the mother's health, her medicines and how the baby did, the public files say nothing, and neither does the site.
 
 ## What is new here
 

@@ -63,10 +63,10 @@ test('a slow heart is counted over the whole recording, and every second has one
   });
   expect(n.low + n.none + n.hidden + n.brief + n.near).toBe(n.slow);
   expect(plain(slowInAll(n))).toBe(
-    'In all, the electrode measured a slow heart for 2 min 22 s. The monitor showed a normal number for 1 min 42 s of it: the 30 s above, and 1 min 12 s in short pieces or within 20 beats of the baby’s number.',
+    'In all, the electrode measured a slow heart for 2 min 22 s. The monitor showed 110 or more for 1 min 42 s of it: the 30 s above, and 1 min 12 s in short pieces or within 20 beats of the baby’s number.',
   );
   expect(plain(slowParts(n))).toBe(
-    'The electrode gave a number for 3 min 2 s. In the 2 min 22 s in which it was under 110, the monitor showed a normal number for 1 min 42 s, a slow number too for 22 seconds and no number for 18 seconds.',
+    'The electrode gave a number for 3 min 2 s. In the 2 min 22 s in which it was under 110, the monitor showed 110 or more for 1 min 42 s, a slow number too for 22 seconds and no number for 18 seconds.',
   );
 });
 
@@ -75,20 +75,20 @@ test('a slow heart: parts without a second are left out, and what is left still 
   expect(slowInAll(none) + slowParts(none)).toBe('');
   // The monitor showed all of it. Nothing was hidden.
   expect(plain(slowInAll({ ...none, slow: 90, low: 90 }))).toBe(
-    'In all, the electrode measured a slow heart for 1 min 30 s. The monitor never showed a normal number then.',
+    'In all, the electrode measured a slow heart for 1 min 30 s. The monitor never showed 110 or more then.',
   );
   expect(plain(slowParts({ ...none, slow: 45, none: 40, near: 5 }))).toBe(
-    'The electrode gave a number for 10 min. In the 45 seconds in which it was under 110, the monitor showed a normal number for 5 seconds and no number for 40 seconds.',
+    'The electrode gave a number for 10 min. In the 45 seconds in which it was under 110, the monitor showed 110 or more for 5 seconds and no number for 40 seconds.',
   );
   // The stretches the record names are all there is.
   expect(plain(slowInAll({ ...none, slow: 50, hidden: 50, stretches: 2 }))).toBe(
-    'In all, the electrode measured a slow heart for 50 seconds. The monitor showed a normal number all that time, as named above.',
+    'In all, the electrode measured a slow heart for 50 seconds. The monitor showed 110 or more all that time, as named above.',
   );
   expect(plain(slowInAll({ ...none, slow: 60, low: 10, hidden: 50, stretches: 2 }))).toBe(
-    'In all, the electrode measured a slow heart for 1 min. The monitor showed a normal number for 50 s of it, as named above.',
+    'In all, the electrode measured a slow heart for 1 min. The monitor showed 110 or more for 50 s of it, as named above.',
   );
   expect(plain(slowInAll({ ...none, slow: 45, none: 40, near: 5 }))).toBe(
-    'In all, the electrode measured a slow heart for 45 seconds. The monitor showed a normal number for 5 s of it, within 20 beats of the baby’s number.',
+    'In all, the electrode measured a slow heart for 45 seconds. The monitor showed 110 or more for 5 s of it, within 20 beats of the baby’s number.',
   );
   expect(slowHeart(0, [], () => ({ screen: 0, mother: 0, baby: 0 }))).toEqual({ ...none, read: 0 });
 });
@@ -96,7 +96,7 @@ test('a slow heart: parts without a second are left out, and what is left still 
 test('the bold sentence: with an electrode what it shows, without one what the visitor decided', () => {
   expect(hid([])).toBe('');
   expect(plain(hid([{ from: 7141, long: 27 }]))).toBe(
-    'In one moment a normal number hid a slow heart: 27 seconds at 1:59:01 into the recording.',
+    'In one moment the screen hid a slow heart: 27 seconds at 1:59:01 into the recording.',
   );
   expect(
     plain(
@@ -107,7 +107,7 @@ test('the bold sentence: with an electrode what it shows, without one what the v
       ]),
     ),
   ).toBe(
-    'In 3 moments a normal number hid a slow heart: 1 min 16 s together, the longest 27 seconds at 1:59:01 into the recording.',
+    'In 3 moments the screen hid a slow heart: 1 min 16 s together, the longest 27 seconds at 1:59:01 into the recording.',
   );
   // Two rows can share seconds: a stretch the AI left out, and an unsure moment inside it that was listed later. Each second counts once.
   const slow = new Session(
@@ -136,10 +136,10 @@ test('the bold sentence: with an electrode what it shows, without one what the v
       ),
     ),
   ).toBe(
-    'In 2 moments a normal number hid a slow heart: 1 min 40 s together, the longest 1 min 40 s at 15:00 into the recording.',
+    'In 2 moments the screen hid a slow heart: 1 min 40 s together, the longest 1 min 40 s at 15:00 into the recording.',
   );
   expect(plain(slowInAll(all))).toBe(
-    'In all, the electrode measured a slow heart for 1 min 40 s. The monitor showed a normal number all that time, as named above.',
+    'In all, the electrode measured a slow heart for 1 min 40 s. The monitor showed 110 or more all that time, as named above.',
   );
   expect(hers([])).toBe('');
   expect(plain(hers([{ from: 753, to: 800 }]))).toBe(
@@ -407,16 +407,16 @@ test('below the headline: what the AI did without the electrode, in one form whe
     ...{ alarm: 0, falsely: 0, flagged: 20, unsure: 15 },
   };
   expect(without(true, { ...n, alarm: 5 })).toBe(
-    'My AI caught 20 of these 40 seconds. A simulated monitor alarm caught 5.',
+    'The mix-up lasted 40 seconds. My AI caught 20, a simulated monitor alarm 5.',
   );
   expect(without(true, n)).toBe(
-    'My AI caught 20 of these 40 seconds. A simulated monitor alarm caught none.',
+    'The mix-up lasted 40 seconds. My AI caught 20, a simulated monitor alarm 0.',
   );
   expect(without(true, { ...n, flagged: 3, alarm: 3 })).toBe(
-    'My AI caught 3 of these 40 seconds. A simulated monitor alarm caught 3.',
+    'The mix-up lasted 40 seconds. My AI caught 3, a simulated monitor alarm 3.',
   );
   expect(without(true, { ...n, flagged: 0, alarm: 30, falsely: 2 })).toBe(
-    'My AI caught none of these 40 seconds. A simulated monitor alarm caught 30.',
+    'The mix-up lasted 40 seconds. My AI caught 0, a simulated monitor alarm 30.',
   );
   // The monitor was right. Then every doubt speaks against the AI, and an alarm was a mistake if the electrode agreed in all its seconds.
   expect(without(false, { ...n, flagged: 1, alarm: 3, falsely: 3 })).toBe(

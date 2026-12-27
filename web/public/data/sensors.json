@@ -1,0 +1,49 @@
+{
+ "what": "Counted after the locked test, on the 25 design births only, with the frozen networks: the share of the wrong seconds the network finds when one input is silent for the whole birth. Every line raises the simulated alarm's share of false flags. minus_everything_95: where the difference to everything lands in 95 of 100 draws of the births.",
+ "counted_at": "2026-12-27T14:56:48+00:00",
+ "revision": "b92505f69d32989d78e731aa64986f6baa30f661",
+ "design births": {
+  "births": 25,
+  "wrong_seconds": 2994,
+  "alarm": {
+   "found": 0.14562458249833,
+   "false_flag": 0.03456892961266139
+  },
+  "everything": {
+   "found": 0.48263193052772213,
+   "false_flag": 0.03456892961266139
+  },
+  "without mother": {
+   "found": 0.259185036740147,
+   "false_flag": 0.03456892961266139,
+   "minus_everything_95": [
+    -0.3662137662389013,
+    -0.09090172517750138
+   ]
+  },
+  "without toco": {
+   "found": 0.4529058116232465,
+   "false_flag": 0.03456892961266139,
+   "minus_everything_95": [
+    -0.13083173618265018,
+    0.023822119216417848
+   ]
+  },
+  "without both": {
+   "found": 0.15297261189044756,
+   "false_flag": 0.03456892961266139,
+   "minus_everything_95": [
+    -0.503192432730958,
+    -0.16581351659321578
+   ]
+  },
+  "toco held at the mean of each birth": {
+   "found": 0.5347361389445557,
+   "false_flag": 0.03456892961266139,
+   "minus_everything_95": [
+    -0.058322566001634324,
+    0.13750321061643836
+   ]
+  }
+ }
+}

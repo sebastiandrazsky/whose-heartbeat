@@ -8,4 +8,6 @@ If someone changes a decision after the answers are on the screen, the record ke
 
 Some answers are on the screen before a review begins: on the first page, in its replay, and in the finished record. The page remembers in the tab what it has shown. It says which moments are new, leads to a birth the visitor has not seen, and marks the other decisions with *answer seen before*.
 
+A moment is asked about because it stands on the AI's list, so the page says that much before the decision. What the AI made of each second comes after it.
+
 Rejected: a list sorted by how sure the AI is, with its answers already filled in. It would be faster, and it would turn the review into signing off what a program said.
