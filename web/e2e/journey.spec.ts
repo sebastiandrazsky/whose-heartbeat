@@ -391,7 +391,7 @@ test(
     test.slow();
     const still = async () => {
       await page.waitForTimeout(700);
-      await expect(page.locator('.caption')).toContainText(/took 137 for the baby’s heart\./);
+      await expect(page.locator('.caption')).toContainText('It was most likely the mother’s.');
       await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeVisible();
       await expect(slider(page)).toHaveValue('7160');
     };
