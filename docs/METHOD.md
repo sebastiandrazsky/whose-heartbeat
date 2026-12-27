@@ -20,7 +20,8 @@ It is made for the people who go back through a birth: midwives and doctors in a
 - **It reads the whole recording.** The 11 births of the demo, 22 hours together, take a few seconds inside the browser. They are not typical births: they are all the test births in which the electrode shows the screen wrong for at least 20 seconds in a row, and also right for as long, not counting stretches that begin in the first two minutes or reach into the last 20 seconds of a recording. The rule about the first two minutes leaves out one birth (b186 in [test.json](../results/test.json)). In it the AI found 302 of 327 wrong seconds, but also flagged 71 of 119 right ones.
 - **It keeps the five-minute record.** The recording is cut into blocks of five minutes. The app calls such a block a box. Each gets one of three marks: *look again*, *can't tell*, or *no mix-up found*, with the reason. No block says *no mix-up found* where a moment on the list reaches into it.
 - **It brings you to the moments it doubts.** You see the screen and the mother's pulse, and you decide.
-- **Only then do the alarm, the AI and the electrode answer.** The AI gives its reason. Where an electrode was attached, it shows whether the screen was right. At the end you also decide on the stretches the AI left off its list.
+- **Only then do the alarm, the AI and the electrode answer.** Where an electrode was attached, it shows whether the screen was right. At the end you also decide on the stretches the AI left off its list.
+- **It says how to notice such a moment.** Where the line broke off and how far it jumped, how often the number ran within 10 beats of the mother's pulse, and whether it was the second stage of labour. The page [takes this](../web/src/core/clues.ts) from the recording, not from the AI. Beside it stands what staff do when in doubt, from the [British guideline](https://www.nice.org.uk/guidance/ng229/chapter/Recommendations#use-of-cardiotocography-for-monitoring-during-labour).
 - **It hands you a record.** One row per moment with the numbers behind it, your decision and the time of day, plus your remarks, to print or save as a table. Its first sentence says for how long you decided that the number was the mother's. Where an electrode was attached, it says how long a normal number hid a slow heart.
 
 The list says where to start. As a rule a moment needs 15 flagged seconds in one piece to get on it. If a five-minute block has that many only in shorter pieces, its longest piece is listed. In the 11 births of the demo the electrode shows [34 more](../results/demo_list.json) wrong stretches of 15 seconds or longer, and the page asks about them at the end. That is more than the 24 missed in the whole test below, because the rules differ: in the test, five flagged seconds in a row are enough.
@@ -37,6 +38,37 @@ These births and moments were picked by hand. They show how the tool works and a
 - **Birth 5**, the one to start a review with. It opens at the tenth of its 22 moments. The monitor's line runs along the mother's pulse there, within 10 beats in 38 of the 39 seconds in which her sensor gave a number, so a person can answer. In 48 of the 55 seconds the number is a normal one. The electrode could check all 55: wrong in 49, right in 2, too close to call in 4. In 31 of the 49 the baby's heart was slow. The AI flagged all 55 seconds, and the simulated alarm rang in 35. In moments 10 to 14 the electrode mostly disagrees with the screen. In moment 14 the mother's sensor gave one number, and the alarm stayed silent. In moments 3, 8, 9 and 16 the electrode does not settle who was right, and moment 1 it cannot check. The number is wrong more often here than in most births. **[Birth 11](https://sebastiandrazsky.github.io/whose-heartbeat/#review?birth=DopMHRVal0032)** is a calmer one: almost four hours, 7 moments, and in the second of them the monitor was right.
 - **[Birth 8](https://sebastiandrazsky.github.io/whose-heartbeat/#review?birth=DopMHRTrain0158)** is the other kind. In most of its moments the screen shows a low number. There the simulated alarm rings, and the AI only asks whose number it is, because a low number can also be a baby in trouble.
 - **Birth 7 in the review.** The first page and its replay have shown some answers before. The page says so, and the record marks what you decide there.
+
+### The practice births
+
+On [Spot it yourself](https://sebastiandrazsky.github.io/whose-heartbeat/#spot) a visitor learns three clues on the birth of the first page and uses them on other births. The clues are for people, and [their sources](SOURCES.md#the-clues-and-what-staff-do) are guidelines and the paper from Lille. I chose the births by hand, after the test, because each needs another clue. They are examples to practise on, not a test, and no result comes from them.
+
+| Shown | Shaded part | The electrode says | My AI flagged | The simulated alarm rang in |
+|---|---|---|---|---|
+| Birth 7, the lesson | 31 seconds from 1:59:04 | not the baby | 29 | 3 |
+| Birth 10 | 39 seconds from 15:42 | not the baby | 37 | 30 |
+| Birth 2 | 40 seconds from 39:40 | the baby, and slow | 0 | 0 |
+| Birth 9 | 32 seconds from 21:26 | not the baby | 10, and unsure in 16 | 0 |
+| Birth 1 | 97 seconds from 2:50:18 | nothing, it had been silent for ten minutes | 94 | 38 |
+
+[A test](../web/test/spot.test.ts) reads these births again and compares every count.
+
+### What changes when a sensor is taken away
+
+A neural network can't name its reasons. But one can take an input away and see whether the answer changes. [The page](https://sebastiandrazsky.github.io/whose-heartbeat/#spot?step=5) does that with the 31 seconds of the first mix-up. It replaces one curve with silence for the whole birth, and the same network reads the birth again, in the browser.
+
+| Taken away | Flagged | Unsure | The simulated alarm rang in |
+|---|---|---|---|
+| Nothing | 29 | 2 | 3 |
+| The baby's electrode | 29 | 2 | 3 |
+| The contractions | 10 | 21 | 3 |
+| The mother's pulse | 0 | 31 | 0 |
+
+The electrode changes nothing, because it is never an input. Without the contractions the AI flags a third as much, so here they mattered. Without her pulse a rule of mine takes over: once her sensor has been silent for 60 seconds, a flag counts only as *unsure* ([*possibly not the baby*](#what-it-says)). This holds for this half minute. Over many births the contractions [brought no measurable gain](#scope).
+
+### The stage of labour
+
+The Lille data set notes for some recordings where the second stage of labour begins (`Stage2_Start` in the experts' annotations, counted in quarter seconds). For 8 of the 11 births of the demo it does, and the site shows it there ([`reader.py`](../pipeline/heartbeat/reader.py)). The data set does not say whether it means full dilation or the first push, so the site says *second stage* and no more. The AI is not told the stage. About the mother's health, her medicines and how the baby did, the public files say nothing, and neither does the site.
 
 ## What is new here
 
@@ -63,7 +95,7 @@ These births and moments were picked by hand. They show how the tool works and a
 
 My AI is a small neural network trained for this one question, not a chatbot. For every second it looks back over about eleven minutes of three signals and says how likely it is that the number on the screen is not the baby's. The network was written for this project in PyTorch and trained on a laptop with about 700 recordings. In the browser it is plain TypeScript without a server. [A test](../web/test/parity.test.ts) lets the networks of the site read 25 minutes of a real birth in both versions and compares the answers.
 
-**A network that tells a slow baby from a mother.** The final version learned from the electrode where a birth has one and from the experts' labels elsewhere, from real stretches of a mother's pulse spliced into her baby's recording, and from smooth slow-downs added to babies shown correctly.
+**A network that tells a slow baby from a mother.** The final version learned from the electrode where a birth has one and from the experts' labels elsewhere, from real stretches of a mother's pulse spliced into her baby's recording, and from smooth slow-downs added to babies shown correctly. About a third of the practice pieces hold such a spliced mix-up, correct low numbers count four times, and in many pieces the mother's sensor drops out ([`train.py`](../pipeline/heartbeat/train.py)). None of this happens in the test.
 
 **An answer that never looks far ahead.** What it says about a second uses nothing recorded more than 18 seconds later, so the same network could one day run beside a monitor. [A test](../web/test/blind.test.ts) overwrites everything after that, and the electrode too. No answer changes.
 
@@ -149,5 +181,5 @@ The numbers of the 50 births are in [`results/test.json`](../results/test.json).
 - The alarm is simulated from the recorded numbers. It rings at once, as soon as both sensors deliver new numbers within 5 beats of each other. Makers use different rules. The births were recorded on Philips Avalon monitors, and Philips describes such a check for them: it warns when the two numbers are the same or very similar, in [newer versions](https://www.documents.philips.com/assets/Instruction%20for%20Use/20210520/99031acfd3674b57a9fcad2e00764463.pdf) at once unless a delay of 30 or 60 seconds is set, in [an older one](http://www.frankshospitalworkshop.com/equipment/documents/ecg/user_manuals/Philips%20Avalon%20FM20,30,40,40,50%20Fetal%20Monitor%20-%20User%20manual%20(2011).pdf) after about a minute. The manual does not say how close they must be, and the files do not say if it rang. Of the other makers, [one](http://www.frankshospitalworkshop.com/equipment/documents/ultrasonographs/user_manuals/Huntleigh%20Sonicaid%20FM-800%20Fetal%20Monitor%20-%20User%20manual.pdf) warns when two rates stay within 3 beats for more than three minutes, [another](http://www.frankshospitalworkshop.com/equipment/documents/ecg/user_manuals/GE%20Corometrix%20250cx%20Monitor%20-%20User%20manual.pdf) compares the timing of single beats for about a minute, and these files hold no single beats. On the design births the three-minute rule never rang.
 - Right means less than 8 beats from the electrode. Seconds in between are not scored. When both hearts beat almost equally fast, nobody can say whose it was, and nearly all false flags of the alarm are such seconds ([97% on the 50 births](../results/counts.json)). Leaving them out helps the alarm, because that is where it makes its mistakes. Then, on the test births, the simulated alarm found 31% of the wrong seconds with 33 false ones. With 33 the AI finds 9%, with 170 the same 31%, and at 1% false flags 49%.
 - The electrode is the judge. In rare cases an electrode picks up the mother too. The Lille team looked at its recordings and found no example.
-- This is a research demo for recordings, not a medical device. No midwife or doctor has used it yet: the first case review with them comes next, then recordings from a second hospital and the export files of common monitors.
+- This is a research demo for recordings, not a medical device. No midwife or obstetrician has tested it yet: the first case review comes next, then recordings from a second hospital and the export files of common monitors. [What a doctor from another field changed](FEEDBACK.md).
 - The network that reads your own file was trained on all 75 births, so the test result belongs to its five sister networks. The contractions served to match the files and brought no measurable gain as an input.

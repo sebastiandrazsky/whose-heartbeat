@@ -1,6 +1,6 @@
 # Engineering log: what testing found, and what changed
 
-Each row is a problem found while building, its cause and its fix. They came to light through the electrode, the tests, the raw recordings, the filming of the app and the reviews by Prelint. The first row is the most important one: a network with a good score on experts' labels took slow babies for the mother, so the baby's own electrode became the teacher and the judge.
+Each row is a problem found while building, its cause and its fix. They came to light through the electrode, the tests, the raw recordings, the filming of the app, the reviews by Prelint and [the feedback of a doctor](FEEDBACK.md). The first row is the most important one: a network with a good score on experts' labels took slow babies for the mother, so the baby's own electrode became the teacher and the judge.
 
 Everything was built from 22 December 2026 on. Decisions are in `docs/decisions`, the test plan is in `docs/PROTOCOL.md`. The first two columns are history. What holds today stands in the last column and in [SPEC.md](../SPEC.md).
 
@@ -30,3 +30,5 @@ Everything was built from 22 December 2026 on. Decisions are in `docs/decisions`
 | Two blocks could say "no mix-up found" while a mix-up across their border stood on the list | Each block counted only its own seconds. A first correction changed just the sentence below the mark. Found by Prelint | No block may contradict the list. On the design births this changed three marks |
 | The pull request that wrote down "every number comes from a stored result" typed one by hand | Nobody had compared the new rule with the page. Found by Prelint | The number comes from the results, and the release check refuses typed ones |
 | The texts called every wrong number of 110 or more one that "looks normal" | About a fifth of them were over 160, which is too fast. Counted from the raw numbers on 26 December | The texts now say "110 or more" and "the screen hid a slow heart" |
+| The first page did not say what a CTG is, for whom the site is made, or what the curves are called. How often a listed moment is a false hint stood deep in the Evidence page | The texts were written by someone who knew the problem already. Found by a doctor who works outside obstetrics | A new opening, names on the curves, practice births, and the false hints at the top of the Evidence page. [Each point and its change](FEEDBACK.md) |
+| The new practice page said that the mother's sensor gave no number in one of its births | The recording holds an impossible 240 there, or nothing. The test written for the page found it | The page says what the recording holds, and the test stays |
