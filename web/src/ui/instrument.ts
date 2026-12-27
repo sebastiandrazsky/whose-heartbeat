@@ -85,6 +85,13 @@ export function hedged(i: Instant): string {
       : said(i);
 }
 
+/** The name of a curve and where it stands. */
+export interface Label {
+  who: 'screen' | 'baby' | 'mother';
+  name: string;
+  at: number;
+  rate: number;
+}
 /**
  * One plot for the whole app. The screen is a thin black line, the baby's electrode a wide blue one behind it, the mother's pulse a dotted one.
  * Together the first two read as one line. When the monitor follows the wrong heart, they come apart.
@@ -235,6 +242,8 @@ export class Instrument {
     signal.addEventListener('abort', () => this.watch.disconnect());
   }
 
+  /** The names of the curves, once all three are drawn beside a sentence. */
+  labels: Label[] = [];
   /** Called after every change of size, with the place beside the cursor where a question can stand. */
   onlayout: ((left: number, top: number) => void) | null = null;
   private get narrow(): boolean {
@@ -307,7 +316,7 @@ export class Instrument {
       asks = (narrow || !!this.view.heard) && this.view.words === 'sentence' && !this.view.truth,
       axis = asks ? rows + 6 : height - foot; // on a phone the question stands where the two rows will be, and a search keeps their place empty
     const r = this.session.recording;
-    let high = this.view.toco ? 200 : 172; // in the review most moments share one scale
+    let high = this.view.toco && this.view.words !== 'sentence' ? 200 : 172; // in the review most moments share one scale
     for (const line of [r.belt, r.electrode])
       for (let i = this.view.from * 4; i < Math.min(line.length, this.end * 4); i++)
         if (line === r.belt || this.known(i)) high = Math.max(high, Math.min(240, line[i] + 10));
@@ -410,7 +419,7 @@ export class Instrument {
       floor = this.box.top + this.frame.height;
     let d = '';
     if (this.view.toco)
-      for (let i = this.view.from * 4; i < this.end * 4; i += 2)
+      for (let i = this.view.from * 4; i < (words ? this.view.at + 1 : this.end) * 4; i += 2)
         d += `${d ? 'L' : 'M'}${this.X(i / 4).toFixed(1)} ${(floor - Math.min(1, r.toco[i] / 128) * tall).toFixed(1)}`;
     put(this.tocoArea, { d: d && `${d}V${floor}H${left}Z` });
     put(this.tocoEdge, { d }); // inside a shaded moment the area alone can hardly be seen
@@ -441,7 +450,11 @@ export class Instrument {
     const lineEnd = v.truth ? v.from + (pen - v.from) * v.line : v.from;
     put(this.screenLine, { d: linePath(v.heard?.line ?? r.belt, f, v.from, pen) });
     put(this.babyLine, { d: v.truth && v.electrode ? this.electrodePath(lineEnd) : '' });
-    const pulse = v.truth && v.fall >= 1 ? linePath(r.mother, f, v.from, pen) : '';
+    // Beside a question that shows the contractions, her pulse helps to answer it.
+    const pulse =
+      (v.truth && v.fall >= 1) || (v.toco && v.words === 'sentence')
+        ? linePath(r.mother, f, v.from, pen)
+        : '';
     put(this.motherLine, { d: pulse });
     // In a review her line has the red of the replay behind it: whether the monitor followed it is what has to be judged.
     put(this.hers, { d: v.toco ? pulse : '' });
@@ -542,6 +555,16 @@ export class Instrument {
             this.tracks,
           ).textContent = `${this.named}${told && z < v.moment[1] && cx > 140 ? ' so far' : ''}`;
       }
+      if (settled && v.words === 'sentence')
+        for (const l of this.labels)
+          if (l.at >= v.from && (!narrow || l.who !== 'mother'))
+            svg(
+              'text',
+              narrow
+                ? { class: `curve ${l.who}`, x: cx - 7, y: this.Y(l.rate), 'text-anchor': 'end' }
+                : { class: `curve ${l.who}`, x: this.X(l.at), y: this.Y(l.rate) },
+              this.tracks,
+            ).textContent = l.name;
       for (const [p, q] of later) {
         const w = this.X(q) - this.X(p);
         svg(
@@ -638,7 +661,9 @@ export class Instrument {
       nx = px - size * 0.045,
       nw = s.n.offsetWidth,
       tall = size * FIGURE,
-      own = this.Y(i.screen) + tall / 2,
+      // On a low phone the belly lies on the foot of the chart while the question is open, so a low number stands a little higher and its words stay readable.
+      lift = narrow && v.heard && !v.truth && innerHeight <= 700 ? 34 : 0,
+      own = (lift ? Math.min(this.Y(i.screen), this.Y(60) - lift) : this.Y(i.screen)) + tall / 2,
       line = phrase * 1.12,
       bx = nx + s.b.offsetWidth;
     // On a phone two close numbers move apart until their words fit, and stay above the rows.

@@ -96,6 +96,8 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
     problems = h('ul', { class: 'problems', tabindex: -1 });
   let sums: Block[] = [],
     total = 0,
+    /** Moments on the lists, and the seconds a person looks at. */ found = 0,
+    ahead = 0,
     busy = false;
   const key = h('div', { class: 'key' });
   /** What has been read so far, in words and as the sum of all boxes. A recording that needed a second try counts as soon as it is there. */
@@ -107,7 +109,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
           : `${Math.round(length / 60)} hours`;
     key.replaceChildren(...(sums.length ? [meanings(sums)] : []));
     state.textContent = total
-      ? `${much} of recording read${spent ? ` in ${spent} ${spent === 1 ? 'second' : 'seconds'}` : ''}, on this device.`
+      ? `${much} of recording read${spent ? ` in ${spent} ${spent === 1 ? 'second' : 'seconds'}` : ''}, on this device.${ahead >= 60 ? ` My AI lists ${found} ${found === 1 ? 'moment' : 'moments'}, ${Math.round(ahead / 60)} minutes in total.` : ''}`
       : 'No recording has been read yet.';
   }
   let rows: {
@@ -205,13 +207,12 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
             const blocks = s.record(),
               deaf = s.deaf(),
               listed = s.moments().filter((m) => m.sure || deaf),
-              found = listed.length,
               can = listed.filter((m) => s.check(m).read >= LEAST).length,
               n = (state: string) => blocks.filter((b) => b.state === state).length;
             sheet.trace(s.recording);
             sheet.ink(blocks);
             said.replaceChildren(
-              `${found} ${found === 1 ? 'moment' : 'moments'}${!s.recording.electrode.some((v) => v > 0) ? ' to decide' : can === found && found > 1 ? ', all can be checked' : `, ${can || 'none'} can be checked`}`,
+              `${listed.length} ${listed.length === 1 ? 'moment' : 'moments'}${!s.recording.electrode.some((v) => v > 0) ? ' to decide' : can === listed.length && can > 1 ? ', all can be checked' : `, ${can || 'none'} can be checked`}`,
               h(
                 'span',
                 { class: 'unseen' },
@@ -219,7 +220,11 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
               ),
             );
             mine.look = n('look') / blocks.length;
-            if (rows.includes(mine)) sums.push(...blocks);
+            if (rows.includes(mine)) {
+              sums.push(...blocks);
+              found += listed.length;
+              ahead += listed.reduce((n, m) => n + m.to - m.from, 0);
+            }
             return e.seconds;
           },
           (error: Error) => {
@@ -286,6 +291,8 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
     hourMarks(scale, longest);
     let done = 0;
     total = 0;
+    found = 0;
+    ahead = 0;
     busy = true;
     sums = [];
     key.replaceChildren();
@@ -390,9 +397,24 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
     list.own = own && opened.length > 0;
     lead();
     table.classList.toggle('own', list.own);
-    about.textContent = list.own
-      ? `These are your recordings. They are read by a sixth network, which learned from all ${store.library.births} public recordings.`
-      : `These are ${clips.length} of the 50 test births, chosen by a fixed rule and not by hand: in each, the electrode shows the monitor wrong for 20 seconds in a row and right for 20 seconds in a row. Each is read by a network that had not learned from that recording.`;
+    about.replaceChildren(
+      ...(list.own
+        ? [
+            `These are your recordings. They are read by a sixth network, which learned from all ${store.library.births} public recordings.`,
+          ]
+        : [
+            `These are ${clips.length} of the 50 test births, chosen by a fixed rule and not by hand: in each, the electrode shows the monitor wrong for 20 seconds in a row and right for 20 seconds in a row, not counting the first two minutes. `,
+            h(
+              'a',
+              {
+                href: 'https://github.com/sebastiandrazsky/whose-heartbeat/blob/main/docs/METHOD.md#scope',
+                rel: 'noreferrer',
+              },
+              'One birth is missing because of these two minutes',
+            ),
+            '. Each is read by a network that had not learned from that recording.',
+          ]),
+    );
     other.hidden = !opened.length;
     other.textContent = list.own
       ? `Show the ${clips.length} public births`
@@ -476,12 +498,12 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
   const real = h(
     'p',
     { class: 'real' },
-    'After a difficult birth, midwives and doctors go back through hours like these. This AI is made to read them first and say where to look.',
+    'My AI reads the recording first and says where to look. You decide each moment.',
   );
   void howManyReal(store).then((n) => {
     if (n)
       real.append(
-        ` You decide each moment. On the ${n.every.births} test births, the electrode confirmed ${n.every.real} of the ${n.every.checked} listed moments it could check. In the births where ${n.share} of the numbers were wrong, it was ${n.few.real} of ${n.few.checked}.`,
+        ` On the ${n.every.births} test births, the electrode confirmed ${n.every.real} of the ${n.every.checked} listed moments it could check. In the births where ${n.share} of the numbers were wrong, it was ${n.few.real} of ${n.few.checked}.`,
       );
   });
   /** The rules for own files stand where files are chosen. Nobody else has to read past them. */
@@ -556,11 +578,11 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
       h(
         'header',
         {},
-        h('h1', {}, 'Where the line is black, the AI doubts whose heart it was.'),
+        h('h1', {}, 'My AI read these births. Black is where to look again.'),
         h(
           'p',
           { class: 'lede' },
-          'Every box is five minutes. Black: look again. Striped: can’t tell. Pick a birth and decide each moment yourself.',
+          'They were recorded during labour. After a difficult birth, midwives and doctors go back through hours like these to learn what happened. A black box is five minutes with something to look at. In a striped one my AI can’t tell.',
         ),
       ),
       h(

@@ -4,6 +4,8 @@ import numpy as np
 import pytest
 
 from heartbeat.dataset import FS, SPLITS, belt_path, load, steady, truth_from_electrode
+from heartbeat.export import WEB
+from heartbeat.library import second_stage
 from heartbeat.reader import drop_holds, label_vector, read, runs
 
 needs_data = pytest.mark.skipif(not FS.exists(), reason="run `python -m heartbeat.fetch` first")
@@ -101,3 +103,13 @@ def test_short_scraps_of_electrode_do_not_decide():
     e = np.concatenate([np.full(40, 140.0), np.full(12, 60.0), np.zeros(8), np.full(12, 150.0), np.zeros(8)]).reshape(-1, 4)
     out = steady(e).ravel()
     assert (out[:40] == 140).all() and (out[40:] == 0).all()
+
+
+@needs_data
+def test_the_stage_of_labour_on_the_site_is_the_one_in_the_dataset():
+    site = json.loads((WEB / "public" / "data" / "library.json").read_text())["clips"]
+    stage = second_stage(FS / "expertAnnotations.mat")
+    assert {c["file"]: c["secondStage"] for c in site} == {c["file"]: stage.get(c["file"]) for c in site}
+    assert sum(c["secondStage"] is not None for c in site) == 8
+    for c in site:
+        assert c["secondStage"] is None or 0 < c["secondStage"] < c["seconds"]

@@ -1,8 +1,8 @@
 # Where the outside figures come from
 
-Every figure here was measured or written by other people. It stands in the [README](../README.md), on the [method page](METHOD.md), in the [film](TRANSCRIPT.md) or in the Devpost entry. Figures about my own AI come from [`results`](../results), and [`claims.json`](../claims.json) lists which sentence takes which.
+Every figure here was measured or written by other people. It stands in the [README](../README.md), on the [site](https://sebastiandrazsky.github.io/whose-heartbeat/), on the [method page](METHOD.md), in the [film](TRANSCRIPT.md) or in the Devpost entry. Figures about my own AI come from [`results`](../results), and [`claims.json`](../claims.json) lists which sentence takes which.
 
-How each row was checked, on 24 and 26 December 2026:
+How each row was checked, on 24, 26 and 27 December 2026:
 
 - **abstract**: read in the open abstract, as PubMed or arXiv shows it.
 - **full text**: read in the free full text.
@@ -20,6 +20,24 @@ How each row was checked, on 24 and 26 December 2026:
 | Three experts, two hours, ten minutes | They went through the last two hours of every birth in steps of ten minutes, each on their own | same, Methods | abstract |
 | No sign that staff had noticed | The medical records showed no recognition of the mix-up | same, Results | abstract |
 | Such harm may be preventable | The authors' conclusion: by teaching staff about the mix-up and by routinely using technologies that detect it | same, Conclusion | abstract |
+| 213,798 births | Vaginal births at term in the Helsinki region, 2005 to 2023: 81,559 with the belt alone, 62,268 with the belt and the mother's pulse, 69,971 with the electrode | Results of [Tarvonen et al., 2024](https://doi.org/10.1016/j.ajog.2024.01.011) | abstract |
+| Odds ratio 1.48 | Brain dysfunction in newborns (encephalopathy), belt alone against belt with her pulse, 1.08 to 2.02. For severe acidemia it was 2.03, 1.65 to 2.50. The study looked back at records and shows an association | same, Results | abstract |
+
+## The clues, and what staff do
+
+They stand on *Spot it yourself* and under each decided moment of a review. The British guideline is NG229 of NICE, in the version its page calls last updated on 25 March 2026.
+
+| Statement | Where it stands | Checked |
+|---|---|---|
+| Between two hearts the line mostly has a gap or a jump | [Boudet et al., 2022](https://doi.org/10.3390/bios12090691), Appendix A | full text |
+| If the belt has found the mother, its line runs roughly along her pulse. The two can also meet by chance | same, Appendix A and Introduction | full text |
+| A mother's heart typically speeds up with a contraction, a baby's more often slows down. Accelerations with contractions suggest that the mother is being recorded | [FIGO guideline, 2015](https://doi.org/10.1016/j.ijgo.2015.06.020), 4.1.3, and Boudet et al., Appendix A | full text |
+| In the second stage of labour, accelerations are most likely the mother's pulse. The review says so only where the number rose by 15 beats or more for 15 seconds or more, which is how the guideline defines an acceleration | [NICE guideline NG229](https://www.nice.org.uk/guidance/ng229/chapter/Recommendations#use-of-cardiotocography-for-monitoring-during-labour), 1.4.36 | full text |
+| In the second stage of labour it is easier to take the mother's heart for the baby's | same, 1.4.7 | full text |
+| In doubt: listen with a Pinard stethoscope, look with ultrasound, record her pulse all the time, attach an electrode, or feel her pulse while listening. An electrode always together with her pulse, because it may pick up hers if the baby's heart has stopped | same, 1.4.6 | full text |
+| In the second stage of labour: tell the two hearts apart at least every five minutes. If they may be confused, consider an electrode. If that can't be done, speed up the birth | same, 1.4.35 | full text |
+| Still in doubt, or no heartbeat of the baby found: an obstetrician or senior midwife reviews it urgently | same, 1.4.8 | full text |
+| Many practitioners seem not to know some of these signs | Boudet et al., Introduction | full text |
 
 ## Births and monitors
 
@@ -51,11 +69,12 @@ All from [Boudet et al., 2022](https://doi.org/10.3390/bios12090691).
 | No example of an electrode that picked up the mother | In their recordings | Introduction | full text |
 | Philips Avalon | The monitors of the recordings, FM20 and FM30 | Section 2.1 | full text |
 
-## A newer network
+## Other networks
 
 | Statement | Where it stands | Checked |
 |---|---|---|
 | CleanCTG also looks for the mother's heart rate, among other errors, and learned from errors that were added to clean recordings | [Wong et al., 2025](https://arxiv.org/abs/2508.10928), abstract | abstract |
+| A network from Niigata tells the baby's heart from the mother's vessels in the raw ultrasound signal. A midwife had labelled the pieces by ear, and 425 recordings were made. My AI reads only the numbers a monitor stores | [Hirono et al., 2024](https://doi.org/10.3390/bioengineering11070658), Sections 2.1 to 2.3 | full text |
 
 ## People and an AI's answer
 

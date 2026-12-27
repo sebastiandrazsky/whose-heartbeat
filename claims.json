@@ -1,6 +1,6 @@
 [
  {
-  "as": "On {n} birth recordings it had never seen, my AI found **{%}%** of the wrong seconds. A simulated monitor alarm found **{%}%**, with equally many false flags.",
+  "as": "On {n} birth recordings it had never seen, my AI found **{%}%** of the wrong seconds. A simulated monitor alarm found **{%}%**. Both gave a false warning equally often.",
   "from": [
    "test/births",
    "test/same_false_flags/0/model_caught",
@@ -162,6 +162,31 @@
   ]
  },
  {
+  "as": "There it finds {%}%, flags {.%}% of the correct seconds by mistake and says \"can't tell\" in {%}% of them.",
+  "from": [
+   "test/all/rates/This model/caught",
+   "test/all/rates/This model/false_flag",
+   "test/all/rates/This model/right_doubted"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "{%}% of the alarm's false flags are seconds in which both hearts beat almost equally fast, when nobody can say whose the number is. Leave those out, and the alarm finds its {%}% with {n} false seconds. My AI needs {n} for the same {%}%, and finds {%}% at 1% false flags.",
+  "from": [
+   "counts/locked births/false_alarms_with_both_hearts_alike",
+   "ordinary_test/locked births, without seconds with both hearts alike/alarm_caught",
+   "ordinary_test/locked births, without seconds with both hearts alike/alarm_false_seconds",
+   "ordinary_test/locked births, without seconds with both hearts alike/model_false_seconds_for_as_much",
+   "ordinary_test/locked births, without seconds with both hearts alike/alarm_caught",
+   "ordinary_test/locked births, without seconds with both hearts alike/model_caught_at_one_percent"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
   "as": "Boosted trees on the same inputs found {%}% on the test births, the best of 72 alarm rules {%}%.",
   "from": [
    "opponents_test/same_false_flags/0/caught/Decision trees",
@@ -277,6 +302,48 @@
   ],
   "in": [
    "README.md"
+  ]
+ },
+ {
+  "as": "At 1%, my AI finds {%}% on its test births.",
+  "from": [
+   "ordinary_test/locked births, at 1% false flags/model_caught"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "It lists [{n} moments](results/demo_list.json) it doubts, {n} minutes in total.",
+  "from": [
+   "demo_list/moments",
+   "demo_list/minutes_on_the_list"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "| Listed moments that were real, of those the electrode could check | no list | {n} of {n} |\n| The same in the {n} births with few wrong numbers | no list | {n} of {n} |",
+  "from": [
+   "ordinary_test/locked births, moments on the list/all/real",
+   "ordinary_test/locked births, moments on the list/all/checked",
+   "ordinary_test/locked births, moments on the list/under 5%/births",
+   "ordinary_test/locked births, moments on the list/under 5%/real",
+   "ordinary_test/locked births, moments on the list/under 5%/checked"
+  ],
+  "in": [
+   "README.md"
+  ]
+ },
+ {
+  "as": "it lists [{n} moments](../results/demo_list.json), {n} minutes in total.",
+  "from": [
+   "demo_list/moments",
+   "demo_list/minutes_on_the_list"
+  ],
+  "in": [
+   "docs/JUDGING.md"
   ]
  },
  {
@@ -914,22 +981,23 @@
   ]
  },
  {
-  "as": "Of all wrong seconds it found {%}%, a simulated alarm {%}%, with equally many false flags. With the settings of the demo, when the screen hid a slow heart, the alarm stayed silent in {%}% of those seconds, and an alarm that also reports a silent sensor in {%}%. My AI let {%}% pass. At this setting it flagged, of the correct seconds, {.%}% by mistake, and in {%}% it said \"can't tell\"",
+  "as": "Of all wrong seconds it found {%}%, a simulated alarm {%}%, with equally many false flags. With the settings of the demo it found {%}%, flagged {.%}% of the correct seconds by mistake and said \"can't tell\" in {%}% of them. When the screen hid a slow heart, the alarm stayed silent in {%}% of those seconds, and an alarm that also reports a silent sensor in {%}%. My AI let {%}% pass",
   "from": [
    "test/same_false_flags/0/model_caught",
    "test/same_false_flags/0/alarm_caught",
+   "test/all/rates/This model/caught",
+   "test/all/rates/This model/false_flag",
+   "test/all/rates/This model/right_doubted",
    "test/all/rates/Simulated monitor alarm/danger_missed",
    "test/all/rates/Simulated alarm plus 'her sensor is off' reminder/danger_missed",
-   "test/all/rates/This model/danger_missed",
-   "test/all/rates/This model/false_flag",
-   "test/all/rates/This model/right_doubted"
+   "test/all/rates/This model/danger_missed"
   ],
   "in": [
    "docs/JUDGING.md"
   ]
  },
  {
-  "as": "Scored once on {n} birth recordings it had never seen, my AI found {%}% of the seconds in which the birth monitor was wrong. A simulated monitor alarm found {%}%, with equally many false flags.",
+  "as": "Scored once on {n} birth recordings it had never seen, my AI found {%}% of the seconds in which the birth monitor was wrong. A simulated monitor alarm found {%}%. Both gave a false warning equally often.",
   "from": [
    "test/births",
    "test/same_false_flags/0/model_caught",

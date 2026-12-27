@@ -6,6 +6,7 @@ import { matchView } from './ui/match';
 import { momentView } from './ui/moment';
 import { openPart, resultsView } from './ui/results';
 import { reviewView } from './ui/review';
+import { spotView } from './ui/spot';
 
 type View = (
   root: HTMLElement,
@@ -16,6 +17,7 @@ type View = (
 const view = document.querySelector<HTMLElement>('#view')!;
 const pages: Record<string, { title: string; show: View }> = {
   moment: { title: 'Whose Heartbeat? When a birth monitor shows the wrong heart', show: momentView },
+  spot: { title: 'Spot it yourself', show: spotView },
   review: {
     title: 'Review a birth',
     show: (root, data, signal, asked) =>

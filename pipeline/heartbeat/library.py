@@ -12,8 +12,9 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+import scipy.io
 
-from .dataset import SPLITS, Second, aligned_electrode, belt_path, electrode_path, load
+from .dataset import FS, SPLITS, Second, aligned_electrode, belt_path, electrode_path, load
 from .export import SHIPPED, WEB, pack
 from .reader import HZ, runs
 from .train import saved
@@ -77,6 +78,20 @@ def excerpt(seconds: int = 1500) -> str:
     return f"{out.name}: birth {o.birth}, seconds {a} to {a + seconds} of {o.name}, at least {best[0]} right, wrong and silent seconds each"
 
 
+def second_stage(mat: Path) -> dict[str, float]:
+    """The second in which the second stage of labour begins, for each recording that names one.
+
+    The dataset keeps it as a 1-based sample at 4 Hz: FHRMA.m turns minutes into minutes * 240 + 1 and marks everything from there on.
+    Who set it, and whether it means full dilation or the first push, the dataset does not say. A recording without a value has none here.
+    """
+    out = {}
+    for d in np.atleast_1d(scipy.io.loadmat(mat, squeeze_me=True)["DB"]):
+        a = np.asarray(d["Stage2_Start"])
+        if a.size == 1 and a.dtype.kind in "iuf":
+            out[str(d["filename"])] = (float(a) - 1) / HZ
+    return out
+
+
 def build(out: Path) -> str:
     births = {b["id"]: b for b in json.loads(SPLITS.read_text())["births"]}
     rows = [o for o in load(("test",)) if o.electrode.any()]
@@ -89,13 +104,14 @@ def build(out: Path) -> str:
     for old in clips.glob("*.fhrm"):
         old.unlink()
     entries = []
+    stage = second_stage(FS / "expertAnnotations.mat")
     for o in rows:
         clip = o.name.removesuffix(".fhrm")
         if clip not in wanted:
             continue
         links = births[o.birth]["electrode"][o.name]
         (clips / o.name).write_bytes(merged_file(o, links))
-        entries.append({"id": clip, "file": o.name, "model": o.fold, "birth": o.birth, "source": {"belt": o.name, "electrode": ", ".join(e[0] for e in links)}, "seconds": len(o.belt.ravel()) // HZ})
+        entries.append({"id": clip, "file": o.name, "model": o.fold, "birth": o.birth, "source": {"belt": o.name, "electrode": ", ".join(e[0] for e in links)}, "seconds": len(o.belt.ravel()) // HZ, "secondStage": stage.get(o.name)})
     policy = json.loads((ROOT / "policy.json").read_text())
     (out / "library.json").write_text(json.dumps({"policy": policy, "births": len(births), "chosen": picks["chosen"], "cases": picks["cases"], "match": lost_file(out, births), "clips": entries}, indent=1, ensure_ascii=False))
     manifest, weights = pack([saved(name)[0] for name in SHIPPED])

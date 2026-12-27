@@ -1,3 +1,4 @@
+import { brokeOff, spedUp, stageAt } from '../core/clues';
 import {
   fits,
   LEAST,
@@ -161,6 +162,12 @@ export async function reviewView(
       let c = checks.get(m.from * 1e5 + m.to);
       if (!c) checks.set(m.from * 1e5 + m.to, (c = session.check(m)));
       return c;
+    };
+  /** When the second stage of labour began, as the data set notes it. */
+  const began = n < 0 ? null : store.library.clips[n].secondStage,
+    stage = (t: number) => {
+      const s = stageAt(t, began);
+      return s ? `, in the ${s} stage of labour` : '';
     };
   const on = session.recording.electrode.reduce((n, v) => n + (v > 0 ? 1 : 0), 0) / 4,
     electrode = on > 0,
@@ -580,6 +587,7 @@ export async function reviewView(
     talk.classList.remove('open');
     talk.classList.toggle('on', !!now);
     if (!now) {
+      hint(null);
       const b = blocks.find((x) => v.at >= x.from && v.at < x.to) ?? blocks.at(-1)!,
         k = dark.indexOf(b);
       where.textContent = `${clock(b.from)} to ${clock(b.to)}: ${STATES[b.state]}`;
@@ -600,7 +608,8 @@ export async function reviewView(
     const place = now.missed
       ? `Not on the AI’s list: ${long(now.to - now.from)} from ${clock(now.from)}`
       : `Moment ${k + 1} of ${list.length}: ${long(now.to - now.from)} from ${clock(now.from)}`;
-    where.textContent = place;
+    where.textContent = place + stage(now.at ?? now.from);
+    hint(d && !again ? now : null);
     if (!d || again) {
       const begins = order(now);
       // What is said about the order of the moments stands with their number. Beside the question stands only what helps to answer it.
@@ -677,11 +686,72 @@ export async function reviewView(
             ),
           ]
         : []),
+      h(
+        'a',
+        {
+          class: 'plain so-far',
+          href: '#hints',
+          onclick: (e: Event) => {
+            e.preventDefault();
+            hints.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'center' });
+            hints.querySelector('h3')!.focus({ preventScroll: true });
+          },
+        },
+        'How to notice it',
+      ),
       button('Change', 'plain', () => {
         again = true;
         refresh();
       }),
     ]);
+  }
+  /** Under the buttons, once a moment is decided: what the curves showed there, and what staff do when they are not sure. */
+  const notice = h('ul'),
+    hints = h(
+      'section',
+      { class: 'part hints', hidden: true, id: 'hints' },
+      h('div', {}, h('h3', { tabindex: -1 }, 'How to notice it'), notice),
+      h(
+        'div',
+        {},
+        h('h3', {}, 'What staff do when in doubt'),
+        h(
+          'p',
+          {},
+          'Feel the mother’s pulse while listening to the baby’s heart. Keep her pulse on the monitor. Check with ultrasound, or attach an electrode, always with her pulse beside it: if the baby’s heart has stopped, the electrode can pick up hers. In the second stage of labour, tell the two hearts apart at least every five minutes. If that isn’t possible, speed up the birth. Still unsure, or no heartbeat found? Call an obstetrician or a senior midwife at once. ',
+          h(
+            'a',
+            {
+              href: 'https://www.nice.org.uk/guidance/ng229/chapter/Recommendations#use-of-cardiotocography-for-monitoring-during-labour',
+              rel: 'noreferrer',
+            },
+            'British guideline NG229',
+          ),
+          ', 1.4.6, 1.4.8 and 1.4.35. ',
+          h('a', { href: '#spot' }, 'Practise it'),
+        ),
+      ),
+    );
+  function hint(m: Item | null): void {
+    hints.hidden = !m;
+    if (!m) return;
+    const c = check(m),
+      b = brokeOff(session, m.from, m.to);
+    notice.replaceChildren(
+      ...[
+        b &&
+          `The line broke off at ${clock(b.at)} and came back ${Math.abs(b.jump)} beats ${b.jump > 0 ? 'higher' : 'lower'}. It may have found the other heart.`,
+        c.met < LEAST
+          ? 'The mother’s sensor gave almost no number, so the two hearts could not be compared.'
+          : `The number was within 10 beats of the mother’s pulse in ${c.near} of ${c.met} seconds.${c.near * 2 >= c.met ? '' : ' That speaks against a mix-up with hers.'}`,
+        stageAt(m.from, began) === 'second' &&
+          (spedUp(session, m.from, m.to)
+            ? 'The number sped up, in the second stage of labour. There the guideline takes this for most likely the mother’s pulse (NG229, 1.4.36).'
+            : 'This was the second stage of labour, when her heart is more easily mistaken for the baby’s (NG229, 1.4.7).'),
+      ]
+        .filter((t) => !!t)
+        .map((t) => h('li', {}, t as string)),
+    );
   }
   /** Changes the buttons only when they are different ones, and keeps the keyboard where it was. */
   function swap(next: HTMLElement[]): void {
@@ -1102,11 +1172,12 @@ export async function reviewView(
       h(
         'p',
         { class: 'intro' },
-        `${list.length ? `My AI lists ${many(list.length, 'moment')} to check, and you decide. ${deaf && blocks.filter((b) => b.state === 'open').length * 2 > blocks.length ? 'The mother’s sensor was mostly silent, so most boxes say “can’t tell”. ' : ''}` : 'The AI lists the moments it doubts. '}${electrode ? `The electrode can check ${Math.round(on / 60)} of ${minutes} minutes.` : 'This recording has no electrode.'}`,
+        `${list.length ? `My AI lists ${many(list.length, 'moment')} to check, and you decide. ${deaf && blocks.filter((b) => b.state === 'open').length * 2 > blocks.length ? 'The mother’s sensor was mostly silent, so most boxes say “can’t tell”. ' : ''}` : 'The AI lists the moments it doubts. '}${electrode ? `The electrode can check ${Math.round(on / 60)} of ${minutes} minutes.` : 'This recording has no electrode.'}${began == null ? '' : ` The second stage of labour, up to the baby’s birth, began at ${clock(Math.round(began))}.`}`,
       ),
       h('div', { class: 'strip' }, whole.root),
       plot.root,
       h('div', { class: 'dock' }, talk, acts, h('div', { class: 'walk' }, back, skip, play)),
+      hints,
       more ? h('div', { class: 'part slim' }, more) : null,
       list.length || gaps.length || dark.length ? record : h('div', { class: 'part slim' }, rest),
       h(
