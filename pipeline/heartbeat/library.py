@@ -13,9 +13,9 @@ from pathlib import Path
 
 import numpy as np
 
-from .dataset import SPLITS, Second, aligned_electrode, belt_path, electrode_path, load
+from .dataset import FS, SPLITS, Second, aligned_electrode, belt_path, electrode_path, load
 from .export import SHIPPED, WEB, pack
-from .reader import HZ, runs
+from .reader import HZ, runs, second_stage
 from .train import saved
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -89,13 +89,14 @@ def build(out: Path) -> str:
     for old in clips.glob("*.fhrm"):
         old.unlink()
     entries = []
+    stage = second_stage(FS / "expertAnnotations.mat")
     for o in rows:
         clip = o.name.removesuffix(".fhrm")
         if clip not in wanted:
             continue
         links = births[o.birth]["electrode"][o.name]
         (clips / o.name).write_bytes(merged_file(o, links))
-        entries.append({"id": clip, "file": o.name, "model": o.fold, "birth": o.birth, "source": {"belt": o.name, "electrode": ", ".join(e[0] for e in links)}, "seconds": len(o.belt.ravel()) // HZ})
+        entries.append({"id": clip, "file": o.name, "model": o.fold, "birth": o.birth, "source": {"belt": o.name, "electrode": ", ".join(e[0] for e in links)}, "seconds": len(o.belt.ravel()) // HZ, "secondStage": stage.get(o.name)})
     policy = json.loads((ROOT / "policy.json").read_text())
     (out / "library.json").write_text(json.dumps({"policy": policy, "births": len(births), "chosen": picks["chosen"], "cases": picks["cases"], "match": lost_file(out, births), "clips": entries}, indent=1, ensure_ascii=False))
     manifest, weights = pack([saved(name)[0] for name in SHIPPED])

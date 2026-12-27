@@ -56,7 +56,8 @@
     "belt": "DopMHRTrain0125.fhrm",
     "electrode": "ScalpTrain0009.fhrm"
    },
-   "seconds": 10509
+   "seconds": 10509,
+   "secondStage": 7940.5
   },
   {
    "id": "DopMHRTrain0129",
@@ -67,7 +68,8 @@
     "belt": "DopMHRTrain0129.fhrm",
     "electrode": "ScalpTrain0012.fhrm, ScalpTrain0013.fhrm"
    },
-   "seconds": 8925
+   "seconds": 8925,
+   "secondStage": 8291.75
   },
   {
    "id": "DopMHRTrain0130",
@@ -78,7 +80,8 @@
     "belt": "DopMHRTrain0130.fhrm",
     "electrode": "ScalpTrain0014.fhrm"
    },
-   "seconds": 1691
+   "seconds": 1691,
+   "secondStage": null
   },
   {
    "id": "DopMHRTrain0140",
@@ -89,7 +92,8 @@
     "belt": "DopMHRTrain0140.fhrm",
     "electrode": "ScalpTrain0029.fhrm, ScalpTrain0030.fhrm"
    },
-   "seconds": 5121
+   "seconds": 5121,
+   "secondStage": 3389.5
   },
   {
    "id": "DopMHRTrain0147",
@@ -100,7 +104,8 @@
     "belt": "DopMHRTrain0147.fhrm",
     "electrode": "ScalpTrain0037.fhrm, ScalpTrain0038.fhrm"
    },
-   "seconds": 9370
+   "seconds": 9370,
+   "secondStage": 7028.0
   },
   {
    "id": "DopMHRTrain0154",
@@ -111,7 +116,8 @@
     "belt": "DopMHRTrain0154.fhrm",
     "electrode": "ScalpTrain0044.fhrm, ScalpTrain0045.fhrm"
    },
-   "seconds": 14316
+   "seconds": 14316,
+   "secondStage": null
   },
   {
    "id": "DopMHRTrain0157",
@@ -122,7 +128,8 @@
     "belt": "DopMHRTrain0157.fhrm",
     "electrode": "ScalpTrain0049.fhrm"
    },
-   "seconds": 7725
+   "seconds": 7725,
+   "secondStage": 6445.75
   },
   {
    "id": "DopMHRTrain0158",
@@ -133,7 +140,8 @@
     "belt": "DopMHRTrain0158.fhrm",
     "electrode": "ScalpTrain0050.fhrm"
    },
-   "seconds": 3955
+   "seconds": 3955,
+   "secondStage": null
   },
   {
    "id": "DopMHRTrain0193",
@@ -144,7 +152,8 @@
     "belt": "DopMHRTrain0193.fhrm",
     "electrode": "ScalpTrain0094.fhrm"
    },
-   "seconds": 1951
+   "seconds": 1951,
+   "secondStage": 959.5
   },
   {
    "id": "DopMHRTrain0198",
@@ -155,7 +164,8 @@
     "belt": "DopMHRTrain0198.fhrm",
     "electrode": "ScalpTrain0098.fhrm"
    },
-   "seconds": 1988
+   "seconds": 1988,
+   "secondStage": 846.25
   },
   {
    "id": "DopMHRVal0032",
@@ -166,7 +176,8 @@
     "belt": "DopMHRVal0032.fhrm",
     "electrode": "ScalpVal0003.fhrm, ScalpVal0004.fhrm, ScalpVal0005.fhrm"
    },
-   "seconds": 14199
+   "seconds": 14199,
+   "secondStage": 12796.5
   }
  ]
 }

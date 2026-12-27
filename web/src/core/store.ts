@@ -11,6 +11,8 @@ export interface Clip {
   birth: string;
   source: { belt: string; electrode: string };
   seconds: number;
+  /** The second in which the second stage of labour begins, as the dataset notes it. Null where it says nothing. */ secondStage?:
+    number | null;
 }
 /** A recorded moment worth seeing, chosen by hand after the test. */
 export interface Case {
@@ -133,6 +135,32 @@ export class Store {
       a.catch(() => this.answers.delete(id));
     }
     return a;
+  }
+  private readonly copies = new Map<string, Promise<{ recording: Recording; readings: Reading[] }>>();
+  /** What the AI answers when sensors are taken away: the network that never saw this birth reads a copy in which they say nothing. */
+  without(
+    id: string,
+    gone: ('mother' | 'toco' | 'electrode')[],
+  ): Promise<{ recording: Recording; readings: Reading[] }> {
+    const key = [id, ...[...gone].sort()].join(' ');
+    let c = this.copies.get(key);
+    if (!c) {
+      c = this.recording(id).then(async (whole) => {
+        const recording = { ...whole };
+        for (const g of gone) recording[g] = new Float32Array(whole[g].length);
+        return {
+          recording,
+          readings: await this.timed(
+            recording,
+            async () => ({ recording, model: this.clip(id).model }),
+            true,
+          ),
+        };
+      });
+      this.copies.set(key, c);
+      c.catch(() => this.copies.delete(key));
+    }
+    return c;
   }
   /** The same for an opened file, by the network that learned from all public births. */
   read(recording: Recording): Promise<Reading[]> {

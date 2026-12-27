@@ -69,6 +69,20 @@ def expert_labels(mat: Path) -> dict[str, dict]:
     }
 
 
+def second_stage(mat: Path) -> dict[str, float]:
+    """The second in which the second stage of labour begins, for each recording that names one.
+
+    The dataset keeps it as a 1-based sample at 4 Hz: FHRMA.m turns minutes into minutes * 240 + 1 and marks everything from there on.
+    Who set it, and whether it means full dilation or the first push, the dataset does not say. A recording without a value has none here.
+    """
+    out = {}
+    for d in np.atleast_1d(scipy.io.loadmat(mat, squeeze_me=True)["DB"]):
+        a = np.asarray(d["Stage2_Start"])
+        if a.size == 1 and a.dtype.kind in "iuf":
+            out[str(d["filename"])] = (float(a) - 1) / HZ
+    return out
+
+
 def label_vector(entry: dict, n: int) -> np.ndarray:
     """-1 unlabelled, 0 the baby, 1 not the baby."""
     y = np.full(n, -1, np.int8)
