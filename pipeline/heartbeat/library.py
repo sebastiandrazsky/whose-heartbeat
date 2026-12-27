@@ -12,10 +12,11 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+import scipy.io
 
 from .dataset import FS, SPLITS, Second, aligned_electrode, belt_path, electrode_path, load
 from .export import SHIPPED, WEB, pack
-from .reader import HZ, runs, second_stage
+from .reader import HZ, runs
 from .train import saved
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -75,6 +76,20 @@ def excerpt(seconds: int = 1500) -> str:
     out = WEB / "test" / "fixtures" / "design-birth.fhrm"
     out.write_bytes(raw[:4] + raw[4 + a * HZ * 8 : 4 + (a + seconds) * HZ * 8])
     return f"{out.name}: birth {o.birth}, seconds {a} to {a + seconds} of {o.name}, at least {best[0]} right, wrong and silent seconds each"
+
+
+def second_stage(mat: Path) -> dict[str, float]:
+    """The second in which the second stage of labour begins, for each recording that names one.
+
+    The dataset keeps it as a 1-based sample at 4 Hz: FHRMA.m turns minutes into minutes * 240 + 1 and marks everything from there on.
+    Who set it, and whether it means full dilation or the first push, the dataset does not say. A recording without a value has none here.
+    """
+    out = {}
+    for d in np.atleast_1d(scipy.io.loadmat(mat, squeeze_me=True)["DB"]):
+        a = np.asarray(d["Stage2_Start"])
+        if a.size == 1 and a.dtype.kind in "iuf":
+            out[str(d["filename"])] = (float(a) - 1) / HZ
+    return out
 
 
 def build(out: Path) -> str:

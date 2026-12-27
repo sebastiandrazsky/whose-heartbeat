@@ -68,7 +68,7 @@ The electrode changes nothing, because it is never an input. Without the contrac
 
 ### The stage of labour
 
-The Lille data set notes for some recordings where the second stage of labour begins (`Stage2_Start` in the experts' annotations, counted in quarter seconds). For 8 of the 11 births of the demo it does, and the site shows it there ([`reader.py`](../pipeline/heartbeat/reader.py)). The data set does not say whether it means full dilation or the first push, so the site says *second stage* and no more. The AI is not told the stage. About the mother's health, her medicines and how the baby did, the public files say nothing, and neither does the site.
+The Lille data set notes for some recordings where the second stage of labour begins (`Stage2_Start` in the experts' annotations, counted in quarter seconds). For 8 of the 11 births of the demo it does, and the site shows it there ([`library.py`](../pipeline/heartbeat/library.py)). The data set does not say whether it means full dilation or the first push, so the site says *second stage* and no more. The AI is not told the stage. About the mother's health, her medicines and how the baby did, the public files say nothing, and neither does the site.
 
 ## What is new here
 

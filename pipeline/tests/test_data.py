@@ -5,7 +5,8 @@ import pytest
 
 from heartbeat.dataset import FS, SPLITS, belt_path, load, steady, truth_from_electrode
 from heartbeat.export import WEB
-from heartbeat.reader import drop_holds, label_vector, read, runs, second_stage
+from heartbeat.library import second_stage
+from heartbeat.reader import drop_holds, label_vector, read, runs
 
 needs_data = pytest.mark.skipif(not FS.exists(), reason="run `python -m heartbeat.fetch` first")
 
