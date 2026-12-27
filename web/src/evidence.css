@@ -25,11 +25,15 @@
 .claims {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 64px;
+  gap: 30px 64px;
   margin-top: 34px;
 }
 .evidence .claims section {
   margin: 0;
+}
+.claims section:last-child {
+  grid-column: 1 / -1;
+  max-width: 54em;
 }
 .claims h2 {
   max-width: 22em;

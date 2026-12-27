@@ -16,7 +16,7 @@ import { answered, boxes, spelled, stayed, without, type Guess } from './words';
 const many = (n: number) => n.toLocaleString('en-GB');
 /** What the page is about, for someone who has never heard of it: when, what goes wrong, why it matters, what the AI does. */
 const FINDS =
-    'During labour, a belt on the mother’s belly records the baby’s heartbeat (CTG). Sometimes it picks up hers instead, and a baby in trouble can look fine. After the birth, my AI marks the likely places.',
+    'During labour, a belt on the mother’s belly records the baby’s heartbeat (CTG). Sometimes it picks up hers instead, and a baby in trouble can look fine. After the birth, my AI marks where to look.',
   /** The one place that explains the word. Everywhere else the page says electrode. */
   BLUE = 'Blue is an electrode on the baby’s head. Most births have none, and my AI never saw it.',
   /** Beside a count like “29 of 31”, or it would be read as the usual result. */
@@ -660,7 +660,7 @@ export async function momentView(
       ? replyTo('baby')
       : took === 'baby'
         ? 'You found the baby. The monitor had not.'
-        : `The monitor took ${screen} for the baby’s heart.`;
+        : replyTo('neither');
   const replies = () =>
     searching
       ? (['mother', 'baby', null] as const).map(ending)

@@ -11,7 +11,7 @@ export interface Found {
 }
 
 /** What stands above the sensor until someone has moved it. */
-const SLIDE = 'Slide the sensor to the baby’s heart';
+const SLIDE = 'Slide the sensor to the other heart';
 
 /** Where the two hearts lie, from 0 under the breast to 1 above the thigh, and how far from there the sensor hears them. This is made up. What the sensor hears there is recorded. */
 const PLACE: Record<Heart, number> = { baby: 0.8, mother: 0.32 },

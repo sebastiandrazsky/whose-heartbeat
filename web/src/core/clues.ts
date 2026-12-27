@@ -7,7 +7,8 @@ export interface Break {
 }
 const SILENT = 2,
   JUMP = 15,
-  BEFORE = 20;
+  BEFORE = 20,
+  RISE = 15;
 
 /** The last break before a stretch, or else the first one inside it. Only the belt counts here, never the electrode or the AI. */
 export function brokeOff(s: Session, from: number, to: number): Break | null {
@@ -29,6 +30,21 @@ export function brokeOff(s: Session, from: number, to: number): Break | null {
     quiet = 0;
   }
   return found.filter((b) => b.at <= from + 5).at(-1) ?? found[0] ?? null;
+}
+
+/** The belt’s number rose by 15 beats or more and stayed there for 15 seconds or more, which is how the guideline defines an acceleration. */
+export function spedUp(s: Session, from: number, to: number): boolean {
+  const { belt } = s.recording;
+  let least = Infinity,
+    high = 0;
+  for (let i = Math.max(0, (from - BEFORE) * 4); i < Math.min(belt.length, to * 4); i++) {
+    const v = belt[i];
+    if (!(v > 0)) continue;
+    if (v < least) least = v;
+    if (v < least + JUMP) high = 0;
+    else if (++high >= RISE * 4) return true;
+  }
+  return false;
 }
 
 /** The stage of labour the recording notes for a second. The files of the visitor and some of the births say nothing about it. */

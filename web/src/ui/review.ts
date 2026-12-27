@@ -1,4 +1,4 @@
-import { brokeOff, stageAt } from '../core/clues';
+import { brokeOff, spedUp, stageAt } from '../core/clues';
 import {
   fits,
   LEAST,
@@ -718,7 +718,7 @@ export async function reviewView(
         h(
           'p',
           {},
-          'Feel the mother’s pulse while listening to the baby’s heart. Keep her pulse on the monitor. Check with ultrasound, or attach an electrode. Still unsure? Call an obstetrician or a senior midwife at once. ',
+          'Feel the mother’s pulse while listening to the baby’s heart. Keep her pulse on the monitor. Check with ultrasound, or attach an electrode, always with her pulse beside it: if the baby’s heart has stopped, the electrode can pick up hers. In the second stage of labour, tell the two hearts apart at least every five minutes. If that isn’t possible, speed up the birth. Still unsure, or no heartbeat found? Call an obstetrician or a senior midwife at once. ',
           h(
             'a',
             {
@@ -727,7 +727,7 @@ export async function reviewView(
             },
             'British guideline NG229',
           ),
-          ', 1.4.6 and 1.4.8. ',
+          ', 1.4.6, 1.4.8 and 1.4.35. ',
           h('a', { href: '#spot' }, 'Practise it'),
         ),
       ),
@@ -745,7 +745,9 @@ export async function reviewView(
           ? 'The mother’s sensor gave almost no number, so the two hearts could not be compared.'
           : `The number was within 10 beats of the mother’s pulse in ${c.near} of ${c.met} seconds.${c.near * 2 >= c.met ? '' : ' That speaks against a mix-up with hers.'}`,
         stageAt(m.from, began) === 'second' &&
-          'This was the second stage of labour. If the number speeds up there, it is most likely the mother’s pulse (NG229, 1.4.36).',
+          (spedUp(session, m.from, m.to)
+            ? 'The number sped up, in the second stage of labour. There the guideline takes this for most likely the mother’s pulse (NG229, 1.4.36).'
+            : 'This was the second stage of labour, when her heart is more easily mistaken for the baby’s (NG229, 1.4.7).'),
       ]
         .filter((t) => !!t)
         .map((t) => h('li', {}, t as string)),
@@ -1170,7 +1172,7 @@ export async function reviewView(
       h(
         'p',
         { class: 'intro' },
-        `${list.length ? `My AI lists ${many(list.length, 'moment')} to check, and you decide. ${deaf && blocks.filter((b) => b.state === 'open').length * 2 > blocks.length ? 'The mother’s sensor was mostly silent, so most boxes say “can’t tell”. ' : ''}` : 'The AI lists the moments it doubts. '}${electrode ? `The electrode can check ${Math.round(on / 60)} of ${minutes} minutes.` : 'This recording has no electrode.'}${began == null ? '' : ` The second stage of labour, the last part of the birth, began at ${clock(Math.round(began))}.`}`,
+        `${list.length ? `My AI lists ${many(list.length, 'moment')} to check, and you decide. ${deaf && blocks.filter((b) => b.state === 'open').length * 2 > blocks.length ? 'The mother’s sensor was mostly silent, so most boxes say “can’t tell”. ' : ''}` : 'The AI lists the moments it doubts. '}${electrode ? `The electrode can check ${Math.round(on / 60)} of ${minutes} minutes.` : 'This recording has no electrode.'}${began == null ? '' : ` The second stage of labour, up to the baby’s birth, began at ${clock(Math.round(began))}.`}`,
       ),
       h('div', { class: 'strip' }, whole.root),
       plot.root,

@@ -7,7 +7,7 @@
 | Mother's pulse, her sensor | The pulse from the mother's own sensor, in the same recording. |
 | Electrode | The sensor on the baby's head. It is attached during some births. The judge of every comparison, never an input. Professionals call it the fetal scalp electrode. |
 | Contractions | The third curve of the monitor, from a second sensor on the belly. Professionals call the sensor a tocodynamometer. |
-| Second stage of labour | The last part of the birth, as the data set notes it for 8 of the 11 births of the demo. The AI is not told. |
+| Second stage of labour | From the full opening of the cervix up to the baby's birth. The data set notes its beginning for 8 of the 11 births of the demo. The AI is not told. |
 | Mix-up | The screen follows the mother's heart and calls it the baby's. The electrode shows that a number is wrong, not why, so the texts say "most likely the mother". Professionals call it maternal heart rate artefact, or signal ambiguity. |
 | Wrong, right | A second in which screen and electrode are more than 20 beats apart, or less than 8. |
 | The AI, my AI | The small neural network of this project. The protocol calls it the model. |

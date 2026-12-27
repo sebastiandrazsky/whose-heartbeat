@@ -41,15 +41,17 @@ These births and moments were picked by hand. They show how the tool works and a
 
 ### The practice births
 
-On [Spot it yourself](https://sebastiandrazsky.github.io/whose-heartbeat/#spot) a visitor learns three clues on the birth of the first page and uses them on other births. The clues are for people, and [their sources](SOURCES.md#the-clues-and-what-staff-do) are guidelines and the paper from Lille. I chose the births by hand, after the test, because each needs another clue. They are examples to practise on, not a test, and no result comes from them.
+On [Spot it yourself](https://sebastiandrazsky.github.io/whose-heartbeat/#spot) a visitor learns three clues on the birth of the first page and uses them on other births. The clues are for people, and [their sources](SOURCES.md#the-clues-and-what-staff-do) are guidelines and the paper from Lille. I chose the births by hand, after the test, because each teaches something else. They are examples to practise on, not a test, and no result comes from them.
 
 | Shown | Shaded part | The electrode says | My AI flagged | The simulated alarm rang in |
 |---|---|---|---|---|
 | Birth 7, the lesson | 31 seconds from 1:59:04 | not the baby | 29 | 3 |
 | Birth 10 | 39 seconds from 15:42 | not the baby | 37 | 30 |
 | Birth 2 | 40 seconds from 39:40 | the baby, and slow | 0 | 0 |
-| Birth 9 | 32 seconds from 21:26 | not the baby | 10, and unsure in 16 | 0 |
+| Birth 9 | 32 seconds from 21:26 | a wrong number, and whose heart it was stays open | 10, and unsure in 16 | 0 |
 | Birth 1 | 97 seconds from 2:50:18 | nothing, it had been silent for ten minutes | 94 | 38 |
+
+**Birth 9 is the hard one.** At 21:53 the screen said 149 and the baby's heart was at 75, so the number was wrong. It can be the mother's pulse, which had last been at 116. It can also be the baby's slow heart counted twice: in the 27 seconds with both numbers the screen showed about 2.1 times the electrode's number. The mother's sensor gave an impossible 240 or nothing, so nothing settles it. *The mother's* and *I can't tell* both count as right.
 
 [A test](../web/test/spot.test.ts) reads these births again and compares every count.
 
@@ -64,11 +66,15 @@ A neural network can't name its reasons. But one can take an input away and see 
 | The contractions | 10 | 21 | 3 |
 | The mother's pulse | 0 | 31 | 0 |
 
-The electrode changes nothing, because it is never an input. Without the contractions the AI flags a third as much, so here they mattered. Without her pulse a rule of mine takes over: once her sensor has been silent for 60 seconds, a flag counts only as *unsure* ([*possibly not the baby*](#what-it-says)). This holds for this half minute. Over many births the contractions [brought no measurable gain](#scope).
+The electrode changes nothing, because it is never an input. So my AI can also read births without one.
+
+Without her pulse the network itself still suspects 30 of the 31 seconds. Then a rule of mine takes over: once her sensor has been silent for 60 seconds, a flag counts only as *unsure* ([*possibly not the baby*](#what-it-says)).
+
+Without the contractions the AI flags a third as much. That holds for this half minute, which I chose. Over the 25 births I built it with, the contractions [brought no measurable gain](PROTOCOL.md#after-the-locked-test).
 
 ### The stage of labour
 
-The Lille data set notes for some recordings where the second stage of labour begins (`Stage2_Start` in the experts' annotations, counted in quarter seconds). For 8 of the 11 births of the demo it does, and the site shows it there ([`library.py`](../pipeline/heartbeat/library.py)). The data set does not say whether it means full dilation or the first push, so the site says *second stage* and no more. The AI is not told the stage. About the mother's health, her medicines and how the baby did, the public files say nothing, and neither does the site.
+The Lille data set notes for some recordings where the second stage of labour begins (`Stage2_Start` in the experts' annotations, counted in quarter seconds). For 8 of the 11 births of the demo it does, and the site shows it there ([`library.py`](../pipeline/heartbeat/library.py)). The second stage runs from the full opening of the cervix up to the baby's birth. The data set does not say whether its mark means the full opening or the first push, so the site only says when the stage began. The AI is not told the stage. About the mother's health, her medicines and how the baby did, the public files say nothing, and neither does the site.
 
 ## What is new here
 

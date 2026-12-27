@@ -324,7 +324,7 @@ export async function resultsView(
         h(
           'p',
           { class: 'lede' },
-          `Tested once, on ${r.births} birth recordings it had never seen. The judge was a sensor on the baby’s head (electrode). For ${Math.round(same.wrong_minutes)} minutes the monitor did not show the baby’s heart rate.`,
+          `Tested once, on ${r.births} birth recordings it had never seen. A sensor on the baby’s head (electrode) showed what was true. For ${Math.round(same.wrong_minutes)} minutes the monitor did not show the baby’s heart rate.`,
         ),
       ),
       allWrong(r),
@@ -340,7 +340,7 @@ export async function resultsView(
             `By mistake it flags about ${Math.round(same.false_flag * 60)} seconds in every minute the monitor was right.`,
           ),
           p(
-            `That is ${one(same.false_flag)} of the correct seconds, and the simulated alarm flagged just as many. In the review a person gets a list of moments to check. There I count something else: in how many the monitor really was wrong. It was ${listed.all.real} of the ${listed.all.checked} the electrode could check, ${roughly(listed.all)}.`,
+            `That is ${one(same.false_flag)}, as many as the simulated alarm. On this site my AI is set to ask more often: it finds ${pct(m.caught)}, flags ${one(m.false_flag)} by mistake and says “can’t tell” in ${pct(m.right_doubted)}. The electrode could check ${listed.all.checked} moments of its list: ${listed.all.real} were real, ${roughly(listed.all)}.`,
           ),
         ),
         h(
@@ -349,17 +349,25 @@ export async function resultsView(
           h(
             'h2',
             {},
-            `It struggles where little was wrong: there only ${calm.real} of ${calm.checked} checked moments were real.`,
+            `Where the monitor was almost always right, most of my AI’s hints were false: ${calm.checked - calm.real} of ${calm.checked}.`,
           ),
           p(
-            `That is ${roughly(calm)}, in the ${calm.births} births with ${least} of the checked time wrong. In the other ${rest.births} births it was ${rest.real} of ${rest.checked}. False hints are why it is made for looking back at a recording, where each costs a minute, and not yet as a live alarm, where false alarms get ignored. A person decides at every mark.`,
+            `These are the ${calm.births} births with ${least} of the checked time wrong. In the others ${rest.real} of ${rest.checked} were real. So it looks back at a recording, where a person has time to check each hint, and is not yet a live alarm.`,
+          ),
+        ),
+        h(
+          'section',
+          {},
+          h('h2', {}, 'When the two hearts beat at different speeds, the alarm is almost never wrong.'),
+          p(
+            `${pct(recorded['locked births'].false_alarms_with_both_hearts_alike)} of its false flags are seconds in which both hearts beat almost equally fast. Without those it finds ${pct(clear.alarm_caught)} with ${clear.alarm_false_seconds} false seconds, and my AI needs ${clear.model_false_seconds_for_as_much} for as much. The strength of my AI is finding more: ${pct(clear.model_caught_at_one_percent)} at 1% false flags.`,
           ),
         ),
       ),
       h(
         'p',
         { class: 'under' },
-        `Wrong means more than 20 beats a minute away from the electrode. The simulated alarm does what such monitors can do: it rings when the mother’s and the baby’s number are almost the same. On this site my AI is set to ask more often than in this comparison: it finds ${pct(m.caught)} of the wrong seconds, flags ${one(m.false_flag)} of the correct ones by mistake and says “can’t tell” in ${pct(m.right_doubted)}. `,
+        `Wrong means more than 20 beats a minute away from the electrode. The simulated alarm does what such monitors can do: it rings when the mother’s and the baby’s number are almost the same. My AI is my own small neural network, trained from scratch on about 700 recordings. It runs in this browser and is no language model. `,
         toPart('few', 'How the result differs from birth to birth'),
         '.',
       ),
@@ -620,7 +628,7 @@ export async function resultsView(
 
           fold(
             'marks',
-            `${of(ours.look)} boxes my AI marked “look again” held 15 or more wrong seconds. For the alarm it was ${of(theirs.look)}`,
+            `On the ${extra.births} births I built it with, ${of(ours.look)} boxes my AI marked “look again” held 15 or more wrong seconds. For the alarm it was ${of(theirs.look)}`,
             p(
               `On the ${extra.births} design births the electrode could check ${ours.look.blocks + ours.open.blocks + ours.clear.blocks} boxes of five minutes. This many of them held 15 or more wrong seconds in total:`,
             ),

@@ -10,13 +10,13 @@ On 27 December 2026 a medical doctor who works outside obstetrics went through t
 | Contractions, the mother's pulse and the stage of labour in the examples | All three are shown. The stage stands only where the data set notes it, in 8 of the 11 births | [An example](https://sebastiandrazsky.github.io/whose-heartbeat/#moment?case=3) |
 | How to recognise a mix-up, and what to do then | Three clues, three births to practise on, and hints with the British guideline after each decision of a review | [Spot it yourself](https://sebastiandrazsky.github.io/whose-heartbeat/#spot), [code](../web/src/core/clues.ts) |
 | What the AI goes by, in simple words | The page says that a network can't name its reasons, and lets you take a sensor away | [Take a sensor away](https://sebastiandrazsky.github.io/whose-heartbeat/#spot?step=5) |
-| An Evidence page too full to read, with the false hints far down | Three statements at the top. One says that only 7 of 32 checked moments were real where little was wrong | [Evidence](https://sebastiandrazsky.github.io/whose-heartbeat/#evidence), [code](../web/src/ui/results.ts) |
+| An Evidence page too full to read, with the false hints far down | Short statements at the top. One says how many hints were false where the monitor was almost always right: 25 of 32 | [Evidence](https://sebastiandrazsky.github.io/whose-heartbeat/#evidence), [code](../web/src/ui/results.ts) |
 
 ## The opening, before and after
 
 **Before:** A birth monitor can show the mother's heart as the baby's. My AI marks where to look afterwards. This birth is real.
 
-**After:** During labour, a belt on the mother's belly records the baby's heartbeat (CTG). Sometimes it picks up hers instead, and a baby in trouble can look fine. After the birth, my AI marks the likely places.
+**After:** During labour, a belt on the mother's belly records the baby's heartbeat (CTG). Sometimes it picks up hers instead, and a baby in trouble can look fine. After the birth, my AI marks where to look.
 
 ## What this feedback is
 

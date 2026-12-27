@@ -425,3 +425,11 @@
     margin-top: -150px;
   }
 }
+
+/* the two numbers on the match page, on a narrow screen */
+text.halo {
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}

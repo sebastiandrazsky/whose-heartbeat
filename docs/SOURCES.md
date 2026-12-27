@@ -25,16 +25,18 @@ How each row was checked, on 24, 26 and 27 December 2026:
 
 ## The clues, and what staff do
 
-They stand on *Spot it yourself* and under each decided moment of a review.
+They stand on *Spot it yourself* and under each decided moment of a review. The British guideline is NG229 of NICE, in the version its page calls last updated on 25 March 2026.
 
 | Statement | Where it stands | Checked |
 |---|---|---|
 | Between two hearts the line mostly has a gap or a jump | [Boudet et al., 2022](https://doi.org/10.3390/bios12090691), Appendix A | full text |
 | If the belt has found the mother, its line runs roughly along her pulse. The two can also meet by chance | same, Appendix A and Introduction | full text |
 | A mother's heart typically speeds up with a contraction, a baby's more often slows down. Accelerations with contractions suggest that the mother is being recorded | [FIGO guideline, 2015](https://doi.org/10.1016/j.ijgo.2015.06.020), 4.1.3, and Boudet et al., Appendix A | full text |
-| In the second stage of labour, accelerations are most likely the mother's pulse | [NICE guideline NG229](https://www.nice.org.uk/guidance/ng229/chapter/Recommendations#use-of-cardiotocography-for-monitoring-during-labour), 1.4.36 | full text |
-| In doubt: listen with a Pinard stethoscope, look with ultrasound, record her pulse all the time, attach an electrode, or feel her pulse while listening | same, 1.4.6 | full text |
-| Still in doubt: an obstetrician or senior midwife reviews it urgently | same, 1.4.8 | full text |
+| In the second stage of labour, accelerations are most likely the mother's pulse. The review says so only where the number rose by 15 beats or more for 15 seconds or more, which is how the guideline defines an acceleration | [NICE guideline NG229](https://www.nice.org.uk/guidance/ng229/chapter/Recommendations#use-of-cardiotocography-for-monitoring-during-labour), 1.4.36 | full text |
+| In the second stage of labour it is easier to take the mother's heart for the baby's | same, 1.4.7 | full text |
+| In doubt: listen with a Pinard stethoscope, look with ultrasound, record her pulse all the time, attach an electrode, or feel her pulse while listening. An electrode always together with her pulse, because it may pick up hers if the baby's heart has stopped | same, 1.4.6 | full text |
+| In the second stage of labour: tell the two hearts apart at least every five minutes. If they may be confused, consider an electrode. If that can't be done, speed up the birth | same, 1.4.35 | full text |
+| Still in doubt, or no heartbeat of the baby found: an obstetrician or senior midwife reviews it urgently | same, 1.4.8 | full text |
 | Many practitioners seem not to know some of these signs | Boudet et al., Introduction | full text |
 
 ## Births and monitors
