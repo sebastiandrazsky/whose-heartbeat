@@ -61,10 +61,12 @@
   ]
  },
  {
-  "as": "In the test, with the settings of the demo, it asked in {%}% of the seconds in which a baby's heart was slow and the screen showed it, as often as the alarm rang ({%}%).",
+  "as": "In the test, with the settings of the demo, it suspected the mother in {%}% of the seconds in which a baby's heart was slow and the screen showed it, as often as the alarm rang ({%}%). In another {%}% it said \"can't tell\", and {%}% passed without a question.",
   "from": [
    "test/all/rates/This model/slow_baby_flagged",
-   "test/all/rates/Simulated monitor alarm/slow_baby_flagged"
+   "test/all/rates/Simulated monitor alarm/slow_baby_flagged",
+   "slow_hearts/locked births/This model/cannot_tell",
+   "slow_hearts/locked births/This model/passed"
   ],
   "in": [
    "README.md"
@@ -688,10 +690,12 @@
   ]
  },
  {
-  "as": "**Slow hearts.** When a baby's heart really was under 110 and the screen said so, the AI suspected the mother in {%}% of the seconds, as often as the alarm ({%}%). At equally many false flags it was {.%}% against {.%}% on the 50 test births, but {.%}% against {.%}% on the 25 design births, so this is no advantage to rely on. So under 110 it asks whose number it is and never says \"not the baby\".",
+  "as": "**Slow hearts.** When a baby's heart really was under 110 and the screen said so, the AI suspected the mother in {%}% of the seconds, as often as the alarm ({%}%), said \"can't tell\" in {%}% and let {%}% pass without a question ([results/slow_hearts.json](../results/slow_hearts.json)). At equally many false flags it was {.%}% against {.%}% on the 50 test births, but {.%}% against {.%}% on the 25 design births, so this is no advantage to rely on. So under 110 it asks whose number it is and never says \"not the baby\".",
   "from": [
    "test/all/rates/This model/slow_baby_flagged",
    "test/all/rates/Simulated monitor alarm/slow_baby_flagged",
+   "slow_hearts/locked births/This model/cannot_tell",
+   "slow_hearts/locked births/This model/passed",
    "test/same_false_flags/0/slow_baby_flagged",
    "test/all/rates/Simulated monitor alarm/slow_baby_flagged",
    "dev/same_false_flags/0/slow_baby_flagged",
@@ -1021,7 +1025,7 @@
   ]
  },
  {
-  "as": "without it the network finds {%}% of the wrong seconds instead of {%}%, without the contractions {%}%",
+  "as": "without it the network finds {%}% of the wrong seconds instead of {%}%. The contractions hardly matter ({%}% without them)",
   "from": [
    "sensors/design births/without mother/found",
    "sensors/design births/everything/found",

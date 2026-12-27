@@ -140,7 +140,7 @@ In the first row the two are 18 to 38 points apart when the births are drawn aga
 
 **It asks for a second look instead.** With the same settings the AI flagged 6.0% of the correct seconds by mistake and said "can't tell" in 28%, mostly while the mother's sensor was silent. The alarm flagged 3.3%, and its reminder came up in another 22%.
 
-**Slow hearts.** When a baby's heart really was under 110 and the screen said so, the AI suspected the mother in 11% of the seconds, as often as the alarm (11%). At equally many false flags it was 5.5% against 11.0% on the 50 test births, but 10.3% against 10.6% on the 25 design births, so this is no advantage to rely on. So under 110 it asks whose number it is and never says "not the baby".
+**Slow hearts.** When a baby's heart really was under 110 and the screen said so, the AI suspected the mother in 11% of the seconds, as often as the alarm (11%), said "can't tell" in 51% and let 38% pass without a question ([results/slow_hearts.json](../results/slow_hearts.json)). At equally many false flags it was 5.5% against 11.0% on the 50 test births, but 10.3% against 10.6% on the 25 design births, so this is no advantage to rely on. So under 110 it asks whose number it is and never says "not the baby".
 
 ### Could it warn during a birth?
 

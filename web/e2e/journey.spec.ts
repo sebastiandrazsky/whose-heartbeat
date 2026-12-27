@@ -1430,8 +1430,22 @@ test('every case tells the truth about its second, and no words overlap', async 
         return Math.min(
           Math.abs(box('.art .band').top - box('.usual').bottom),
           Math.abs(box('.usual').top - box('.art .band').bottom),
+          Math.abs(box('.usual').top - box('.art .band').top),
+          Math.abs(box('.usual').bottom - box('.art .band').bottom),
         );
       });
+      // And it never covers a part of the monitor's line: that would look like a break in it.
+      const covered = await page.evaluate(() => {
+        const l = document.querySelector('.usual')!.getBoundingClientRect(),
+          e = document.querySelector<SVGPathElement>('.art path.screen')!,
+          m = e.getScreenCTM()!;
+        for (let k = 0; k < e.getTotalLength(); k++) {
+          const p = e.getPointAtLength(k).matrixTransform(m);
+          if (p.x > l.left && p.x < l.right && p.y > l.top + 2 && p.y < l.bottom - 2) return true;
+        }
+        return false;
+      });
+      expect.soft(covered, `${c.clip}: line under the label at ${width} by ${height}`).toBe(false);
       expect.soft(gap, `${c.clip}: label at ${width} by ${height}`).toBeLessThan(6);
     }
   }
@@ -2198,7 +2212,7 @@ test(
     await page.goto('/#review?birth=DopMHRTrain0130&at=1170');
     await expect(asks(page)).toBeVisible();
     await page.keyboard.press('m');
-    await expect(page.getByText('Still to decide')).toBeVisible();
+    await expect(page.getByText('Still to decide', { exact: true })).toBeVisible();
     const [label, edge] = await page.evaluate(() =>
       ['.usual', '.art rect.later'].map((e) => document.querySelector(e)!.getBoundingClientRect().toJSON()),
     );
@@ -2830,7 +2844,7 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
   await expect(page.locator('.claims p')).toHaveText([
     `That is ${share(same.false_flag)}, as many as the simulated alarm. On this site my AI is set to ask more often: it finds ${whole(all.rates[ai].caught)}, flags ${share(all.rates[ai].false_flag)} by mistake and says “can’t tell” in ${whole(all.rates[ai].right_doubted)}. The electrode could check ${every50.checked} moments of its list: ${every50.real} were real, about two in three.`,
     `These are the ${quiet.births} births with under 5% of the checked time wrong. In the others ${every50.real - quiet.real} of ${every50.checked - quiet.checked} were real. So it looks back, where a person has time to check each hint, and is not yet a live alarm.`,
-    '97% of its false flags are seconds when both hearts beat almost equally fast. Without those it finds 31% with 33 false seconds, my AI needs 170. At 1% false flags my AI finds 49%, with them 30%.',
+    '97% of its false flags are seconds when both hearts beat almost equally fast. Leave those out, and it finds its 31% with 33 false seconds. My AI needs 170 to find as much.',
   ]);
   // The fractions in words are the nearest ones, and no birth was counted twice or left out of "the other births".
   expect(Math.abs(every50.real / every50.checked - 2 / 3)).toBeLessThan(0.05);
@@ -2918,7 +2932,7 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
     `Five flagged seconds in a row, in the finished recording. If the wrong stretch is shorter than ${came.shortest_delay_s} seconds, my AI’s answer comes after its end.`,
   );
   await expect(page.locator('#part-low')).toContainText(
-    'With the settings of this site my AI suspected the mother in 11% of those seconds, the alarm in 11%.',
+    'With the settings of this site my AI suspected the mother in 11% of those seconds, the alarm in 11%. In another 51% it said “can’t tell”, and 38% passed without a question.',
   );
   await expect(page.locator('#part-low')).toContainText(
     `Both raised equally many false flags. These numbers are the hardest to see, and they make up ${pct(high.share_of_all_the_model_caught)} of everything my AI found. ${pct(low.share_of_wrong)} of the wrong seconds showed a low number instead, under 110. Of those my AI found ${pct(low.model_caught)}, the alarm ${pct(low.alarm_caught)}.`,

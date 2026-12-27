@@ -135,7 +135,15 @@ test('a break in the line counts only when the belt comes back at another number
   expect(brokeOff(made([...row(130, 30), ...row(0, 4), ...row(100, 30)]), 34, 60)).toEqual({
     at: 30,
     jump: -30,
+    quiet: 4,
   });
+  // A silence that began long before the stretch counts from the last number the belt gave.
+  expect(brokeOff(made([...row(133, 30), ...row(0, 33), ...row(175, 30)]), 63, 90)).toEqual({
+    at: 30,
+    jump: 42,
+    quiet: 33,
+  });
+  expect(brokeOff(made([...row(0, 60), ...row(100, 30)]), 60, 90)).toBeNull();
   expect(brokeOff(made([...row(130, 30), ...row(0, 4), ...row(125, 30)]), 34, 60)).toBeNull();
   expect(brokeOff(made([...row(130, 30), ...row(0, 1), ...row(90, 30)]), 31, 60)).toBeNull();
 });

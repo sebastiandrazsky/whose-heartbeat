@@ -1,0 +1,59 @@
+{
+ "what": "Counted after the locked test, outside the plan: the answers in the seconds in which the baby's heart was under 110 and the screen said so. The same frozen networks and thresholds, nothing set or changed.",
+ "counted_at": "2026-12-27T15:31:59+00:00",
+ "revision": "e996aca252462e52f4506b08484b9582674db49e",
+ "design births": {
+  "seconds": 3778,
+  "Simulated monitor alarm": {
+   "flagged_seconds": 402,
+   "cannot_tell_seconds": 0,
+   "passed_seconds": 3376,
+   "flagged": 0.10640550555849657,
+   "cannot_tell": 0.0,
+   "passed": 0.8935944944415034
+  },
+  "Simulated alarm plus 'her sensor is off' reminder": {
+   "flagged_seconds": 402,
+   "cannot_tell_seconds": 727,
+   "passed_seconds": 2649,
+   "flagged": 0.10640550555849657,
+   "cannot_tell": 0.19242985706723134,
+   "passed": 0.7011646373742721
+  },
+  "This model": {
+   "flagged_seconds": 550,
+   "cannot_tell_seconds": 1324,
+   "passed_seconds": 1904,
+   "flagged": 0.1455796717840127,
+   "cannot_tell": 0.35044997353096874,
+   "passed": 0.5039703546850185
+  }
+ },
+ "locked births": {
+  "seconds": 5464,
+  "Simulated monitor alarm": {
+   "flagged_seconds": 602,
+   "cannot_tell_seconds": 0,
+   "passed_seconds": 4862,
+   "flagged": 0.11017569546120058,
+   "cannot_tell": 0.0,
+   "passed": 0.8898243045387995
+  },
+  "Simulated alarm plus 'her sensor is off' reminder": {
+   "flagged_seconds": 602,
+   "cannot_tell_seconds": 1698,
+   "passed_seconds": 3164,
+   "flagged": 0.11017569546120058,
+   "cannot_tell": 0.31076134699853586,
+   "passed": 0.5790629575402635
+  },
+  "This model": {
+   "flagged_seconds": 622,
+   "cannot_tell_seconds": 2769,
+   "passed_seconds": 2073,
+   "flagged": 0.11383601756954612,
+   "cannot_tell": 0.5067715959004392,
+   "passed": 0.3793923865300146
+  }
+ }
+}

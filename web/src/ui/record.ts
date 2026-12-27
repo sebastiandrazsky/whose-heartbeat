@@ -148,8 +148,8 @@ export class Sheet {
 
 const ALL = ['look', 'open', 'clear'] as const,
   MEANS: Record<State, string> = {
-    look: 'For 15 seconds or more in total, the AI doubted the number: likely not the baby, or a low number that may be the mother’s pulse or a slow heart of the baby. Or a moment on the list reaches into it.',
-    open: 'Too little to judge by, mostly because the mother’s sensor gave no number. A pulse taken by hand is not in the recording.',
+    look: 'For 15 seconds or more in total, the AI doubted the number: likely not the baby, or a low number that may be the mother’s pulse or a slow heart of the baby. Or a moment on the list, found while the mother’s sensor was working, reaches into it.',
+    open: 'Too little to judge by, mostly because the mother’s sensor gave no number. A pulse taken by hand is not in the recording. A moment on the list that was found without her sensor can lie here too.',
     clear:
       'For a minute or more in total there was enough to judge by, the AI flagged fewer than 15 seconds while the mother’s sensor was working, and no moment on the list reaches into it. This is not a check of the baby’s health.',
   };

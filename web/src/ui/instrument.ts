@@ -382,11 +382,12 @@ export class Instrument {
       last = words ? this.view.at + 1 : this.end,
       a = Math.floor(this.frame.from) * 4,
       over = Math.max(0, y160 - (narrow ? 21 : 23)),
-      foot = 110 - (24 * 50) / (y110 - y160),
+      beats = (y: number) => 160 - ((y - y160) * 50) / (y110 - y160),
       crosses = (label: string, top: number) => {
         text(this.band, label);
         const z = Math.ceil(Math.min(last, this.frame.from + (this.band.offsetWidth * this.span) / plot)) * 4,
-          [low, high] = top === over ? [162, 999] : [foot, 109];
+          [low, high] =
+            top === over ? [162, 999] : [beats(top + 22), Math.min(beats(top), top > y110 ? 109 : 999)];
         // The first page looks at the electrode too, before it is shown: the label must not move with the answer.
         return [r.belt, r.electrode, r.mother].some((l) =>
           l
@@ -400,6 +401,8 @@ export class Instrument {
       ];
     if (!narrow) places.push([this.usual, y110 + 2]);
     if (narrow || !words) places.push([this.brief(), y110 + 2]);
+    // Beside a sentence it may also stand inside the band, at its foot or at its head.
+    if (words) places.push([this.brief(), y110 - 23], [this.brief(), y160 + 1]);
     const free = places.find(([label, top]) => !crosses(label, top));
     this.crossed = !free;
     this.band.style.visibility = !free && !words ? 'hidden' : '';
@@ -427,7 +430,7 @@ export class Instrument {
     put(this.tocoArea, { d: d && `${d}V${floor}H${left}Z` });
     put(this.tocoEdge, { d }); // inside a shaded moment the area alone can hardly be seen
     if (d) {
-      const e = h('span', { class: 'rate low' }, 'Contractions');
+      const e = h('span', { class: 'rate low' }, width < 380 ? 'Contract.' : 'Contractions');
       e.style.left = `${left}px`;
       e.style.top = `${floor + 2}px`;
       this.marks.append(e);
@@ -567,14 +570,17 @@ export class Instrument {
       }
       if (settled && v.words === 'sentence')
         for (const l of this.labels)
-          if (l.at >= v.from && (!narrow || l.who !== 'mother'))
-            svg(
+          if (l.at >= v.from && (!narrow || l.who !== 'mother')) {
+            const e = svg(
               'text',
               narrow
                 ? { class: `curve ${l.who}`, x: cx - 7, y: this.Y(l.rate), 'text-anchor': 'end' }
                 : { class: `curve ${l.who}`, x: this.X(l.at), y: this.Y(l.rate) },
               this.tracks,
-            ).textContent = l.name;
+            );
+            e.textContent = l.name;
+            if (!narrow && l.who !== 'screen') this.unveil(e, l, y0 - 33);
+          }
       for (const [p, q] of later) {
         const w = this.X(q) - this.X(p);
         svg(
@@ -637,6 +643,22 @@ export class Instrument {
     return a > from
       ? [`${n} seconds`, `${n} s`]
       : [`the first ${n} seconds`, `first ${n} seconds`, `first ${n} s`, `${n} s`];
+  }
+  /** In a low window a name would lie on its own curve. Then it moves down until it is clear of it, and where the marks begin before that, it stands above the curve. */
+  private unveil(e: SVGTextElement, l: Label, floor: number): void {
+    const baby = l.who === 'baby',
+      line = this.session.recording[baby ? 'electrode' : 'mother'],
+      half = baby ? 4 : 1.5,
+      size = parseFloat(getComputedStyle(e).fontSize),
+      start = this.X(l.at) - half,
+      end = start + e.getComputedTextLength() + 2 * half,
+      first = this.view.from * 4,
+      own = [...line.subarray(first, (this.view.at + 1) * 4)].flatMap((v, k) => {
+        const x = this.X((first + k) / 4);
+        return v > 0 && x > start && x < end ? [this.Y(v)] : [];
+      }),
+      foot = Math.max(this.Y(l.rate), Math.max(...own) + half + size * 0.74 + 1.5);
+    if (own.length) put(e, { y: foot > floor ? Math.min(...own) - half - 3 : foot });
   }
   /** On a small phone the line with the mother's numbers finds no place beside the chart. Then her curve carries its name itself, at the first place below it where nothing else is drawn: under its end, or further left. */
   private nameHers(cx: number): void {
@@ -746,7 +768,12 @@ export class Instrument {
         this.bandTop < this.Y(160) && above < this.bandTop && this.box.left + this.band.offsetWidth - 5 > nx;
     text(this.band, this.usual);
     if (hits()) text(this.band, this.brief());
-    move(this.band, this.box.left, hits() ? Math.max(0, above) : this.bandTop);
+    if (this.crossed) {
+      // No place beside the lines is free. Then it stands at the right end of the band, where no line is drawn.
+      text(this.band, this.brief());
+      const at = this.root.clientWidth - 8 - this.band.offsetWidth;
+      move(this.band, at, nx + nw + 6 > at ? Math.max(0, Math.min(this.bandTop, above)) : this.bandTop);
+    } else move(this.band, this.box.left, hits() ? Math.max(0, above) : this.bandTop);
     if (narrow) {
       const first = base + line * 1.3;
       sit(s.claim, px, first + ease * (y1 - base), phrase);
@@ -843,11 +870,15 @@ export class Instrument {
     else if (gap && beside + s.mother.offsetWidth < this.root.clientWidth - 8)
       sit(s.mother, beside, low, small);
     else {
-      // In a low window nothing is free under the baby's number. The sentence above the chart names the mother.
+      // In a low window nothing may be free under the baby's number.
       const foot = Math.min(low, last);
       gap = false;
-      if (foot - small * 0.8 < y1 + phrase * 0.26) s.mother.style.opacity = '0';
-      else sit(s.mother, px, foot, small);
+      // Without room below, her pulse stands beside the monitor's number, which it explains.
+      const right = nx + nw + size * 0.14 + s.says.offsetWidth + small * 1.6;
+      if (foot - small * 0.8 >= y1 + phrase * 0.26) sit(s.mother, px, foot, small);
+      else if (right + s.mother.offsetWidth < this.root.clientWidth - 8)
+        sit(s.mother, right, clear(base, true), small);
+      else s.mother.style.opacity = '0';
     }
     if (gap) sit(s.gap, px, low, small);
     else s.gap.style.opacity = '0';
