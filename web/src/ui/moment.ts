@@ -1,9 +1,10 @@
+import { stageAt } from '../core/clues';
 import { HOLD_SECONDS, lastNumber } from '../core/recording';
 import { Session, type Instant } from '../core/session';
 import type { Case, Store } from '../core/store';
 import { calm, h, run } from './dom';
 import { find, type Found } from './find';
-import { hedged, Instrument, RIGHT } from './instrument';
+import { hedged, Instrument, RIGHT, type Label } from './instrument';
 import { carried, showed, wasShown } from './kept';
 import { Player } from './player';
 import { clock, linePath, type Frame } from './plot';
@@ -13,11 +14,11 @@ import { Whole } from './whole';
 import { answered, boxes, spelled, stayed, without, type Guess } from './words';
 
 const many = (n: number) => n.toLocaleString('en-GB');
-/** What the page is about, in the words of someone who has never heard of it. */
+/** What the page is about, for someone who has never heard of it: when, what goes wrong, why it matters, what the AI does. */
 const FINDS =
-    'A birth monitor can show the mother’s heart as the baby’s. My AI marks where to look afterwards.',
+    'During labour, a belt on the mother’s belly records the baby’s heartbeat (CTG). Sometimes it picks up hers instead, and a baby in trouble can look fine. After the birth, my AI marks the likely places.',
   /** The one place that explains the word. Everywhere else the page says electrode. */
-  BLUE = 'Blue is the sensor on the baby’s head (electrode). My AI never saw it.',
+  BLUE = 'Blue is an electrode on the baby’s head. Most births have none, and my AI never saw it.',
   /** Beside a count like “29 of 31”, or it would be read as the usual result. */
   PICKED = 'I chose this moment.',
   HEAD = 'Now the sensor on the baby’s head answers.';
@@ -44,6 +45,15 @@ function sketch(belt: Float32Array, at: number): SVGSVGElement {
   art.append(line);
   return art;
 }
+
+/** Where on the chart each curve carries its name: a second and a rate at which nothing else runs. */
+const LABELS: Record<string, Label[]> = {
+  DopMHRTrain0157: [
+    { who: 'screen', name: 'Monitor', at: 7146, rate: 152 },
+    { who: 'baby', name: 'Baby', at: 7147, rate: 49 },
+    { who: 'mother', name: 'Mother’s pulse', at: 7101, rate: 86 },
+  ],
+};
 
 /** What else the numbers around a moment show, as a heading and its text. For the first one: is 61 real, and was it the mother? A number in the text is a second of the recording, and leads there. */
 const LOOK_CLOSER: Record<string, { before: [string, string]; twice: [string, ...(string | number)[]] }> = {
@@ -228,6 +238,7 @@ export async function momentView(
 
   // Without a case in the address, the visitor holds the sensor first, and most likely makes the monitor's mistake.
   const searching = !asked.has('case') && !asked.has('shown');
+  const labour = stageAt(c.at, clip.secondStage);
   let found: Found | null = null,
     unread = 'My AI is still getting ready.';
   const caption = h('p', { class: 'caption', role: 'status' }),
@@ -256,8 +267,12 @@ export async function momentView(
         return twin.offsetHeight;
       };
     caption.before(twin);
+    task.style.minHeight = '0';
+    const opening = task.isConnected ? task.offsetHeight : 0;
+    task.style.minHeight = '';
     const most = Math.max(
       room,
+      opening,
       ...replies().flatMap((r) =>
         [0, n.seconds].map((flagged) => tall(told(r, { ...n, flagged, unsure: 0 }), 'did')),
       ),
@@ -271,7 +286,7 @@ export async function momentView(
   if (!searching)
     caption.append(
       index
-        ? `${c.name.replace(/^./, (x) => x.toUpperCase())}. A real birth, ${long(c.at)} into the recording.`
+        ? `${c.name.replace(/^./, (x) => x.toUpperCase())}. A real birth, ${long(c.at)} into the recording${labour ? `, in the ${labour} stage of labour` : ''}.`
         : `A real birth, ${long(c.at)} into the recording. A belt on the mother’s skin listens for the baby’s heart.`,
     );
   // A second click in the same place must not hit what has only just appeared there.
@@ -301,9 +316,11 @@ export async function momentView(
     live: false,
     line: 0,
     fall: 0,
+    toco: index > 0,
   };
   plot.hedges = true;
   plot.named = 'the mix-up';
+  plot.labels = LABELS[c.clip] ?? [];
   const player = new Player(plot, () => bar(), signal);
   // Only the mother's heart taken for the baby's is an answer to carry on. Whoever found the baby, or only looked, has said nothing about this screen.
   const search = searching
@@ -343,7 +360,7 @@ export async function momentView(
       'div',
       { class: 'task' },
       h('h1', {}, 'Two hearts beat here. Which one is the baby’s?'),
-      h('p', {}, `${FINDS} This birth is real.`),
+      h('p', {}, FINDS),
     );
   const title = h('h1', { class: 'unseen', hidden: true }, 'The sensor on the baby’s head answers'),
     stage = h(
@@ -362,17 +379,21 @@ export async function momentView(
     ),
     controls = h('div', { class: 'bar', hidden: true }),
     REPLAY = 'This is a replay of a finished recording.',
-    purpose = h('div', { class: 'purpose' }, h('p', {}, `${FINDS} It works on finished recordings.`)),
+    purpose = h('div', { class: 'purpose' }, h('p', {}, FINDS)),
     /** What stands under the buttons, one or more paragraphs. */
     below = (...parts: (Node | string)[][]) => purpose.replaceChildren(...parts.map((t) => h('p', {}, ...t))),
     /** After the answer: for whom it is made, and what it does not do. */
     serves = () =>
       below([
-        'Whose Heartbeat? is made for midwives and doctors who go back through a birth to learn what happened. It works on finished recordings.',
+        h(
+          'strong',
+          {},
+          'For midwives and doctors who go back through a birth: where to look first, and what to learn for the next one.',
+        ),
         ...(index
           ? []
           : [
-              ` How do I know it was ${session.at(c.at).baby}? The two sensors came in separate files. `,
+              ` How do I know the baby’s heart was at ${session.at(c.at).baby}? The two sensors came in separate files. `,
               h('a', { href: '#match' }, 'Put them together yourself'),
               '.',
             ]),
@@ -444,6 +465,8 @@ export async function momentView(
       },
       `Replay the next ${minutes(c.at + 1)} minutes`,
     ),
+    /** The way on from the answer: what gave the mix-up away, and three births to try it on. */
+    learn = h('a', { class: 'solid', href: '#spot' }, 'Could you have noticed?'),
     more = h('a', { class: 'outlined', href: '#moment?case=3' }, 'One more: this number is falling'),
     into = h('a', { class: 'solid', href: `#review?birth=${c.clip}` }, 'Go through this birth');
   /** Whoever leaves after the answer comes back to the answer, not to the question. */
@@ -543,6 +566,7 @@ export async function momentView(
       ],
     );
     minute[1] = clip.seconds;
+    pull.className = 'solid';
     controls.replaceChildren(pull, back);
     rests();
     pull.focus({ preventScroll: true });
@@ -757,7 +781,7 @@ export async function momentView(
     bar();
     rests();
     after();
-    (controls.querySelector('button') as HTMLElement | null)?.focus({ preventScroll: true });
+    (controls.firstElementChild as HTMLElement | null)?.focus({ preventScroll: true });
   }
 
   const speed = h(
@@ -794,7 +818,13 @@ export async function momentView(
       play.textContent = 'Play it second by second';
       play.className = 'plain';
       const had = controls.contains(document.activeElement);
-      controls.replaceChildren(...(session.readings.length ? [pull] : []), play, ...(late ? [onward] : []));
+      pull.className = index ? 'solid' : 'outlined';
+      controls.replaceChildren(
+        ...(index ? [] : [learn]),
+        ...(session.readings.length ? [pull] : []),
+        play,
+        ...(late ? [onward] : []),
+      );
       if (had) (controls.firstElementChild as HTMLElement).focus({ preventScroll: true });
       return;
     }
@@ -880,6 +910,9 @@ export async function momentView(
           { class: 'part' },
           heading,
           p(checked),
+          p(
+            'Some monitors warn when the baby’s number comes too close to the mother’s pulse. I simulated that alarm. It needs a number from her at the same moment.',
+          ),
           h(
             'div',
             { class: 'seconds' },
@@ -1024,7 +1057,7 @@ export async function momentView(
         ' starts with the belt. My AI is made for the births without an electrode. Here you see births with one, so that you can check it.',
       ),
       p(
-        'It is common. In one hospital in Ottawa, the mother’s pulse was shown as the baby’s at least once in 721 of 1,313 monitored labours. In 35 of them this might have led to harm. ',
+        'It is common. In one hospital in Ottawa, the mother’s pulse was shown as the baby’s at least once in 721 of 1,313 recordings. In 35 of them this might have led to harm. ',
         h(
           'a',
           { href: 'https://doi.org/10.1016/S1701-2163(15)30408-4', rel: 'noreferrer' },

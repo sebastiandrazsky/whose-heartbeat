@@ -11,7 +11,7 @@ export interface Found {
 }
 
 /** What stands above the sensor until someone has moved it. */
-const SLIDE = 'The monitor’s sensor: slide it';
+const SLIDE = 'Slide the sensor to the baby’s heart';
 
 /** Where the two hearts lie, from 0 under the breast to 1 above the thigh, and how far from there the sensor hears them. This is made up. What the sensor hears there is recorded. */
 const PLACE: Record<Heart, number> = { baby: 0.8, mother: 0.32 },
@@ -102,7 +102,7 @@ export function find(
       min: 0,
       max: 1,
       step: 1,
-      'aria-label': `${SLIDE} on the mother’s belly`,
+      'aria-label': SLIDE,
     }),
     slide = h('span', { class: 'tag' }, SLIDE),
     hear = h('p', { class: 'unseen', role: 'status' });

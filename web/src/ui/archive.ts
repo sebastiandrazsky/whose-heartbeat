@@ -96,6 +96,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
     problems = h('ul', { class: 'problems', tabindex: -1 });
   let sums: Block[] = [],
     total = 0,
+    /** Seconds on the lists, which a person looks at. */ ahead = 0,
     busy = false;
   const key = h('div', { class: 'key' });
   /** What has been read so far, in words and as the sum of all boxes. A recording that needed a second try counts as soon as it is there. */
@@ -107,7 +108,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
           : `${Math.round(length / 60)} hours`;
     key.replaceChildren(...(sums.length ? [meanings(sums)] : []));
     state.textContent = total
-      ? `${much} of recording read${spent ? ` in ${spent} ${spent === 1 ? 'second' : 'seconds'}` : ''}, on this device.`
+      ? `${much} of recording read${spent ? ` in ${spent} ${spent === 1 ? 'second' : 'seconds'}` : ''}, on this device.${ahead >= 60 ? ` Left to look at: ${Math.round(ahead / 60)} minutes.` : ''}`
       : 'No recording has been read yet.';
   }
   let rows: {
@@ -219,7 +220,10 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
               ),
             );
             mine.look = n('look') / blocks.length;
-            if (rows.includes(mine)) sums.push(...blocks);
+            if (rows.includes(mine)) {
+              sums.push(...blocks);
+              ahead += listed.reduce((n, m) => n + m.to - m.from, 0);
+            }
             return e.seconds;
           },
           (error: Error) => {
@@ -286,6 +290,7 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
     hourMarks(scale, longest);
     let done = 0;
     total = 0;
+    ahead = 0;
     busy = true;
     sums = [];
     key.replaceChildren();
@@ -476,12 +481,12 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
   const real = h(
     'p',
     { class: 'real' },
-    'After a difficult birth, midwives and doctors go back through hours like these. This AI is made to read them first and say where to look.',
+    'My AI reads the recording first and says where to look. You decide each moment.',
   );
   void howManyReal(store).then((n) => {
     if (n)
       real.append(
-        ` You decide each moment. On the ${n.every.births} test births, the electrode confirmed ${n.every.real} of the ${n.every.checked} listed moments it could check. In the births where ${n.share} of the numbers were wrong, it was ${n.few.real} of ${n.few.checked}.`,
+        ` On the ${n.every.births} test births, the electrode confirmed ${n.every.real} of the ${n.every.checked} listed moments it could check. In the births where ${n.share} of the numbers were wrong, it was ${n.few.real} of ${n.few.checked}.`,
       );
   });
   /** The rules for own files stand where files are chosen. Nobody else has to read past them. */
@@ -556,11 +561,11 @@ export function archiveView(root: HTMLElement, store: Store, signal: AbortSignal
       h(
         'header',
         {},
-        h('h1', {}, 'Where the line is black, the AI doubts whose heart it was.'),
+        h('h1', {}, 'My AI read these births. Black is where to look again.'),
         h(
           'p',
           { class: 'lede' },
-          'Every box is five minutes. Black: look again. Striped: can’t tell. Pick a birth and decide each moment yourself.',
+          'They were recorded during labour. After a difficult birth, midwives and doctors go back through hours like these to learn what happened. Black marks five minutes to look at again, striped means my AI can’t tell.',
         ),
       ),
       h(

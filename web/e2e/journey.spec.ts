@@ -28,8 +28,14 @@ const { where_the_gain_is: gain } = JSON.parse(
 ) as { where_the_gain_is: { false_flag: number } };
 const stats = JSON.parse(readFileSync(new URL('../public/data/test.json', import.meta.url), 'utf8')) as {
   events: Record<string, { events: number; caught: number }>;
-  all: { rates: Record<string, { false_flag: number; right_doubted: number }> };
-  same_false_flags: { false_flag: number; model_caught: number; alarm_caught: number }[];
+  all: { rates: Record<string, { caught: number; false_flag: number; right_doubted: number }> };
+  births: number;
+  same_false_flags: {
+    false_flag: number;
+    model_caught: number;
+    alarm_caught: number;
+    wrong_minutes: number;
+  }[];
 };
 const opponents = JSON.parse(
   readFileSync(new URL('../public/data/opponents.json', import.meta.url), 'utf8'),
@@ -75,8 +81,7 @@ const asks = (page: Page) => page.getByText('Whose heartbeat was on the screen?'
 
 // The first screen: two hearts and one sensor. Take one for the baby's, and see whose it was.
 type Way = 'mouse' | 'touch' | 'keys';
-const sensor = (page: Page) =>
-    page.getByRole('slider', { name: 'The monitor’s sensor: slide it on the mother’s belly' }),
+const sensor = (page: Page) => page.getByRole('slider', { name: 'Slide the sensor to the baby’s heart' }),
   took = (page: Page) => page.getByRole('button', { name: 'That’s the baby' }),
   says = (page: Page) => page.locator('.sentence');
 const middle = (page: Page, what: string) =>
@@ -127,7 +132,8 @@ async function swipe(page: Page, [x, y]: [number, number], [a, b]: [number, numb
   await send('touchEnd');
   await cdp.detach();
 }
-const BLUE = ' Blue is the sensor on the baby’s head (electrode). My AI never saw it. I chose this moment.',
+const BLUE =
+    ' Blue is an electrode on the baby’s head. Most births have none, and my AI never saw it. I chose this moment.',
   /** What the AI did without the electrode, in the five example moments. The test further down counts them again. */
   WITHOUT = [
     'My AI caught 29 of these 31 seconds. A simulated monitor alarm caught 3.',
@@ -217,7 +223,9 @@ for (const way of ['mouse', 'touch', 'keys'] as const)
         );
         await expect(page.locator('.names')).toContainText('the babymost likely the mother');
         await expect(page.locator('.belly input')).toBeDisabled();
-        await expect(page.locator('.bar button').first()).toBeFocused();
+        await expect(
+          page.locator('.bar').getByRole('link', { name: 'Could you have noticed?' }),
+        ).toBeFocused();
         await expect(page.locator('main h1')).toHaveCount(1);
         await expect(page.locator('.made-up')).toHaveText(
           isMobile
@@ -226,7 +234,7 @@ for (const way of ['mouse', 'touch', 'keys'] as const)
           { useInnerText: true },
         );
         await expect(page.locator('.purpose')).toHaveText(
-          'Whose Heartbeat? is made for midwives and doctors who go back through a birth to learn what happened. It works on finished recordings. How do I know it was 61? The two sensors came in separate files. Put them together yourself.',
+          'For midwives and doctors who go back through a birth: where to look first, and what to learn for the next one. How do I know the baby’s heart was at 61? The two sensors came in separate files. Put them together yourself.',
         );
       },
     );
@@ -321,9 +329,9 @@ test('before the answer, the page shows 61 only as one of two hearts and never s
       );
   expect(await text()).not.toMatch(/\b61\b/);
   await expect(slider(page)).toBeHidden();
-  await expect(page.getByText('The monitor’s sensor: slide it')).toBeVisible();
+  await expect(page.getByText('Slide the sensor to the baby’s heart')).toBeVisible();
   await slideTo(page, 'baby', way);
-  await expect(page.getByText('The monitor’s sensor: slide it')).toBeHidden();
+  await expect(page.getByText('Slide the sensor to the baby’s heart')).toBeHidden();
   expect(await text()).not.toMatch(/\b137\b/);
   await expect(page.getByRole('status').filter({ hasText: '61 beats a minute' })).toHaveCount(1);
   await expect(page.locator('.sentence .n').first()).toHaveCSS('color', 'rgb(23, 19, 15)');
@@ -539,14 +547,14 @@ test('the first screen and a shared link tell a stranger what goes wrong and wha
   for (const name of ['meta[name="description"]', 'meta[property="og:description"]'])
     await expect(page.locator(name)).toHaveAttribute(
       'content',
-      "During a birth, the heart monitor can pick up the mother's heartbeat and show it as the baby's. A baby in trouble can then look fine. This AI goes through the recording afterwards and marks where to look, so that midwives and doctors can learn from it.",
+      "During labour, a belt on the mother's belly records the baby's heartbeat. If it picks up the mother's heart instead, a baby in trouble can look fine. My AI reads the recording after the birth and marks where to look again, so midwives and doctors can learn from it.",
     );
   // Right under the headline, in view without scrolling.
   const says = page.locator('.task p');
   await expect(says).toHaveText(
-    'A birth monitor can show the mother’s heart as the baby’s. My AI marks where to look afterwards. This birth is real.',
+    'During labour, a belt on the mother’s belly records the baby’s heartbeat (CTG). Sometimes it picks up hers instead, and a baby in trouble can look fine. After the birth, my AI marks the likely places.',
   );
-  await expect(says).toHaveCSS('font-size', isMobile ? '16px' : '18px');
+  await expect(says).toHaveCSS('font-size', isMobile ? '16px' : '19px');
   for (const [width, height] of isMobile
     ? [[390, 844]]
     : [
@@ -813,15 +821,17 @@ test('the moment, by button: question, electrode, what happened next', async ({ 
   expect(drawn!.length).toBeGreaterThan(20);
   await page.getByRole('button', { name: 'On 1 s' }).click();
   await expect(slider(page)).toHaveValue(String(at + 1));
-  // The filled button leads to the whole birth. The player and a replay that is named as one are links beside it.
+  // The filled button leads to what gave the mix-up away. The whole birth stands beside it, the player and a replay that is named as one are links.
   await page.getByRole('button', { name: 'See the reveal again' }).click();
   await expect(page.locator('.bar button')).toHaveText([
     'See all 129 minutes',
     'Play it second by second',
     'Replay the next nine minutes',
   ]);
-  expect(await page.locator('.bar button').evaluateAll((all) => all.map((e) => e.className))).toEqual([
+  await expect(page.locator('.bar > :first-child')).toHaveText('Could you have noticed?');
+  expect(await page.locator('.bar > *').evaluateAll((all) => all.map((e) => e.className))).toEqual([
     'solid',
+    'outlined',
     'plain',
     'plain',
   ]);
@@ -1174,13 +1184,13 @@ test('two hearts: what the AI did stands on the first screen, and the chart stay
     await watch(page);
     await took(page).click();
     const caption = page.locator('.caption'),
-      next = page.getByRole('button', { name: 'See all 129 minutes' });
+      next = page.getByRole('link', { name: 'Could you have noticed?' });
     await expect(next).toBeVisible();
     await expect(caption, at).toContainText(WITHOUT[0]);
     await expect(caption, at).toBeInViewport({ ratio: 1 });
     // Whoever clicks once has to read there who knew it: what is blue, and that the AI never saw it, stand in the headline itself.
     await expect(caption, at).toHaveText(
-      /Blue is the sensor on the baby’s head \(electrode\)\. My AI never saw it\. I chose this moment\.$/,
+      /Blue is an electrode on the baby’s head\. Most births have none, and my AI never saw it\. I chose this moment\.$/,
       { useInnerText: true },
     );
     // The answer, what the AI did, and what else belongs to it. On a phone three large lines, two middle ones and three or four small ones.
@@ -1296,6 +1306,7 @@ test('all minutes: the line is grey, each doubted part turns black with its mark
 
 test('the moment, by keyboard alone', async ({ page }) => {
   await page.goto('/#moment?case=1');
+  const noticed = page.getByRole('link', { name: 'Could you have noticed?' });
   await expect(page.getByRole('button', { name: 'Just show me' })).toBeVisible();
   for (
     let i = 0;
@@ -1304,11 +1315,15 @@ test('the moment, by keyboard alone', async ({ page }) => {
   )
     await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
+  await expect(noticed).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('.bar').getByRole('link', { name: 'Go through this birth' })).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await page.getByRole('button', { name: 'Back to the minute' }).press('Enter');
+  await expect(noticed).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Play it second by second' })).toBeFocused();
@@ -1317,7 +1332,7 @@ test('the moment, by keyboard alone', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeFocused();
   await page.getByRole('button', { name: 'Back to the minute' }).press('Enter');
-  await expect(page.getByRole('button', { name: 'See all 129 minutes' })).toBeFocused();
+  await expect(noticed).toBeFocused();
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   await page.keyboard.press('ArrowRight');
   await expect(slider(page)).toHaveValue('7161');
@@ -1366,7 +1381,7 @@ test('every case tells the truth about its second, and no words overlap', async 
     await page.goto(`/#moment?case=${i + 1}`);
     // Before the answer there is no blue line, so nothing speaks of one.
     await expect(page.locator('.purpose')).toContainText(
-      'A birth monitor can show the mother’s heart as the baby’s. My AI marks where to look afterwards. It works on finished recordings.',
+      'During labour, a belt on the mother’s belly records the baby’s heartbeat (CTG). Sometimes it picks up hers instead, and a baby in trouble can look fine. After the birth, my AI marks the likely places.',
     );
     await expect(page.getByText(/Blue is/)).toHaveCount(0);
     await page.getByRole('button', { name: c.wrong ? 'The mother’s' : 'The baby’s', exact: true }).click();
@@ -1376,7 +1391,9 @@ test('every case tells the truth about its second, and no words overlap', async 
       ),
     ).toBeVisible();
     await expect(page.locator('.caption')).toContainText('I chose this moment.');
-    await expect(page.locator('.purpose')).toContainText('Whose Heartbeat? is made for midwives and doctors');
+    await expect(page.locator('.purpose')).toContainText(
+      'For midwives and doctors who go back through a birth',
+    );
     await expect(page.locator('.sentence')).toContainText(
       c.wrong ? / (below|above) the monitor/ : isMobile ? /Electrode: \d+\./ : /The electrode agrees: \d+\./,
     );
@@ -1643,6 +1660,7 @@ test('review after the replay: it says what was seen before, marks it in the rec
     /^Next, 10 to decide/,
     'Review a birth you have not seen',
     'The record so far',
+    'How to notice it',
     'Change',
   ]);
   // It opens with the second every review opens this moment with, and the record shows the same numbers.
@@ -1968,9 +1986,7 @@ test(
     // An answer after the electrode's is marked.
     await page.goto('/#moment?case=2');
     await say('Just show me');
-    await expect(page.locator('.caption')).toContainText(
-      'Blue is the sensor on the baby’s head (electrode).',
-    );
+    await expect(page.locator('.caption')).toContainText('Blue is an electrode on the baby’s head.');
     await page.goto('/#moment?case=3');
     await expect(page.getByRole('button', { name: 'Neither' })).toBeVisible();
     await page.goto('/#moment?case=2');
@@ -2338,7 +2354,7 @@ test('the sheet of births: it says what to do first, and every name is a link on
 }) => {
   await page.goto('/#review');
   await expect(page.locator('.lede')).toHaveText(
-    'Every box is five minutes. Black: look again. Striped: can’t tell. Pick a birth and decide each moment yourself.',
+    'They were recorded during labour. After a difficult birth, midwives and doctors go back through hours like these to learn what happened. Black marks five minutes to look at again, striped means my AI can’t tell.',
   );
   const start = page.getByRole('link', { name: 'Start with Birth 5' }),
     rows = page.locator('.births tbody tr');
@@ -2432,7 +2448,7 @@ test('a second visit to the list names the same hours in the same time', async (
   });
   await page.getByRole('link', { name: 'Review a birth' }).click();
   const state = page.locator('.archive .state'),
-    read = /^22 hours of recording read in (\d+) seconds?, on this device\.$/;
+    read = /^22 hours of recording read in (\d+) seconds?, on this device\. Left to look at: 146 minutes\.$/;
   await expect(state).toHaveText(read);
   const first = (await state.textContent())!;
   // Only the time in which the network reads is counted, not the three seconds on the way. A fast computer needs two.
@@ -2776,7 +2792,9 @@ test('own files: two births with one name keep their own reviews, and the way ba
 
 test('evidence: the numbers on the page are the stored ones', async ({ page }) => {
   await page.goto('/#evidence');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('almost twice as many');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'My AI found almost twice as many of the monitor’s wrong minutes as a simulated alarm.',
+  );
   await expect(page.locator('.all-wrong')).toContainText('58%');
   await expect(page.locator('.all-wrong')).toContainText('31%');
   const { events, all } = stats,
@@ -2786,21 +2804,57 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
     hidden = onTest['locked births, a normal number over a slow heart'],
     normal = onTest['locked births, wrong seconds by the number on the screen']['110 or more'],
     whole = (v: number) => `${Math.round(v * 100)}%`;
-  // The same result in three pairs of numbers. Each says at which settings it holds, and the second one what they cost.
-  const [same] = stats.same_false_flags;
-  await expect(page.locator('.figures li')).toHaveText([
-    `${events[ai].caught} against ${events[alarm].caught}of ${events[ai].events} wrong stretches of 15 seconds or more caught by my AI and the simulated alarm, with the settings of this site. The price: ${share(all.rates[ai].false_flag)} of the correct seconds were flagged by mistake, against ${share(all.rates[alarm].false_flag)}, and ${whole(all.rates[ai].right_doubted)} got a “can’t tell”.`,
-    `${whole(1 - hidden[ai].passed)} against ${whole(1 - hidden[reminded].passed)}of the most dangerous seconds, in which the screen hid a slow heart, were questioned by my AI and by an alarm that also reports a silent sensor, with the same settings. My AI flagged ${whole(hidden[ai].flagged)} and said “can’t tell” in ${whole(hidden[ai].cannot_tell)}. The alarm alone rang in ${whole(1 - hidden[alarm].passed)}.`,
-    `${whole(normal.model_caught)} against ${whole(normal.alarm_caught)}of the wrong numbers that are not low, 110 or more, found by my AI and the alarm, with equally many false flags. They are the hardest to see, and they make up ${whole(normal.share_of_all_the_model_caught)} of everything my AI found.`,
+  // The first screen: what it finds, how often it is wrong, where it struggles. Every number comes from the stored files.
+  const [same] = stats.same_false_flags,
+    minutes = Math.round(same.wrong_minutes),
+    { all: every50, 'under 5%': quiet } = onTest['locked births, moments on the list'];
+  expect(stats.births).toBe(50);
+  await expect(page.locator('.evidence .lede')).toHaveText(
+    `Tested once, on ${stats.births} birth recordings it had never seen. The judge was a sensor on the baby’s head (electrode). For ${minutes} minutes the monitor did not show the baby’s heart rate.`,
+  );
+  await expect(page.locator('.claims h2')).toHaveText([
+    `By mistake it flags about ${Math.round(same.false_flag * 60)} seconds in every minute the monitor was right.`,
+    `It struggles where little was wrong: there only ${quiet.real} of ${quiet.checked} checked moments were real.`,
   ]);
-  expect(await page.locator('.figures b').allTextContents()).toEqual(['108', '92%', '54%']);
+  await expect(page.locator('.claims p')).toHaveText([
+    `That is ${share(same.false_flag)} of the correct seconds, and the simulated alarm flagged just as many. In the review a person gets a list of moments to check. There I count something else: in how many the monitor really was wrong. It was ${every50.real} of the ${every50.checked} the electrode could check, about two in three.`,
+    `That is about one in five, in the ${quiet.births} births with under 5% of the checked time wrong. In the other ${every50.births - quiet.births} births it was ${every50.real - quiet.real} of ${every50.checked - quiet.checked}. False hints are why it is made for looking back at a recording, where each costs a minute, and not yet as a live alarm, where false alarms get ignored. A person decides at every mark.`,
+  ]);
+  // The fractions in words are the nearest ones, and no birth was counted twice or left out of "the other births".
+  expect(Math.abs(every50.real / every50.checked - 2 / 3)).toBeLessThan(0.05);
+  expect(Math.abs(quiet.real / quiet.checked - 1 / 5)).toBeLessThan(0.025);
+  const { '5 to 30%': some, '30% or more': much } = onTest['locked births, moments on the list'];
+  expect([every50.real - quiet.real, every50.checked - quiet.checked]).toEqual([
+    some.real + much.real,
+    some.checked + much.checked,
+  ]);
+  // The site itself is set to ask more often than in the comparison above, and says so in the open.
+  await expect(page.locator('.claims + .under')).toContainText(
+    `On this site my AI is set to ask more often than in this comparison: it finds ${whole(all.rates[ai].caught)} of the wrong seconds, flags ${share(all.rates[ai].false_flag)} of the correct ones by mistake and says “can’t tell” in ${whole(all.rates[ai].right_doubted)}.`,
+  );
+  // Three more pairs of numbers head their lines, each with what it means and what it costs.
+  await expect(page.locator('#part-live summary')).toHaveText(
+    `Of ${events[ai].events} wrong stretches of 15 seconds or more my AI caught ${events[ai].caught}, the simulated alarm ${events[alarm].caught}`,
+  );
+  await expect(page.locator('#part-live p').first()).toHaveText(
+    `This is with the settings of this site, which flag ${share(all.rates[ai].false_flag)} of the correct seconds by mistake, the alarm ${share(all.rates[alarm].false_flag)}. A stretch counts as caught with 5 flagged seconds in a row. The list of the review is stricter: as a rule it needs 15. So some stretches that count here are not on it.`,
+  );
+  await expect(page.locator('#part-passed summary')).toHaveText(
+    `The most dangerous seconds, a slow heart hidden behind a normal number: my AI flagged ${whole(hidden[ai].flagged)}, the simulated alarm ${whole(hidden[alarm].flagged)}`,
+  );
+  await expect(page.locator('#part-passed')).toContainText(
+    `My AI let ${whole(hidden[ai].passed)} pass without a question, the alarm ${whole(hidden[alarm].passed)}, or ${whole(hidden[reminded].passed)} if it also reports a silent sensor. In the other ${whole(hidden[ai].cannot_tell)} my AI said “can’t tell”.`,
+  );
+  await expect(page.locator('#part-low summary')).toHaveText(
+    `Wrong numbers that look normal, 110 or more: my AI found ${whole(normal.model_caught)}, the simulated alarm ${whole(normal.alarm_caught)}`,
+  );
   // What was counted afterwards is the same result, taken apart: the parts say the same as the one scoring.
   for (const who of [alarm, reminded, ai])
     expect(hidden[who].passed, who).toBeCloseTo(all.rates[who].danger_missed, 6);
   // The AI first, the alarm second.
   await expect(page.locator('.all-wrong .lane p')).toHaveText([
-    '58%found by my AI',
-    '31%found by the simulated alarm',
+    `58%My AI found ${Math.round(same.wrong_minutes * same.model_caught)} of the ${minutes} wrong minutes.`,
+    `31%A simulated monitor alarm found ${Math.round(same.wrong_minutes * same.alarm_caught)}.`,
   ]);
   // The stronger opponents were run on the test births too, later and outside the plan.
   await expect(page.locator('#part-opponents p').first()).toContainText(
@@ -2818,7 +2872,7 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
     `A small neural network with ${parameters.toLocaleString('en-GB')} parameters, trained from scratch for this one question. It runs in your browser, and no recording leaves the computer.`,
   );
   const fresh = came['after 30 seconds without a wrong number'];
-  await expect(page.locator('#part-live p').first()).toContainText(
+  await expect(page.locator('#part-live p').nth(1)).toContainText(
     `My AI caught ${events[ai].fresh_caught} of them, half of those ${events[ai].fresh_caught} after ${came.shortest_delay_s} seconds. That is the shortest delay possible here: a first flag takes 19 seconds, and a catch needs 5 flagged seconds in a row. When a mix-up is over sooner, the answer comes after its end. This was so in ${fresh.answered_after_the_end} of the ${fresh.caught} it caught.`,
   );
   await expect(page.locator('footer').getByRole('link', { name: 'Source code on GitHub' })).toHaveAttribute(
@@ -2833,7 +2887,7 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
   await expect(checked).toContainText(
     `(${Math.round(counts['locked births'].false_alarms_with_both_hearts_alike * 100)}% on the 50 test births)`,
   );
-  // Births with few wrong numbers, and how many moments on the list are real there. Both stand in the line that is always open to read.
+  // Births with few wrong numbers, and how many moments on the list are real there. The top of the page says it in short, this line in full.
   const lists = ordinary['design births, moments on the list'],
     [few, every] = [lists['under 5%'], lists.all],
     listed = onTest['locked births, moments on the list'],
@@ -2856,12 +2910,15 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
     'With the settings of this site my AI suspected the mother in 11% of those seconds, the alarm in 11%.',
   );
   await expect(page.locator('#part-low')).toContainText(
-    `These seconds count as found too. On the test births, ${pct(low.share_of_wrong)} of the wrong seconds showed such a low number. My AI found ${pct(low.model_caught)} of them and the alarm ${pct(low.alarm_caught)}. Of the others, my AI found ${pct(high.model_caught)} and the alarm ${pct(high.alarm_caught)}, with equally many false flags overall.`,
+    `Both raised equally many false flags. These numbers are the hardest to see, and they make up ${pct(high.share_of_all_the_model_caught)} of everything my AI found. ${pct(low.share_of_wrong)} of the wrong seconds showed a low number instead, under 110. Of those my AI found ${pct(low.model_caught)}, the alarm ${pct(low.alarm_caught)}.`,
   );
   const { '5 to 30%': middle, '30% or more': most } = ordinary['locked births'];
+  await expect(page.locator('#part-few summary')).toHaveText(
+    `The result differs from birth to birth: my AI found ${pct(most.model_caught)} where the monitor was wrong most often, ${pct(rare.model_caught)} where it hardly ever was`,
+  );
   await expect(page.locator('#part-few p')).toHaveText([
-    `Real means that the screen was wrong for at least half of the checked time. In ${calm.births} of the 50 test births the screen was wrong in under 5% of the checked seconds: there the list held ${calm.moments} moments in ${Math.round(calm.hours)} hours, the electrode could check ${calm.checked}, ${calm.real} were real, and in ${calm.never_wrong} the screen was not wrong for a single second. On the ${every.births} design births it was ${every.real} of ${every.checked}, and ${few.real} of ${few.checked} where so few numbers were wrong.`,
-    `In these ${rare.births} births, with equal false flags over all 50 as in the picture at the top, my AI found ${pct(rare.model_caught)} of the wrong seconds and the simulated alarm ${pct(rare.alarm_caught)}, and they flagged ${share(rare.model_false)} and ${share(rare.alarm_false)} of the correct ones by mistake. In the ${middle.births} births with 5 to 30% it was ${pct(middle.model_caught)} against ${pct(middle.alarm_caught)}, and in the ${most.births} births with 30% or more ${pct(most.model_caught)} against ${pct(most.alarm_caught)}, with ${share(most.model_false)} and ${share(most.alarm_false)} of the correct ones flagged. These hold ${pct(most.share_of_all_the_model_caught)} of all the seconds my AI found.`,
+    `Here too both raise equally many false flags over all 50 births, as in the picture at the top. In the ${most.births} births in which 30% or more of the checked seconds were wrong, my AI found ${pct(most.model_caught)} and the simulated alarm ${pct(most.alarm_caught)}, and they flagged ${share(most.model_false)} and ${share(most.alarm_false)} of the correct ones by mistake. These births hold ${pct(most.share_of_all_the_model_caught)} of all the seconds my AI found. In the ${middle.births} births with 5 to 30% it was ${pct(middle.model_caught)} against ${pct(middle.alarm_caught)}. In the ${rare.births} births with under 5% it was ${pct(rare.model_caught)} against ${pct(rare.alarm_caught)}, with ${share(rare.model_false)} and ${share(rare.alarm_false)} of the correct ones flagged.`,
+    `The list uses the settings of this site. A listed moment counts as real if the screen was wrong for at least half of the checked time. In the ${calm.births} births with under 5% the list held ${calm.moments} moments in ${Math.round(calm.hours)} hours. The electrode could check ${calm.checked}, ${calm.real} were real, and in ${calm.never_wrong} the screen was not wrong for a single second. The review first leaves out what was found while the mother’s sensor was silent. Without those moments it was ${listed.all.with_her_sensor.real} of ${listed.all.with_her_sensor.checked} in all births, and ${calm.with_her_sensor.real} of ${calm.with_her_sensor.checked} in these. On the ${every.births} design births it was ${every.real} of ${every.checked}, and ${few.real} of ${few.checked} where so few numbers were wrong.`,
   ]);
   const row = page.locator('tr', { hasText: 'With more false flags allowed' });
   await expect(row).toContainText(`${five.alarm_tolerance} beats`);
@@ -2887,6 +2944,7 @@ test('evidence: the numbers on the page are the stored ones', async ({ page }) =
 
 test('evidence: what stays open is short and names the limits, the rest says its result in a closed line', async ({
   page,
+  isMobile,
 }) => {
   await page.goto('/#evidence');
   await expect(page.locator('.all-wrong')).toBeVisible();
@@ -2894,35 +2952,33 @@ test('evidence: what stays open is short and names the limits, the rest says its
   const all = (await page.locator('.evidence').innerText()).replace(/\s+/g, ' ');
   expect(
     all.indexOf(
-      'Tested once, on 50 recordings my AI had never seen. The judge was a sensor on the baby’s head (electrode).',
+      'Tested once, on 50 birth recordings it had never seen. The judge was a sensor on the baby’s head (electrode).',
     ),
   ).toBeLessThan(all.indexOf('%'));
-  expect(all.split(' ').filter((t) => /[\p{L}\p{N}]/u.test(t)).length).toBeLessThan(750);
+  expect(all.split(' ').filter((t) => /[\p{L}\p{N}]/u.test(t)).length).toBeLessThan(700);
+  // On a laptop the result and both statements after it stand on the first screen, on a phone the result and the next one.
+  await expect(page.locator('.lane').last()).toBeInViewport({ ratio: 1 });
+  for (const text of await page.locator(isMobile ? '.claims h2 >> nth=0' : '.claims :is(h2, p)').all())
+    await expect(text).toBeInViewport({ ratio: 1 });
   const pct = (v: number) => `${Math.round(v * 100)}%`,
-    { 'under 5%': rare, '30% or more': most } = ordinary['locked births'],
-    normal = onTest['locked births, wrong seconds by the number on the screen']['110 or more'],
     faults = page.locator('.faults');
   for (const said of [
-    `In the ${most.births} births in which the screen was wrong in 30% or more of the checked seconds my AI found ${pct(most.model_caught)} and the alarm ${pct(most.alarm_caught)}, in the ${rare.births} with the fewest wrong numbers ${pct(rare.model_caught)} and ${pct(rare.alarm_caught)}.`,
-    'One hospital, one make of monitor',
-    'Next comes the first case review with midwives and doctors',
+    'One hospital, one make of monitor.',
+    'No midwife or obstetrician has tested it yet.',
+    'A medical doctor from another field did, and changed this site. Next comes the first case review with midwives and doctors',
     'It learned from recordings I test on, so it has to be trained again without them.',
   ])
     await expect(faults).toContainText(said);
-  await expect(page.locator('.figures')).toContainText(
-    `${pct(normal.model_caught)} against ${pct(normal.alarm_caught)}`,
-  );
   // From here the way goes on to a birth.
   await expect(page.getByRole('link', { name: 'Go through a birth yourself' })).toHaveAttribute(
     'href',
     '#review',
   );
   const lines = page.locator('.fold');
-  await expect(lines).toHaveCount(12);
+  await expect(lines).toHaveCount(13);
   await expect(page.locator('.fold[open]')).toHaveCount(0);
-  const { all: listed } = onTest['locked births, moments on the list'];
-  await expect(page.locator('#part-few summary')).toHaveText(
-    `Of the listed moments the electrode could check, most were real: ${listed.real} of ${listed.checked} in the test births`,
+  await expect(page.locator('#part-harm summary')).toHaveText(
+    'The mix-up is common: one hospital found it at least once in 55% of 1,313 recordings',
   );
   const { caught } = onTestOthers.same_false_flags[0];
   await expect(page.locator('#part-opponents summary')).toHaveText(
@@ -2936,7 +2992,7 @@ test('evidence: what stays open is short and names the limits, the rest says its
         return `${display} ${contentVisibility}`;
       }),
     ),
-  ).toEqual(Array(12).fill('block hidden'));
+  ).toEqual(Array(13).fill('block hidden'));
 });
 
 test('evidence: a closed line opens by keyboard, by a link and by its address', async ({ page }) => {
@@ -2946,6 +3002,8 @@ test('evidence: a closed line opens by keyboard, by a link and by its address', 
   await head('births').focus();
   await page.keyboard.press('Enter');
   await expect(line('births').getByRole('table')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(head('few')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(head('marks')).toBeFocused();
   await page.keyboard.press('Space');
@@ -3088,6 +3146,136 @@ test('the match: far from the right place nothing snaps, and the first page and 
   await page.getByRole('link', { name: 'Put them together yourself' }).click();
   await expect(page).toHaveURL(/#match$/);
   await page.goto('/#evidence');
-  await page.getByRole('link', { name: 'How I matched its files to the births' }).click();
+  await page.locator('#part-test summary').click();
+  await page.getByRole('link', { name: 'How I matched the files' }).click();
   await expect(page).toHaveURL(/#match$/);
+});
+
+// Spot it yourself: the clues of the first birth, three more births to judge, one nobody can check, and what the AI goes by.
+const PRACTICE = [
+  { press: 'The mother’s', says: 'Right. It was most likely the mother’s.', then: 'Next birth' },
+  { press: 'The mother’s', says: 'No. This really was the baby.', then: 'Next birth' },
+  { press: 'I can’t tell', says: 'You were right to doubt it.', then: 'And without an electrode?' },
+];
+test('spot it yourself: from the first answer through three births to one without an electrode', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await took(page).click();
+  await page.getByRole('link', { name: 'Could you have noticed?' }).click();
+  await expect(page.getByRole('heading', { name: 'Three things gave it away.' })).toBeVisible();
+  await expect(page.locator('.clues li')).toHaveCount(3);
+  // The electrode is no clue: whoever watches a birth without one can't see it.
+  await expect(page.locator('.curves path.baby')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Now try another birth' }).click();
+  for (const { press, says: told, then } of PRACTICE) {
+    await expect(
+      page.getByRole('heading', { name: 'Whose heartbeat is the monitor showing?' }),
+    ).toBeVisible();
+    // Nothing gives the answer away before the decision.
+    await expect(page.locator('.curves path.baby')).toHaveCount(0);
+    await expect(page.locator('.curves')).not.toContainText(/electrode|My AI|larm/);
+    await page.getByRole('button', { name: press, exact: true }).click();
+    await expect(page.getByRole('heading', { name: told })).toBeVisible();
+    await expect(page.locator('.curves path.baby')).toHaveCount(1);
+    await expect(page.locator('.noticed')).toContainText(/^My AI (flagged|found)/);
+    await page.getByRole('link', { name: then }).click();
+  }
+  await expect(page.getByRole('heading', { name: 'Here no electrode can tell you.' })).toBeVisible();
+  await expect(page.locator('.spot')).toContainText('My AI doubts it in 94 of the 97 shaded seconds');
+  await page.getByRole('link', { name: 'What does my AI go by?' }).click();
+  await expect(page.getByRole('heading', { name: /Take a sensor away/ })).toBeVisible();
+});
+
+test('spot it yourself: an answer stays when someone comes back to it, and the way back goes step by step', async ({
+  page,
+}) => {
+  await page.goto('/#spot?step=1');
+  await page.getByRole('button', { name: 'The baby’s', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'It was most likely the mother’s.' })).toBeVisible();
+  await page.getByRole('link', { name: 'Next birth' }).click();
+  await expect(page).toHaveURL(/#spot\?step=2$/);
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'It was most likely the mother’s.' })).toBeVisible();
+  await page.goBack();
+});
+
+test('take a sensor away: the answer changes with the mother’s pulse and the contractions, never with the electrode', async ({
+  page,
+}) => {
+  await page.goto('/#spot?step=5');
+  const n = page.locator('.score .n'),
+    flip = (name: string) => page.getByRole('switch', { name }).click();
+  await expect(n).toHaveText('29');
+  await flip('The baby’s electrode');
+  await expect(page.locator('.finding')).toContainText('Nothing changes.');
+  await expect(n).toHaveText('29');
+  await flip('The baby’s electrode');
+  await flip('The contractions');
+  await expect(n).toHaveText('10');
+  await flip('The contractions');
+  await flip('The mother’s pulse');
+  await expect(n).toHaveText('0');
+  await expect(page.locator('.finding')).toContainText('unsure');
+  await flip('The mother’s pulse');
+  await expect(n).toHaveText('29');
+});
+
+test('spot it yourself: every step fits every window, also a narrow phone', async ({ page, isMobile }) => {
+  for (const [width, height] of isMobile
+    ? [
+        [390, 844],
+        [360, 740],
+        [320, 640],
+      ]
+    : [
+        [1440, 900],
+        [1024, 768],
+        [820, 1180],
+      ]) {
+    await page.setViewportSize({ width, height });
+    for (let step = 0; step <= 5; step++) {
+      const at = `step ${step}, ${width} by ${height}`;
+      await page.goto('about:blank');
+      await page.goto(`/#spot?step=${step}`);
+      await expect(page.locator('.curves text').first(), at).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+        at,
+      ).toBeLessThanOrEqual(0);
+      // Every page of the site can be reached from the menu without scrolling sideways.
+      for (const a of await page.locator('.top nav a').all())
+        await expect(a, at).toBeInViewport({ ratio: 1 });
+      // No name of a curve leaves the picture.
+      expect(
+        await page.locator('.curves').evaluate((e) => {
+          const box = e.getBoundingClientRect();
+          return [...e.querySelectorAll('text')]
+            .filter((t) => {
+              const r = t.getBoundingClientRect();
+              return r.right > innerWidth + 0.5 || r.left < -0.5 || r.bottom > box.bottom + 1;
+            })
+            .map((t) => t.textContent);
+        }),
+        at,
+      ).toEqual([]);
+    }
+  }
+});
+
+test('the review says how a moment could be noticed and what staff do, after the decision and not before', async ({
+  page,
+}) => {
+  await page.goto('/#review?birth=DopMHRTrain0157');
+  await expect(asks(page)).toBeVisible();
+  await expect(page.locator('.hints')).toBeHidden();
+  await expect(page.locator('.intro')).toContainText(
+    'The second stage of labour, the last part of the birth, began at 1:47:',
+  );
+  await page.getByRole('button', { name: /^The mother’s/ }).click();
+  await expect(page.locator('.hints')).toContainText('came back 28 beats higher');
+  await expect(page.locator('.hints')).toContainText(
+    'within 10 beats of the mother’s pulse in 23 of 29 seconds',
+  );
+  await expect(page.locator('.hints')).toContainText('Call an obstetrician or a senior midwife at once.');
 });
