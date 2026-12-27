@@ -661,7 +661,9 @@ export class Instrument {
       nx = px - size * 0.045,
       nw = s.n.offsetWidth,
       tall = size * FIGURE,
-      own = this.Y(i.screen) + tall / 2,
+      // On a low phone the belly lies on the foot of the chart while the question is open, so a low number stands a little higher and its words stay readable.
+      lift = narrow && v.heard && !v.truth && innerHeight <= 700 ? 34 : 0,
+      own = (lift ? Math.min(this.Y(i.screen), this.Y(60) - lift) : this.Y(i.screen)) + tall / 2,
       line = phrase * 1.12,
       bx = nx + s.b.offsetWidth;
     // On a phone two close numbers move apart until their words fit, and stay above the rows.
