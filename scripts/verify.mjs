@@ -81,11 +81,12 @@ const files = {
     const runs = readFileSync(join(root, 'results/scoring_log.txt'), 'utf8')
       .split('\n')
       .filter((l) => / test |locked births/.test(l));
-    // Later runs outside the plan: two opponents, their stored repeat, and the parts of the one result. PROTOCOL.md tells them, and there may be no other kind.
+    // Later runs outside the plan: two opponents, their stored repeat, the parts of the one result, and the answers to slow hearts. PROTOCOL.md tells them, and there may be no other kind.
     const later = [
         /two opponents.*outside the plan/,
         /opponents \(.*repeats the unplanned run.*model unchanged\)/,
         /parts of the one result \(outside the plan.*model unchanged\)/,
+        /answers to slow hearts \(outside the plan.*model unchanged\)/,
       ],
       scored = runs.filter((l) => !later.some((r) => r.test(l)));
     for (const r of later)
@@ -118,6 +119,7 @@ const files = {
       'ordinary_test',
       'opponents_test',
       'sensors',
+      'slow_hearts',
     ])
       need(
         readFileSync(join(root, `web/public/data/${f}.json`), 'utf8') ===
@@ -187,6 +189,7 @@ const files = {
           'ordinary_test',
           'opponents_test',
           'sensors',
+          'slow_hearts',
           'demo_list',
           'early_networks',
         ].map((n) => [n, json(root, `results/${n}.json`)]),

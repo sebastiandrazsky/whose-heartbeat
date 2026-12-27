@@ -5,6 +5,7 @@ import { SLOW } from './verdict';
 export interface Break {
   at: number;
   jump: number;
+  /** Seconds without a number. */ quiet: number;
 }
 const SILENT = 2,
   JUMP = 15,
@@ -19,7 +20,15 @@ export function brokeOff(s: Session, from: number, to: number): Break | null {
     found: Break[] = [];
   let last = 0,
     quiet = 0,
-    since = 0;
+    since = 0,
+    before = first - 1;
+  // A silence may have begun long before. Then the number that counts is the last one the belt gave.
+  while (before >= 0 && !(belt[before] > 0)) before--;
+  if (before >= 0) {
+    last = belt[before];
+    quiet = first - 1 - before;
+    since = before + 1;
+  }
   for (let i = first; i < Math.min(belt.length, to * 4); i++) {
     const v = belt[i];
     if (!(v > 0)) {
@@ -27,7 +36,7 @@ export function brokeOff(s: Session, from: number, to: number): Break | null {
       continue;
     }
     if (last && quiet >= SILENT * 4 && Math.abs(v - last) >= JUMP)
-      found.push({ at: since >> 2, jump: Math.round(v) - Math.round(last) });
+      found.push({ at: since >> 2, jump: Math.round(v) - Math.round(last), quiet: quiet >> 2 });
     last = v;
     quiet = 0;
   }

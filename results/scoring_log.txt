@@ -13,3 +13,4 @@
 2026-12-26T18:32:44+00:00 test parts of the one result (outside the plan, same networks and thresholds, model unchanged) revision d511d9fd1b65ba19f320123afc2c96b05acf7f2a
 2026-12-26T18:33:17+00:00 test parts of the one result (outside the plan, same networks and thresholds, model unchanged) revision d511d9fd1b65ba19f320123afc2c96b05acf7f2a
 2026-12-27T14:56:48+00:00 dev one input taken away (outside the plan, same networks, model unchanged) revision b92505f69d32989d78e731aa64986f6baa30f661
+2026-12-27T15:31:59+00:00 dev and test answers to slow hearts (outside the plan, same networks and thresholds, model unchanged) revision e996aca252462e52f4506b08484b9582674db49e

@@ -19,3 +19,5 @@ packages = ["heartbeat"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# The tests find the package beside them, also where macOS hides the link file of the environment.
+pythonpath = ["."]

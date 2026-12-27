@@ -92,7 +92,7 @@ export const ROUNDS: Round[] = [
     shows: (screen, baby) =>
       `The monitor said ${screen}, the electrode ${baby === screen ? 'too' : baby}. The baby’s heart had slowed down.`,
     why: [
-      'The line never breaks. It falls away from the mother’s pulse and does not follow it.',
+      'The line falls away from the mother’s pulse and does not follow it. It never breaks off either, but that alone proves nothing.',
       'If you always say “the mother”, you miss this baby.',
     ],
     aside: {
@@ -125,7 +125,7 @@ export const ROUNDS: Round[] = [
       text: () => [
         'A slow heart was hidden behind a normal number. In the second stage of labour, the ',
         link(NICE, 'British guideline NG229'),
-        ' warns that a heart rate that speeds up is most likely the mother’s pulse (1.4.36). Here it could also be a double count. Both need the same check. My AI is not told the stage. It marks where to look, and a person decides.',
+        ' warns that short rises of the heart rate are most likely the mother’s pulse (1.4.36). Here it could also be a double count. Both need the same check. My AI is not told the stage. It marks where to look, and a person decides.',
       ],
     },
   },
@@ -156,10 +156,11 @@ const bedside = () =>
     h(
       'ul',
       { class: 'todo' },
+      h('li', {}, 'Talk with the mother about the ways to check, and support her choice.'),
       h(
         'li',
         {},
-        'Listen to the baby with a Pinard stethoscope, a simple ear trumpet, or feel the mother’s pulse while listening.',
+        'Listen to the baby with a Pinard stethoscope, a simple ear trumpet, or feel her pulse while listening.',
       ),
       h('li', {}, 'Keep her pulse on the monitor the whole time.'),
       h(
@@ -435,13 +436,15 @@ function inAll(d: Sensors['design births'], gone: Sensor[]): string {
     full = share(d.everything),
     mother = gone.includes('mother'),
     toco = gone.includes('toco'),
-    where = `Over the ${d.births} births I built it with`;
+    where = `Over all ${d.births} births I built it with`,
+    // Without one of the two, these seconds answer otherwise than the births together.
+    here = 'This half minute is an exception. ';
   if (mother && toco)
     return `${where}, the network finds ${share(d['without both'])} of the wrong seconds without both, instead of ${full}.`;
   if (mother)
-    return `${where}, her pulse matters most: without it the network finds ${share(d['without mother'])} of the wrong seconds instead of ${full}.`;
+    return `${here}${where}, her pulse matters most: without it the network finds ${share(d['without mother'])} of the wrong seconds instead of ${full}.`;
   if (toco)
-    return `${where}, the contractions hardly matter: without them the network finds ${share(d['without toco'])} of the wrong seconds, with them ${full}.`;
+    return `${here}${where}, the contractions hardly matter: without them the network finds ${share(d['without toco'])} of the wrong seconds, with them ${full}.`;
   return `${where}, the network finds ${full} of the wrong seconds.`;
 }
 

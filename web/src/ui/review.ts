@@ -412,8 +412,15 @@ export async function reviewView(
   /** The answers stay at the lower edge of a small window. If they cover the chart, the page moves up until both can be seen. */
   function clear(fast = calm()): void {
     const over = plot.root.getBoundingClientRect().bottom - talk.parentElement!.getBoundingClientRect().top;
-    if (over > 0 && getComputedStyle(talk.parentElement!).position === 'sticky')
-      scrollBy({ top: over + 4, behavior: fast ? 'instant' : 'smooth' });
+    if (getComputedStyle(talk.parentElement!).position === 'sticky') {
+      if (over > 0) scrollBy({ top: over + 4, behavior: fast ? 'instant' : 'smooth' });
+      return;
+    }
+    // On a very small phone the answers stand below the chart. The page moves up until they show, as long as the chart stays in view.
+    const below =
+        Math.max(0, ...[...acts.children].map((e) => e.getBoundingClientRect().bottom)) + 8 - innerHeight,
+      by = Math.min(below, plot.root.getBoundingClientRect().top - 4);
+    if (innerWidth < 760 && by > 0) scrollBy({ top: by, behavior: fast ? 'instant' : 'smooth' });
   }
   /** After a decision a phone shows the curves with both numbers, and below them the beginning of the answer. Where not everything fits, the curves come first. */
   function face(): void {
@@ -731,7 +738,7 @@ export async function reviewView(
         h(
           'p',
           {},
-          'Listen to the baby with a Pinard stethoscope, a simple ear trumpet, or feel the mother’s pulse while listening. Keep her pulse on the monitor. Look with ultrasound, or attach an electrode, always with her pulse beside it: if the baby’s heart has stopped, the electrode can pick up hers. Still unsure, or no heartbeat found? Call an obstetrician or a senior midwife at once. In the second stage of labour, tell the two hearts apart at least every five minutes. If they may be confused, consider an electrode. If that can’t be done, the birth is sped up. ',
+          'Talk with the mother about the ways to check, and support her choice. Listen to the baby with a Pinard stethoscope, a simple ear trumpet, or feel her pulse while listening. Keep her pulse on the monitor. Look with ultrasound, or attach an electrode, always with her pulse beside it: if the baby’s heart has stopped, the electrode can pick up hers. Still unsure, or no heartbeat found? Call an obstetrician or a senior midwife at once. In the second stage of labour, tell the two hearts apart at least every five minutes. If they may be confused, consider an electrode. If that can’t be done, the birth is sped up. ',
           h(
             'a',
             {
@@ -749,17 +756,19 @@ export async function reviewView(
     hints.hidden = !m;
     if (!m) return;
     const c = check(m),
-      b = brokeOff(session, m.from, m.to);
+      b = brokeOff(session, m.from, m.to),
+      // Her pulse was somewhere else nearly all the time. That speaks against her heart, but not for the number.
+      apart = c.met >= LEAST && c.near * 4 <= c.met;
     notice.replaceChildren(
       ...[
         b &&
-          `The line broke off at ${clock(b.at)} and came back ${Math.abs(b.jump)} beats ${b.jump > 0 ? 'higher' : 'lower'}. It may have found the other heart.`,
+          `The line broke off at ${clock(b.at)} and came back ${b.quiet > 20 ? `${b.quiet} seconds later, ` : ''}${Math.abs(b.jump)} beats ${b.jump > 0 ? 'higher' : 'lower'}.${apart ? '' : ' It may have found the other heart.'}`,
         c.met < LEAST
           ? 'The mother’s sensor gave almost no number, so the two hearts could not be compared.'
-          : `The number was within 10 beats of the mother’s pulse in ${c.near} of ${c.met} seconds.${c.near * 2 >= c.met ? '' : ' That speaks against a mix-up with hers.'}`,
+          : `The number was within 10 beats of the mother’s pulse in ${c.near} of ${c.met} seconds.${apart ? ' So it was probably not her pulse. The number can still be wrong: a monitor can count one heart twice.' : ''}`,
         stageAt(m.from, began) === 'second' &&
           (c.met >= LEAST && c.near * 2 >= c.met && spedUp(session, m.from, m.to)
-            ? 'The number sped up, in the second stage of labour. The guideline warns that this is most likely the mother’s pulse, and asks staff to check (NG229, 1.4.36).'
+            ? 'The number rose for a while, in the second stage of labour. The guideline warns that such short rises are most likely the mother’s pulse, and asks staff to check (NG229, 1.4.36).'
             : 'This was the second stage of labour, when her heart is more easily mistaken for the baby’s (NG229, 1.4.7).'),
       ]
         .filter((t) => !!t)
@@ -1201,7 +1210,7 @@ export async function reviewView(
         h(
           'p',
           { class: 'quiet' },
-          'In the row of the AI, a tall black mark means likely not the baby, a low grey one that it is unsure. The bracket is the time it waits before it answers. One black box can hold several moments. “Neither” is for noise, or for one heart counted twice or half. “It changed” is for a moment in which the screen went over from one heart to the other.',
+          'In the row of the AI, a tall black mark means likely not the baby, a low grey one that it is unsure. The bracket is the time it waits before it answers. A dashed box in the chart is another moment that is still to decide. One black box can hold several moments. “Neither” is for noise, or for one heart counted twice or half. “It changed” is for a moment in which the screen went over from one heart to the other.',
         ),
         h(
           'p',
