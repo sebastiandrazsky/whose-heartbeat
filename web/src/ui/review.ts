@@ -415,6 +415,19 @@ export async function reviewView(
     if (over > 0 && getComputedStyle(talk.parentElement!).position === 'sticky')
       scrollBy({ top: over + 4, behavior: fast ? 'instant' : 'smooth' });
   }
+  /** After a decision a phone shows the curves with both numbers, and below them the beginning of the answer. Where not everything fits, the curves come first. */
+  function face(): void {
+    if (innerWidth >= 760) return clear();
+    const { top, bottom } = plot.root.getBoundingClientRect(),
+      dock = talk.parentElement!,
+      hidden =
+        getComputedStyle(dock).position === 'sticky'
+          ? bottom - dock.getBoundingClientRect().top + 4
+          : what.getBoundingClientRect().top + 30 - innerHeight,
+      // Nothing is drawn in the uppermost pixels of the chart, so on a low phone they may leave the window.
+      by = top < -22 ? top - 8 : Math.min(top + 22, Math.max(0, hidden));
+    if (Math.abs(by) > 1) scrollBy({ top: by, behavior: calm() ? 'instant' : 'smooth' });
+  }
   const step = (d: number) => {
     const walk = shown(),
       k = now ? walk.indexOf(now) : -1,
@@ -441,7 +454,7 @@ export async function reviewView(
       sheet();
       refresh();
       focusOn();
-      clear();
+      face();
       return;
     }
     player.pause();
@@ -449,7 +462,7 @@ export async function reviewView(
     plot.set({ line: 0 });
     sheet();
     focusOn();
-    clear();
+    face();
     await run(
       900,
       (p) => {
@@ -714,18 +727,18 @@ export async function reviewView(
       h(
         'div',
         {},
-        h('h3', {}, 'What staff do when in doubt'),
+        h('h3', {}, 'What the British guideline asks staff to do'),
         h(
           'p',
           {},
-          'Feel the mother’s pulse while listening to the baby’s heart. Keep her pulse on the monitor. Check with ultrasound, or attach an electrode, always with her pulse beside it: if the baby’s heart has stopped, the electrode can pick up hers. In the second stage of labour, tell the two hearts apart at least every five minutes. If that isn’t possible, speed up the birth. Still unsure, or no heartbeat found? Call an obstetrician or a senior midwife at once. ',
+          'Listen to the baby with a Pinard stethoscope, a simple ear trumpet, or feel the mother’s pulse while listening. Keep her pulse on the monitor. Look with ultrasound, or attach an electrode, always with her pulse beside it: if the baby’s heart has stopped, the electrode can pick up hers. Still unsure, or no heartbeat found? Call an obstetrician or a senior midwife at once. In the second stage of labour, tell the two hearts apart at least every five minutes. If they may be confused, consider an electrode. If that can’t be done, the birth is sped up. ',
           h(
             'a',
             {
               href: 'https://www.nice.org.uk/guidance/ng229/chapter/Recommendations#use-of-cardiotocography-for-monitoring-during-labour',
               rel: 'noreferrer',
             },
-            'British guideline NG229',
+            'NG229',
           ),
           ', 1.4.6, 1.4.8 and 1.4.35. ',
           h('a', { href: '#spot' }, 'Practise it'),
@@ -745,8 +758,8 @@ export async function reviewView(
           ? 'The mother’s sensor gave almost no number, so the two hearts could not be compared.'
           : `The number was within 10 beats of the mother’s pulse in ${c.near} of ${c.met} seconds.${c.near * 2 >= c.met ? '' : ' That speaks against a mix-up with hers.'}`,
         stageAt(m.from, began) === 'second' &&
-          (spedUp(session, m.from, m.to)
-            ? 'The number sped up, in the second stage of labour. There the guideline takes this for most likely the mother’s pulse (NG229, 1.4.36).'
+          (c.met >= LEAST && c.near * 2 >= c.met && spedUp(session, m.from, m.to)
+            ? 'The number sped up, in the second stage of labour. The guideline warns that this is most likely the mother’s pulse, and asks staff to check (NG229, 1.4.36).'
             : 'This was the second stage of labour, when her heart is more easily mistaken for the baby’s (NG229, 1.4.7).'),
       ]
         .filter((t) => !!t)
@@ -794,8 +807,8 @@ export async function reviewView(
       'p',
       { class: 'also quiet' },
       electrode
-        ? `That a normal number hid a slow heart is shown by the electrode on the baby’s head. It gave numbers for ${Math.round(on / 60)} of the ${minutes} minutes.`
-        : 'Whether a normal number hid a slow heart is shown by an electrode on the baby’s head. This recording has none.',
+        ? `That the screen hid a slow heart is shown by the electrode on the baby’s head. It gave numbers for ${Math.round(on / 60)} of the ${minutes} minutes.`
+        : 'Whether the screen hid a slow heart is shown by an electrode on the baby’s head. This recording has none.',
     ),
     rest = h('p', { class: 'also quiet' }),
     note = h(
@@ -1172,7 +1185,7 @@ export async function reviewView(
       h(
         'p',
         { class: 'intro' },
-        `${list.length ? `My AI lists ${many(list.length, 'moment')} to check, and you decide. ${deaf && blocks.filter((b) => b.state === 'open').length * 2 > blocks.length ? 'The mother’s sensor was mostly silent, so most boxes say “can’t tell”. ' : ''}` : 'The AI lists the moments it doubts. '}${electrode ? `The electrode can check ${Math.round(on / 60)} of ${minutes} minutes.` : 'This recording has no electrode.'}${began == null ? '' : ` The second stage of labour, up to the baby’s birth, began at ${clock(Math.round(began))}.`}`,
+        `${list.length ? `My AI lists ${many(list.length, 'moment')} to check, and you decide. ${deaf && blocks.filter((b) => b.state === 'open').length * 2 > blocks.length ? 'The mother’s sensor was mostly silent, so most boxes say “can’t tell”. ' : ''}` : 'The AI lists the moments it doubts. '}${electrode ? `The electrode can check ${Math.round(on / 60)} of ${minutes} minutes.` : 'This recording has no electrode.'}${began == null ? '' : ` Second stage of labour (cervix fully open) from ${clock(Math.round(began))}.`}`,
       ),
       h('div', { class: 'strip' }, whole.root),
       plot.root,

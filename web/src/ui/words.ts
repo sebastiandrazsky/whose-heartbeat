@@ -39,11 +39,11 @@ const together = (all: { from: number; long: number }[], sum = all.reduce((n, m)
   const most = all.reduce((a, b) => (b.long > a.long ? b : a));
   return `${all.length > 1 ? `${long(sum)} together, the longest ` : ''}${long(most.long)} at ${clock(most.from)} into the recording`;
 };
-/** What matters most: a slow heart behind a normal number. How slow it was stands in the table. Two moments can share seconds, so the seconds of all of them come counted once. */
+/** What matters most: a slow heart behind a number of 110 or more. How slow it was stands in the table. Two moments can share seconds, so the seconds of all of them come counted once. */
 export function hid(some: { from: number; long: number }[], seconds?: number): string {
   return some.length
     ? whole(
-        `In ${some.length === 1 ? 'one moment' : many(some.length, 'moment')} a normal number hid a slow heart: ${together(some, seconds)}.`,
+        `In ${some.length === 1 ? 'one moment' : many(some.length, 'moment')} the screen hid a slow heart: ${together(some, seconds)}.`,
       )
     : '';
 }
@@ -97,7 +97,7 @@ export function reply(d: Decision, c: Check, length: number): string {
       ? `${it}: ${much} was not the baby.`
       : `${it}: ${says === 'wrong' ? '' : 'mostly '}not the baby.`;
 }
-/** How long the heart was slow in all, and how much of it a normal number hid. */
+/** How long the heart was slow in all, and how much of it the screen hid. */
 export function slowInAll(s: SlowHeart): string {
   const loose = s.brief + s.near,
     behind = s.hidden + loose,
@@ -114,8 +114,8 @@ export function slowInAll(s: SlowHeart): string {
   return whole(
     `In all, the electrode measured a slow heart for ${long(s.slow)}. ${
       behind
-        ? `The monitor showed a normal number ${behind === s.slow ? 'all that time' : `for ${brief(behind)} of it`}${parts}.`
-        : 'The monitor never showed a normal number then.'
+        ? `The monitor showed ${SLOW} or more ${behind === s.slow ? 'all that time' : `for ${brief(behind)} of it`}${parts}.`
+        : `The monitor never showed ${SLOW} or more then.`
     }`,
   );
 }
@@ -124,7 +124,7 @@ export function slowParts(s: SlowHeart): string {
   if (!s.slow) return '';
   const behind = s.hidden + s.brief + s.near,
     parts = [
-      behind && `a normal number for ${long(behind)}`,
+      behind && `${SLOW} or more for ${long(behind)}`,
       s.low && `a slow number too for ${long(s.low)}`,
       s.none && `no number for ${long(s.none)}`,
     ].filter(Boolean) as string[];

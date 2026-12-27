@@ -289,6 +289,11 @@
   min-height: 2.8em;
   max-width: 86ch;
 }
+.answer .overall {
+  grid-column: 1 / -1;
+  font: 600 16px/1.45 var(--plain);
+  max-width: 86ch;
+}
 @media (max-width: 759px) {
   .answer {
     grid-template-columns: 1fr;
@@ -424,12 +429,4 @@
   :is(.seeking, .returning) .belly {
     margin-top: -150px;
   }
-}
-
-/* the two numbers on the match page, on a narrow screen */
-text.halo {
-  paint-order: stroke;
-  stroke: var(--paper);
-  stroke-width: 5px;
-  stroke-linejoin: round;
 }

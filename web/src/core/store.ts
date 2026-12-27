@@ -198,7 +198,8 @@ export class Store {
       | 'ordinary'
       | 'dev_short_memory'
       | 'ordinary_test'
-      | 'opponents_test',
+      | 'opponents_test'
+      | 'sensors',
   ): Promise<T> {
     return get(`data/${name}.json`).then((r) => r.json() as Promise<T>);
   }

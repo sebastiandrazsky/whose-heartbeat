@@ -12,3 +12,4 @@
 2026-12-26T18:29:29+00:00 test opponents (rule and trees, settings from the design births, repeats the unplanned run of 2026-12-24, model unchanged) revision d511d9fd1b65ba19f320123afc2c96b05acf7f2a
 2026-12-26T18:32:44+00:00 test parts of the one result (outside the plan, same networks and thresholds, model unchanged) revision d511d9fd1b65ba19f320123afc2c96b05acf7f2a
 2026-12-26T18:33:17+00:00 test parts of the one result (outside the plan, same networks and thresholds, model unchanged) revision d511d9fd1b65ba19f320123afc2c96b05acf7f2a
+2026-12-27T14:56:48+00:00 dev one input taken away (outside the plan, same networks, model unchanged) revision b92505f69d32989d78e731aa64986f6baa30f661

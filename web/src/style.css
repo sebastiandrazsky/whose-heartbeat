@@ -3293,10 +3293,6 @@ thead .axis span:nth-child(3) {
 .match svg .rule {
   stroke: var(--rule);
 }
-.match svg .clear {
-  fill: var(--paper);
-  opacity: 0.93;
-}
 .match svg .cursor {
   stroke: var(--ink);
   stroke-width: 1.5;

@@ -981,16 +981,18 @@
   ]
  },
  {
-  "as": "Of all wrong seconds it found {%}%, a simulated alarm {%}%, with equally many false flags. With the settings of the demo it found {%}%, flagged {.%}% of the correct seconds by mistake and said \"can't tell\" in {%}% of them. When the screen hid a slow heart, the alarm stayed silent in {%}% of those seconds, and an alarm that also reports a silent sensor in {%}%. My AI let {%}% pass",
+  "as": "Of all wrong seconds it found {%}%, a simulated alarm {%}%, with equally many false flags. With the settings of the demo it found {%}%, flagged {.%}% of the correct seconds by mistake and said \"can't tell\" in {%}% of them. When the screen hid a slow heart, my AI flagged {%}% of those seconds, said \"can't tell\" in {%}% and let {%}% pass. The alarm flagged {%}% and let {%}% pass",
   "from": [
    "test/same_false_flags/0/model_caught",
    "test/same_false_flags/0/alarm_caught",
    "test/all/rates/This model/caught",
    "test/all/rates/This model/false_flag",
    "test/all/rates/This model/right_doubted",
-   "test/all/rates/Simulated monitor alarm/danger_missed",
-   "test/all/rates/Simulated alarm plus 'her sensor is off' reminder/danger_missed",
-   "test/all/rates/This model/danger_missed"
+   "ordinary_test/locked births, a normal number over a slow heart/This model/flagged",
+   "ordinary_test/locked births, a normal number over a slow heart/This model/cannot_tell",
+   "ordinary_test/locked births, a normal number over a slow heart/This model/passed",
+   "ordinary_test/locked births, a normal number over a slow heart/Simulated monitor alarm/flagged",
+   "ordinary_test/locked births, a normal number over a slow heart/Simulated monitor alarm/passed"
   ],
   "in": [
    "docs/JUDGING.md"
@@ -1016,6 +1018,59 @@
   ],
   "in": [
    "docs/METHOD.md"
+  ]
+ },
+ {
+  "as": "without it the network finds {%}% of the wrong seconds instead of {%}%, without the contractions {%}%",
+  "from": [
+   "sensors/design births/without mother/found",
+   "sensors/design births/everything/found",
+   "sensors/design births/without toco/found"
+  ],
+  "in": [
+   "README.md",
+   "docs/JUDGING.md"
+  ]
+ },
+ {
+  "as": "With everything the network finds [{%}%](../results/sensors.json) of the wrong seconds, without her pulse {%}%, without the contractions {%}%",
+  "from": [
+   "sensors/design births/everything/found",
+   "sensors/design births/without mother/found",
+   "sensors/design births/without toco/found"
+  ],
+  "in": [
+   "docs/METHOD.md"
+  ]
+ },
+ {
+  "as": "with everything the network finds {%}% of the wrong seconds, without the mother's pulse {%}%, without the contractions {%}%, without both {%}%",
+  "from": [
+   "sensors/design births/everything/found",
+   "sensors/design births/without mother/found",
+   "sensors/design births/without toco/found",
+   "sensors/design births/without both/found"
+  ],
+  "in": [
+   "docs/PROTOCOL.md"
+  ]
+ },
+ {
+  "as": "held at each birth's own mean, the network finds {%}%",
+  "from": [
+   "sensors/design births/toco held at the mean of each birth/found"
+  ],
+  "in": [
+   "docs/PROTOCOL.md"
+  ]
+ },
+ {
+  "as": "With those seconds it is {%}%",
+  "from": [
+   "ordinary_test/locked births, at 1% false flags/model_caught"
+  ],
+  "in": [
+   "README.md"
   ]
  }
 ]
